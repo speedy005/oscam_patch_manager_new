@@ -1,0 +1,106 @@
+# OSCam Patch-Manager 3.3.6
+
+- Janelas de atualização mais compactas com tamanho inicial limitado e título destacado.
+- O compilador memoriza o tamanho da janela. Antes de instalar ou compilar pode criar a pasta de trabalho após confirmação. Se o campo estiver vazio sugere OSCam-Builder na pasta pessoal.
+- A janela CAM mostra as impressões digitais SSH esperada e recebida numa área deslocável. A divergência bloqueia a ligação.
+- A saída de áudio é verificada de novo após o arranque. Ao fechar a janela e reiniciar após atualizar há tempo para o som de saída.
+- Graças à sugestão de Kurtaran, o compilador para várias arquiteturas aparece agora no topo das ferramentas de compilação personalizadas.
+- A central do recetor permite perfis multiboot separados com definições WebIf e CAM, portas, serviços e caminhos por imagem. SSH e SFTP exigem a impressão SHA256 verificada no recetor para cada imagem e porta. Guarde, carregue ou elimine os acessos no chaveiro do sistema. O FTP não é cifrado.
+- Selecione manualmente a imagem ativa. As chaves do servidor e os acessos guardados requerem que o chaveiro do sistema esteja desbloqueado. O Linux suporta o Secret Service. Mudar de ligação limpa os campos de palavra-passe.
+- O perfil base permite comparar impressões digitais SSH e SFTP alteradas numa janela sem aceitação automática.
+- O botão de envio do EMU 802/803 foi ocultado. As funções internas e as interfaces continuam disponíveis.
+- A pesquisa CAM deteta systemd, init.d e processos OSCam e NCam com caminhos dinâmicos. Mantêm-se as pastas personalizadas e a seleção manual. A pesquisa SFTP trata tempos de espera excedidos. O estado usa o caminho real do programa.
+- A janela CAM ficou mais compacta. O teste de áudio no Windows de 3.3.5 para 3.3.6 confirmou os cliques e efeitos sonoros após o reinício automático e o som de saída ao fechar.
+- Para serviços nativos reconhecidos, o controlo CAM verifica processos e ficheiros PID, avisa sobre killall e confirma o reinício. Outros processos com o mesmo nome podem ser afetados. Se o proprietário da pasta for diferente, é possível autorizar uma vez ou por perfil e serviço com opção de revogação. O proprietário poderá substituir o programa após a verificação.
+- A gestão de CAM mostra os programas detetados e o estado dos processos. Os caminhos dos scripts, executáveis e configurações podem ser selecionados por SFTP e guardados por imagem. Em caso de dúvida é necessário escolher uma configuração. Scripts inseguros não são executados.
+- Ao sair ou reiniciar após uma atualização, o leitor guarda a posição e liberta o ficheiro de música e a saída de áudio. O volume mantém-se.
+- Graças às sugestões de Kurtaran, o compilador multiarquitetura avisa sobre patches CFG/EMU duplicados e opções incompatíveis de bibliotecas estáticas. Não faz alterações automáticas. No Windows, a alteração apenas da hora de acesso já não impede a limpeza de cópias de segurança antigas dos patches.
+
+---
+
+# OSCam Patch-Manager 3.3.5
+
+- Janelas de atualização com versões, progresso e registo de instalação mais claros.
+- Central do sistema e Central do recetor com novos ícones, janelas adaptáveis e nomes em oito idiomas.
+- As colunas do compilador adaptam-se à janela. Abra o guia com o botão de ajuda ou F1.
+- Os cliques e outros efeitos verificam novamente a saída de áudio ao iniciar e ao mudar de dispositivo para lidar com breves atrasos após a atualização.
+- O ecrã inicial usa chord.wav como alternativa na seleção automática de Impact.
+
+---
+
+# OSCam Patch-Manager 3.3.4
+
+- Obrigado a Kurtaran pelos comentários sobre o tamanho das janelas. A confirmação de atualização e o registo de instalação adaptam-se ao abrir e ao mudar de monitor. O tamanho continua a poder ser ajustado manualmente.
+- Em Ferramentas do sistema → Custom Build Tools encontra o novo compilador para várias arquiteturas, desenvolvido de forma independente. Obrigado a Delpiero pela inspiração, também reconhecida nos créditos.
+- O compilador memoriza as pastas de trabalho, código-fonte e ferramentas, verifica os compiladores e deteta as versões OSCam e EMU nas fontes selecionadas. O atalho para o repositório EMU mantém-se. Os patches não são aplicados automaticamente.
+- Compilação estática e dinâmica para ARM, Mipsel e SH4, individualmente ou num lote de seis variantes. O GigaBlue dispõe de um perfil dinâmico separado. Linux e Windows com WSL permitem acompanhar o registo e o progresso, cancelar, verificar binários e exportar para ZIP.
+- Os SDK são transferidos separadamente após confirmação e verificados com SHA-256. O programa avisa sobre versões antigas do OpenSSL. Utilize apenas fontes e ferramentas de confiança.
+- A interface suporta oito idiomas e 85 temas. Os botões, as dicas e as mensagens do compilador foram traduzidos. As ferramentas externas mantêm as mensagens originais.
+- As ligações SSH e SFTP são interrompidas antes da autenticação se a chave do servidor confirmada para a sessão diferir da guardada.
+
+---
+
+# OSCam Patch-Manager 3.3.3
+
+Ferramentas de compilação com pasta de trabalho, cópia e execução confirmada de scripts com registo em tempo real. Três separadores CAM, editor maior e diagnóstico. Verifique a impressão digital SSH antes de a aceitar para a sessão. Mensagens de instalação na janela de atualização. Corrigida a sobreposição dos botões de patches ao mudar de tema ou idioma.
+
+---
+
+# OSCam Patch-Manager 3.3.2
+
+Ferramentas de sistema redimensionáveis e editor maior. Tema ativo na gestão CAM e testes de acesso FTP, FTPS, SFTP e SSH. Cópias sem subpastas com data e hora em Auto-Backup na pasta do programa e botão para a abrir. Corrigida a visualização HTML na consola. Teste SSH com verificação da chave do servidor. Deteção de serviços systemd e scripts init.d, seleção ou caminho personalizado no perfil e verificação do processo. Seleção de ficheiros existentes. Ao fechar, pode guardar, descartar ou cancelar. Cópia automática e verificação sem reiniciar a CAM. Ferramentas do sistema → Abrir pasta de patches Emu (portable/output/). Mensagens de autorização para integrar complementos e enviar pastas atualizadas.
+
+---
+
+# OSCam Patch-Manager 3.3.1
+
+Perfis de recetor, editor FTP/FTPS/SFTP com cópia encriptada e restauro. Controlo SSH de uma CAM por systemd ou init.d. Ferramentas de sistema com Style Mix, Auto Backup e System Cleaner com quarentena.
+
+---
+
+# OSCam Patch-Manager 3.3.0
+
+Ficheiros EMU separados, verificação do destino e cópia de segurança antes da substituição. oscam-emu-802.patch / oscam-emu-803.patch
+
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+A versão 3.3.0 inclui as funcionalidades da versão de desenvolvimento 3.2.10. Foram corrigidos os textos em turco do botão de atualização e da escala da interface. A atualização aplica-se à versão 3.2.9.
+
+---
+
+# OSCam Patch-Manager 3.2.10
+
+Renovar patch oferece os quatro métodos locais para EMU 802 e 803. A opção clássica 803 seleciona o repositório correto mesmo com a predefinição de 802. As revisões fixadas e os ramos personalizados não são transferidos. A verificação da versão mantém-se ativa.
+
+---
+
+# OSCam Patch-Manager 3.2.9
+
+Criação clássica e comparação no GitHub para EMU 802 e 803 com verificação da versão. Janela maior com barra, percentagem e registo em tempo real. Reinício opcional após instalação bem-sucedida.
+
+Os novos controlos, as mensagens de progresso, os erros de versão e o registo de instalação estão disponíveis nos oito idiomas.
+
+A barra de atualização usa uma cor de contraste do tema. A causa de erros na procura de atualizações ao iniciar aparece apenas uma vez.
+
+---
+
+# OSCam Patch-Manager 3.2.8
+
+A cópia do registo e a do estado em tempo real são independentes. Os contadores mantêm-se ao consultar o estado ou mudar de separador. Não é possível copiar nem cortar o texto original. A janela memoriza o tamanho e a posição. No Windows, as cópias dos perfis ficam em Receiver-Sicherungen em D:.
+
+---
+
+# OSCam Patch-Manager 3.2.7
+
+Ferramentas do recetor surge antes de Escolher patch. Pode obter e copiar contagens do OSCam sem nomes, endereços ou canais. O HTTPS aceita Digest e Basic a pedido do servidor. TLS, HTTP 401 e HTTP 403 têm mensagens distintas. Guardar o perfil mantém as credenciais na memória. O acesso HTTP local e a consulta a cada 30 segundos requerem confirmação explícita para o recetor selecionado. Prefira HTTPS.
+
+A verificação em direto processa o XML de estado do OSCam e descarta o registo CDATA final. O diagnóstico indica o caminho da API, o código HTTP, o tipo de conteúdo e a fase de análise. XML-OK confirma a leitura do estado. Só são copiados totais anónimos. Mesmo com Digest, o HTTP não cifra os dados. Utilize apenas numa rede local de confiança.
+
+# OSCam Patch-Manager 3.2.6
+
+Muito obrigado ao Delpiero pelas suas ideias e pelas novas funcionalidades que introduziu na sua versão modificada!
+
+- Faça a gestão dos perfis dos recetores, abra o WebIf no navegador e consulte em tempo real o número de clientes e leitores. Pode guardar as credenciais no cofre do sistema.
+- A pré-visualização do registo mostra apenas os tipos de eventos e a sua frequência. Antes de cada alteração é criada uma cópia de segurança dos perfis. A ferramenta de limpeza coloca os ficheiros temporários antigos em quarentena.
+- Gere um ficheiro oscam.conf local e abra diretamente a pasta de compilação.
+- Consulte o dia da semana e experimente o Style Mix, os quatro temas do Delpiero e o Speedy005 Neon Green. Pode pré-visualizar e guardar uma faixa personalizada ou repor a original.
