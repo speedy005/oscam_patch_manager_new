@@ -1,0 +1,325 @@
+{
+  "base": "a58b3800edc342b9982127b678c325cbde5b0d2f",
+  "files": {
+    ".github/workflows/create-patch.yml": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "114ab4a6ed200ad7d6143e8511df1a2284ccbbf64c630512c10354931734a7a1"
+    },
+    ".github/workflows/lockdown-repo.yml": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "9b740694c514fa104753a2510872fb7b583a5a13120de1c71ef7ffd0c096199f"
+    },
+    ".github/workflows/merge-gitlab.yml": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "f94c4a5b69356243ece2dec328c65b80dd89dc4d6de266bd83ff960c5ce73b7f"
+    },
+    ".github/workflows/sync-gitlab.yml": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "c363243d4915d8469c603494b0e6d2ca1e66a005a54169c1abcf1679757e53f0"
+    },
+    "CMakeLists.txt": {
+      "mode": "100644",
+      "sha256": "442f5dac7ea326e776dc7c5e52dfb519247b00596fcbe4ed411347efea33fadb"
+    },
+    "Distribution/doc/man/oscam.server.5": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "9d2495fa4b429aa6f9c344f3536d34d07f401da93b815545a3ae6ab9ed5b4f92"
+    },
+    "Distribution/doc/txt/oscam.server.txt": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "e7ff63c9d05ead129ff014208d8881108349d6bf14f3721aa11cbc5e08d394a8"
+    },
+    "Makefile": {
+      "mode": "100644",
+      "sha256": "161d3467b2e9568e681e98fcdba93880725f896c9b1785e7c90f5a7dad6e6809"
+    },
+    "README.config": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "f2bc5d88c67d74e6b62670fd2442ddf05f3a54678dbf4b076e9ade3b4491dca5"
+    },
+    "README.md": {
+      "metadata": true,
+      "mode": "100644",
+      "sha256": "150a2d603e7e2daacccd6ee7c6a5e17bf8dcfc993b64558d261e08f2132a6404"
+    },
+    "config.h": {
+      "mode": "100644",
+      "sha256": "e80764ef0c30df81f1fd6074b3f35b4bca980e66bbd1a3cac0f66e35a36d8043"
+    },
+    "config.sh": {
+      "mode": "100755",
+      "sha256": "c375319cfc1d947407a733c53a8c878020abe31e3d8d36f477f5432b63554437"
+    },
+    "csctapi/cardreaders.h": {
+      "mode": "100644",
+      "sha256": "62825143efe2b436da0629f0d3c780cd8e018a1644473970ff3f9bc97c934dc7"
+    },
+    "globals.h": {
+      "mode": "100644",
+      "normalized": "aabe969e5f9d77e8ee0028ba7e21206c8ab392c93ec0bd502548917d34f6c7c6",
+      "sha256": "3d00b341b793e4dc4c63f68afb048ab5d1ea49375ca7b89d44ff6dcf60d67c20"
+    },
+    "module-cacheex.c": {
+      "mode": "100644",
+      "sha256": "da073e87fea27b7caa9b4f254d73fdacc2dceb1ffbb380515b562487994cad40"
+    },
+    "module-cccam.c": {
+      "mode": "100644",
+      "sha256": "473503899afe0be6938128509e1487b299eb6a42731446ff9e50ed07b39caab3"
+    },
+    "module-cw-cycle-check.c": {
+      "mode": "100644",
+      "sha256": "085c204badcdd3cfe3fada6e49ed9ae2381c19909e881f1a934f299e6201c8ed"
+    },
+    "module-dvbapi-azbox.c": {
+      "mode": "100644",
+      "sha256": "1f48a35977089df1d0337cec86ab684dcd84333a68dfa57d93482ce54e98bb57"
+    },
+    "module-dvbapi-mca.c": {
+      "mode": "100644",
+      "sha256": "95b7c98348d1301af396dc1576d637d0a6bd19265d63b6560ed79392cb6cd8a9"
+    },
+    "module-dvbapi-stapi.c": {
+      "mode": "100644",
+      "sha256": "e285974f40678e900d42db1107a3091934b7e6ba2ef8018e35846349db2fa69e"
+    },
+    "module-dvbapi-stapi5.c": {
+      "mode": "100644",
+      "sha256": "254330c50f030a18e33cf43e5b4010e7645ddef835477a759081075c1ea46d3e"
+    },
+    "module-dvbapi.c": {
+      "mode": "100644",
+      "sha256": "fca3ecdd92f4644a97ce745fd9c9c8250b41214a8f8edd164966b91b880e3783"
+    },
+    "module-dvbapi.h": {
+      "mode": "100644",
+      "sha256": "1c516332fef2e8471be01b9d9ef080b9ee1e0126e18d174016b37a19c2dc461a"
+    },
+    "module-emulator-biss.c": {
+      "mode": "100644",
+      "sha256": "07ad906adc6095bbf129df18d6dea44fbe95d39178b2cb88e8804b90cf422d6b"
+    },
+    "module-emulator-biss.h": {
+      "mode": "100644",
+      "sha256": "739ae3381f05972e9547d6c82b81949ac9ce4e4c1f67ac1f0396bd90b50e867c"
+    },
+    "module-emulator-cryptoworks.c": {
+      "mode": "100644",
+      "sha256": "ee445ae43e1d8abbde86e82697049d6278ab0f7c862023d8471b7b7acb2e623f"
+    },
+    "module-emulator-cryptoworks.h": {
+      "mode": "100644",
+      "sha256": "344910db5759275b872c13686a18bd3947c10eaf43bbf3cbcb8be316f9e4859c"
+    },
+    "module-emulator-director.c": {
+      "mode": "100644",
+      "sha256": "adb842ea890deeb7b47a011ef09c44a297468a93ae996a85a461dd9a6f5511c2"
+    },
+    "module-emulator-director.h": {
+      "mode": "100644",
+      "sha256": "46a2e4c59c5598d49978e1f3412fa88c9a0666e59e106a8229ff0a9fced3ff7c"
+    },
+    "module-emulator-irdeto.c": {
+      "mode": "100644",
+      "sha256": "3f7b74bfd98fe86e83acd6d1aa2a2d8dec66ff92aa77858d3f3d6acb4456c6aa"
+    },
+    "module-emulator-irdeto.h": {
+      "mode": "100644",
+      "sha256": "2318a969633962410f1d4195727e1d8ba7ce306a5ca43d3eed944c555547bdf3"
+    },
+    "module-emulator-nagravision.c": {
+      "mode": "100644",
+      "sha256": "34da4aea2a1f6c020d8e82f4b89927ceeb508a73be1bd03136f8d1d128e8ba0c"
+    },
+    "module-emulator-nagravision.h": {
+      "mode": "100644",
+      "sha256": "e92e3234078dcb580efa041c6dd80a3c21b4645b31c90ac49136eec80077fd40"
+    },
+    "module-emulator-omnicrypt.c": {
+      "mode": "100644",
+      "sha256": "3e2f61baa888da2b5e2736d308bc4eb5bd29e0e8766cac3b6f3eb4d81f17d09d"
+    },
+    "module-emulator-omnicrypt.h": {
+      "mode": "100644",
+      "sha256": "8362e74dcf55efa8e81e7d5cb354a63a5efc8db0447efa678cd139d4ebfac364"
+    },
+    "module-emulator-osemu.c": {
+      "mode": "100644",
+      "sha256": "898184b890df63774db8592ac1cd08690ea96f2ca1cf3d1264502ca11f058bba"
+    },
+    "module-emulator-osemu.h": {
+      "mode": "100644",
+      "sha256": "1d7687b2f378335263ff04bb624e8ece479a06ca1bc839297511e25c891100be",
+      "sha256_802": "98967e423ecae03ff25b870dd9606392bb8a97abd188ac9bb076994bb8057a13"
+    },
+    "module-emulator-powervu.c": {
+      "mode": "100644",
+      "sha256": "ed9c7037184f4205a0bdceb5c4ba548a8ba02b12da593a0770c81cb5c82e17da"
+    },
+    "module-emulator-powervu.h": {
+      "mode": "100644",
+      "sha256": "82cefb13e4392a18a56e69fd79f820cc7e307d6285f2b7f6ac0efb8622e51679"
+    },
+    "module-emulator-tvcas.c": {
+      "mode": "100644",
+      "sha256": "c23ca670b06c2cf37d8d440b23a46a6cc3f8fa32e2d74459604f4fd8222c17ee"
+    },
+    "module-emulator-tvcas.h": {
+      "mode": "100644",
+      "sha256": "300bafa3942deadb8659223c0d5fc5f0df1f20b7b5f08873ccf9e84fb5a28a67"
+    },
+    "module-emulator-viaccess.c": {
+      "mode": "100644",
+      "sha256": "7d2a3079f887f80c9417d881941442330bea31f2195d824da650d836fe6a8d90"
+    },
+    "module-emulator-viaccess.h": {
+      "mode": "100644",
+      "sha256": "5ac0f041c3e2cff71310c4b9946e109dd720db7780864674e10a1abebea57f6c"
+    },
+    "module-emulator.c": {
+      "mode": "100644",
+      "sha256": "ee08255a052c5c54fd7e7a593b28d8bb3e11b37adb00dd8789af768576f30aea"
+    },
+    "module-newcamd-des.h": {
+      "mode": "100644",
+      "sha256": "d79a55b95cea5d10df034dca1434b6a2bce67bdf2d4ab11698f8fd73eac708c5"
+    },
+    "module-newcamd.c": {
+      "mode": "100644",
+      "sha256": "8d00d2724bd62a0dfcde17a45270eb7236507c109cfa87687b9ddaaeaa32018b"
+    },
+    "module-stat.c": {
+      "mode": "100644",
+      "sha256": "4e2dea70ac1fee779ebe0465cb8679e395448a2a017c3da47e99b9bded35df69"
+    },
+    "module-streamrelay.c": {
+      "mode": "100644",
+      "sha256": "2a146879ccdae44f73272eaa38cdb97e319482b43975db0e0bfb0a1478e4712d"
+    },
+    "module-streamrelay.h": {
+      "mode": "100644",
+      "sha256": "6ac062dd5824d4ba45bf9a430a8c23a5e276fb512986fcf94f44533331c2f1ca"
+    },
+    "module-webif-tpl.c": {
+      "mode": "100644",
+      "sha256": "1b488b9d1bc31c3ccfa10f1361444b0e64f29296a303e1961f6e92c70a6a3d79"
+    },
+    "module-webif.c": {
+      "mode": "100644",
+      "sha256": "f0f002e4d3176ca6ef8ebca5d8d7b4757ece63a20ae98bd037eb22ea7f5dbfd3"
+    },
+    "oscam-chk.c": {
+      "mode": "100644",
+      "sha256": "8ec278fd086550454417528660cfc200a184adbb915f44b9849d9862441e3cf2"
+    },
+    "oscam-config-global.c": {
+      "mode": "100644",
+      "sha256": "f3de87a27de511b6634088f6bf1f2f41e21671df6fdfae3407fccb81051f83e1"
+    },
+    "oscam-config-reader.c": {
+      "mode": "100644",
+      "sha256": "d90543345c162afab8051b3baaaeb93dcc3637426ae3fa32732fe3153a3d93a4"
+    },
+    "oscam-config.h": {
+      "mode": "100644",
+      "sha256": "dcd03a68e90113b93801533b30b77ecbd86df9dcc582cb6129208e8a9ff5166e"
+    },
+    "oscam-ecm-logging.c": {
+      "mode": "100644",
+      "sha256": "2857e5bd87f983a80d0a0366b2552e480dcba3486d858469ba7cc1794bd6810d"
+    },
+    "oscam-ecm-logging.h": {
+      "mode": "100644",
+      "sha256": "93982f0d369188b8e288240ec931f2de0b31137738df7b2623fe424e4ca081fa"
+    },
+    "oscam-ecm.c": {
+      "mode": "100644",
+      "sha256": "1d1957fff2652fcb0e7ffe3020a3f88a69e798fc75a9986e40ec1d773b701911"
+    },
+    "oscam-emm.c": {
+      "mode": "100644",
+      "sha256": "6af2cdf6fb996626beaeb80f3d88b3bf7b30d63487f2e1bf3a17b0a12e805169"
+    },
+    "oscam-reader.c": {
+      "mode": "100644",
+      "sha256": "c3d0d29cf0ae1f46c62488f6616e23111aed41d58b140a84c94d47aaf0b71445"
+    },
+    "oscam-simples.c": {
+      "mode": "100644",
+      "sha256": "6cc43420641aeea5d8b49b3127f431a7f5de13178912b4bc141926a27561d528"
+    },
+    "oscam.c": {
+      "mode": "100644",
+      "sha256": "a9377851592fd5fbfbae3382509c30a43870eeedd5445151944a7835f3e805eb"
+    },
+    "reader-common.c": {
+      "mode": "100644",
+      "sha256": "161043e2ff3d406dc4f101a654aed2594cd5dd199d2d657f1c195465e5426686"
+    },
+    "readers.h": {
+      "mode": "100644",
+      "sha256": "3988be83726dd94258af9e88687d75e1aa8cfa93724d467628eee8d74f046ebb"
+    },
+    "webif/config/global.html": {
+      "mode": "100644",
+      "sha256": "8375848ee70e85a0c2bf2829ddbebc611204b8c279a31ea884f3402f688a7958"
+    },
+    "webif/config/global_cccamcfg.html": {
+      "mode": "100644",
+      "sha256": "5207c1dc2353d6e136b4e89089b0f16b475b8818238421cfe0b1bf4386c35c42"
+    },
+    "webif/config/streamrelay.html": {
+      "mode": "100644",
+      "sha256": "0091ec3f3c0d61faaf86733d2f49bdf096232eadfc4a5f9744d32ca9fce5456c"
+    },
+    "webif/config/streamrelay_emusettings.html": {
+      "mode": "100644",
+      "sha256": "861c219699320e9f56294615173ae6d8462c48052c934bd1d3937bade23260ba"
+    },
+    "webif/files/menu.html": {
+      "mode": "100644",
+      "sha256": "856c9323a484794dd8499c94c10a4cebc53b09bd1de90fb54e490f47c825e65d"
+    },
+    "webif/files/menu_cccamcfg.html": {
+      "mode": "100644",
+      "sha256": "535a8aa060b6b10e6f104678a846eab7253c08d0cf0a7d93d8be48e62067fcda"
+    },
+    "webif/files/menu_softcamkey.html": {
+      "mode": "100644",
+      "sha256": "9dd44d4a668afe9ea72b86b33a33c8b6f7c6f1b8cc458f01fd8c60bce52c64e9"
+    },
+    "webif/images/IC_ecmbin_local.tpl": {
+      "mode": "100755",
+      "sha256": "17dfbfae4462cd6d538d3a36dccdae6ff202f9a349b69a125e09ac72f6e5049e"
+    },
+    "webif/include/css.css": {
+      "mode": "100644",
+      "sha256": "2a21c8c3031edfe97288c7505c249fb2d9ecd6f4b1021a21b8daada818a72e46"
+    },
+    "webif/pages_index.txt": {
+      "mode": "100644",
+      "sha256": "1efbcca2a468be4729ede28f5a815c90fd5174abb5d8602008326ed20e3130f1"
+    },
+    "webif/readerconfig/readerconfig_cccambit.html": {
+      "mode": "100644",
+      "sha256": "66ba85618e2083cd334ee59f1461d5d699cecc6d72bbd2493809af6e72b0acd5"
+    },
+    "webif/readerconfig/readerconfig_emubit.html": {
+      "mode": "100644",
+      "sha256": "9f1b7656e0bba053597dbfcb17a90743488e6f7e070c194ee42c3825ccb0e1d4"
+    }
+  },
+  "trees": {
+    "802": "598ed5d13545ae00718f46df7d94a9457ec211bf",
+    "802css": "30e4aba08be8d2aa45ce3de8cc1da4eb29d70f8e",
+    "803": "339a2653e2c2cc69a2aa7dd4289fb44af955e6d3",
+    "803css": "d0f08c53a14905ea9bd7a8115035b361166dfe56"
+  }
+}
