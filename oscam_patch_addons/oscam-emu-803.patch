@@ -1,0 +1,292 @@
+diff --git a/Makefile b/Makefile
+index 369bdd59251630de2858a8d764dfefa4020a9c13..4c9b534ae89ec3f39aee7aaf91aa9484bd8b5ba2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -383,6 +383,7 @@ SRC-$(CONFIG_WITH_EMU) += module-emulator-nagravision.c
+ SRC-$(CONFIG_WITH_EMU) += module-emulator-omnicrypt.c
+ SRC-$(CONFIG_WITH_EMU) += module-emulator-powervu.c
+ SRC-$(CONFIG_WITH_EMU) += module-emulator-viaccess.c
++SRC-$(CONFIG_WITH_EMU) += module-emulator-tvcas.c
+ ifeq "$(CONFIG_WITH_EMU)" "y"
+ ifeq "$(CONFIG_WITH_SOFTCAM)" "y"
+ UNAME := $(shell uname -s)
+diff --git a/module-emulator-osemu.c b/module-emulator-osemu.c
+index a3f8db3fb233937fb4d0fae242228f7f5ca0315b..1f8e55fc5a3bd8402d45c830bdfa1bd88971d28b 100644
+--- a/module-emulator-osemu.c
++++ b/module-emulator-osemu.c
+@@ -15,6 +15,7 @@
+ #include "module-emulator-omnicrypt.h"
+ #include "module-emulator-powervu.h"
+ #include "module-emulator-viaccess.h"
++#include "module-emulator-tvcas.h"
+ 
+ // Shared functions
+ 
+@@ -132,6 +133,7 @@ KeyDataContainer OmnicryptKeys = { NULL, 0, 0 };
+ KeyDataContainer PowervuKeys = { NULL, 0, 0 };
+ KeyDataContainer TandbergKeys = { NULL, 0, 0 };
+ KeyDataContainer StreamKeys = { NULL, 0, 0 };
++KeyDataContainer ConaxKeys = { NULL, 0, 0 };
+ 
+ KeyDataContainer *emu_get_key_container(char identifier)
+ {
+@@ -157,6 +159,8 @@ KeyDataContainer *emu_get_key_container(char identifier)
+ 			return &TandbergKeys;
+ 		case 'A':
+ 			return &StreamKeys;
++		case 'C':
++			return &ConaxKeys;
+ 		default:
+ 			return NULL;
+ 	}
+@@ -228,7 +232,7 @@ static void write_key_to_file(char identifier, uint32_t provider, const char *ke
+ 	snprintf(filepath, pathLength, "%s/%s", path, filename);
+ 	free(path);
+ 
+-	cs_log("Writing key file: %s", filepath);
++	cs_log_dbg(D_READER, "Writing key file: %s", filepath);
+ 
+ 	file = fopen(filepath, "a");
+ 	free(filepath);
+@@ -258,7 +262,7 @@ static void write_key_to_file(char identifier, uint32_t provider, const char *ke
+ 					identifier, provider, keyName, keyValue, dateText);
+ 	}
+ 
+-	cs_log("Key written: %c %08X %s %s", identifier, provider, keyName, keyValue);
++	cs_log_dbg(D_READER, "Key written: %c %08X %s %s", identifier, provider, keyName, keyValue);
+ 
+ 	free(keyValue);
+ 
+@@ -672,13 +676,14 @@ void emu_clear_keydata(void)
+ 	total += PowervuKeys.keyCount;
+ 	total += TandbergKeys.keyCount;
+ 	total += StreamKeys.keyCount;
++	total += ConaxKeys.keyCount;
+ 
+ 	if (total != 0)
+ 	{
+-		cs_log("Freeing keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d",
++		cs_log("Freeing keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d C:%d",
+ 				CwKeys.keyCount, ViKeys.keyCount, NagraKeys.keyCount, IrdetoKeys.keyCount, BissSWs.keyCount,
+ 				Biss2Keys.keyCount, OmnicryptKeys.keyCount, PowervuKeys.keyCount, TandbergKeys.keyCount,
+-				StreamKeys.keyCount);
++				StreamKeys.keyCount, ConaxKeys.keyCount);
+ 
+ 		delete_keys_in_container('W');
+ 		delete_keys_in_container('V');
+@@ -690,6 +695,7 @@ void emu_clear_keydata(void)
+ 		delete_keys_in_container('P');
+ 		delete_keys_in_container('T');
+ 		delete_keys_in_container('A');
++		delete_keys_in_container('C');
+ 	}
+ }
+ 
+@@ -799,8 +805,8 @@ uint8_t emu_read_keyfile(struct s_reader *rdr, const char *opath)
+ 				!(identifier == 'F' && 0 == strncmp(keyString, "XXXXXXXXXXXX", 12))) // Skip warning for BISS 'Example key' lines
+ 			{
+ 				// Alert user regarding faulty line
+-				cs_log("WARNING: non-hex value in %s at %c %08X %s %s",
+-						EMU_KEY_FILENAME, identifier, provider, keyName, keyString);
++				cs_log_dbg(D_READER, "Skipped non-hex: %c %08X %s %s",
++						identifier, provider, keyName, keyString);
+ 			}
+ 		}
+ 		free(key);
+@@ -947,6 +953,7 @@ int8_t emu_process_ecm(struct s_reader *rdr, const ECM_REQUEST *er, uint8_t *cw,
+ 	else if (caid_is_nagra(er->caid))       result = nagra2_ecm(ecmCopy, cw);
+ 	else if (caid_is_biss(er->caid))        result = biss_ecm(rdr, er->ecm, er->caid, er->pid, cw, cw_ex);
+ 	else if (er->caid == 0x00FF)			result = omnicrypt_ecm(ecmCopy, cw); // temp caid
++	else if (caid_is_conax(er->caid))       result = conax_ecm(er->caid, ecmCopy, ecmLen, cw);
+ 
+ 	if (result != 0)
+ 	{
+diff --git a/module-emulator-osemu.h b/module-emulator-osemu.h
+index a83dc64a44222727856d06edbddfcea2a75e457e..29b06af1abd37e4d7feec0b7a974ddde211a13e8 100644
+--- a/module-emulator-osemu.h
++++ b/module-emulator-osemu.h
+@@ -62,6 +62,7 @@ extern KeyDataContainer OmnicryptKeys;
+ extern KeyDataContainer PowervuKeys;
+ extern KeyDataContainer TandbergKeys;
+ extern KeyDataContainer StreamKeys;
++extern KeyDataContainer ConaxKeys;
+ extern uint8_t viasat_const[];
+ extern char *emu_keyfile_path;
+ extern pthread_mutex_t emu_key_data_mutex;
+diff --git a/module-emulator-tvcas.c b/module-emulator-tvcas.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..5f10d4f9d176f9341e36eda9ac8b27258edc825d
+--- /dev/null
++++ b/module-emulator-tvcas.c
+@@ -0,0 +1,80 @@
++#define MODULE_LOG_PREFIX "emu"
++#include "globals.h"
++
++#ifdef WITH_EMU
++
++#include "cscrypt/des.h"
++#include "module-emulator-osemu.h"
++#include "oscam-string.h"
++
++static uint8_t csum(uint8_t *bytes, uint8_t len)
++{
++	uint8_t i, cs = 0;
++	for(i = 0; i < len; i++)
++	{
++		cs += bytes[i];
++	}
++	return cs;
++}
++
++int8_t conax_ecm(uint16_t caid, uint8_t *ecm, uint16_t length, uint8_t *dw)
++{
++	if (length < 55)
++	{
++		return EMU_NOT_SUPPORTED;
++	}
++
++	uint32_t ks1[32], ks2[32];
++	uint8_t i, key[16], keyIndex = ecm[0] & 3, ecm_len = ecm[4] - 2, nano = ecm[5], *ecm_data = ecm + 7;
++
++	/* TVCAS3 test ... */
++	if(ecm_len != 48 || nano != 0x64)
++	{
++		return EMU_NOT_SUPPORTED;
++	}
++
++	if(!emu_find_key('C', caid, 0, keyIndex ? "01" : "00", key, 16, 0, 0, 0, NULL))
++	{
++		cs_log("Key not found: C %04X %02X", caid, keyIndex);
++		return EMU_KEY_NOT_FOUND;
++	}
++
++	cs_log_dbg(D_ATR | D_READER, "CAID: %04X, Key index: %02X, Nano: %02X, ECM len: %d", caid, keyIndex, nano, ecm_len);
++	//char tmp[16 * 2 + 1];
++	//cs_log_dbg(D_ATR | D_READER, "Found key: C %04X %02X %s", caid, keyIndex, cs_hexdump(0, key, 16, tmp, sizeof(tmp)));
++
++	des_set_key(key, ks1);
++	des_set_key(key + 8, ks2);
++
++	cs_log_dump_dbg(D_ATR | D_READER, ecm_data, ecm_len, "Encrypted ECM segment:");
++
++	for(i = 0; i < ecm_len; i += 8)
++	{
++		des(ecm_data + i, ks1, 0);
++		des(ecm_data + i, ks2, 1);
++		des(ecm_data + i, ks1, 0);
++	}
++
++	cs_log_dump_dbg(D_ATR | D_READER, ecm_data, ecm_len, "Decrypted ECM segment:");
++/*
++	time_t timestamp = (time_t)b2i(4, ecm_data);
++	struct tm tm_info;
++	localtime_r(&timestamp, &tm_info);
++	cs_log_dbg(D_ATR | D_READER, "Timestamp: %04d-%02d-%02d %02d:%02d:%02d, Access Criteria: %08X",
++		tm_info.tm_year + 1900,
++		tm_info.tm_mon + 1,
++		tm_info.tm_mday,
++		tm_info.tm_hour,
++		tm_info.tm_min,
++		tm_info.tm_sec,
++		b2i(4, ecm_data + 20));
++*/
++	memcpy(dw + 8, ecm_data + 4, 8);
++	memcpy(dw, ecm_data + 12, 8);
++
++	cs_log_dump_dbg(D_ATR | D_READER, dw, 16, "Control Word:");
++
++	return (ecm_data[ecm_len - 1] == csum(ecm_data, ecm_len - 1)) ? EMU_OK : EMU_CHECKSUM_ERROR;
++}
++
++#endif
+diff --git a/module-emulator-tvcas.h b/module-emulator-tvcas.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9b9c57a9d9409e3889534979172c26d323e80d7
+--- /dev/null
++++ b/module-emulator-tvcas.h
+@@ -0,0 +1,10 @@
++#ifndef MODULE_EMULATOR_CONAX_H
++#define MODULE_EMULATOR_CONAX_H
++
++#ifdef WITH_EMU
++
++int8_t conax_ecm(uint16_t caid, uint8_t *ecm, uint16_t length, uint8_t *dw);
++
++#endif // WITH_EMU
++
++#endif // MODULE_EMULATOR_CONAX_H
+diff --git a/module-emulator.c b/module-emulator.c
+index 865e66870239ecc9720996d251c5398923104a69..c88b64b5e2d119c3ac0c4ed7cbf2e2cc38bcf597 100644
+--- a/module-emulator.c
++++ b/module-emulator.c
+@@ -39,9 +39,7 @@
+ #define CS_ERROR 0
+ 
+ extern char cs_confdir[128];
+-#ifdef MODULE_STREAMRELAY
+ static int8_t emu_key_data_mutex_init = 0;
+-#endif
+ pthread_mutex_t emu_key_data_mutex;
+ 
+ static void set_hexserial_to_version(struct s_reader *rdr)
+@@ -175,6 +173,12 @@ static void refresh_entitlements(struct s_reader *rdr)
+ 							Biss2Keys.EmuKeys[i].keyName, Biss2Keys.EmuKeys[i].keyLength, 0);
+ 	}
+ 
++	for (i = 0; i < ConaxKeys.keyCount; i++)
++	{
++		emu_add_entitlement(rdr, ConaxKeys.EmuKeys[i].provider, 0,
++							ConaxKeys.EmuKeys[i].key, ConaxKeys.EmuKeys[i].keyName, ConaxKeys.EmuKeys[i].keyLength, 0);
++	}
++
+ 	// RSA keys (EMM keys) for BISS2 mode CA
+ 	itr = ll_iter_create(rdr->ll_biss2_rsa_keys);
+ 	while ((item = ll_iter_next(&itr)))
+@@ -253,10 +257,10 @@ static int32_t emu_card_info(struct s_reader *rdr)
+ 	// Read BISS2 mode CA RSA keys from PEM files
+ 	biss_read_pem(rdr, BISS2_MAX_RSA_KEYS);
+ 
+-	cs_log("Total keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d",
++	cs_log("Total keys in memory: W:%d V:%d N:%d I:%d F:%d G:%d O:%d P:%d T:%d A:%d C:%d",
+ 			CwKeys.keyCount, ViKeys.keyCount, NagraKeys.keyCount, IrdetoKeys.keyCount, BissSWs.keyCount,
+ 			Biss2Keys.keyCount, OmnicryptKeys.keyCount, PowervuKeys.keyCount, TandbergKeys.keyCount,
+-			StreamKeys.keyCount);
++			StreamKeys.keyCount, ConaxKeys.keyCount);
+ 
+ 	// Inform OSCam about all available keys.
+ 	// This is used for listing the "entitlements" in the webif's reader page.
+@@ -708,7 +712,7 @@ static int32_t emu_get_emm_filter_adv(struct s_reader *rdr, struct s_csystem_emm
+ const struct s_cardsystem reader_emu =
+ {
+ 	.desc = "emu",
+-	.caids = (uint16_t[]){ 0x05, 0x06, 0x0D, 0x0E, 0x10, 0x18, 0x26, 0 },
++	.caids = (uint16_t[]){ 0x05, 0x06, 0x0B, 0x0D, 0x0E, 0x10, 0x18, 0x26, 0 },
+ 	.do_ecm = emu_do_ecm,
+ 	.do_emm = emu_do_emm,
+ 	.card_info = emu_card_info,
+@@ -732,6 +736,11 @@ const struct s_cardsystem reader_emu =
+ 
+ static int32_t emu_reader_init(struct s_reader *UNUSED(reader))
+ {
++	if (!emu_key_data_mutex_init)
++	{
++		SAFE_MUTEX_INIT(&emu_key_data_mutex, NULL);
++		emu_key_data_mutex_init = 1;
++	}
+ #ifdef MODULE_STREAMRELAY
+ 	if (cfg.stream_relay_enabled && (stream_server_thread_init == 0))
+ 	{
+@@ -749,13 +758,6 @@ static int32_t emu_reader_init(struct s_reader *UNUSED(reader))
+ 		start_thread("stream_key_delayer", stream_key_delayer, NULL, NULL, 1, 1);
+ 		cs_log("Stream key delayer initialized");
+ 	}
+-
+-	// Initialize mutex for exclusive access to key database and key file
+-	if (!emu_key_data_mutex_init)
+-	{
+-		SAFE_MUTEX_INIT(&emu_key_data_mutex, NULL);
+-		emu_key_data_mutex_init = 1;
+-	}
+ #endif
+ 	return CR_OK;
+ }
