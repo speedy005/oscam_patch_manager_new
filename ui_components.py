@@ -1,0 +1,218 @@
+"""OSCam Patch Manager module fragment: Reusable Qt layout and stream components."""
+
+# Explicit module imports (kept broad for compatibility with legacy callbacks).
+import ctypes
+import glob
+import importlib.util
+import io
+import json
+import locale
+import os
+import platform
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import zipfile
+from PyQt6.QtCore import QDateTime, QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, QSize, QThread, QTime, QTimer, QUrl, Qt, pyqtProperty, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCursor
+from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
+from datetime import datetime, timezone
+
+class FlowLayout(QLayout):
+    def __init__(self, parent=None, margin=0, spacing=5):
+        super().__init__(parent)
+        self.item_list = []
+        self.setContentsMargins(margin, margin, margin, margin)
+        self.setSpacing(spacing)
+
+    def addItem(self, item):
+        self.item_list.append(item)
+
+    def addWidget(self, widget):
+        self.addItem(QWidgetItem(widget))
+
+    def count(self):
+        return len(self.item_list)
+
+    def itemAt(self, index):
+        if 0 <= index < len(self.item_list):
+            return self.item_list[index]
+        return None
+
+    def takeAt(self, index):
+        if 0 <= index < len(self.item_list):
+            return self.item_list.pop(index)
+        return None
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        return self.do_layout(QRect(0, 0, width, 0), test_only=True)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self.do_layout(rect, test_only=False)
+
+    def sizeHint(self):
+        return self.minimumSize()
+
+    def minimumSize(self):
+        size = QSize()
+        for item in self.item_list:
+            # Wir nehmen die echte MinimumSize des Widgets (deine 40px oder 60px)
+            size = size.expandedTo(item.minimumSize())
+
+        margins = self.contentsMargins()  # Korrigiert von getContentsMargins
+        size += QSize(
+            margins.left() + margins.right(), margins.top() + margins.bottom()
+        )
+        return size
+
+    def do_layout(self, rect, test_only):
+        space = self.spacing()
+        width = rect.right() - rect.x() + 1
+        rows = []
+        row = []
+        used = 0
+        for item in self.item_list:
+            size = item.sizeHint()
+            if row and used + space + size.width() > width:
+                rows.append((row, used))
+                row, used = [], 0
+            used += (space if row else 0) + size.width()
+            row.append((item, size))
+        if row:
+            rows.append((row, used))
+
+        y = rect.y()
+        for index, (items, used) in enumerate(rows):
+            if index:
+                y += space
+            height = max(size.height() for _, size in items)
+            if not test_only:
+                x = rect.x()
+                # The last four console actions wrap as one unit but each
+                # button receives its share of the remaining row width.
+                weights = [getattr(item.widget(), "_flow_weight", 1) for item, _ in items]
+                extra, remainder = divmod(max(0, width - used), sum(weights))
+                for (item, size), weight in zip(items, weights):
+                    bonus = min(remainder, weight)
+                    remainder -= bonus
+                    span = size.width() + extra * weight + bonus
+                    item.setGeometry(QRect(QPoint(x, y), QSize(span, height)))
+                    x += span + space
+            y += height
+        return y - rect.y()
+
+
+def ensure_dir(directory):
+    """
+    Erstellt das Verzeichnis, falls es noch nicht existiert.
+    Optimiert für Pfadsicherheit und Fehlerhandling.
+    """
+    if not directory:
+        return
+
+    if not os.path.exists(directory):
+        try:
+            # exist_ok=True verhindert Fehler, falls ein anderer Prozess
+            # das Verzeichnis im selben Moment erstellt
+            os.makedirs(directory, exist_ok=True)
+            print(f"[INFO] Verzeichnis erstellt: {directory}")
+        except OSError as e:
+            # Spezielles Handling für Berechtigungsfehler (z.B. in /opt/s3)
+            print(f"[ERROR] Zugriff verweigert oder Pfad ungültig: {directory} ({e})")
+        except Exception as e:
+            print(f"[ERROR] Unbekannter Fehler beim Erstellen von {directory}: {e}")
+
+from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
+
+def ui_debug_enabled():
+    """Only opt in to internal UI tracing. Never filter application streams."""
+    return os.environ.get("OPM_UI_DEBUG") == "1"
+
+
+def ui_debug(*args, **kwargs):
+    if ui_debug_enabled():
+        print(*args, **kwargs)
+
+
+def _write_diagnostic(stream, text):
+    """Check representability before writing, even for lossy Windows streams."""
+    if stream is None or getattr(stream, "closed", False):
+        return False
+    try:
+        encoding = getattr(stream, "encoding", None)
+        if encoding and text.encode(encoding).decode(encoding) != text:
+            return False
+        stream.write(text)
+        stream.flush()
+    except (OSError, ValueError, LookupError):
+        # A closed pipe or an unavailable codec must not abort a Qt callback.
+        return False
+    return True
+
+
+def layout_line(text, stream, gui_stream):
+    """Deliver one complete line, falling back to the Unicode GUI channel."""
+    line = text + "\n"
+    if not _write_diagnostic(stream, line) and gui_stream is not stream:
+        _write_diagnostic(gui_stream, line)
+
+
+class StreamToGui(QObject):
+    """Sichere Weiterleitung von stdout/stderr an die GUI."""
+
+    new_text = pyqtSignal(str)
+
+    def __init__(self, fallback=sys.__stdout__):
+        super().__init__()
+        self.callback = None
+        self.fallback = fallback
+        self.new_text.connect(self._dispatch)
+
+    @pyqtSlot(str)
+    def _dispatch(self, text):
+        try:
+            if callable(self.callback):
+                self.callback(text)
+                return
+        except Exception:
+            # Never write back into the redirected stream from its own slot.
+            pass
+        if not _write_diagnostic(self.fallback, text) and self.fallback is not sys.__stderr__:
+            _write_diagnostic(sys.__stderr__, text)
+
+    def write(self, text):
+        if text:
+            self.new_text.emit(text)
+        return len(text)
+
+    def flush(self):
+        pass
+
+# ===================== NEVER_DELETE =====================
+NEVER_DELETE = [
+    "oscam_patch_manager.py",
+    "clean_texts.py",
+    "def.py",
+    "extract_text_keys.py",
+    "texts_cleaned.py",
+    "oscam-emu-patch.sh",
+    "github_upload_config.json",
+    "oscam-patch.sh",
+    "config.json",
+    "check_tools.sh",
+    "icons",
+]
+
+# ===================== COLORS =====================
