@@ -1,0 +1,13 @@
+diff --git a/oscam-config.h b/oscam-config.h
+index d70378754de296e165286f793d95e3936a449353..f57a42e6f503e1742d9edc7c70518dac4ea9864e 100644
+--- a/oscam-config.h
++++ b/oscam-config.h
+@@ -5,6 +5,8 @@
+ void cccam_cfg_get(struct s_cccam_cfg *options);
+ #endif
+ 
++#define DEFAULT_NICE 99
++
+ char *get_config_filename(char *dest, size_t destlen, const char *filename);
+ 
+ int32_t init_config(void);
