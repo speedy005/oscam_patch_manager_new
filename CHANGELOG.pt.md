@@ -1,0 +1,58 @@
+# OSCam Patch-Manager 3.3.2
+
+Ferramentas de sistema redimensionáveis e editor maior. Tema ativo na gestão CAM e testes de acesso FTP, FTPS, SFTP e SSH. Cópias sem subpastas com data e hora em Auto-Backup na pasta do programa e botão para a abrir. Corrigida a visualização HTML na consola. Teste SSH com verificação da chave do servidor. Deteção de serviços systemd e scripts init.d, seleção ou caminho personalizado no perfil e verificação do processo. Seleção de ficheiros existentes. Ao fechar, pode guardar, descartar ou cancelar. Cópia automática e verificação sem reiniciar a CAM. Ferramentas do sistema → Abrir pasta de patches Emu (portable/output/). Mensagens de autorização para integrar complementos e enviar pastas atualizadas.
+
+---
+
+# OSCam Patch-Manager 3.3.1
+
+Perfis de recetor, editor FTP/FTPS/SFTP com cópia encriptada e restauro. Controlo SSH de uma CAM por systemd ou init.d. Ferramentas de sistema com Style Mix, Auto Backup e System Cleaner com quarentena.
+
+---
+
+# OSCam Patch-Manager 3.3.0
+
+Ficheiros EMU separados, verificação do destino e cópia de segurança antes da substituição. oscam-emu-802.patch / oscam-emu-803.patch
+
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+A versão 3.3.0 inclui as funcionalidades da versão de desenvolvimento 3.2.10. Foram corrigidos os textos em turco do botão de atualização e da escala da interface. A atualização aplica-se à versão 3.2.9.
+
+---
+
+# OSCam Patch-Manager 3.2.10
+
+Renovar patch oferece os quatro métodos locais para EMU 802 e 803. A opção clássica 803 seleciona o repositório correto mesmo com a predefinição de 802. As revisões fixadas e os ramos personalizados não são transferidos. A verificação da versão mantém-se ativa.
+
+---
+
+# OSCam Patch-Manager 3.2.9
+
+Criação clássica e comparação no GitHub para EMU 802 e 803 com verificação da versão. Janela maior com barra, percentagem e registo em tempo real. Reinício opcional após instalação bem-sucedida.
+
+Os novos controlos, as mensagens de progresso, os erros de versão e o registo de instalação estão disponíveis nos oito idiomas.
+
+A barra de atualização usa uma cor de contraste do tema. A causa de erros na procura de atualizações ao iniciar aparece apenas uma vez.
+
+---
+
+# OSCam Patch-Manager 3.2.8
+
+A cópia do registo e a do estado em tempo real são independentes. Os contadores mantêm-se ao consultar o estado ou mudar de separador. Não é possível copiar nem cortar o texto original. A janela memoriza o tamanho e a posição. No Windows, as cópias dos perfis ficam em Receiver-Sicherungen em D:.
+
+---
+
+# OSCam Patch-Manager 3.2.7
+
+Ferramentas do recetor surge antes de Escolher patch. Pode obter e copiar contagens do OSCam sem nomes, endereços ou canais. O HTTPS aceita Digest e Basic a pedido do servidor. TLS, HTTP 401 e HTTP 403 têm mensagens distintas. Guardar o perfil mantém as credenciais na memória. O acesso HTTP local e a consulta a cada 30 segundos requerem confirmação explícita para o recetor selecionado. Prefira HTTPS.
+
+A verificação em direto processa o XML de estado do OSCam e descarta o registo CDATA final. O diagnóstico indica o caminho da API, o código HTTP, o tipo de conteúdo e a fase de análise. XML-OK confirma a leitura do estado. Só são copiados totais anónimos. Mesmo com Digest, o HTTP não cifra os dados. Utilize apenas numa rede local de confiança.
+
+# OSCam Patch-Manager 3.2.6
+
+Muito obrigado ao Delpiero pelas suas ideias e pelas novas funcionalidades que introduziu na sua versão modificada!
+
+- Faça a gestão dos perfis dos recetores, abra o WebIf no navegador e consulte em tempo real o número de clientes e leitores. Pode guardar as credenciais no cofre do sistema.
+- A pré-visualização do registo mostra apenas os tipos de eventos e a sua frequência. Antes de cada alteração é criada uma cópia de segurança dos perfis. A ferramenta de limpeza coloca os ficheiros temporários antigos em quarentena.
+- Gere um ficheiro oscam.conf local e abra diretamente a pasta de compilação.
+- Consulte o dia da semana e experimente o Style Mix, os quatro temas do Delpiero e o Speedy005 Neon Green. Pode pré-visualizar e guardar uma faixa personalizada ou repor a original.
