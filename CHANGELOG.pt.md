@@ -1,0 +1,14 @@
+# OSCam Patch-Manager 3.2.7
+
+Ferramentas do recetor surge antes de Escolher patch. Pode obter e copiar contagens do OSCam sem nomes, endereços ou canais. O HTTPS aceita Digest e Basic a pedido do servidor. TLS, HTTP 401 e HTTP 403 têm mensagens distintas. Guardar o perfil mantém as credenciais na memória. O acesso HTTP local e a consulta a cada 30 segundos requerem confirmação explícita para o recetor selecionado. Prefira HTTPS.
+
+A verificação em direto processa o XML de estado do OSCam e descarta o registo CDATA final. O diagnóstico indica o caminho da API, o código HTTP, o tipo de conteúdo e a fase de análise. XML-OK confirma a leitura do estado. Só são copiados totais anónimos. Mesmo com Digest, o HTTP não cifra os dados. Utilize apenas numa rede local de confiança.
+
+# OSCam Patch-Manager 3.2.6
+
+Muito obrigado ao Delpiero pelas suas ideias e pelas novas funcionalidades que introduziu na sua versão modificada!
+
+- Faça a gestão dos perfis dos recetores, abra o WebIf no navegador e consulte em tempo real o número de clientes e leitores. Pode guardar as credenciais no cofre do sistema.
+- A pré-visualização do registo mostra apenas os tipos de eventos e a sua frequência. Antes de cada alteração é criada uma cópia de segurança dos perfis. A ferramenta de limpeza coloca os ficheiros temporários antigos em quarentena.
+- Gere um ficheiro oscam.conf local e abra diretamente a pasta de compilação.
+- Consulte o dia da semana e experimente o Style Mix, os quatro temas do Delpiero e o Speedy005 Neon Green. Pode pré-visualizar e guardar uma faixa personalizada ou repor a original.
