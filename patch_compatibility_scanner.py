@@ -200,6 +200,8 @@ class PatchCompatibilityDialog(QDialog):
                 "Pliki (*.patch *.diff);;Wszystkie pliki (*)",
                 "Dosyalar (*.patch *.diff);;Tüm dosyalar (*)"
             ],
+        
+            'PATCH COMPATIBILITY SCANNER': ['VERIFICA COMPATIBILITÀ PATCH', 'ΕΛΕΓΧΟΣ ΣΥΜΒΑΤΟΤΗΤΑΣ PATCH', 'KONTROLA ZGODNOŚCI PATCHY', 'YAMA UYUMLULUK DENETLEYİCİSİ'],
         }
 
         if self.language == "de":

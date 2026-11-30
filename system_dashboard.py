@@ -15,7 +15,7 @@ class SystemDashboardDialog(QDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = "de" if str(language).lower().startswith("de") else "en"
+        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ('de', 'en', 'it', 'gr', 'pl', 'tr') else 'en'
         self.colors = colors if isinstance(colors, dict) else {}
         self.last_net = psutil.net_io_counters()
 
@@ -33,7 +33,13 @@ class SystemDashboardDialog(QDialog):
         self.timer.start()
 
     def tr(self, de, en):
-        return de if self.language == "de" else en
+        lang = str(self.language).lower()
+        if lang == 'de':
+            return de
+        if lang == 'en':
+            return en
+        translations = {'Live-System-Dashboard': {'it': 'Dashboard di sistema live', 'gr': 'Ζωντανός πίνακας συστήματος', 'pl': 'Panel systemu na żywo', 'tr': 'Canlı sistem paneli'}, 'SYSTEMÜBERWACHUNG': {'it': 'MONITORAGGIO SISTEMA', 'gr': 'ΠΑΡΑΚΟΛΟΥΘΗΣΗ ΣΥΣΤΗΜΑΤΟΣ', 'pl': 'MONITOROWANIE SYSTEMU', 'tr': 'SİSTEM İZLEME'}, 'Prozessor': {'it': 'Processore', 'gr': 'Επεξεργαστής', 'pl': 'Procesor', 'tr': 'İşlemci'}, 'Arbeitsspeicher': {'it': 'Memoria RAM', 'gr': 'Μνήμη RAM', 'pl': 'Pamięć RAM', 'tr': 'Bellek'}, 'Systemlaufwerk': {'it': 'Disco di sistema', 'gr': 'Δίσκος συστήματος', 'pl': 'Dysk systemowy', 'tr': 'Sistem diski'}, 'Netzwerk': {'it': 'Rete', 'gr': 'Δίκτυο', 'pl': 'Sieć', 'tr': 'Ağ'}, 'Systeminformationen': {'it': 'Informazioni di sistema', 'gr': 'Πληροφορίες συστήματος', 'pl': 'Informacje o systemie', 'tr': 'Sistem bilgileri'}, 'Temperatur': {'it': 'Temperatura', 'gr': 'Θερμοκρασία', 'pl': 'Temperatura', 'tr': 'Sıcaklık'}, 'Temperatur: Sensor nicht verfügbar': {'it': 'Temperatura: sensore non disponibile', 'gr': 'Θερμοκρασία: μη διαθέσιμος αισθητήρας', 'pl': 'Temperatura: czujnik niedostępny', 'tr': 'Sıcaklık: sensör kullanılamıyor'}, 'Live-Aktualisierung alle 2 Sekunden': {'it': 'Aggiornamento ogni 2 secondi', 'gr': 'Ενημέρωση κάθε 2 δευτερόλεπτα', 'pl': 'Aktualizacja co 2 sekundy', 'tr': 'Her 2 saniyede güncelleme'}, 'Fehler: {value}': {'it': 'Errore: {value}', 'gr': 'Σφάλμα: {value}', 'pl': 'Błąd: {value}', 'tr': 'Hata: {value}'}}
+        return translations.get(de, {}).get(lang, en)
 
     def build_ui(self):
         root = QVBoxLayout(self)
@@ -149,7 +155,7 @@ class SystemDashboardDialog(QDialog):
             ))
         except (OSError, RuntimeError) as exc:
             self.status.setText(
-                self.tr(f"Fehler: {exc}", f"Error: {exc}")
+                self.tr('Fehler: {value}', 'Error: {value}').format(value=exc)
             )
 
     def apply_theme(self):

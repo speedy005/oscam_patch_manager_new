@@ -37,7 +37,13 @@ class UpdateTimeMachineDialog(QDialog):
         self.refresh_archives()
 
     def tr(self, de, en):
-        return de if self.is_de else en
+        lang = str(self.language).lower()
+        if lang == 'de':
+            return de
+        if lang == 'en':
+            return en
+        translations = {'UPDATE-ZEITMASCHINE – Sicherungen durchsuchen': {'it': 'CRONOLOGIA AGGIORNAMENTI – Sfoglia backup', 'gr': 'ΙΣΤΟΡΙΚΟ ΕΝΗΜΕΡΩΣΕΩΝ – Περιήγηση στα αντίγραφα', 'pl': 'HISTORIA AKTUALIZACJI – Przeglądaj kopie', 'tr': 'GÜNCELLEME GEÇMİŞİ – Yedeklere göz at'}, 'Vorhandene Sicherungen und deren Dateien anzeigen. Die Archive werden dabei nicht verändert.': {'it': 'Visualizza i backup esistenti e i relativi file. Gli archivi non verranno modificati.', 'gr': 'Προβολή υπαρχόντων αντιγράφων και αρχείων. Τα αρχεία δεν θα τροποποιηθούν.', 'pl': 'Przeglądaj istniejące kopie i ich pliki. Archiwa nie zostaną zmienione.', 'tr': 'Mevcut yedekleri ve dosyalarını görüntüleyin. Arşivler değiştirilmeyecek.'}, 'Aktualisieren': {'it': 'Aggiorna', 'gr': 'Ανανέωση', 'pl': 'Odśwież', 'tr': 'Yenile'}, 'Dateien suchen ...': {'it': 'Cerca file ...', 'gr': 'Αναζήτηση αρχείων ...', 'pl': 'Szukaj plików ...', 'tr': 'Dosya ara ...'}, 'Dateiname / Pfad': {'it': 'Nome file / Percorso', 'gr': 'Όνομα αρχείου / Διαδρομή', 'pl': 'Nazwa pliku / Ścieżka', 'tr': 'Dosya adı / Yol'}, 'Größe': {'it': 'Dimensione', 'gr': 'Μέγεθος', 'pl': 'Rozmiar', 'tr': 'Boyut'}, 'Archivdatum': {'it': 'Data archivio', 'gr': 'Ημερομηνία αρχείου', 'pl': 'Data archiwum', 'tr': 'Arşiv tarihi'}, 'Dateivorschau': {'it': 'Anteprima file', 'gr': 'Προεπισκόπηση αρχείου', 'pl': 'Podgląd pliku', 'tr': 'Dosya önizlemesi'}, 'Wähle links eine Datei aus.': {'it': 'Seleziona un file a sinistra.', 'gr': 'Επιλέξτε ένα αρχείο αριστερά.', 'pl': 'Wybierz plik po lewej.', 'tr': 'Soldan bir dosya seçin.'}, 'Auswahl wiederherstellen': {'it': 'Ripristina selezione', 'gr': 'Επαναφορά επιλογής', 'pl': 'Przywróć zaznaczenie', 'tr': 'Seçimi geri yükle'}, 'Schließen': {'it': 'Chiudi', 'gr': 'Κλείσιμο', 'pl': 'Zamknij', 'tr': 'Kapat'}, 'Automatische Update-Sicherung': {'it': 'Backup automatico aggiornamento', 'gr': 'Αυτόματο αντίγραφο ενημέρωσης', 'pl': 'Automatyczna kopia aktualizacji', 'tr': 'Otomatik güncelleme yedeği'}, 'Manuelle Git-Sicherung': {'it': 'Backup Git manuale', 'gr': 'Χειροκίνητο αντίγραφο Git', 'pl': 'Ręczna kopia Git', 'tr': 'Manuel Git yedeği'}, 'Backup-Fehler': {'it': 'Errore backup', 'gr': 'Σφάλμα αντιγράφου ασφαλείας', 'pl': 'Błąd kopii zapasowej', 'tr': 'Yedekleme hatası'}, 'Keine Sicherungen gefunden.': {'it': 'Nessun backup trovato.', 'gr': 'Δεν βρέθηκαν αντίγραφα ασφαλείας.', 'pl': 'Nie znaleziono kopii zapasowych.', 'tr': 'Yedek bulunamadı.'}, 'Dateien': {'it': 'file', 'gr': 'αρχεία', 'pl': 'pliki', 'tr': 'dosyalar'}, 'Hinweis': {'it': 'Informazione', 'gr': 'Πληροφορίες', 'pl': 'Informacja', 'tr': 'Bilgi'}, 'Bitte zuerst Dateien auswählen.': {'it': 'Seleziona prima i file.', 'gr': 'Επιλέξτε πρώτα αρχεία.', 'pl': 'Najpierw wybierz pliki.', 'tr': 'Önce dosyaları seçin.'}, 'Sicherheitsprüfung': {'it': 'Controllo di sicurezza', 'gr': 'Έλεγχος ασφαλείας', 'pl': 'Kontrola bezpieczeństwa', 'tr': 'Güvenlik denetimi'}, 'Die Schutzregeln konnten nicht sicher geladen werden. Wiederherstellung wurde abgebrochen.\n\n': {'it': 'Impossibile verificare le regole di protezione. Ripristino annullato.\n\n', 'gr': 'Δεν ήταν δυνατή η επαλήθευση των κανόνων προστασίας. Η επαναφορά ακυρώθηκε.\n\n', 'pl': 'Nie można zweryfikować reguł ochrony. Przywracanie anulowano.\n\n', 'tr': 'Koruma kuralları doğrulanamadı. Geri yükleme iptal edildi.\n\n'}, 'Folgende Dateien werden wiederhergestellt:\n\n': {'it': 'Verranno ripristinati i seguenti file:\n\n', 'gr': 'Θα επαναφερθούν τα ακόλουθα αρχεία:\n\n', 'pl': 'Zostaną przywrócone następujące pliki:\n\n', 'tr': 'Aşağıdaki dosyalar geri yüklenecek:\n\n'}, '\n\nVorhandene Zieldateien werden vorher in einer separaten Sicherheitskopie gesichert.\nFortfahren?': {'it': '\n\nI file di destinazione esistenti verranno prima salvati in un backup separato.\nContinuare?', 'gr': '\n\nΤα υπάρχοντα αρχεία προορισμού θα αποθηκευτούν πρώτα σε ξεχωριστό αντίγραφο ασφαλείας.\nΣυνέχεια;', 'pl': '\n\nIstniejące pliki docelowe zostaną najpierw zapisane w osobnej kopii bezpieczeństwa.\nKontynuować?', 'tr': '\n\nMevcut hedef dosyalar önce ayrı bir güvenlik yedeğine kaydedilecek.\nDevam edilsin mi?'}, 'Wiederherstellung bestätigen': {'it': 'Conferma ripristino', 'gr': 'Επιβεβαίωση επαναφοράς', 'pl': 'Potwierdź przywracanie', 'tr': 'Geri yüklemeyi onayla'}, 'Ja': {'it': 'Sì', 'gr': 'Ναι', 'pl': 'Tak', 'tr': 'Evet'}, 'Nein': {'it': 'No', 'gr': 'Όχι', 'pl': 'Nie', 'tr': 'Hayır'}, 'Wiederherstellung fehlgeschlagen. ': {'it': 'Ripristino non riuscito. ', 'gr': 'Η επαναφορά απέτυχε. ', 'pl': 'Przywracanie nie powiodło się. ', 'tr': 'Geri yükleme başarısız. '}, 'Wiederherstellung abgeschlossen': {'it': 'Ripristino completato', 'gr': 'Η επαναφορά ολοκληρώθηκε', 'pl': 'Przywracanie zakończone', 'tr': 'Geri yükleme tamamlandı'}, 'Wiederherstellungsfehler': {'it': 'Errore di ripristino', 'gr': 'Σφάλμα επαναφοράς', 'pl': 'Błąd przywracania', 'tr': 'Geri yükleme hatası'}, 'Datei': {'it': 'File', 'gr': 'Αρχείο', 'pl': 'Plik', 'tr': 'Dosya'}, 'Komprimiert': {'it': 'Compresso', 'gr': 'Συμπιεσμένο', 'pl': 'Skompresowany', 'tr': 'Sıkıştırılmış'}, 'Keine Textvorschau für diesen Dateityp.': {'it': 'Nessuna anteprima testuale per questo tipo di file.', 'gr': 'Δεν υπάρχει προεπισκόπηση κειμένου για αυτόν τον τύπο αρχείου.', 'pl': 'Brak podglądu tekstowego dla tego typu pliku.', 'tr': 'Bu dosya türü için metin önizlemesi yok.'}, 'Datei ist größer als 256 KB. Vorschau aus Sicherheits- und Performancegründen ausgelassen.': {'it': 'Il file supera 256 KB. Anteprima omessa per sicurezza e prestazioni.', 'gr': 'Το αρχείο υπερβαίνει τα 256 KB. Η προεπισκόπηση παραλείφθηκε για λόγους ασφαλείας και απόδοσης.', 'pl': 'Plik przekracza 256 KB. Podgląd pominięto ze względów bezpieczeństwa i wydajności.', 'tr': "Dosya 256 KB'den büyük. Güvenlik ve performans nedeniyle önizleme atlandı."}, 'Datei enthält Binärdaten.': {'it': 'Il file contiene dati binari.', 'gr': 'Το αρχείο περιέχει δυαδικά δεδομένα.', 'pl': 'Plik zawiera dane binarne.', 'tr': 'Dosya ikili veri içeriyor.'}, 'Vorschau fehlgeschlagen: ': {'it': 'Anteprima non riuscita: ', 'gr': 'Αποτυχία προεπισκόπησης: ', 'pl': 'Podgląd nie powiódł się: ', 'tr': 'Önizleme başarısız: '}, '{value} Dateien geladen.': {'it': '{value} file caricati.', 'gr': 'Φορτώθηκαν {value} αρχεία.', 'pl': 'Wczytano pliki: {value}.', 'tr': '{value} dosya yüklendi.'}, '{value} Dateien angezeigt.': {'it': '{value} file visualizzati.', 'gr': 'Εμφανίζονται {value} αρχεία.', 'pl': 'Wyświetlono pliki: {value}.', 'tr': '{value} dosya görüntüleniyor.'}, '\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.': {'it': '\n\n{value} file esistenti verranno sovrascritti dopo la conferma.', 'gr': '\n\n{value} υπάρχοντα αρχεία θα αντικατασταθούν μετά την επιβεβαίωση.', 'pl': '\n\nIstniejące pliki ({value}) zostaną nadpisane po potwierdzeniu.', 'tr': '\n\nOnaydan sonra mevcut {value} dosyanın üzerine yazılacak.'}, '{value} Datei(en) wurden wiederhergestellt.': {'it': '{value} file ripristinati.', 'gr': 'Επαναφέρθηκαν {value} αρχεία.', 'pl': 'Przywrócono pliki: {value}.', 'tr': '{value} dosya geri yüklendi.'}}
+        return translations.get(de, {}).get(lang, en)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -289,10 +295,7 @@ class UpdateTimeMachineDialog(QDialog):
 
         self._filter_files()
         self.status_label.setText(
-            self.tr(
-                f"{len(data['entries'])} Dateien geladen.",
-                f"{len(data['entries'])} files loaded."
-            )
+            self.tr('{value} Dateien geladen.', '{value} files loaded.').format(value=len(data['entries']))
         )
 
     def _filter_files(self, *_):
@@ -307,10 +310,7 @@ class UpdateTimeMachineDialog(QDialog):
                 visible += 1
 
         self.status_label.setText(
-            self.tr(
-                f"{visible} Dateien angezeigt.",
-                f"{visible} files displayed."
-            )
+            self.tr('{value} Dateien angezeigt.', '{value} files displayed.').format(value=visible)
         )
 
     def _restore_selected(self):
@@ -330,6 +330,8 @@ class UpdateTimeMachineDialog(QDialog):
 
         project = self.project_dir.resolve()
         protected_dirs = {
+            "speedy_oscam_build",
+            "speedy_bootstrap",
             "backup", ".git", "oscam-emu-git", "streamboard-git",
             "__pycache__", ".venv", "venv",
         }
@@ -403,6 +405,12 @@ class UpdateTimeMachineDialog(QDialog):
                         raise ValueError(f"Unsicherer ZIP-Pfad: {name}")
 
                     if any(
+                        (part.casefold().rstrip(' .') in {'speedy_oscam_build', 'speedy_bootstrap'} or part.casefold().rstrip(' .').startswith('.speedy-provision-'))
+                        for part in rel.parts
+                    ):
+                        raise ValueError(f"Geschützter Speedy-Pfad: {name}")
+
+                    if any(
                         part.casefold() in protected_dirs
                         or "s3" in part.casefold()
                         or "s4" in part.casefold()
@@ -458,12 +466,7 @@ class UpdateTimeMachineDialog(QDialog):
                 ) + names
 
                 if existing:
-                    question += self.tr(
-                        f"\n\n{len(existing)} vorhandene Datei(en) werden "
-                        "nach deiner Bestätigung überschrieben.",
-                        f"\n\n{len(existing)} existing file(s) will be "
-                        "overwritten after your confirmation."
-                    )
+                    question += self.tr('\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.', '\n\n{value} existing file(s) will be overwritten after your confirmation.').format(value=len(existing))
 
                 question += self.tr(
                     "\n\nVorhandene Zieldateien werden vorher in einer "
@@ -579,10 +582,7 @@ class UpdateTimeMachineDialog(QDialog):
                 QMessageBox.information(
                     self,
                     self.tr("Wiederherstellung abgeschlossen", "Restore complete"),
-                    self.tr(
-                        f"{len(jobs)} Datei(en) wurden wiederhergestellt.",
-                        f"{len(jobs)} file(s) were restored."
-                    ) + (
+                    self.tr('{value} Datei(en) wurden wiederhergestellt.', '{value} file(s) were restored.').format(value=len(jobs)) + (
                         f"\n\nSicherheitskopie:\n{safety_path}"
                         if safety_path else ""
                     )

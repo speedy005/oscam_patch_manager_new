@@ -60,7 +60,13 @@ class SystemCheckWorker(QObject):
         self.TOOL_TIMEOUT = 1.5
 
     def tr(self, de, en):
-        return de if self.is_de else en
+        lang = str(self.lang).lower()
+        if lang == 'de':
+            return de
+        if lang == 'en':
+            return en
+        translations = {'Sprache': {'it': 'Lingua', 'gr': 'Γλώσσα', 'pl': 'Język', 'tr': 'Dil'}, 'Deutsch': {'it': 'Italiano', 'gr': 'Ελληνικά', 'pl': 'Polski', 'tr': 'Türkçe'}, 'frei': {'it': 'libero', 'gr': 'ελεύθερο', 'pl': 'wolne', 'tr': 'boş'}, 'nicht verfügbar': {'it': 'non disponibile', 'gr': 'μη διαθέσιμο', 'pl': 'niedostępne', 'tr': 'kullanılamıyor'}, 'CPU-Temperatur': {'it': 'Temperatura CPU', 'gr': 'Θερμοκρασία CPU', 'pl': 'Temperatura CPU', 'tr': 'CPU sıcaklığı'}, 'Netzwerk': {'it': 'Rete', 'gr': 'Δίκτυο', 'pl': 'Sieć', 'tr': 'Ağ'}, 'FEHLT': {'it': 'MANCANTE', 'gr': 'ΛΕΙΠΕΙ', 'pl': 'BRAK', 'tr': 'EKSİK'}, 'Prüfe Tool': {'it': 'Verifica strumento', 'gr': 'Έλεγχος εργαλείου', 'pl': 'Sprawdzanie narzędzia', 'tr': 'Araç denetleniyor'}, 'Prüfe Repository': {'it': 'Verifica repository', 'gr': 'Έλεγχος αποθετηρίου', 'pl': 'Sprawdzanie repozytorium', 'tr': 'Depo denetleniyor'}, 'Teste Netzwerk Verbindung': {'it': 'Verifica connessione di rete', 'gr': 'Έλεγχος σύνδεσης δικτύου', 'pl': 'Testowanie połączenia sieciowego', 'tr': 'Ağ bağlantısı test ediliyor'}, 'Lade GitHub Statistiken': {'it': 'Caricamento statistiche GitHub', 'gr': 'Φόρτωση στατιστικών GitHub', 'pl': 'Ładowanie statystyk GitHub', 'tr': 'GitHub istatistikleri yükleniyor'}, 'Finalisiere System Check': {'it': 'Completamento controllo sistema', 'gr': 'Ολοκλήρωση ελέγχου συστήματος', 'pl': 'Kończenie kontroli systemu', 'tr': 'Sistem denetimi tamamlanıyor'}, 'System Check abgeschlossen ✔': {'it': 'Controllo sistema completato ✔', 'gr': 'Ο έλεγχος συστήματος ολοκληρώθηκε ✔', 'pl': 'Kontrola systemu zakończona ✔', 'tr': 'Sistem denetimi tamamlandı ✔'}, 'Alle Rechte vorbehalten.': {'it': 'Tutti i diritti riservati.', 'gr': 'Με επιφύλαξη παντός δικαιώματος.', 'pl': 'Wszelkie prawa zastrzeżone.', 'tr': 'Tüm hakları saklıdır.'}, 'Grüße, speedy005': {'it': 'Saluti, speedy005', 'gr': 'Χαιρετισμούς, speedy005', 'pl': 'Pozdrawiam, speedy005', 'tr': 'Selamlar, speedy005'}, 'Systemüberwachung': {'it': 'Monitoraggio sistema', 'gr': 'Παρακολούθηση συστήματος', 'pl': 'Monitorowanie systemu', 'tr': 'Sistem izleme'}, 'Autor': {'it': 'Autore', 'gr': 'Συντάκτης', 'pl': 'Autor', 'tr': 'Yazar'}, '📋 Lade Programm Header': {'it': '📋 Caricamento intestazione programma', 'gr': '📋 Φόρτωση κεφαλίδας προγράμματος', 'pl': '📋 Ładowanie nagłówka programu', 'tr': '📋 Program başlığı yükleniyor'}, '⚙️ Initialisiere System Check': {'it': '⚙️ Inizializzazione controllo sistema', 'gr': '⚙️ Αρχικοποίηση ελέγχου συστήματος', 'pl': '⚙️ Inicjalizacja kontroli systemu', 'tr': '⚙️ Sistem denetimi başlatılıyor'}, 'Systeminformationen gelesen': {'it': 'Informazioni di sistema lette', 'gr': 'Αναγνώστηκαν οι πληροφορίες συστήματος', 'pl': 'Odczytano informacje o systemie', 'tr': 'Sistem bilgileri okundu'}, 'STATISTIKEN': {'it': 'STATISTICHE', 'gr': 'ΣΤΑΤΙΣΤΙΚΑ', 'pl': 'STATYSTYKI', 'tr': 'İSTATİSTİKLER'}, 'Lokal:': {'it': 'Locale:', 'gr': 'Τοπικά:', 'pl': 'Lokalnie:', 'tr': 'Yerel:'}, 'Gesamt:': {'it': 'Totale:', 'gr': 'Σύνολο:', 'pl': 'Łącznie:', 'tr': 'Toplam:'}, 'System-Check OK.': {'it': 'Controllo sistema OK.', 'gr': 'Έλεγχος συστήματος OK.', 'pl': 'Kontrola systemu OK.', 'tr': 'Sistem denetimi OK.'}, 'Bereit.': {'it': 'Pronto.', 'gr': 'Έτοιμο.', 'pl': 'Gotowe.', 'tr': 'Hazır.'}}
+        return translations.get(de, {}).get(lang, en)
 
     def row(
         self,
@@ -325,7 +331,7 @@ class SystemCheckWorker(QObject):
             system_html = ""
 
             system_html += self.row(
-                "🇩🇪" if self.is_de else "🇬🇧",
+                _system_status_text(self.lang, '🇩🇪', '🇬🇧'),
                 T["lang_label"],
                 T["lang_name"],
                 C_GREEN,
@@ -354,7 +360,7 @@ class SystemCheckWorker(QObject):
             system_html += self.row(
                 "📟",
                 "CPU",
-                f"{cpu_arch} ({cpu_count} {'Kerne' if self.is_de else 'cores'})",
+                f"{cpu_arch} ({cpu_count} {_system_status_text(self.lang, 'Kerne', 'cores')})",
                 C_GREEN,
                 C_BLUE,
             )
@@ -522,7 +528,7 @@ class SystemCheckWorker(QObject):
                 # Ein separates Unix-Programm "patch" ist dafür nicht nötig.
                 if tool_name == "patch" and not path:
                     status_icon = "✅"
-                    info = "über Git verfügbar" if self.is_de else "via Git"
+                    info = _system_status_text(self.lang, 'über Git verfügbar', 'via Git')
                     tool_html += self.row(
                         status_icon,
                         tool_name.capitalize(),
@@ -535,9 +541,7 @@ class SystemCheckWorker(QObject):
                 if path:
                     status_icon = "✅"
                     info = (
-                        "aktiv"
-                        if self.is_de
-                        else "on"
+                        _system_status_text(self.lang, 'aktiv', 'on')
                     )
 
                     try:
@@ -576,9 +580,7 @@ class SystemCheckWorker(QObject):
                         # Tool ist vorhanden, aber Version konnte
                         # nicht rechtzeitig ermittelt werden.
                         info = (
-                            "aktiv"
-                            if self.is_de
-                            else "on"
+                            _system_status_text(self.lang, 'aktiv', 'on')
                         )
 
                     tool_html += self.row(
@@ -592,7 +594,7 @@ class SystemCheckWorker(QObject):
                 else:
                     if tool_name in ("pacman", "yay"):
                         # Pacman bei fehlender Installation klar zentrieren.
-                        status = "nicht verfügbar" if self.is_de else "off"
+                        status = _system_status_text(self.lang, 'nicht verfügbar', 'off')
                         tool_html += (
                             '<div style="width:100%; display:block; '
                             'text-align:center; margin:2px 0; '
@@ -607,9 +609,7 @@ class SystemCheckWorker(QObject):
                             "❌",
                             tool_name.capitalize(),
                             (
-                                "nicht verfügbar"
-                                if self.is_de
-                                else "off"
+                                _system_status_text(self.lang, 'nicht verfügbar', 'off')
                             ),
                             C_RED,
                             C_RED,
@@ -1159,3 +1159,10 @@ class SystemCheckWorker(QObject):
             self.finished.emit()
 
 # PatchManagerGUI
+
+
+_SYSTEM_STATUS_TEXTS = {('🇩🇪', '🇬🇧'): {'de': '🇩🇪', 'en': '🇬🇧', 'it': '🇮🇹', 'gr': '🇬🇷', 'pl': '🇵🇱', 'tr': '🇹🇷'}, ('Kerne', 'cores'): {'de': 'Kerne', 'en': 'cores', 'it': 'core', 'gr': 'πυρήνες', 'pl': 'rdzenie', 'tr': 'çekirdek'}, ('über Git verfügbar', 'via Git'): {'de': 'über Git verfügbar', 'en': 'via Git', 'it': 'tramite Git', 'gr': 'μέσω Git', 'pl': 'przez Git', 'tr': 'Git üzerinden'}, ('aktiv', 'on'): {'de': 'aktiv', 'en': 'on', 'it': 'attivo', 'gr': 'ενεργό', 'pl': 'aktywny', 'tr': 'etkin'}, ('nicht verfügbar', 'off'): {'de': 'nicht verfügbar', 'en': 'off', 'it': 'non disponibile', 'gr': 'μη διαθέσιμο', 'pl': 'niedostępne', 'tr': 'kullanılamıyor'}}
+
+def _system_status_text(lang, de, en):
+    values = _SYSTEM_STATUS_TEXTS.get((de, en), {})
+    return values.get(str(lang).lower(), en)

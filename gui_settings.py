@@ -1791,7 +1791,7 @@ class PatchManagerSettingsMixin:
                 if isinstance(val, (list, tuple)) and len(val) >= 2:
                     try:
                         prefix = "💻 " if "terminal" in str(key).lower() else ""
-                        val[0].setText(f"{prefix}{get_t(key, val[1])}")
+                        val[0].setText(f"{prefix}{get_t('github_emu_config_button' if key == 'github_emu_config' else key, val[1])}")
                     except RuntimeError:
                         pass
         # Backup-Button übersetzen

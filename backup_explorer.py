@@ -87,6 +87,10 @@ class BackupExplorerDialog(QDialog):
                 "it": "(Il file è vuoto.)", "gr": "(Το αρχείο είναι κενό.)",
                 "pl": "(Plik jest pusty.)", "tr": "(Dosya boş.)",
             },
+        
+            'Backup-Explorer': {'it': 'Esplora backup', 'gr': 'Εξερεύνηση αντιγράφων ασφαλείας', 'pl': 'Eksplorator kopii zapasowych', 'tr': 'Yedek gezgini'},
+            'BACKUP-EXPLORER – Sicherungen durchsuchen': {'it': 'ESPLORA BACKUP – Sfoglia i backup', 'gr': 'ΕΞΕΡΕΥΝΗΣΗ ΑΝΤΙΓΡΑΦΩΝ – Περιήγηση στα αντίγραφα', 'pl': 'EKSPLORATOR KOPII – Przeglądaj kopie zapasowe', 'tr': 'YEDEK GEZGİNİ – Yedeklere göz at'},
+            'Archiv': {'it': 'Archivio', 'gr': 'Αρχείο', 'pl': 'Archiwum', 'tr': 'Arşiv'},
         }
         if self.language == "de":
             return de

@@ -959,6 +959,8 @@ class PatchManagerPatchMixin:
         project_dir = Path(project_dir).resolve()
 
         excluded_dirs = {
+            "speedy_oscam_build",
+            "speedy_bootstrap",
             "backup",
             "oscam-emu-git",
             "streamboard-git",
@@ -996,6 +998,9 @@ class PatchManagerPatchMixin:
         except (OSError, ValueError, TypeError) as exc:
             print(f"[BACKUP] config.json konnte nicht gelesen werden: {exc}")
 
+        for child in project_dir.iterdir():
+            if child.name.casefold().rstrip(' .').startswith('.speedy-provision-'):
+                excluded_dirs.add(child.name)
         return excluded_dirs
 
     def create_gi_backup(self):
@@ -1021,6 +1026,8 @@ class PatchManagerPatchMixin:
         config_file = project_dir / "config.json"
 
         excluded_dirs = {
+            "speedy_oscam_build",
+            "speedy_bootstrap",
             "backup",
             ".git",
             "oscam-emu-git",
@@ -1035,9 +1042,10 @@ class PatchManagerPatchMixin:
             name = dirname.casefold()
 
             return (
-                name in excluded_names
-                or "s3" in name
-                or "s4" in name
+                name.rstrip(' .') in excluded_names
+                or name.rstrip(' .').startswith('.speedy-provision-')
+                or 's3' in name
+                or 's4' in name
             )
         def norm(path):
             return os.path.normcase(os.path.abspath(str(path)))
@@ -1235,7 +1243,12 @@ class PatchManagerPatchMixin:
                         relative_parts = relative_path.parts
 
                         if any(
-                            part.casefold() in excluded_names
+                            (
+                                part.casefold().rstrip(' .')
+                                in excluded_names
+                                or part.casefold().rstrip(' .')
+                                .startswith('.speedy-provision-')
+                            )
                             for part in relative_parts
                         ):
                             continue

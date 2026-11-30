@@ -1511,33 +1511,16 @@ def create_patch(
 
     def tr(key, fallback_de, fallback_en):
         try:
-            texts = globals().get(
-                "TEXTS",
-                {}
-            )
-
+            texts = globals().get("TEXTS", {})
             if isinstance(texts, dict):
-                value = texts.get(key)
-
-                if isinstance(value, dict):
-                    value = value.get(
-                        current_lang
-                    )
-
+                language_dict = texts.get(current_lang, {})
+                if isinstance(language_dict, dict):
+                    value = language_dict.get(key)
                     if value:
                         return str(value)
-
-                elif value:
-                    return str(value)
-
         except Exception:
             pass
-
-        return (
-            fallback_de
-            if is_de
-            else fallback_en
-        )
+        return fallback_de if is_de else fallback_en
 
     # ============================================================
     # Progress-Bar ermitteln
@@ -5982,41 +5965,18 @@ def patch_oscam_emu_git(
     # ============================================================
 
     def tr(key, fallback_de, fallback_en=None):
-        """
-        Liest Texte aus TEXTS.
-
-        Beispiel:
-            TEXTS["de"]["patch_emu_git_success"]
-        """
-
+        """Liest Texte aus dem sprachbezogenen TEXTS-Woerterbuch."""
         if fallback_en is None:
             fallback_en = fallback_de
-
         try:
-            language_dict = TEXTS.get(
-                lang,
-                {}
-            )
-
-            if isinstance(
-                language_dict,
-                dict
-            ):
-                value = language_dict.get(
-                    key
-                )
-
+            language_dict = TEXTS.get(lang, {})
+            if isinstance(language_dict, dict):
+                value = language_dict.get(key)
                 if value:
                     return str(value)
-
         except Exception:
             pass
-
-        return (
-            fallback_en
-            if lang == "en"
-            else fallback_de
-        )
+        return fallback_de if lang == "de" else fallback_en
 
     # ============================================================
     # PROGRESSBAR STYLE

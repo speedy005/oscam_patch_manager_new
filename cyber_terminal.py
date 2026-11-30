@@ -129,6 +129,8 @@ class CyberTerminalDialog(QDialog):
                 "it": "Terminale in pausa", "gr": "Το τερματικό τέθηκε σε παύση",
                 "pl": "Wstrzymano terminal", "tr": "Terminal duraklatıldı",
             },
+        
+            'PAUSE': {'it': 'PAUSA', 'gr': 'ΠΑΥΣΗ', 'pl': 'PAUZA', 'tr': 'DURAKLAT'},
         }
         if self.language == "de":
             return de

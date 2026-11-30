@@ -573,7 +573,7 @@ class PatchManagerLayoutMixin:
             ),
             (
                 "github_emu_config",
-                "github_emu_config_button",
+                'github_emu_config_button',
                 "#FFA500",
                 self.edit_emu_github_config,
                 "black",
@@ -660,6 +660,16 @@ class PatchManagerLayoutMixin:
                 "SP_DialogNoButton",
                 "🔓 <b>Rechte:</b> Fixiert Schreibrechte für alle Ordner/Dateien.",
                 "🔓 <b>Rights:</b> Fixes write permissions for all folders/files.",
+            ),
+            (
+                "speedy_oscam_build",
+                "Speedy OSCam Build Tool",
+                "#D3D3D3",
+                self.open_speedy_oscam_build,
+                "black",
+                "SP_ComputerIcon",
+                "Speedy OSCam Build Tool",
+                "Speedy OSCam Build Tool",
             ),
             (
                 "streamboard_checkout",
@@ -918,6 +928,12 @@ class PatchManagerLayoutMixin:
                 text_key,
             )
 
+            if key == "speedy_oscam_build":
+                self.btn_speedy_oscam_build = btn
+                btn.setProperty(
+                    "full_text", "Speedy OSCam Build Tool"
+                )
+
         # ---------------------------------------------------------
         # Die konfigurierten Spalten gleichmäßig verteilen.
         # ---------------------------------------------------------
@@ -967,7 +983,7 @@ class PatchManagerLayoutMixin:
         # ---------------------------------------------------------
         for key, (btn, text_key) in self.option_buttons.items():
 
-            new_text = self.get_t(key, text_key)
+            new_text = self.get_t('github_emu_config_button' if key == 'github_emu_config' else key, text_key)
 
             btn.setText(new_text)
             btn.setProperty("text_key", text_key)

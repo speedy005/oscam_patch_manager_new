@@ -10,6 +10,13 @@ from PyQt6.QtCore import pyqtSlot
 class PatchManagerInstallationMixin:
     """Patch Manager Installation"""
 
+
+    def open_speedy_oscam_build(self, **kwargs):
+        """Delegate Speedy integration to its own GUI module."""
+        from gui_speedy import open_speedy_oscam_build
+
+        return open_speedy_oscam_build(self, **kwargs)
+
     def on_s3_repository_changed(self, repo_name):
         try:
             if repo_name not in self.s3_repository_options:
