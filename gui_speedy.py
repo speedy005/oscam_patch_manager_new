@@ -5,6 +5,8 @@ managed installation and application startup.
 """
 
 
+_SPEEDY_DIRECTORY_WRAPPER = '\ndef prepare_speedy_directories(home):\n    """Create missing private installer directories only."""\n    import os\n    import stat\n    from pathlib import Path\n\n    home = Path(home)\n    uid = os.getuid()\n\n    if uid == 0:\n        raise PermissionError("Root execution rejected.")\n\n    if not home.is_absolute() or home.resolve() != home:\n        raise PermissionError("Unsafe home directory.")\n\n    flags = (\n        os.O_RDONLY\n        | os.O_DIRECTORY\n        | os.O_NOFOLLOW\n        | os.O_CLOEXEC\n    )\n\n    def verify(fd, private=False):\n        info = os.fstat(fd)\n\n        if (\n            not stat.S_ISDIR(info.st_mode)\n            or info.st_uid != uid\n            or info.st_mode & 0o022\n        ):\n            raise PermissionError("Unsafe directory ownership or mode.")\n\n        if private and stat.S_IMODE(info.st_mode) != 0o700:\n            raise PermissionError("Private directory mode required.")\n\n    def open_child(parent, name, private=False):\n        try:\n            fd = os.open(name, flags, dir_fd=parent)\n        except FileNotFoundError:\n            try:\n                os.mkdir(name, 0o700, dir_fd=parent)\n            except FileExistsError:\n                pass\n\n            fd = os.open(name, flags, dir_fd=parent)\n\n        try:\n            verify(fd, private)\n            return fd\n        except BaseException:\n            os.close(fd)\n            raise\n\n    descriptors = []\n\n    try:\n        root = os.open(home, flags)\n        descriptors.append(root)\n        verify(root)\n\n        local = open_child(root, ".local")\n        descriptors.append(local)\n\n        opt = open_child(local, "opt")\n        descriptors.append(opt)\n\n        install = open_child(opt, "speedy", private=True)\n        descriptors.append(install)\n\n        downloads = open_child(\n            opt, "speedy-downloads", private=True\n        )\n        descriptors.append(downloads)\n\n    finally:\n        for fd in reversed(descriptors):\n            os.close(fd)\n\n\nimport os\nimport pwd\nimport sys\nfrom pathlib import Path\n\ntry:\n    home = Path(pwd.getpwuid(os.getuid()).pw_dir)\n\n    if (\n        not home.is_relative_to(Path("/home"))\n        or home == Path("/home")\n        or os.environ.get("HOME") != str(home)\n    ):\n        raise PermissionError("Unsafe production home.")\n\n    prepare_speedy_directories(home)\n\nexcept (OSError, ValueError, KeyError) as exc:\n    print(\n        "Speedy directory preparation failed: " + str(exc),\n        file=sys.stderr\n    )\n    raise SystemExit(13)\n\nos.execv(\n    "/usr/bin/python3",\n    [\n        "/usr/bin/python3",\n        "-I", "-S", "-B",\n        *sys.argv[1:],\n    ]\n)\n'
+
 def open_speedy_oscam_build(self, **kwargs):
     """Check the managed Speedy installation asynchronously."""
     import json
@@ -47,17 +49,19 @@ def open_speedy_oscam_build(self, **kwargs):
             "--exec", "/bin/sh", "-c",
             (
                 'runner=$(wslpath -a "$1") || exit 1; '
-                'exec /usr/bin/python3 -I -S -B "$runner" '
+                'exec /usr/bin/python3 -I -S -B -c "$2" "$runner" '
                 'status --patch-manager-root '
                 '"$HOME/.local/opt/speedy"'
             ),
             "speedy-status",
             str(runner),
+            _SPEEDY_DIRECTORY_WRAPPER,
         ]
     elif os.name == "posix":
         program = "/usr/bin/python3"
         arguments = [
             "-I", "-S", "-B",
+            "-c", _SPEEDY_DIRECTORY_WRAPPER,
             str(runner),
             "status",
             "--patch-manager-root",
@@ -187,7 +191,7 @@ def open_speedy_oscam_build(self, **kwargs):
 
 
 # Enabled only after explicit release approval.
-SPEEDY_RELEASE_ENABLED = False
+SPEEDY_RELEASE_ENABLED = True
 
 
 def build_speedy_install_command(
@@ -205,7 +209,7 @@ def build_speedy_install_command(
                 "--exec", "/bin/sh", "-c",
                 (
                     'runner=$(wslpath -a "$1") || exit 1; '
-                    'exec /usr/bin/python3 -I -S -B "$runner" '
+                    'exec /usr/bin/python3 -I -S -B -c "$2" "$runner" '
                     'install --confirm-installation '
                     '--download-control-root '
                     '"$HOME/.local/opt/speedy-downloads" '
@@ -214,6 +218,7 @@ def build_speedy_install_command(
                 ),
                 "speedy-install",
                 runner,
+                _SPEEDY_DIRECTORY_WRAPPER,
             ],
         )
 
@@ -226,6 +231,7 @@ def build_speedy_install_command(
         "/usr/bin/python3",
         [
             "-I", "-S", "-B",
+            "-c", _SPEEDY_DIRECTORY_WRAPPER,
             runner,
             "install",
             "--confirm-installation",
@@ -391,7 +397,7 @@ def run_speedy_installation(self, program, arguments):
 
 
 # Enabled only after explicit release approval.
-SPEEDY_START_ENABLED = False
+SPEEDY_START_ENABLED = True
 
 
 def is_speedy_start_status(result, exit_code):

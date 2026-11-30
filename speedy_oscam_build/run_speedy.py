@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 ARCHIVE_SHA256 = (
-    '57470d61e5117f282a4c4379a8cea6d963de6c855f4fcea966f85164b0b12517'
+    '5e9ba5730230ec61e69cb5d93d26e20fb9ff2c1095d668ac31e9ba02d9798a7f'
 )
 
 

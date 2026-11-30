@@ -788,6 +788,8 @@ class PatchManagerActionsMixin:
         # 1. Grundeinstellungen und geschützte Ordner
         # --------------------------------------------------
         protected_dirs = {
+            "speedy_oscam_build",
+            "speedy_bootstrap",
             "backup",
             ".git",
             "oscam-emu-git",
@@ -926,6 +928,15 @@ class PatchManagerActionsMixin:
             protected_dir_names = {
                 name.casefold() for name in protected_dirs
             }
+
+            if any(
+                (part.casefold().rstrip(' .') in {
+                    "speedy_oscam_build",
+                    "speedy_bootstrap",
+                } or part.casefold().rstrip(' .').startswith('.speedy-provision-'))
+                for part in relative.parts
+            ):
+                return True
 
             if any(
                 part.casefold() in protected_dir_names
@@ -1176,11 +1187,21 @@ class PatchManagerActionsMixin:
         backup_files = []
         new_files = []
         rollback_errors = []
+        update_committed = False
+
+        speedy_component_hashes = {
+            "run_speedy.py":
+                '3994417574217b2ab8fedc6fbe1b248576d5a027e24775bd138bb880eec7d05c',
+            "speedy-installer.pyz":
+                '5e9ba5730230ec61e69cb5d93d26e20fb9ff2c1095d668ac31e9ba02d9798a7f',
+        }
 
         try:
             # --------------------------------------------------
             # 7. GitHub-Archiv herunterladen
             # --------------------------------------------------
+            from speedy_provision import provision_speedy_components
+
             update_progress(10, "GitHub wird heruntergeladen...")
 
             response = requests.get(
@@ -1244,6 +1265,15 @@ class PatchManagerActionsMixin:
                         raise RuntimeError(
                             f"Ungültiger Dateipfad im Update: {member}"
                         )
+
+                    if any(
+                        (part.casefold().rstrip(" .") in {
+                            "speedy_oscam_build",
+                            "speedy_bootstrap",
+                        } or part.casefold().rstrip(' .').startswith('.speedy-provision-'))
+                        for part in relative_parts
+                    ):
+                        continue
 
                     target = (
                         project_dir / Path(*relative_parts)
@@ -1310,13 +1340,16 @@ class PatchManagerActionsMixin:
 
                     target.parent.mkdir(parents=True, exist_ok=True)
 
-                    temp_target = target.with_name(
-                        target.name + ".update_tmp"
+                    temp_fd, temp_name = tempfile.mkstemp(
+                        prefix=".oscam-update-",
+                        suffix=".tmp",
+                        dir=target.parent,
                     )
+                    temp_target = Path(temp_name)
 
                     try:
-                        with archive.open(member, "r") as source:
-                            with open(temp_target, "wb") as destination:
+                        with os.fdopen(temp_fd, "wb") as destination:
+                            with archive.open(member, "r") as source:
                                 shutil.copyfileobj(source, destination)
 
                         replace_error = None
@@ -1361,6 +1394,25 @@ class PatchManagerActionsMixin:
                         progress,
                         f"Installiere Datei {index + 1}/{len(updates)}",
                     )
+
+                speedy_result = provision_speedy_components(
+                    project_dir,
+                    archive,
+                    root_name,
+                    speedy_component_hashes,
+                )
+
+                if speedy_result not in (
+                    "provisioned",
+                    "existing_preserved",
+                    "legacy_preserved",
+                    "legacy_migrated",
+                ):
+                    raise RuntimeError(
+                        "Unexpected Speedy provisioning result"
+                    )
+
+                update_committed = True
 
             # --------------------------------------------------
             # 11. Update erfolgreich
@@ -1483,6 +1535,14 @@ class PatchManagerActionsMixin:
             return True
 
         except Exception as error:
+            if update_committed:
+                shutil.rmtree(backup_dir, ignore_errors=True)
+                print(
+                    "[UPDATE] Post-commit notification error:",
+                    repr(error),
+                )
+                return True
+
             # --------------------------------------------------
             # 12. Fehler: Rollback versuchen
             # --------------------------------------------------
