@@ -945,7 +945,8 @@ def clean_patch_folder(
     gui_instance=None,
     info_widget=None,
     progress_callback=None,
-    clear_streamboard=False
+    clear_streamboard=False,
+    clear_emu_source=False
 ):
     """
     Löscht die Dateien und temporären Ordner der Patch-Erstellung.
@@ -956,6 +957,7 @@ def clean_patch_folder(
         - oscam-emu.patch.zip
         - oscam-emu.zip
         - oscam-emu-git/
+        - oscam-emu-source/ (wenn clear_emu_source=True)
         - TEMP_PATCH_GIT/ (falls vorhanden)
 
     NICHT GELÖSCHT:
@@ -1161,6 +1163,10 @@ def clean_patch_folder(
 
     if emu_git_path:
         targets.append((emu_git_path, "folder"))
+
+    # OSCam-EMU-Quellrepository optional entfernen
+    if clear_emu_source and EMU_SOURCE_DIR:
+        targets.append((EMU_SOURCE_DIR, "folder"))
 
     # ---------------------------------------------------------
     # oscam-emu-patched/

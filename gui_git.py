@@ -768,9 +768,9 @@ class PatchManagerGitMixin:
         confirm_box = QMessageBox(self)
         confirm_box.setWindowTitle("OSCam-Emu Git")
         confirm_box.setText(
-            "Möchtest du das OSCam-Emu-Git wirklich leeren?"
+            "Möchtest du die lokalen OSCam-Emu-Repositorys (inklusive oscam-emu-source) und die Patch-Dateien wirklich löschen?"
             if lang_confirm == "de"
-            else "Do you really want to clear the OSCam-Emu Git?"
+            else "Do you really want to delete the local OSCam-Emu repositories (including oscam-emu-source) and patch files?"
         )
         yes_button = confirm_box.addButton(
             "Ja" if lang_confirm == "de" else "Yes",
@@ -852,6 +852,7 @@ class PatchManagerGitMixin:
                 gui_instance=self,
                 info_widget=info_widget,
                 progress_callback=progress_callback,
+                clear_emu_source=True,
             )
 
             # --- Ergebnis auswerten ---
