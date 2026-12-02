@@ -6,6 +6,672 @@ are imported from gui_support to keep behavior consistent across modules.
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
+
+
+_GUI_ACTION_TEXTS = {'de': {'enabled': 'aktiviert',
+        'disabled': 'deaktiviert',
+        'stats_title': 'Stats-Einstellung',
+        'stats_detail': 'Anonyme Nutzungsstatistik ist jetzt {status}.\n'
+                        '\n'
+                        'Die Einstellung wird gespeichert und beim nächsten Start beibehalten.',
+        'stats_error': 'Stats-Einstellung konnte nicht gespeichert werden: {error}',
+        'other_workdir': 'Anderen Arbeitsordner auswählen …',
+        'select_workdir': 'Arbeitsordner auswählen',
+        'missing_method': "Fehler: Methode '{method}' fehlt!",
+        'revision_available': 'Update verfügbar!',
+        'revision_banner': '🚀 OSCam-Update verfügbar!',
+        'build_today': '🛠️ Was bauen wir heute?',
+        'admin_title': 'Administratorrechte erforderlich',
+        'admin_question': 'Für das Update fehlen Schreibrechte. Soll das Programm mit '
+                          'Administratorrechten neu starten und das Update automatisch fortsetzen?',
+        'admin_yes': 'Ja',
+        'admin_no': 'Nein',
+        'config_error_title': 'Konfigurationsfehler',
+        'config_error_detail': 'Das Update wurde aus Sicherheitsgründen nicht gestartet.\n'
+                               '\n'
+                               'Die drei Ordner aus config.json konnten nicht sicher ermittelt '
+                               'werden.\n'
+                               '\n'
+                               'Details: {error}',
+        'update_completed': 'Update erfolgreich abgeschlossen.',
+        'update_success_title': 'Update erfolgreich',
+        'update_restart_question': 'Das Projekt wurde aktualisiert.\n'
+                                   '\n'
+                                   'Lokale Konfigurationen und geschützte Ordner wurden erhalten.\n'
+                                   '\n'
+                                   'Programm jetzt neu starten?',
+        'restart_yes': 'Ja',
+        'restart_no': 'Nein',
+        'restart_process_exit': 'Der neue Prozess wurde sofort beendet (Exit-Code {code}).',
+        'restart_failed_title': 'Neustart fehlgeschlagen',
+        'restart_failed_detail': 'Die aktualisierte Anwendung konnte nicht neu gestartet werden:\n'
+                                 '{error}',
+        'update_failed_log': '❌ [{timestamp}] Update fehlgeschlagen: {error}',
+        'rollback_start': '↩️ [{timestamp}] Rollback wird ausgeführt...',
+        'update_failed_detail': 'Update fehlgeschlagen:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Rollback nicht vollständig!\n'
+                                      'Rollback-Backup:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Rollback unvollständig. Backup prüfen: '
+                                   '{backup_dir}',
+        'rollback_restored': '\n\nDie geänderten Dateien wurden wiederhergestellt.',
+        'rollback_completed': '✅ [{timestamp}] Rollback abgeschlossen.',
+        'update_error_title': 'Update-Fehler',
+        'progress_download': 'GitHub wird heruntergeladen...',
+        'progress_zip_check': 'Download abgeschlossen. ZIP wird geprüft...',
+        'progress_files_found': '{count} Update-Dateien gefunden.',
+        'progress_backup_start': 'Rollback-Backup wird erstellt...',
+        'progress_backup_done': 'Rollback-Backup abgeschlossen.',
+        'progress_replace': 'Projektdateien werden ersetzt...',
+        'progress_install_file': 'Installiere Datei {current}/{total}',
+        'config_invalid_object': 'config.json enthält kein gültiges JSON-Objekt.',
+        'config_missing_value': "Der Konfigurationswert '{config_key}' fehlt.",
+        'config_project_folder': "Der Ordner '{config_key}' verweist auf das gesamte Projekt.",
+        'config_parent_folder': "Der Ordner '{config_key}' ist ein übergeordneter Projektordner: "
+                                '{custom_path}',
+        'config_overlapping_folders': 'Die konfigurierten Ordner überschneiden sich: {custom_path} '
+                                      'und {existing_path}',
+        'config_distinct_folders': 'Die drei konfigurierten Ordner müssen eindeutig sein.',
+        'backup_validation_failed': 'Backup-Prüfung fehlgeschlagen: {bad_file}',
+        'backup_config_missing': 'config.json fehlt im Backup. Das bisherige Backup bleibt '
+                                 'erhalten.',
+        'backup_github_config_missing': 'github_upload_config.json fehlt im Backup. Das bisherige '
+                                        'Backup bleibt erhalten.',
+        'backup_error_title': 'Backup-Fehler',
+        'backup_error_detail': 'Das Backup konnte nicht sicher erstellt werden:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               'Das Update wurde nicht gestartet. Ein eventuell vorhandenes '
+                               'backup.zip wurde nicht absichtlich durch ein unvollständiges '
+                               'Archiv ersetzt.',
+        'archive_empty': 'Das GitHub-Archiv ist leer.',
+        'archive_invalid_structure': 'Ungültige Archivstruktur.',
+        'archive_unsafe_path': 'Unsicherer Dateipfad im Update: {member}',
+        'archive_invalid_path': 'Ungültiger Dateipfad im Update: {member}',
+        'archive_outside_project': 'Datei liegt außerhalb des Projektordners: {target}',
+        'archive_target_not_file': 'Zielpfad ist keine Datei: {target}',
+        'archive_no_project_files': 'Keine aktualisierbaren Projektdateien gefunden.',
+        'install_file_failed': 'Datei konnte nicht installiert werden: {target}',
+        'speedy_unexpected_result': 'Unerwartetes Ergebnis der Speedy-Bereitstellung',
+        'offer_update_title': 'Update',
+        'offer_update_question': 'Update {latest_version} verfügbar. Jetzt installieren?',
+        'command_starting': '🚀 Starte...',
+        'command_no_details': 'Der Befehl hat keine weiteren Fehlerdetails ausgegeben.',
+        'command_not_found': '❌ Programm/Befehl nicht gefunden: {error}',
+        'command_system_error': '❌ Systemfehler beim Ausführen des Befehls: {error}',
+        'folder_select': 'Ordner auswählen...',
+        'folder_updating': 'Pfade aktualisieren...',
+        'folder_changed': '✅ Ordner geändert: {new_dir}',
+        'action_saved': 'Gespeichert!',
+        'action_cancelled_log': 'ℹ️ Abgebrochen',
+        'action_cancelled': 'Abgebrochen',
+        'check_updates': 'Prüfe auf Updates...',
+        'check_update_available': 'Update verfügbar!',
+        'check_up_to_date': '✅ v{current_str} aktuell 100%',
+        'action_error': 'Fehler',
+        'exit_title': 'Programm beenden',
+        'exit_question': 'Möchtest du den OSCam Patch Manager wirklich beenden?',
+        'start_update_log': 'Update starten …',
+        'folder_change_error': '❌ Fehler: {error}',
+        'github_version_log': 'Verfügbare GitHub-Version: v{version}',
+        'github_version_error_log': '❌ Fehler beim Abrufen der GitHub-Version: {error}'},
+ 'en': {'enabled': 'enabled',
+        'disabled': 'disabled',
+        'stats_title': 'Stats Settings',
+        'stats_detail': 'Anonymous usage statistics are now {status}.\n'
+                        '\n'
+                        'This setting is saved and kept for the next launch.',
+        'stats_error': 'Could not save statistics settings: {error}',
+        'other_workdir': 'Select another working directory …',
+        'select_workdir': 'Select working directory',
+        'missing_method': "Error: Method '{method}' is missing!",
+        'revision_available': 'Update available!',
+        'revision_banner': '🚀 OSCam update available!',
+        'build_today': '🛠️ What are we building today?',
+        'admin_title': 'Administrator privileges required',
+        'admin_question': 'The update requires write access. Restart the application with '
+                          'administrator privileges and continue automatically?',
+        'admin_yes': 'Yes',
+        'admin_no': 'No',
+        'config_error_title': 'Configuration error',
+        'config_error_detail': 'The update was not started for safety reasons.\n'
+                               '\n'
+                               'The three directories in config.json could not be determined '
+                               'safely.\n'
+                               '\n'
+                               'Details: {error}',
+        'update_completed': 'Update completed successfully.',
+        'update_success_title': 'Update successful',
+        'update_restart_question': 'The project has been updated.\n'
+                                   '\n'
+                                   'Local configurations and protected folders were preserved.\n'
+                                   '\n'
+                                   'Restart the application now?',
+        'restart_yes': 'Yes',
+        'restart_no': 'No',
+        'restart_process_exit': 'The new process terminated immediately (exit code {code}).',
+        'restart_failed_title': 'Restart failed',
+        'restart_failed_detail': 'The updated application could not be restarted:\n{error}',
+        'update_failed_log': '❌ [{timestamp}] Update failed: {error}',
+        'rollback_start': '↩️ [{timestamp}] Rolling back...',
+        'update_failed_detail': 'Update failed:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Rollback incomplete!\n'
+                                      'Rollback backup:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Rollback incomplete. Check backup: '
+                                   '{backup_dir}',
+        'rollback_restored': '\n\nThe modified files have been restored.',
+        'rollback_completed': '✅ [{timestamp}] Rollback completed.',
+        'update_error_title': 'Update error',
+        'progress_download': 'Downloading from GitHub...',
+        'progress_zip_check': 'Download completed. Checking ZIP...',
+        'progress_files_found': '{count} update files found.',
+        'progress_backup_start': 'Creating rollback backup...',
+        'progress_backup_done': 'Rollback backup completed.',
+        'progress_replace': 'Replacing project files...',
+        'progress_install_file': 'Installing file {current}/{total}',
+        'config_invalid_object': 'config.json does not contain a valid JSON object.',
+        'config_missing_value': "The configuration value '{config_key}' is missing.",
+        'config_project_folder': "The folder '{config_key}' points to the entire project.",
+        'config_parent_folder': "The folder '{config_key}' is a parent folder of the project: "
+                                '{custom_path}',
+        'config_overlapping_folders': 'The configured folders overlap: {custom_path} and '
+                                      '{existing_path}',
+        'config_distinct_folders': 'The three configured folders must be distinct.',
+        'backup_validation_failed': 'Backup validation failed: {bad_file}',
+        'backup_config_missing': 'config.json is missing from the backup. The previous backup is '
+                                 'retained.',
+        'backup_github_config_missing': 'github_upload_config.json is missing from the backup. The '
+                                        'previous backup is retained.',
+        'backup_error_title': 'Backup error',
+        'backup_error_detail': 'The backup could not be created safely:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               'The update was not started. Any existing backup.zip was not '
+                               'intentionally replaced with an incomplete archive.',
+        'archive_empty': 'The GitHub archive is empty.',
+        'archive_invalid_structure': 'Invalid archive structure.',
+        'archive_unsafe_path': 'Unsafe file path in update: {member}',
+        'archive_invalid_path': 'Invalid file path in update: {member}',
+        'archive_outside_project': 'File is outside the project folder: {target}',
+        'archive_target_not_file': 'Target path is not a file: {target}',
+        'archive_no_project_files': 'No updatable project files found.',
+        'install_file_failed': 'File could not be installed: {target}',
+        'speedy_unexpected_result': 'Unexpected Speedy provisioning result',
+        'offer_update_title': 'Update Available',
+        'offer_update_question': 'Update {latest_version} available. Install now?',
+        'command_starting': '🚀 Starting...',
+        'command_no_details': 'The command did not provide additional error details.',
+        'command_not_found': '❌ Program/command not found: {error}',
+        'command_system_error': '❌ System error while running command: {error}',
+        'folder_select': 'Select folder...',
+        'folder_updating': 'Updating paths...',
+        'folder_changed': '✅ Folder changed: {new_dir}',
+        'action_saved': 'Saved!',
+        'action_cancelled_log': 'ℹ️ Cancelled',
+        'action_cancelled': 'Cancelled',
+        'check_updates': 'Checking for updates...',
+        'check_update_available': 'Update available!',
+        'check_up_to_date': '✅ v{current_str} up-to-date 100%',
+        'action_error': 'Error',
+        'exit_title': 'Exit',
+        'exit_question': 'Do you really want to exit?',
+        'start_update_log': 'Starting update …',
+        'folder_change_error': '❌ Error: {error}',
+        'github_version_log': 'Available GitHub version: v{version}',
+        'github_version_error_log': '❌ Error retrieving GitHub version: {error}'},
+ 'it': {'enabled': 'attivate',
+        'disabled': 'disattivate',
+        'stats_title': 'Impostazioni statistiche',
+        'stats_detail': 'Le statistiche anonime di utilizzo sono ora {status}.\n'
+                        '\n'
+                        "L'impostazione viene salvata e mantenuta al prossimo avvio.",
+        'stats_error': 'Impossibile salvare le impostazioni delle statistiche: {error}',
+        'other_workdir': "Seleziona un'altra cartella di lavoro …",
+        'select_workdir': 'Seleziona cartella di lavoro',
+        'missing_method': "Errore: manca il metodo '{method}'!",
+        'revision_available': 'Aggiornamento disponibile!',
+        'revision_banner': '🚀 Aggiornamento OSCam disponibile!',
+        'build_today': '🛠️ Cosa compiliamo oggi?',
+        'admin_title': 'Privilegi di amministratore necessari',
+        'admin_question': "L'aggiornamento richiede permessi di scrittura. Riavviare "
+                          "l'applicazione con privilegi di amministratore e continuare "
+                          'automaticamente?',
+        'admin_yes': 'Sì',
+        'admin_no': 'No',
+        'config_error_title': 'Errore di configurazione',
+        'config_error_detail': "L'aggiornamento non è stato avviato per motivi di sicurezza.\n"
+                               '\n'
+                               'Non è stato possibile identificare in modo sicuro le tre cartelle '
+                               'in config.json.\n'
+                               '\n'
+                               'Dettagli: {error}',
+        'update_completed': 'Aggiornamento completato con successo.',
+        'update_success_title': 'Aggiornamento riuscito',
+        'update_restart_question': 'Il progetto è stato aggiornato.\n'
+                                   '\n'
+                                   'Le configurazioni locali e le cartelle protette sono state '
+                                   'conservate.\n'
+                                   '\n'
+                                   "Riavviare l'applicazione adesso?",
+        'restart_yes': 'Sì',
+        'restart_no': 'No',
+        'restart_process_exit': 'Il nuovo processo è terminato immediatamente (codice di uscita '
+                                '{code}).',
+        'restart_failed_title': 'Riavvio non riuscito',
+        'restart_failed_detail': "Impossibile riavviare l'applicazione aggiornata:\n{error}",
+        'update_failed_log': '❌ [{timestamp}] Aggiornamento non riuscito: {error}',
+        'rollback_start': '↩️ [{timestamp}] Ripristino in corso...',
+        'update_failed_detail': 'Aggiornamento non riuscito:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Ripristino incompleto!\n'
+                                      'Backup di ripristino:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Ripristino incompleto. Controllare il backup: '
+                                   '{backup_dir}',
+        'rollback_restored': '\n\nI file modificati sono stati ripristinati.',
+        'rollback_completed': '✅ [{timestamp}] Ripristino completato.',
+        'update_error_title': 'Errore di aggiornamento',
+        'progress_download': 'Download da GitHub in corso...',
+        'progress_zip_check': 'Download completato. Verifica ZIP in corso...',
+        'progress_files_found': 'File di aggiornamento trovati: {count}.',
+        'progress_backup_start': 'Creazione del backup di ripristino...',
+        'progress_backup_done': 'Backup di ripristino completato.',
+        'progress_replace': 'Sostituzione dei file del progetto...',
+        'progress_install_file': 'Installazione del file {current}/{total}',
+        'config_invalid_object': 'config.json non contiene un oggetto JSON valido.',
+        'config_missing_value': "Manca il valore di configurazione '{config_key}'.",
+        'config_project_folder': "La cartella '{config_key}' punta all'intero progetto.",
+        'config_parent_folder': "La cartella '{config_key}' è una cartella superiore del progetto: "
+                                '{custom_path}',
+        'config_overlapping_folders': 'Le cartelle configurate si sovrappongono: {custom_path} e '
+                                      '{existing_path}',
+        'config_distinct_folders': 'Le tre cartelle configurate devono essere distinte.',
+        'backup_validation_failed': 'Verifica del backup non riuscita: {bad_file}',
+        'backup_config_missing': 'config.json manca nel backup. Il backup precedente viene '
+                                 'conservato.',
+        'backup_github_config_missing': 'github_upload_config.json manca nel backup. Il backup '
+                                        'precedente viene conservato.',
+        'backup_error_title': 'Errore di backup',
+        'backup_error_detail': 'Impossibile creare il backup in modo sicuro:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               "L'aggiornamento non è stato avviato. Un eventuale backup.zip "
+                               'esistente non è stato sostituito intenzionalmente con un archivio '
+                               'incompleto.',
+        'archive_empty': "L'archivio GitHub è vuoto.",
+        'archive_invalid_structure': "Struttura dell'archivio non valida.",
+        'archive_unsafe_path': "Percorso file non sicuro nell'aggiornamento: {member}",
+        'archive_invalid_path': "Percorso file non valido nell'aggiornamento: {member}",
+        'archive_outside_project': 'Il file si trova fuori dalla cartella del progetto: {target}',
+        'archive_target_not_file': 'Il percorso di destinazione non è un file: {target}',
+        'archive_no_project_files': 'Nessun file di progetto aggiornabile trovato.',
+        'install_file_failed': 'Impossibile installare il file: {target}',
+        'speedy_unexpected_result': 'Risultato imprevisto della predisposizione di Speedy',
+        'offer_update_title': 'Aggiornamento disponibile',
+        'offer_update_question': 'Aggiornamento {latest_version} disponibile. Installare ora?',
+        'command_starting': '🚀 Avvio...',
+        'command_no_details': "Il comando non ha fornito ulteriori dettagli sull'errore.",
+        'command_not_found': '❌ Programma/comando non trovato: {error}',
+        'command_system_error': "❌ Errore di sistema durante l'esecuzione del comando: {error}",
+        'folder_select': 'Seleziona cartella...',
+        'folder_updating': 'Aggiornamento dei percorsi...',
+        'folder_changed': '✅ Cartella modificata: {new_dir}',
+        'action_saved': 'Salvato!',
+        'action_cancelled_log': 'ℹ️ Annullato',
+        'action_cancelled': 'Annullato',
+        'check_updates': 'Ricerca aggiornamenti...',
+        'check_update_available': 'Aggiornamento disponibile!',
+        'check_up_to_date': '✅ v{current_str} aggiornata al 100%',
+        'action_error': 'Errore',
+        'exit_title': 'Esci dal programma',
+        'exit_question': 'Vuoi davvero uscire da OSCam Patch Manager?',
+        'start_update_log': 'Avvio aggiornamento …',
+        'folder_change_error': '❌ Errore: {error}',
+        'github_version_log': 'Versione GitHub disponibile: v{version}',
+        'github_version_error_log': '❌ Errore durante il recupero della versione GitHub: {error}'},
+ 'gr': {'enabled': 'ενεργοποιημένα',
+        'disabled': 'απενεργοποιημένα',
+        'stats_title': 'Ρυθμίσεις στατιστικών',
+        'stats_detail': 'Τα ανώνυμα στατιστικά χρήσης είναι τώρα {status}.\n'
+                        '\n'
+                        'Η ρύθμιση αποθηκεύεται και διατηρείται στην επόμενη εκκίνηση.',
+        'stats_error': 'Αποτυχία αποθήκευσης ρυθμίσεων στατιστικών: {error}',
+        'other_workdir': 'Επιλογή άλλου φακέλου εργασίας …',
+        'select_workdir': 'Επιλογή φακέλου εργασίας',
+        'missing_method': "Σφάλμα: λείπει η μέθοδος '{method}'!",
+        'revision_available': 'Διαθέσιμη ενημέρωση!',
+        'revision_banner': '🚀 Διαθέσιμη ενημέρωση OSCam!',
+        'build_today': '🛠️ Τι θα μεταγλωττίσουμε σήμερα;',
+        'admin_title': 'Απαιτούνται δικαιώματα διαχειριστή',
+        'admin_question': 'Η ενημέρωση απαιτεί δικαιώματα εγγραφής. Να γίνει επανεκκίνηση της '
+                          'εφαρμογής με δικαιώματα διαχειριστή και αυτόματη συνέχιση;',
+        'admin_yes': 'Ναι',
+        'admin_no': 'Όχι',
+        'config_error_title': 'Σφάλμα διαμόρφωσης',
+        'config_error_detail': 'Η ενημέρωση δεν ξεκίνησε για λόγους ασφαλείας.\n'
+                               '\n'
+                               'Δεν ήταν δυνατός ο ασφαλής προσδιορισμός των τριών φακέλων στο '
+                               'config.json.\n'
+                               '\n'
+                               'Λεπτομέρειες: {error}',
+        'update_completed': 'Η ενημέρωση ολοκληρώθηκε επιτυχώς.',
+        'update_success_title': 'Επιτυχής ενημέρωση',
+        'update_restart_question': 'Το έργο ενημερώθηκε.\n'
+                                   '\n'
+                                   'Οι τοπικές ρυθμίσεις και οι προστατευμένοι φάκελοι '
+                                   'διατηρήθηκαν.\n'
+                                   '\n'
+                                   'Να γίνει τώρα επανεκκίνηση της εφαρμογής;',
+        'restart_yes': 'Ναι',
+        'restart_no': 'Όχι',
+        'restart_process_exit': 'Η νέα διεργασία τερματίστηκε αμέσως (κωδικός εξόδου {code}).',
+        'restart_failed_title': 'Αποτυχία επανεκκίνησης',
+        'restart_failed_detail': 'Δεν ήταν δυνατή η επανεκκίνηση της ενημερωμένης εφαρμογής:\n'
+                                 '{error}',
+        'update_failed_log': '❌ [{timestamp}] Αποτυχία ενημέρωσης: {error}',
+        'rollback_start': '↩️ [{timestamp}] Επαναφορά σε εξέλιξη...',
+        'update_failed_detail': 'Αποτυχία ενημέρωσης:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Η επαναφορά δεν ολοκληρώθηκε!\n'
+                                      'Αντίγραφο ασφαλείας επαναφοράς:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Ατελής επαναφορά. Ελέγξτε το αντίγραφο '
+                                   'ασφαλείας: {backup_dir}',
+        'rollback_restored': '\n\nΤα τροποποιημένα αρχεία αποκαταστάθηκαν.',
+        'rollback_completed': '✅ [{timestamp}] Η επαναφορά ολοκληρώθηκε.',
+        'update_error_title': 'Σφάλμα ενημέρωσης',
+        'progress_download': 'Λήψη από το GitHub...',
+        'progress_zip_check': 'Η λήψη ολοκληρώθηκε. Έλεγχος ZIP...',
+        'progress_files_found': 'Βρέθηκαν {count} αρχεία ενημέρωσης.',
+        'progress_backup_start': 'Δημιουργία αντιγράφου ασφαλείας επαναφοράς...',
+        'progress_backup_done': 'Το αντίγραφο ασφαλείας επαναφοράς ολοκληρώθηκε.',
+        'progress_replace': 'Αντικατάσταση αρχείων του έργου...',
+        'progress_install_file': 'Εγκατάσταση αρχείου {current}/{total}',
+        'config_invalid_object': 'Το config.json δεν περιέχει έγκυρο αντικείμενο JSON.',
+        'config_missing_value': "Λείπει η τιμή ρύθμισης '{config_key}'.",
+        'config_project_folder': "Ο φάκελος '{config_key}' παραπέμπει σε ολόκληρο το έργο.",
+        'config_parent_folder': "Ο φάκελος '{config_key}' είναι γονικός φάκελος του έργου: "
+                                '{custom_path}',
+        'config_overlapping_folders': 'Οι ρυθμισμένοι φάκελοι επικαλύπτονται: {custom_path} και '
+                                      '{existing_path}',
+        'config_distinct_folders': 'Οι τρεις ρυθμισμένοι φάκελοι πρέπει να είναι διαφορετικοί.',
+        'backup_validation_failed': 'Ο έλεγχος του αντιγράφου ασφαλείας απέτυχε: {bad_file}',
+        'backup_config_missing': 'Το config.json λείπει από το αντίγραφο ασφαλείας. Το προηγούμενο '
+                                 'αντίγραφο διατηρείται.',
+        'backup_github_config_missing': 'Το github_upload_config.json λείπει από το αντίγραφο '
+                                        'ασφαλείας. Το προηγούμενο αντίγραφο διατηρείται.',
+        'backup_error_title': 'Σφάλμα αντιγράφου ασφαλείας',
+        'backup_error_detail': 'Δεν ήταν δυνατή η ασφαλής δημιουργία αντιγράφου ασφαλείας:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               'Η ενημέρωση δεν ξεκίνησε. Τυχόν υπάρχον backup.zip δεν '
+                               'αντικαταστάθηκε σκόπιμα με ελλιπές αρχείο.',
+        'archive_empty': 'Το αρχείο GitHub είναι κενό.',
+        'archive_invalid_structure': 'Μη έγκυρη δομή αρχείου.',
+        'archive_unsafe_path': 'Μη ασφαλής διαδρομή αρχείου στην ενημέρωση: {member}',
+        'archive_invalid_path': 'Μη έγκυρη διαδρομή αρχείου στην ενημέρωση: {member}',
+        'archive_outside_project': 'Το αρχείο βρίσκεται εκτός του φακέλου έργου: {target}',
+        'archive_target_not_file': 'Η διαδρομή προορισμού δεν είναι αρχείο: {target}',
+        'archive_no_project_files': 'Δεν βρέθηκαν αρχεία έργου προς ενημέρωση.',
+        'install_file_failed': 'Δεν ήταν δυνατή η εγκατάσταση του αρχείου: {target}',
+        'speedy_unexpected_result': 'Μη αναμενόμενο αποτέλεσμα προετοιμασίας του Speedy',
+        'offer_update_title': 'Διαθέσιμη ενημέρωση',
+        'offer_update_question': 'Η ενημέρωση {latest_version} είναι διαθέσιμη. Εγκατάσταση τώρα;',
+        'command_starting': '🚀 Εκκίνηση...',
+        'command_no_details': 'Η εντολή δεν παρείχε επιπλέον λεπτομέρειες σφάλματος.',
+        'command_not_found': '❌ Δεν βρέθηκε το πρόγραμμα/η εντολή: {error}',
+        'command_system_error': '❌ Σφάλμα συστήματος κατά την εκτέλεση της εντολής: {error}',
+        'folder_select': 'Επιλογή φακέλου...',
+        'folder_updating': 'Ενημέρωση διαδρομών...',
+        'folder_changed': '✅ Ο φάκελος άλλαξε: {new_dir}',
+        'action_saved': 'Αποθηκεύτηκε!',
+        'action_cancelled_log': 'ℹ️ Ακυρώθηκε',
+        'action_cancelled': 'Ακυρώθηκε',
+        'check_updates': 'Έλεγχος για ενημερώσεις...',
+        'check_update_available': 'Διαθέσιμη ενημέρωση!',
+        'check_up_to_date': '✅ v{current_str} ενημερωμένη 100%',
+        'action_error': 'Σφάλμα',
+        'exit_title': 'Έξοδος από το πρόγραμμα',
+        'exit_question': 'Θέλετε πραγματικά να κλείσετε το OSCam Patch Manager;',
+        'start_update_log': 'Έναρξη ενημέρωσης …',
+        'folder_change_error': '❌ Σφάλμα: {error}',
+        'github_version_log': 'Διαθέσιμη έκδοση GitHub: v{version}',
+        'github_version_error_log': '❌ Σφάλμα κατά την ανάκτηση της έκδοσης GitHub: {error}'},
+ 'pl': {'enabled': 'włączone',
+        'disabled': 'wyłączone',
+        'stats_title': 'Ustawienia statystyk',
+        'stats_detail': 'Anonimowe statystyki użytkowania są teraz {status}.\n'
+                        '\n'
+                        'Ustawienie zostanie zapisane i zachowane przy następnym uruchomieniu.',
+        'stats_error': 'Nie można zapisać ustawień statystyk: {error}',
+        'other_workdir': 'Wybierz inny katalog roboczy …',
+        'select_workdir': 'Wybierz katalog roboczy',
+        'missing_method': "Błąd: brak metody '{method}'!",
+        'revision_available': 'Dostępna aktualizacja!',
+        'revision_banner': '🚀 Dostępna aktualizacja OSCam!',
+        'build_today': '🛠️ Co dziś kompilujemy?',
+        'admin_title': 'Wymagane uprawnienia administratora',
+        'admin_question': 'Aktualizacja wymaga uprawnień do zapisu. Czy uruchomić ponownie '
+                          'aplikację z uprawnieniami administratora i automatycznie kontynuować?',
+        'admin_yes': 'Tak',
+        'admin_no': 'Nie',
+        'config_error_title': 'Błąd konfiguracji',
+        'config_error_detail': 'Aktualizacja nie została rozpoczęta ze względów bezpieczeństwa.\n'
+                               '\n'
+                               'Nie można było bezpiecznie ustalić trzech katalogów z '
+                               'config.json.\n'
+                               '\n'
+                               'Szczegóły: {error}',
+        'update_completed': 'Aktualizacja zakończona pomyślnie.',
+        'update_success_title': 'Aktualizacja udana',
+        'update_restart_question': 'Projekt został zaktualizowany.\n'
+                                   '\n'
+                                   'Zachowano lokalne konfiguracje i chronione foldery.\n'
+                                   '\n'
+                                   'Czy uruchomić ponownie aplikację?',
+        'restart_yes': 'Tak',
+        'restart_no': 'Nie',
+        'restart_process_exit': 'Nowy proces zakończył się natychmiast (kod wyjścia {code}).',
+        'restart_failed_title': 'Ponowne uruchomienie nie powiodło się',
+        'restart_failed_detail': 'Nie można ponownie uruchomić zaktualizowanej aplikacji:\n{error}',
+        'update_failed_log': '❌ [{timestamp}] Aktualizacja nie powiodła się: {error}',
+        'rollback_start': '↩️ [{timestamp}] Trwa przywracanie...',
+        'update_failed_detail': 'Aktualizacja nie powiodła się:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Przywracanie nie zostało ukończone!\n'
+                                      'Kopia zapasowa przywracania:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Niepełne przywracanie. Sprawdź kopię '
+                                   'zapasową: {backup_dir}',
+        'rollback_restored': '\n\nZmodyfikowane pliki zostały przywrócone.',
+        'rollback_completed': '✅ [{timestamp}] Przywracanie zakończone.',
+        'update_error_title': 'Błąd aktualizacji',
+        'progress_download': 'Pobieranie z GitHub...',
+        'progress_zip_check': 'Pobieranie zakończone. Sprawdzanie ZIP...',
+        'progress_files_found': 'Znaleziono pliki aktualizacji: {count}.',
+        'progress_backup_start': 'Tworzenie kopii zapasowej do przywracania...',
+        'progress_backup_done': 'Tworzenie kopii zapasowej zakończone.',
+        'progress_replace': 'Zastępowanie plików projektu...',
+        'progress_install_file': 'Instalowanie pliku {current}/{total}',
+        'config_invalid_object': 'Plik config.json nie zawiera prawidłowego obiektu JSON.',
+        'config_missing_value': "Brakuje wartości konfiguracyjnej '{config_key}'.",
+        'config_project_folder': "Folder '{config_key}' wskazuje na cały projekt.",
+        'config_parent_folder': "Folder '{config_key}' jest folderem nadrzędnym projektu: "
+                                '{custom_path}',
+        'config_overlapping_folders': 'Skonfigurowane foldery nakładają się: {custom_path} i '
+                                      '{existing_path}',
+        'config_distinct_folders': 'Trzy skonfigurowane foldery muszą być różne.',
+        'backup_validation_failed': 'Weryfikacja kopii zapasowej nie powiodła się: {bad_file}',
+        'backup_config_missing': 'Brak config.json w kopii zapasowej. Poprzednia kopia zostaje '
+                                 'zachowana.',
+        'backup_github_config_missing': 'Brak github_upload_config.json w kopii zapasowej. '
+                                        'Poprzednia kopia zostaje zachowana.',
+        'backup_error_title': 'Błąd kopii zapasowej',
+        'backup_error_detail': 'Nie udało się bezpiecznie utworzyć kopii zapasowej:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               'Aktualizacja nie została rozpoczęta. Ewentualny istniejący plik '
+                               'backup.zip nie został celowo zastąpiony niekompletnym archiwum.',
+        'archive_empty': 'Archiwum GitHub jest puste.',
+        'archive_invalid_structure': 'Nieprawidłowa struktura archiwum.',
+        'archive_unsafe_path': 'Niebezpieczna ścieżka pliku w aktualizacji: {member}',
+        'archive_invalid_path': 'Nieprawidłowa ścieżka pliku w aktualizacji: {member}',
+        'archive_outside_project': 'Plik znajduje się poza folderem projektu: {target}',
+        'archive_target_not_file': 'Ścieżka docelowa nie jest plikiem: {target}',
+        'archive_no_project_files': 'Nie znaleziono plików projektu do aktualizacji.',
+        'install_file_failed': 'Nie udało się zainstalować pliku: {target}',
+        'speedy_unexpected_result': 'Nieoczekiwany wynik przygotowania Speedy',
+        'offer_update_title': 'Dostępna aktualizacja',
+        'offer_update_question': 'Aktualizacja {latest_version} jest dostępna. Zainstalować teraz?',
+        'command_starting': '🚀 Uruchamianie...',
+        'command_no_details': 'Polecenie nie podało dodatkowych szczegółów błędu.',
+        'command_not_found': '❌ Nie znaleziono programu/polecenia: {error}',
+        'command_system_error': '❌ Błąd systemowy podczas wykonywania polecenia: {error}',
+        'folder_select': 'Wybierz folder...',
+        'folder_updating': 'Aktualizowanie ścieżek...',
+        'folder_changed': '✅ Zmieniono folder: {new_dir}',
+        'action_saved': 'Zapisano!',
+        'action_cancelled_log': 'ℹ️ Anulowano',
+        'action_cancelled': 'Anulowano',
+        'check_updates': 'Sprawdzanie aktualizacji...',
+        'check_update_available': 'Dostępna aktualizacja!',
+        'check_up_to_date': '✅ v{current_str} aktualna w 100%',
+        'action_error': 'Błąd',
+        'exit_title': 'Zakończ program',
+        'exit_question': 'Czy na pewno chcesz zamknąć OSCam Patch Manager?',
+        'start_update_log': 'Rozpoczynanie aktualizacji …',
+        'folder_change_error': '❌ Błąd: {error}',
+        'github_version_log': 'Dostępna wersja GitHub: v{version}',
+        'github_version_error_log': '❌ Błąd podczas pobierania wersji GitHub: {error}'},
+ 'tr': {'enabled': 'etkin',
+        'disabled': 'devre dışı',
+        'stats_title': 'İstatistik ayarları',
+        'stats_detail': 'Anonim kullanım istatistikleri artık {status}.\n'
+                        '\n'
+                        'Ayar kaydedilir ve sonraki başlatmada korunur.',
+        'stats_error': 'İstatistik ayarları kaydedilemedi: {error}',
+        'other_workdir': 'Başka bir çalışma klasörü seç …',
+        'select_workdir': 'Çalışma klasörü seç',
+        'missing_method': "Hata: '{method}' yöntemi eksik!",
+        'revision_available': 'Güncelleme mevcut!',
+        'revision_banner': '🚀 OSCam güncellemesi mevcut!',
+        'build_today': '🛠️ Bugün ne derliyoruz?',
+        'admin_title': 'Yönetici yetkileri gerekli',
+        'admin_question': 'Güncelleme için yazma izni gerekiyor. Uygulama yönetici yetkileriyle '
+                          'yeniden başlatılsın ve güncelleme otomatik olarak sürdürülsün mü?',
+        'admin_yes': 'Evet',
+        'admin_no': 'Hayır',
+        'config_error_title': 'Yapılandırma hatası',
+        'config_error_detail': 'Güncelleme güvenlik nedeniyle başlatılmadı.\n'
+                               '\n'
+                               'config.json dosyasındaki üç klasör güvenli şekilde belirlenemedi.\n'
+                               '\n'
+                               'Ayrıntılar: {error}',
+        'update_completed': 'Güncelleme başarıyla tamamlandı.',
+        'update_success_title': 'Güncelleme başarılı',
+        'update_restart_question': 'Proje güncellendi.\n'
+                                   '\n'
+                                   'Yerel yapılandırmalar ve korunan klasörler muhafaza edildi.\n'
+                                   '\n'
+                                   'Uygulama şimdi yeniden başlatılsın mı?',
+        'restart_yes': 'Evet',
+        'restart_no': 'Hayır',
+        'restart_process_exit': 'Yeni işlem hemen sonlandırıldı (çıkış kodu {code}).',
+        'restart_failed_title': 'Yeniden başlatma başarısız',
+        'restart_failed_detail': 'Güncellenen uygulama yeniden başlatılamadı:\n{error}',
+        'update_failed_log': '❌ [{timestamp}] Güncelleme başarısız: {error}',
+        'rollback_start': '↩️ [{timestamp}] Geri alma işlemi yürütülüyor...',
+        'update_failed_detail': 'Güncelleme başarısız:\n{error}',
+        'rollback_incomplete_detail': '\n'
+                                      '\n'
+                                      'Geri alma tamamlanamadı!\n'
+                                      'Geri alma yedeği:\n'
+                                      '{backup_dir}\n'
+                                      '\n',
+        'rollback_incomplete_log': '⚠️ [{timestamp}] Geri alma tamamlanamadı. Yedeği kontrol edin: '
+                                   '{backup_dir}',
+        'rollback_restored': '\n\nDeğiştirilen dosyalar geri yüklendi.',
+        'rollback_completed': '✅ [{timestamp}] Geri alma tamamlandı.',
+        'update_error_title': 'Güncelleme hatası',
+        'progress_download': 'GitHub üzerinden indiriliyor...',
+        'progress_zip_check': 'İndirme tamamlandı. ZIP denetleniyor...',
+        'progress_files_found': '{count} güncelleme dosyası bulundu.',
+        'progress_backup_start': 'Geri alma yedeği oluşturuluyor...',
+        'progress_backup_done': 'Geri alma yedeği tamamlandı.',
+        'progress_replace': 'Proje dosyaları değiştiriliyor...',
+        'progress_install_file': 'Dosya yükleniyor: {current}/{total}',
+        'config_invalid_object': 'config.json geçerli bir JSON nesnesi içermiyor.',
+        'config_missing_value': "'{config_key}' yapılandırma değeri eksik.",
+        'config_project_folder': "'{config_key}' klasörü projenin tamamını gösteriyor.",
+        'config_parent_folder': "'{config_key}' klasörü projenin üst klasörüdür: {custom_path}",
+        'config_overlapping_folders': 'Yapılandırılan klasörler çakışıyor: {custom_path} ve '
+                                      '{existing_path}',
+        'config_distinct_folders': 'Yapılandırılan üç klasör birbirinden farklı olmalıdır.',
+        'backup_validation_failed': 'Yedek doğrulaması başarısız oldu: {bad_file}',
+        'backup_config_missing': 'Yedekte config.json eksik. Önceki yedek korunuyor.',
+        'backup_github_config_missing': 'Yedekte github_upload_config.json eksik. Önceki yedek '
+                                        'korunuyor.',
+        'backup_error_title': 'Yedekleme hatası',
+        'backup_error_detail': 'Yedek güvenli bir şekilde oluşturulamadı:\n'
+                               '{backup_error}\n'
+                               '\n'
+                               'Güncelleme başlatılmadı. Varsa mevcut backup.zip dosyası kasıtlı '
+                               'olarak eksik bir arşivle değiştirilmedi.',
+        'archive_empty': 'GitHub arşivi boş.',
+        'archive_invalid_structure': 'Geçersiz arşiv yapısı.',
+        'archive_unsafe_path': 'Güncellemede güvenli olmayan dosya yolu: {member}',
+        'archive_invalid_path': 'Güncellemede geçersiz dosya yolu: {member}',
+        'archive_outside_project': 'Dosya proje klasörünün dışında: {target}',
+        'archive_target_not_file': 'Hedef yol bir dosya değil: {target}',
+        'archive_no_project_files': 'Güncellenebilir proje dosyası bulunamadı.',
+        'install_file_failed': 'Dosya yüklenemedi: {target}',
+        'speedy_unexpected_result': 'Beklenmeyen Speedy hazırlama sonucu',
+        'offer_update_title': 'Güncelleme mevcut',
+        'offer_update_question': '{latest_version} güncellemesi mevcut. Şimdi yüklensin mi?',
+        'command_starting': '🚀 Başlatılıyor...',
+        'command_no_details': 'Komut ek hata ayrıntısı vermedi.',
+        'command_not_found': '❌ Program/komut bulunamadı: {error}',
+        'command_system_error': '❌ Komut çalıştırılırken sistem hatası: {error}',
+        'folder_select': 'Klasör seç...',
+        'folder_updating': 'Yollar güncelleniyor...',
+        'folder_changed': '✅ Klasör değiştirildi: {new_dir}',
+        'action_saved': 'Kaydedildi!',
+        'action_cancelled_log': 'ℹ️ İptal edildi',
+        'action_cancelled': 'İptal edildi',
+        'check_updates': 'Güncellemeler kontrol ediliyor...',
+        'check_update_available': 'Güncelleme mevcut!',
+        'check_up_to_date': '✅ v{current_str} %100 güncel',
+        'action_error': 'Hata',
+        'exit_title': 'Programdan çık',
+        'exit_question': 'OSCam Patch Manager uygulamasından gerçekten çıkmak istiyor musunuz?',
+        'start_update_log': 'Güncelleme başlatılıyor …',
+        'folder_change_error': '❌ Hata: {error}',
+        'github_version_log': 'Mevcut GitHub sürümü: v{version}',
+        'github_version_error_log': '❌ GitHub sürümü alınırken hata oluştu: {error}'}}
+
+
+def _gui_action_text(owner, key, **kwargs):
+    lang = str(getattr(owner, "LANG", "de")).strip().lower()[:2]
+    if lang == "el":
+        lang = "gr"
+    return _GUI_ACTION_TEXTS.get(
+        lang, _GUI_ACTION_TEXTS["en"]
+    )[key].format(**kwargs)
+
+
 class PatchManagerActionsMixin:
     """Patch Manager Actions"""
 
@@ -177,7 +843,7 @@ class PatchManagerActionsMixin:
             checked = bool(checked)
             save_setting("allow_telemetry", checked)
             is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-            status = ("aktiviert" if checked else "deaktiviert") if is_de else ("enabled" if checked else "disabled")
+            status = _gui_action_text(self, "enabled" if checked else "disabled")
             if hasattr(self, "info_text") and self.info_text is not None:
                 message = f"Stats: {status}"
                 if hasattr(self, "append_info"):
@@ -186,17 +852,13 @@ class PatchManagerActionsMixin:
                     self.info_text.append(message)
             print(f"Stats {status}; allow_telemetry={checked}")
             # Die Status-Infobox wird bei jeder Änderung angezeigt.
-            title = "Stats-Einstellung" if is_de else "Stats Settings"
+            title = _gui_action_text(self, "stats_title")
             detail = (
-                f"Anonyme Nutzungsstatistik ist jetzt {status}.\n\n"
-                "Die Einstellung wird gespeichert und beim nächsten Start beibehalten."
-                if is_de else
-                f"Anonymous usage statistics are now {status}.\n\n"
-                "This setting is saved and kept for the next launch."
+                _gui_action_text(self, "stats_detail", status=status)
             )
             QMessageBox.information(self, title, detail)
         except Exception as exc:
-            print(f"Stats-Einstellung konnte nicht gespeichert werden: {exc}")
+            print(_gui_action_text(self, "stats_error", error=exc))
             try:
                 QMessageBox.warning(self, "Stats", str(exc))
             except Exception:
@@ -246,7 +908,7 @@ class PatchManagerActionsMixin:
             def choose_work_dir(position):
                 menu = QMenu(work_button)
                 action_choose = menu.addAction(
-                    "Anderen Arbeitsordner auswählen …"
+                    _gui_action_text(self, "other_workdir")
                 )
                 selected = menu.exec(work_button.mapToGlobal(position))
 
@@ -256,7 +918,7 @@ class PatchManagerActionsMixin:
                 current_dir = getattr(self, "WORK_DIR", os.getcwd())
                 folder = QFileDialog.getExistingDirectory(
                     self,
-                    "Arbeitsordner auswählen",
+                    _gui_action_text(self, "select_workdir"),
                     current_dir
                 )
 
@@ -321,7 +983,7 @@ class PatchManagerActionsMixin:
             elif btn:
                 btn.setEnabled(False)
                 btn.setToolTip(
-                    f"Fehler: Methode '{method_name}' fehlt!"
+                    _gui_action_text(self, "missing_method", method=method_name)
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
@@ -382,7 +1044,7 @@ class PatchManagerActionsMixin:
                     '<div style="width:100%; text-align:left; margin:6px 0; '
                     'font-family:Arial,Segoe UI,sans-serif; '
                     'font-size:26px; font-weight:bold; color:#FFAA00;">'
-                    f'🚀 [{html.escape(timestamp)}] Update verfügbar! '
+                    f'🚀 [{html.escape(timestamp)}] {html.escape(_gui_action_text(self, "revision_available"))} '
                     f'(r{html.escape(str(old_rev))} → '
                     f'r{html.escape(str(new_rev))})'
                     '</div>'
@@ -488,8 +1150,7 @@ class PatchManagerActionsMixin:
                     if pbar is not None and run_startup_animation:
                         is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
                         final_text = (
-                            "🚀 OSCam-Update verfügbar!"
-                            if is_de else "🚀 OSCam update available!"
+                            _gui_action_text(self, "revision_banner")
                         )
 
                         label = getattr(self, "final_label", None)
@@ -551,9 +1212,7 @@ class PatchManagerActionsMixin:
                     if pbar is not None and run_startup_animation:
                         is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
                         final_text = (
-                            "🛠️ Was bauen wir heute?"
-                            if is_de
-                            else "🛠️ What are we building today?"
+                            _gui_action_text(self, "build_today")
                         )
 
                         # Label sicher erstellen und über dem Fortschrittsbalken anzeigen
@@ -851,7 +1510,7 @@ class PatchManagerActionsMixin:
 
             if not isinstance(config, dict):
                 raise ValueError(
-                    "config.json enthält kein gültiges JSON-Objekt."
+                    _gui_action_text(self, "config_invalid_object")
                 )
 
             for key in custom_keys:
@@ -859,7 +1518,7 @@ class PatchManagerActionsMixin:
 
                 if not isinstance(value, str) or not value.strip():
                     raise ValueError(
-                        f"Der Konfigurationswert '{key}' fehlt."
+                        _gui_action_text(self, "config_missing_value", config_key=key)
                     )
 
                 custom_path = Path(value.strip()).expanduser()
@@ -872,13 +1531,12 @@ class PatchManagerActionsMixin:
                 # Projektordner selbst und übergeordnete Ordner ablehnen.
                 if normalized_path(custom_path) == project_norm:
                     raise ValueError(
-                        f"Der Ordner '{key}' verweist auf das gesamte Projekt."
+                        _gui_action_text(self, "config_project_folder", config_key=key)
                     )
 
                 if is_inside(project_dir, custom_path):
                     raise ValueError(
-                        f"Der Ordner '{key}' ist ein übergeordneter "
-                        f"Projektordner: {custom_path}"
+                        _gui_action_text(self, "config_parent_folder", config_key=key, custom_path=custom_path)
                     )
 
                 # Externe Build-Verzeichnisse sind erlaubt.
@@ -889,25 +1547,21 @@ class PatchManagerActionsMixin:
                         or is_inside(existing_path, custom_path)
                     ):
                         raise ValueError(
-                            f"Die konfigurierten Ordner überschneiden sich: "
-                            f"{custom_path} und {existing_path}"
+                            _gui_action_text(self, "config_overlapping_folders", custom_path=custom_path, existing_path=existing_path)
                         )
 
                 protected_custom_paths.append(custom_path)
 
             if len(protected_custom_paths) != 3:
                 raise ValueError(
-                    "Die drei konfigurierten Ordner müssen eindeutig sein."
+                    _gui_action_text(self, "config_distinct_folders")
                 )
 
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             QMessageBox.critical(
                 self,
-                "Konfigurationsfehler",
-                "Das Update wurde aus Sicherheitsgründen nicht gestartet.\n\n"
-                "Die drei Ordner aus config.json konnten nicht sicher "
-                "ermittelt werden.\n\n"
-                f"Details: {exc}",
+                _gui_action_text(self, "config_error_title"),
+                _gui_action_text(self, "config_error_detail", error=exc),
             )
             return False
 
@@ -1000,28 +1654,18 @@ class PatchManagerActionsMixin:
 
             msg_box = QMessageBox(self)
             msg_box.setWindowTitle(
-                "Administratorrechte erforderlich"
-                if is_de else "Administrator privileges required"
+                _gui_action_text(self, "admin_title")
             )
             msg_box.setText(
-                (
-                    "Für das Update fehlen Schreibrechte. "
-                    "Soll das Programm mit Administratorrechten neu starten "
-                    "und das Update automatisch fortsetzen?"
-                )
-                if is_de else
-                (
-                    "The update requires write access. Restart the application "
-                    "with administrator privileges and continue automatically?"
-                )
+                _gui_action_text(self, "admin_question")
             )
 
             yes_button = msg_box.addButton(
-                "Ja" if is_de else "Yes",
+                _gui_action_text(self, "admin_yes"),
                 QMessageBox.ButtonRole.YesRole,
             )
             no_button = msg_box.addButton(
-                "Nein" if is_de else "No",
+                _gui_action_text(self, "admin_no"),
                 QMessageBox.ButtonRole.NoRole,
             )
 
@@ -1132,15 +1776,14 @@ class PatchManagerActionsMixin:
 
                 if bad_file is not None:
                     raise RuntimeError(
-                        f"Backup-Prüfung fehlgeschlagen: {bad_file}"
+                        _gui_action_text(self, "backup_validation_failed", bad_file=bad_file)
                     )
 
                 backup_contents = set(backup_archive.namelist())
 
                 if "config.json" not in backup_contents:
                     raise RuntimeError(
-                        "config.json fehlt im Backup. "
-                        "Das bisherige Backup bleibt erhalten."
+                        _gui_action_text(self, "backup_config_missing")
                     )
 
                 github_config_file = project_dir / "github_upload_config.json"
@@ -1149,8 +1792,7 @@ class PatchManagerActionsMixin:
                     and "github_upload_config.json" not in backup_contents
                 ):
                     raise RuntimeError(
-                        "github_upload_config.json fehlt im Backup. "
-                        "Das bisherige Backup bleibt erhalten."
+                        _gui_action_text(self, "backup_github_config_missing")
                     )
 
             # Erst jetzt das bisherige Backup ersetzen.
@@ -1165,12 +1807,8 @@ class PatchManagerActionsMixin:
 
             QMessageBox.critical(
                 self,
-                "Backup-Fehler",
-                "Das Backup konnte nicht sicher erstellt werden:\n"
-                f"{backup_error}\n\n"
-                "Das Update wurde nicht gestartet. "
-                "Ein eventuell vorhandenes backup.zip wurde nicht absichtlich "
-                "durch ein unvollständiges Archiv ersetzt.",
+                _gui_action_text(self, "backup_error_title"),
+                _gui_action_text(self, "backup_error_detail", backup_error=backup_error),
             )
             return False
 
@@ -1202,7 +1840,7 @@ class PatchManagerActionsMixin:
             # --------------------------------------------------
             from speedy_provision import provision_speedy_components
 
-            update_progress(10, "GitHub wird heruntergeladen...")
+            update_progress(10, _gui_action_text(self, "progress_download"))
 
             response = requests.get(
                 download_url,
@@ -1211,7 +1849,7 @@ class PatchManagerActionsMixin:
             )
             response.raise_for_status()
 
-            update_progress(20, "Download abgeschlossen. ZIP wird geprüft...")
+            update_progress(20, _gui_action_text(self, "progress_zip_check"))
 
             # --------------------------------------------------
             # 8. Archiv prüfen und Update-Dateien ermitteln
@@ -1225,7 +1863,7 @@ class PatchManagerActionsMixin:
                 ]
 
                 if not file_members:
-                    raise RuntimeError("Das GitHub-Archiv ist leer.")
+                    raise RuntimeError(_gui_action_text(self, "archive_empty"))
 
                 # GitHub-Archive müssen genau einen gemeinsamen Stammordner haben.
                 first_parts = PurePosixPath(
@@ -1233,7 +1871,7 @@ class PatchManagerActionsMixin:
                 ).parts
 
                 if not first_parts:
-                    raise RuntimeError("Ungültige Archivstruktur.")
+                    raise RuntimeError(_gui_action_text(self, "archive_invalid_structure"))
 
                 root_name = first_parts[0]
                 updates = []
@@ -1251,7 +1889,7 @@ class PatchManagerActionsMixin:
                         or any(":" in part for part in parts)
                     ):
                         raise RuntimeError(
-                            f"Unsicherer Dateipfad im Update: {member}"
+                            _gui_action_text(self, "archive_unsafe_path", member=member)
                         )
 
                     relative_parts = parts[1:]
@@ -1263,7 +1901,7 @@ class PatchManagerActionsMixin:
 
                     if any(part in ("", ".", "..") for part in relative_parts):
                         raise RuntimeError(
-                            f"Ungültiger Dateipfad im Update: {member}"
+                            _gui_action_text(self, "archive_invalid_path", member=member)
                         )
 
                     if any(
@@ -1281,7 +1919,7 @@ class PatchManagerActionsMixin:
 
                     if not is_inside(target, project_dir):
                         raise RuntimeError(
-                            f"Datei liegt außerhalb des Projektordners: {target}"
+                            _gui_action_text(self, "archive_outside_project", target=target)
                         )
 
                     # Geschützte Verzeichnisse und Dateien nie aktualisieren.
@@ -1290,25 +1928,25 @@ class PatchManagerActionsMixin:
 
                     if target.exists() and not target.is_file():
                         raise RuntimeError(
-                            f"Zielpfad ist keine Datei: {target}"
+                            _gui_action_text(self, "archive_target_not_file", target=target)
                         )
 
                     updates.append((member, target))
 
                 if not updates:
                     raise RuntimeError(
-                        "Keine aktualisierbaren Projektdateien gefunden."
+                        _gui_action_text(self, "archive_no_project_files")
                     )
 
                 update_progress(
                     23,
-                    f"{len(updates)} Update-Dateien gefunden.",
+                    _gui_action_text(self, "progress_files_found", count=len(updates)),
                 )
 
                 # --------------------------------------------------
                 # 9. Vorhandene Dateien für Rollback sichern
                 # --------------------------------------------------
-                update_progress(25, "Rollback-Backup wird erstellt...")
+                update_progress(25, _gui_action_text(self, "progress_backup_start"))
 
                 for _, target in updates:
                     if target.is_file():
@@ -1320,12 +1958,12 @@ class PatchManagerActionsMixin:
                     else:
                         new_files.append(target)
 
-                update_progress(35, "Rollback-Backup abgeschlossen.")
+                update_progress(35, _gui_action_text(self, "progress_backup_done"))
 
                 # --------------------------------------------------
                 # 10. Update installieren
                 # --------------------------------------------------
-                update_progress(40, "Projektdateien werden ersetzt...")
+                update_progress(40, _gui_action_text(self, "progress_replace"))
 
                 for index, (member, target) in enumerate(updates):
                     relative_target = target.relative_to(project_dir)
@@ -1383,7 +2021,7 @@ class PatchManagerActionsMixin:
 
                     if not target.is_file():
                         raise RuntimeError(
-                            f"Datei konnte nicht installiert werden: {target}"
+                            _gui_action_text(self, "install_file_failed", target=target)
                         )
 
                     progress = 40 + int(
@@ -1392,7 +2030,7 @@ class PatchManagerActionsMixin:
 
                     update_progress(
                         progress,
-                        f"Installiere Datei {index + 1}/{len(updates)}",
+                        _gui_action_text(self, "progress_install_file", current=index + 1, total=len(updates)),
                     )
 
                 speedy_result = provision_speedy_components(
@@ -1409,7 +2047,7 @@ class PatchManagerActionsMixin:
                     "legacy_migrated",
                 ):
                     raise RuntimeError(
-                        "Unexpected Speedy provisioning result"
+                        _gui_action_text(self, "speedy_unexpected_result")
                     )
 
                 update_committed = True
@@ -1422,7 +2060,7 @@ class PatchManagerActionsMixin:
 
             update_progress(
                 100,
-                "Update erfolgreich" if is_de else "Update successful",
+                _gui_action_text(self, "update_success_title"),
             )
 
             timestamp = QTime.currentTime().toString("HH:mm:ss")
@@ -1433,9 +2071,7 @@ class PatchManagerActionsMixin:
                     info,
                     f"✅ [{timestamp}] "
                     + (
-                        "Update erfolgreich abgeschlossen."
-                        if is_de
-                        else "Update completed successfully."
+                        _gui_action_text(self, "update_completed")
                     ),
                     "success",
                 )
@@ -1443,28 +2079,18 @@ class PatchManagerActionsMixin:
             msg_box = QMessageBox(self)
             msg_box.setIcon(QMessageBox.Icon.Question)
             msg_box.setWindowTitle(
-                "Update erfolgreich" if is_de else "Update successful"
+                _gui_action_text(self, "update_success_title")
             )
             msg_box.setText(
-                (
-                    "Das Projekt wurde aktualisiert.\n\n"
-                    "Lokale Konfigurationen und geschützte Ordner wurden erhalten.\n\n"
-                    "Programm jetzt neu starten?"
-                )
-                if is_de else
-                (
-                    "The project has been updated.\n\n"
-                    "Local configurations and protected folders were preserved.\n\n"
-                    "Restart the application now?"
-                )
+                _gui_action_text(self, "update_restart_question")
             )
 
             yes_btn = msg_box.addButton(
-                "Ja" if is_de else "Yes",
+                _gui_action_text(self, "restart_yes"),
                 QMessageBox.ButtonRole.YesRole,
             )
             msg_box.addButton(
-                "Nein" if is_de else "No",
+                _gui_action_text(self, "restart_no"),
                 QMessageBox.ButtonRole.NoRole,
             )
 
@@ -1510,23 +2136,14 @@ class PatchManagerActionsMixin:
 
                     if process.poll() is not None:
                         raise RuntimeError(
-                            "Der neue Prozess wurde sofort beendet "
-                            f"(Exit-Code {process.returncode})."
+                            _gui_action_text(self, "restart_process_exit", code=process.returncode)
                         )
 
                 except Exception as restart_error:
                     QMessageBox.critical(
                         self,
-                        "Neustart fehlgeschlagen" if is_de else "Restart failed",
-                        (
-                            "Die aktualisierte Anwendung konnte nicht neu "
-                            f"gestartet werden:\n{restart_error}"
-                        )
-                        if is_de else
-                        (
-                            "The updated application could not be restarted:\n"
-                            f"{restart_error}"
-                        ),
+                        _gui_action_text(self, "restart_failed_title"),
+                        _gui_action_text(self, "restart_failed_detail", error=restart_error),
                     )
                     return True
 
@@ -1552,12 +2169,12 @@ class PatchManagerActionsMixin:
             if info is not None:
                 self.append_info(
                     info,
-                    f"❌ [{timestamp}] Update fehlgeschlagen: {error}",
+                    _gui_action_text(self, "update_failed_log", timestamp=timestamp, error=error),
                     "error",
                 )
                 self.append_info(
                     info,
-                    f"↩️ [{timestamp}] Rollback wird ausgeführt...",
+                    _gui_action_text(self, "rollback_start", timestamp=timestamp),
                     "warning",
                 )
 
@@ -1582,25 +2199,23 @@ class PatchManagerActionsMixin:
                         f"{target}: {rollback_error}"
                     )
 
-            details = f"Update fehlgeschlagen:\n{error}"
+            details = _gui_action_text(self, "update_failed_detail", error=error)
 
             if rollback_errors:
                 details += (
-                    "\n\nRollback nicht vollständig!\n"
-                    f"Rollback-Backup:\n{backup_dir}\n\n"
+                    _gui_action_text(self, "rollback_incomplete_detail", backup_dir=backup_dir)
                     + "\n".join(rollback_errors)
                 )
 
                 if info is not None:
                     self.append_info(
                         info,
-                        f"⚠️ [{timestamp}] Rollback unvollständig. "
-                        f"Backup prüfen: {backup_dir}",
+                        _gui_action_text(self, "rollback_incomplete_log", timestamp=timestamp, backup_dir=backup_dir),
                         "error",
                     )
             else:
                 details += (
-                    "\n\nDie geänderten Dateien wurden wiederhergestellt."
+                    _gui_action_text(self, "rollback_restored")
                 )
 
                 shutil.rmtree(backup_dir, ignore_errors=True)
@@ -1608,13 +2223,13 @@ class PatchManagerActionsMixin:
                 if info is not None:
                     self.append_info(
                         info,
-                        f"✅ [{timestamp}] Rollback abgeschlossen.",
+                        _gui_action_text(self, "rollback_completed", timestamp=timestamp),
                         "success",
                     )
 
             QMessageBox.critical(
                 self,
-                "Update-Fehler",
+                _gui_action_text(self, "update_error_title"),
                 details,
             )
 
@@ -1635,19 +2250,17 @@ class PatchManagerActionsMixin:
 
         msg_box = QMessageBox(self)
         msg_box.setIcon(QMessageBox.Icon.Question)
-        msg_box.setWindowTitle("Update" if is_de else "Update Available")
+        msg_box.setWindowTitle(_gui_action_text(self, "offer_update_title"))
         message = (
-            f"Update {latest_version} verfügbar. Jetzt installieren?"
-            if is_de
-            else f"Update {latest_version} available. Install now?"
+            _gui_action_text(self, "offer_update_question", latest_version=latest_version)
         )
         msg_box.setText(message)
 
         yes_btn = msg_box.addButton(
-            "Ja" if is_de else "Yes", QMessageBox.ButtonRole.YesRole
+            _gui_action_text(self, "admin_yes"), QMessageBox.ButtonRole.YesRole
         )
         no_btn = msg_box.addButton(
-            "Nein" if is_de else "No", QMessageBox.ButtonRole.NoRole
+            _gui_action_text(self, "admin_no"), QMessageBox.ButtonRole.NoRole
         )
         msg_box.setDefaultButton(yes_btn)
 
@@ -1663,7 +2276,7 @@ class PatchManagerActionsMixin:
                     f"QProgressBar {{ text-align: center; font-weight: 900; color: black; background: #111; border: 2px solid #222; }} "
                     f"QProgressBar::chunk {{ background: {rainbow}; }}"
                 )
-                pbar.setFormat("🚀 Starte..." if is_de else "🚀 Starting...")
+                pbar.setFormat(_gui_action_text(self, "command_starting"))
                 pbar.setValue(5)
                 pbar.show()
                 QApplication.processEvents()
@@ -1672,7 +2285,7 @@ class PatchManagerActionsMixin:
 
     @staticmethod
     def start_update(self):
-        print("Update starten …")
+        print(_gui_action_text(self, "start_update_log"))
 
     def run_background_task(self, fn, *args, **kwargs):
         """Startet eine Funktion im Hintergrund und steuert die Progressbar"""
@@ -1716,9 +2329,7 @@ class PatchManagerActionsMixin:
                 detail = stderr or stdout
                 if not detail:
                     detail = (
-                        "Der Befehl hat keine weiteren Fehlerdetails ausgegeben."
-                        if getattr(self, "current_language", "DE") == "DE"
-                        else "The command did not provide additional error details."
+                        _gui_action_text(self, "command_no_details")
                     )
                 command_text = " ".join(str(part) for part in command)
                 is_de = getattr(self, "current_language", "DE") == "DE"
@@ -1743,18 +2354,14 @@ class PatchManagerActionsMixin:
         except FileNotFoundError as e:
             is_de = getattr(self, "current_language", "DE") == "DE"
             message = (
-                f"❌ Programm/Befehl nicht gefunden: {e}"
-                if is_de
-                else f"❌ Program/command not found: {e}"
+                _gui_action_text(self, "command_not_found", error=e)
             )
             self.log(message, "error")
             return ""
         except Exception as e:
             is_de = getattr(self, "current_language", "DE") == "DE"
             message = (
-                f"❌ Systemfehler beim Ausführen des Befehls: {e}"
-                if is_de
-                else f"❌ System error while running command: {e}"
+                _gui_action_text(self, "command_system_error", error=e)
             )
             self.log(message, "error")
             return ""
@@ -1839,7 +2446,7 @@ class PatchManagerActionsMixin:
         # START
         # -------------------------------
         if pbar:
-            set_progress(10, "📂 " + ("Ordner auswählen..." if is_de else "Select folder..."))
+            set_progress(10, "📂 " + (_gui_action_text(self, "folder_select")))
 
         # Nutzt Standard-Pfad falls OLD_PATCH_DIR nicht gesetzt
         start_dir = getattr(self, "OLD_PATCH_DIR", os.getcwd())
@@ -1847,7 +2454,7 @@ class PatchManagerActionsMixin:
 
         if new_dir:
             if pbar:
-                set_progress(50, "🔄 " + ("Pfade aktualisieren..." if is_de else "Updating paths..."))
+                set_progress(50, "🔄 " + (_gui_action_text(self, "folder_updating")))
         
             # Pfade aktualisieren
             self.OLD_PATCH_DIR = new_dir
@@ -1878,23 +2485,23 @@ class PatchManagerActionsMixin:
                 self.cfg = current_cfg
                 self.current_config = current_cfg
 
-                success_msg = f"✅ Ordner geändert: {new_dir}" if is_de else f"✅ Folder changed: {new_dir}"
+                success_msg = _gui_action_text(self, "folder_changed", new_dir=new_dir)
                 log(success_msg, "success")
                 if pbar:
-                    finalize_pbar("✅ " + ("Gespeichert!" if is_de else "Saved!"))
+                    finalize_pbar("✅ " + (_gui_action_text(self, "action_saved")))
                 if "safe_play" in globals():
                     safe_play("complete.oga")
 
             except Exception as e:
-                log(f"❌ Fehler: {e}", "error")
+                log(_gui_action_text(self, "folder_change_error", error=e), "error")
                 if pbar:
                     finalize_pbar("❌ " + str(e))
                 if "safe_play" in globals():
                     safe_play("dialog-error.oga")
         else:
-            log("ℹ️ Abgebrochen" if is_de else "ℹ️ Cancelled", "info")
+            log(_gui_action_text(self, "action_cancelled_log"), "info")
             if pbar:
-                finalize_pbar("ℹ️ " + ("Abgebrochen" if is_de else "Cancelled"))
+                finalize_pbar("ℹ️ " + (_gui_action_text(self, "action_cancelled")))
 
     def update_plugin_button_state(self):
         """Aktualisiert den Text und die Farbe des Update-Buttons."""
@@ -1907,7 +2514,7 @@ class PatchManagerActionsMixin:
         t = TEXTS.get(lang, TEXTS.get("de", {}))
 
         cv = APP_VERSION.lstrip("v")
-        lv = getattr(self, "latest_version", cv)
+        lv = (getattr(self, "latest_version", cv) or cv)
 
         if Version(lv) > Version(cv):
             txt = t.get("state_plugin_update_available", "Update: {current} → {latest}")
@@ -1978,7 +2585,7 @@ class PatchManagerActionsMixin:
             self.latest_version = version
 
             self.append_info(
-                self.info_text, f"Verfügbare GitHub-Version: v{version}", "info"
+                self.info_text, _gui_action_text(self, "github_version_log", version=version), "info"
             )
 
             # Button-Zustand aktualisieren
@@ -1988,7 +2595,7 @@ class PatchManagerActionsMixin:
         except Exception as e:
             self.append_info(
                 self.info_text,
-                f"❌ Fehler beim Abrufen der GitHub-Version: {e}",
+                _gui_action_text(self, "github_version_error_log", error=e),
                 "error",
             )
             self.latest_version = None
@@ -2034,7 +2641,7 @@ class PatchManagerActionsMixin:
                 QProgressBar::chunk {{ background-color: {rainbow}; border-radius: 4px; }}
                 """
             )
-            msg_check = "Prüfe auf Updates..." if is_de else "Checking for updates..."
+            msg_check = _gui_action_text(self, "check_updates")
             pbar.setFormat(f"{msg_check} %p%")
             pbar.setValue(0)
             pbar.show()
@@ -2126,7 +2733,7 @@ class PatchManagerActionsMixin:
 
                 if pbar:
                     pbar.setValue(80)
-                    msg_up = "Update verfügbar!" if is_de else "Update available!"
+                    msg_up = _gui_action_text(self, "check_update_available")
                     pbar.setFormat(f"✨ {msg_up} (v{latest_str})")
 
                 lang_dict = globals().get("TEXTS", {}).get(lang_key, {})
@@ -2140,7 +2747,7 @@ class PatchManagerActionsMixin:
                 msg_box.setText(msg_body)
 
                 # Buttons manuell setzen um "Yes/No" (Systemsprache) zu umgehen
-                yes_text, no_text = ("Ja", "Nein") if is_de else ("Yes", "No")
+                yes_text, no_text = (_gui_action_text(self, "admin_yes"), _gui_action_text(self, "admin_no"))
                 yes_button = msg_box.addButton(yes_text, QMessageBox.ButtonRole.YesRole)
                 no_button = msg_box.addButton(no_text, QMessageBox.ButtonRole.NoRole)
 
@@ -2160,15 +2767,13 @@ class PatchManagerActionsMixin:
                 # Aktuell
                 if pbar:
                     pbar.setFormat(
-                        f"✅ v{current_str} aktuell 100%"
-                        if is_de
-                        else f"✅ v{current_str} up-to-date 100%"
+                        _gui_action_text(self, "check_up_to_date", current_str=current_str)
                     )
                     pbar.setValue(100)
                 log("update_no_update", "success")
 
         except Exception as e:
-            error_label = "Fehler" if is_de else "Error"
+            error_label = _gui_action_text(self, "action_error")
             log("update_fail", "error", error=str(e))
             if pbar:
                 pbar.setStyleSheet("QProgressBar { color: red; font-weight: bold; }")
@@ -2423,26 +3028,24 @@ class PatchManagerActionsMixin:
         # ------------------------------------------------------------
         title = t.get(
             "exit",
-            "Programm beenden" if lang == "de" else "Exit"
+            _gui_action_text(self, "exit_title")
         )
 
         question = t.get(
             "exit_question",
             (
-                "Möchtest du den OSCam Patch Manager wirklich beenden?"
-                if lang == "de"
-                else "Do you really want to exit?"
+                _gui_action_text(self, "exit_question")
             )
         )
 
         yes_text = t.get(
             "yes",
-            "Ja" if lang == "de" else "Yes"
+            _gui_action_text(self, "admin_yes")
         )
 
         no_text = t.get(
             "no",
-            "Nein" if lang == "de" else "No"
+            _gui_action_text(self, "admin_no")
         )
 
         # ------------------------------------------------------------

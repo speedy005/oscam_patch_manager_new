@@ -19,7 +19,10 @@ class BuildStatisticsDialog(QDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors or {}
         self.log_dir = Path(__file__).resolve().parent / "build_logs"
         self.records = []
@@ -34,6 +37,12 @@ class BuildStatisticsDialog(QDialog):
 
     def tr(self, de, en):
         translations = {
+            "Sonstige": {
+                "it": "Altro",
+                "gr": "Άλλο",
+                "pl": "Inne",
+                "tr": "Diğer",
+            },
             "Leseansicht der vorhandenen Build-Logs. Es werden keine Builds gestartet oder Logs verändert.": {
                 "it": "Visualizzazione in sola lettura dei log di build esistenti. Non vengono avviate build né modificati i log.",
                 "gr": "Προβολή μόνο για ανάγνωση των υπαρχόντων αρχείων καταγραφής build. Δεν εκτελούνται build ούτε τροποποιούνται αρχεία καταγραφής.",
@@ -81,10 +90,10 @@ class BuildStatisticsDialog(QDialog):
         if "Logdateien | Laufzeit" in de:
             count = de.split(" ", 1)[0]
             return {
-                "it": f"{count} file di log | Durata = tempo della sessione di log",
-                "gr": f"{count} αρχεία καταγραφής | Διάρκεια = χρόνος συνεδρίας καταγραφής",
-                "pl": f"{count} plików logów | Czas = czas sesji logów",
-                "tr": f"{count} günlük dosyası | Süre = günlük oturumu süresi",
+                "it": f"{count} file di log | Durata = tempo della sessione di log, non necessariamente il tempo effettivo di build",
+                "gr": f"{count} αρχεία καταγραφής | Διάρκεια = χρόνος συνεδρίας καταγραφής, όχι απαραίτητα καθαρός χρόνος build",
+                "pl": f"{count} plików logów | Czas = czas sesji logów, niekoniecznie sam czas kompilacji",
+                "tr": f"{count} günlük dosyası | Süre = günlük oturumu süresi, gerçek derleme süresi olmak zorunda değildir",
             }.get(self.language, en)
         return translations.get(de, {}).get(self.language, en)
 
@@ -383,7 +392,7 @@ class BuildStatisticsDialog(QDialog):
 
             values = [
                 date_text,
-                record["variant"],
+                self.tr("Sonstige", "Other") if record["variant"] == "Other" else record["variant"],
                 labels[record["status"]],
                 self._duration(record["duration"]),
                 record["filename"],

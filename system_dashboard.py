@@ -15,7 +15,10 @@ class SystemDashboardDialog(QDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ('de', 'en', 'it', 'gr', 'pl', 'tr') else 'en'
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors if isinstance(colors, dict) else {}
         self.last_net = psutil.net_io_counters()
 

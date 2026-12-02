@@ -1,4 +1,4 @@
-"""OSCam Patch Diff Viewer - Deutsch / English."""
+"""OSCam Patch Diff Viewer - DE / EN / IT / GR / PL / TR."""
 
 import os
 import html
@@ -17,7 +17,10 @@ class PatchDiffViewer(QDialog):
 
     def __init__(self, parent=None, language="de"):
         super().__init__(parent)
-        self.lang = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.lang = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.report = ""
         self.setMinimumSize(1000, 700)
         self.build_ui()
@@ -25,6 +28,28 @@ class PatchDiffViewer(QDialog):
 
     def t(self, de, en):
         translations = {
+            'Patch A:': {'en': 'Patch A:', 'it': 'Patch A:', 'gr': 'Patch A:', 'pl': 'Patch A:', 'tr': 'Yama A:'},
+             'Patch B:': {'en': 'Patch B:', 'it': 'Patch B:', 'gr': 'Patch B:', 'pl': 'Patch B:', 'tr': 'Yama B:'},
+             'Repository:': {'en': 'Repository:',
+                             'it': 'Repository:',
+                             'gr': 'Αποθετήριο:',
+                             'pl': 'Repozytorium:',
+                             'tr': 'Depo:'},
+             'Commit / Branch A:': {'en': 'Commit / Branch A:',
+                                    'it': 'Commit / Branch A:',
+                                    'gr': 'Commit / Κλάδος A:',
+                                    'pl': 'Commit / Gałąź A:',
+                                    'tr': 'Commit / Dal A:'},
+             'Commit / Branch B:': {'en': 'Commit / Branch B:',
+                                    'it': 'Commit / Branch B:',
+                                    'gr': 'Commit / Κλάδος B:',
+                                    'pl': 'Commit / Gałąź B:',
+                                    'tr': 'Commit / Dal B:'},
+             'Patch (*.patch *.diff);;Alle Dateien (*)': {'en': 'Patch (*.patch *.diff);;All files (*)',
+                                                          'it': 'Patch (*.patch *.diff);;Tutti i file (*)',
+                                                          'gr': 'Patch (*.patch *.diff);;Όλα τα αρχεία (*)',
+                                                          'pl': 'Patch (*.patch *.diff);;Wszystkie pliki (*)',
+                                                          'tr': 'Yama (*.patch *.diff);;Tüm dosyalar (*)'},
             "Bitte zwei vorhandene Patch-Dateien auswählen.": {
                 "en": "Please select two existing patch files.",
                 "it": "Seleziona due file patch esistenti.",
@@ -130,8 +155,8 @@ class PatchDiffViewer(QDialog):
         self.patch_a = QLineEdit()
         self.patch_b = QLineEdit()
 
-        patch_form.addRow("Patch A:", self.file_row(self.patch_a))
-        patch_form.addRow("Patch B:", self.file_row(self.patch_b))
+        patch_form.addRow(self.t("Patch A:", "Patch A:"), self.file_row(self.patch_a))
+        patch_form.addRow(self.t("Patch B:", "Patch B:"), self.file_row(self.patch_b))
         patch_layout.addLayout(patch_form)
 
         self.patch_button = QPushButton()
@@ -149,9 +174,9 @@ class PatchDiffViewer(QDialog):
         self.commit_a = QLineEdit()
         self.commit_b = QLineEdit()
 
-        git_form.addRow("Repository:", self.repo_row())
-        git_form.addRow("Commit / Branch A:", self.commit_a)
-        git_form.addRow("Commit / Branch B:", self.commit_b)
+        git_form.addRow(self.t("Repository:", "Repository:"), self.repo_row())
+        git_form.addRow(self.t("Commit / Branch A:", "Commit / Branch A:"), self.commit_a)
+        git_form.addRow(self.t("Commit / Branch B:", "Commit / Branch B:"), self.commit_b)
 
         git_layout.addLayout(git_form)
 
@@ -213,7 +238,7 @@ class PatchDiffViewer(QDialog):
             self,
             self.t("Patch-Datei auswählen", "Select patch file"),
             edit.text(),
-            "Patch (*.patch *.diff);;All files (*)"
+            self.t("Patch (*.patch *.diff);;Alle Dateien (*)", "Patch (*.patch *.diff);;All files (*)")
         )
         if path:
             edit.setText(path)

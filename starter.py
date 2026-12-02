@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 
 # Retained for compatibility with existing project/bootstrap behavior.
 from bootstrap import auto_install_emoji_font  # noqa: F401
+from bootstrap import _bootstrap_language
 from dialogs_splash import CinematicMatrixSplash
 from gui import PatchManagerGUI
 
@@ -20,6 +21,94 @@ from gui import PatchManagerGUI
 APP_TITLE = "OSCam Emu Patch Manager new - by speedy005"
 ELEVATION_FLAG = "--elevated"
 UPDATE_FLAG = "--perform-update"
+
+
+_STARTER_TEXTS = {'de': {'windows_elevation': 'Windows konnte keine Administratorrechte anfordern (ShellExecute-Fehler '
+                             '{result}).',
+        'linux_elevation': 'Weder sudo noch pkexec wurde gefunden. Administrator-/Root-Rechte können nicht '
+                           'angefordert werden.',
+        'elevation_failed': '[SYSTEM] Rechteanhebung fehlgeschlagen: {error}',
+        'admin_title': 'Administratorrechte erforderlich',
+        'admin_message': 'Die Anwendung konnte nicht mit erhöhten Rechten gestartet werden.\n'
+                         '\n'
+                         'Details: {error}',
+        'update_missing': '[SYSTEM] Update konnte nicht automatisch gestartet werden: Methode '
+                          "'plugin_update_action' nicht gefunden.",
+        'fatal_log': 'SCHWERWIEGENDER FEHLER:\n{details}',
+        'failure_title': 'SYSTEMFEHLER',
+        'core_error': 'Kritischer Fehler beim Laden des Kern-Moduls.',
+        'splash_skipped': '[SYSTEM] Splash-Screen übersprungen: {error}'},
+ 'en': {'windows_elevation': 'Windows could not request administrator privileges (ShellExecute error '
+                             '{result}).',
+        'linux_elevation': 'Neither sudo nor pkexec was found. Administrator/root privileges cannot be '
+                           'requested.',
+        'elevation_failed': '[SYSTEM] Privilege elevation failed: {error}',
+        'admin_title': 'Administrator privileges required',
+        'admin_message': 'The application could not be started with elevated privileges.\n\nDetails: {error}',
+        'update_missing': "[SYSTEM] Update could not start automatically: method 'plugin_update_action' not "
+                          'found.',
+        'fatal_log': 'FATAL ERROR:\n{details}',
+        'failure_title': 'SYSTEM FAILURE',
+        'core_error': 'Critical error while loading the core module.',
+        'splash_skipped': '[SYSTEM] Splash screen skipped: {error}'},
+ 'it': {'windows_elevation': 'Windows non ha potuto richiedere i privilegi di amministratore (errore '
+                             'ShellExecute {result}).',
+        'linux_elevation': 'Non è stato trovato né sudo né pkexec. Impossibile richiedere i privilegi di '
+                           'amministratore/root.',
+        'elevation_failed': '[SYSTEM] Elevazione dei privilegi non riuscita: {error}',
+        'admin_title': 'Privilegi di amministratore richiesti',
+        'admin_message': "Impossibile avviare l'applicazione con privilegi elevati.\n\nDettagli: {error}",
+        'update_missing': "[SYSTEM] Impossibile avviare automaticamente l'aggiornamento: metodo "
+                          "'plugin_update_action' non trovato.",
+        'fatal_log': 'ERRORE FATALE:\n{details}',
+        'failure_title': 'ERRORE DI SISTEMA',
+        'core_error': 'Errore critico durante il caricamento del modulo principale.',
+        'splash_skipped': '[SYSTEM] Schermata iniziale ignorata: {error}'},
+ 'gr': {'windows_elevation': 'Τα Windows δεν μπόρεσαν να ζητήσουν δικαιώματα διαχειριστή (σφάλμα '
+                             'ShellExecute {result}).',
+        'linux_elevation': 'Δεν βρέθηκε ούτε το sudo ούτε το pkexec. Δεν είναι δυνατή η αίτηση δικαιωμάτων '
+                           'διαχειριστή/root.',
+        'elevation_failed': '[SYSTEM] Αποτυχία ανύψωσης δικαιωμάτων: {error}',
+        'admin_title': 'Απαιτούνται δικαιώματα διαχειριστή',
+        'admin_message': 'Η εφαρμογή δεν μπόρεσε να εκκινηθεί με αυξημένα δικαιώματα.\n'
+                         '\n'
+                         'Λεπτομέρειες: {error}',
+        'update_missing': "[SYSTEM] Η ενημέρωση δεν ξεκίνησε αυτόματα: η μέθοδος 'plugin_update_action' δεν "
+                          'βρέθηκε.',
+        'fatal_log': 'ΚΡΙΣΙΜΟ ΣΦΑΛΜΑ:\n{details}',
+        'failure_title': 'ΣΦΑΛΜΑ ΣΥΣΤΗΜΑΤΟΣ',
+        'core_error': 'Κρίσιμο σφάλμα κατά τη φόρτωση της βασικής μονάδας.',
+        'splash_skipped': '[SYSTEM] Η αρχική οθόνη παραλείφθηκε: {error}'},
+ 'pl': {'windows_elevation': 'Windows nie mógł zażądać uprawnień administratora (błąd ShellExecute '
+                             '{result}).',
+        'linux_elevation': 'Nie znaleziono sudo ani pkexec. Nie można zażądać uprawnień administratora/root.',
+        'elevation_failed': '[SYSTEM] Podwyższenie uprawnień nie powiodło się: {error}',
+        'admin_title': 'Wymagane uprawnienia administratora',
+        'admin_message': 'Nie można uruchomić aplikacji z podwyższonymi uprawnieniami.\n\nSzczegóły: {error}',
+        'update_missing': '[SYSTEM] Nie można automatycznie rozpocząć aktualizacji: nie znaleziono metody '
+                          "'plugin_update_action'.",
+        'fatal_log': 'BŁĄD KRYTYCZNY:\n{details}',
+        'failure_title': 'BŁĄD SYSTEMU',
+        'core_error': 'Błąd krytyczny podczas ładowania modułu głównego.',
+        'splash_skipped': '[SYSTEM] Pominięto ekran startowy: {error}'},
+ 'tr': {'windows_elevation': 'Windows yönetici yetkilerini isteyemedi (ShellExecute hatası {result}).',
+        'linux_elevation': 'sudo veya pkexec bulunamadı. Yönetici/root yetkileri istenemiyor.',
+        'elevation_failed': '[SYSTEM] Yetki yükseltme başarısız: {error}',
+        'admin_title': 'Yönetici yetkileri gerekli',
+        'admin_message': 'Uygulama yükseltilmiş yetkilerle başlatılamadı.\n\nAyrıntılar: {error}',
+        'update_missing': "[SYSTEM] Güncelleme otomatik başlatılamadı: 'plugin_update_action' yöntemi "
+                          'bulunamadı.',
+        'fatal_log': 'KRİTİK HATA:\n{details}',
+        'failure_title': 'SİSTEM HATASI',
+        'core_error': 'Çekirdek modül yüklenirken kritik hata oluştu.',
+        'splash_skipped': '[SYSTEM] Açılış ekranı atlandı: {error}'}}
+
+
+def _starter_text(key, **kwargs):
+    language = _bootstrap_language()
+    return _STARTER_TEXTS.get(
+        language, _STARTER_TEXTS["de"]
+    )[key].format(**kwargs)
 
 
 def _is_elevated():
@@ -65,8 +154,7 @@ def _restart_elevated():
         )
         if result <= 32:
             raise RuntimeError(
-                f"Windows konnte keine Administratorrechte anfordern "
-                f"(ShellExecute-Fehler {result})."
+                _starter_text("windows_elevation", result=result)
             )
         return True
 
@@ -116,8 +204,7 @@ def _restart_elevated():
             return True  # pragma: no cover
 
         raise RuntimeError(
-            "Weder sudo noch pkexec wurde gefunden. "
-            "Administrator-/Root-Rechte können nicht angefordert werden."
+            _starter_text("linux_elevation")
         )
 
     # Do not attempt automatic elevation on other operating systems.
@@ -169,14 +256,13 @@ def main():
                     # Windows starts a separate process; close the unelevated one.
                     return 0
             except Exception as exc:
-                print(f"[SYSTEM] Rechteanhebung fehlgeschlagen: {exc}", file=sys.stderr)
+                print(_starter_text("elevation_failed", error=exc), file=sys.stderr)
                 try:
                     app = QApplication.instance() or QApplication(sys.argv)
                     QMessageBox.critical(
                         None,
-                        "Administratorrechte erforderlich",
-                        "Die Anwendung konnte nicht mit erhöhten Rechten gestartet "
-                        f"werden.\n\nDetails: {exc}",
+                        _starter_text("admin_title"),
+                        _starter_text("admin_message", error=exc),
                     )
                 except Exception:
                     pass
@@ -210,8 +296,7 @@ def main():
                     QTimer.singleShot(1500, main_window.plugin_update_action)
                 else:
                     print(
-                        "[SYSTEM] Update konnte nicht automatisch gestartet "
-                        "werden: Methode 'plugin_update_action' nicht gefunden."
+                        _starter_text("update_missing")
                     )
 
             if hasattr(main_window, "update_ui_texts"):
@@ -226,12 +311,12 @@ def main():
 
         except Exception:
             details = traceback.format_exc()
-            print(f"FATAL ERROR:\n{details}", file=sys.stderr)
+            print(_starter_text("fatal_log", details=details), file=sys.stderr)
 
             message = QMessageBox()
             message.setIcon(QMessageBox.Icon.Critical)
-            message.setWindowTitle("SYSTEM FAILURE")
-            message.setText("Kritischer Fehler beim Laden des Kern-Moduls.")
+            message.setWindowTitle(_starter_text("failure_title"))
+            message.setText(_starter_text("core_error"))
             message.setDetailedText(details)
             message.setStyleSheet(
                 "background-color: #050505; color: #00ff41; "
@@ -249,7 +334,7 @@ def main():
         splash.finished.connect(launch_main_gui)
         splash.show()
     except Exception as exc:
-        print(f"[SYSTEM] Splash-Screen übersprungen: {exc}", file=sys.stderr)
+        print(_starter_text("splash_skipped", error=exc), file=sys.stderr)
         actually_start()
 
     return app.exec()

@@ -20,11 +20,14 @@ class PatchRadarDialog(QDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors if isinstance(colors, dict) else {}
         self.root = Path(__file__).resolve().parent
 
-        self.setWindowTitle("OSCam Patch Radar")
+        self.setWindowTitle(self.tr_text("OSCam Patch-Radar", "OSCam Patch Radar"))
         self.resize(900, 650)
         self.setMinimumSize(740, 520)
 
@@ -39,7 +42,7 @@ class PatchRadarDialog(QDialog):
 
         layout = QVBoxLayout(self)
 
-        title = QLabel("PATCH RADAR")
+        title = QLabel(self.tr_text("PATCH-RADAR", "PATCH RADAR"))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("font-size: 24px; font-weight: bold;")
         layout.addWidget(title)
@@ -103,6 +106,24 @@ class PatchRadarDialog(QDialog):
 
     def tr_text(self, de, en):
         translations = {
+            "OSCam Patch-Radar": {
+                "it": "Radar patch OSCam",
+                "gr": "Ραντάρ patch OSCam",
+                "pl": "Radar patchy OSCam",
+                "tr": "OSCam Yama Radarı",
+            },
+            "PATCH-RADAR": {
+                "it": "RADAR PATCH",
+                "gr": "ΡΑΝΤΑΡ PATCH",
+                "pl": "RADAR PATCHY",
+                "tr": "YAMA RADARI",
+            },
+            "SCANFEHLER:": {
+                "it": "ERRORI DI SCANSIONE:",
+                "gr": "ΣΦΑΛΜΑΤΑ ΣΑΡΩΣΗΣ:",
+                "pl": "BŁĘDY SKANOWANIA:",
+                "tr": "TARAMA HATALARI:",
+            },
             "Erneut scannen": {
                 "it": "Esegui nuova scansione", "gr": "Νέα σάρωση",
                 "pl": "Skanuj ponownie", "tr": "Yeniden tara",
@@ -169,7 +190,7 @@ class PatchRadarDialog(QDialog):
             folder = self.root / relative
 
             if not folder.is_dir():
-                lines.append(f"[{ {"de": "FEHLT", "en": "MISSING", "it": "MANCANTE", "gr": "ΛΕΙΠΕΙ", "pl": "BRAK", "tr": "EKSİK"}[self.language] }] {variant}: {folder}")
+                lines.append(f'''[{ {"de": "FEHLT", "en": "MISSING", "it": "MANCANTE", "gr": "ΛΕΙΠΕΙ", "pl": "BRAK", "tr": "EKSİK"}[self.language] }] {variant}: {folder}''')
                 errors.append(f"{variant}: " + {
                     "de": "Verzeichnis fehlt", "en": "directory missing",
                     "it": "directory non presente", "gr": "ο κατάλογος λείπει",
@@ -308,7 +329,7 @@ class PatchRadarDialog(QDialog):
             ])
 
         if errors:
-            lines.extend(["", self.tr_text("SCANFEHLER:", "SCAN ERRORS:") if self.language == "de" else {"en": "SCAN ERRORS:", "it": "ERRORI DI SCANSIONE:", "gr": "ΣΦΑΛΜΑΤΑ ΣΑΡΩΣΗΣ:", "pl": "BŁĘDY SKANOWANIA:", "tr": "TARAMA HATALARI:"}[self.language]])
+            lines.extend(["", self.tr_text("SCANFEHLER:", "SCAN ERRORS:")])
             error_label = {
                 "de": "FEHLER", "en": "ERROR", "it": "ERRORE",
                 "gr": "ΣΦΑΛΜΑ", "pl": "BŁĄD", "tr": "HATA",

@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import locale
+import stat
 import os
 import platform
 import random
@@ -24,13 +25,38 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, 
 from datetime import datetime, timezone
 from translations import TEXTS
 
+_WORKER_CHECK_TEXTS = {'de': {'update_error': 'Update-Check Fehler: {error}',
+        'revision_error': '[OSCam-Revisionsprüfung] Quelle nicht erreichbar: {url}: {error}',
+        'permission_error': '[WARN] Konnte Rechte nicht setzen: {error}'},
+ 'en': {'update_error': 'Update check error: {error}',
+        'revision_error': '[OSCam revision check] Source unavailable: {url}: {error}',
+        'permission_error': '[WARN] Could not set permissions: {error}'},
+ 'it': {'update_error': 'Errore durante il controllo degli aggiornamenti: {error}',
+        'revision_error': '[Controllo revisione OSCam] Sorgente non raggiungibile: {url}: {error}',
+        'permission_error': '[WARN] Impossibile impostare i permessi: {error}'},
+ 'gr': {'update_error': 'Σφάλμα ελέγχου ενημερώσεων: {error}',
+        'revision_error': '[Έλεγχος αναθεώρησης OSCam] Η πηγή δεν είναι προσβάσιμη: {url}: {error}',
+        'permission_error': '[WARN] Αδυναμία ορισμού δικαιωμάτων: {error}'},
+ 'pl': {'update_error': 'Błąd sprawdzania aktualizacji: {error}',
+        'revision_error': '[Sprawdzanie rewizji OSCam] Źródło niedostępne: {url}: {error}',
+        'permission_error': '[WARN] Nie można ustawić uprawnień: {error}'},
+ 'tr': {'update_error': 'Güncelleme kontrolü hatası: {error}',
+        'revision_error': '[OSCam revizyon kontrolü] Kaynağa erişilemiyor: {url}: {error}',
+        'permission_error': '[WARN] İzinler ayarlanamadı: {error}'}}
+
+def _worker_check_text(language, key, **kwargs):
+    lang = _worker_dependency_language(language)
+    return _WORKER_CHECK_TEXTS[lang][key].format(**kwargs)
+
+
 class OSCamUpdateWorker(QThread):
     """Prüft im Hintergrund, ob im Streamboard-Git neue Commits vorliegen."""
 
     status_signal = pyqtSignal(bool, str)  # (Update verfügbar?, Neuer Hash)
 
-    def __init__(self, remote_url, local_path):
+    def __init__(self, remote_url, local_path, language=None):
         super().__init__()
+        self.language = _worker_dependency_language(language)
         self.remote_url = remote_url
         self.local_path = local_path
 
@@ -63,10 +89,88 @@ class OSCamUpdateWorker(QThread):
             update_available = remote_hash != local_hash
             self.status_signal.emit(update_available, remote_hash)
         except Exception as e:
-            print(f"Update-Check Fehler: {e}")
+            print(_worker_check_text(self.language, "update_error", error=e))
             self.status_signal.emit(False, "")
 
-def check_and_install_dependencies(required_packages):
+_WORKER_DEPENDENCY_TEXTS = {'de': {'missing': '\n⚠️ Fehlende Komponenten: {packages}',
+        'console_question': 'Möchten Sie diese jetzt via pip installieren? (j/n): ',
+        'title': 'Fehlende Komponenten',
+        'libraries': 'Folgende Bibliotheken fehlen: {packages}',
+        'gui_question': 'Möchten Sie diese jetzt installieren?',
+        'yes': 'Ja',
+        'no': 'Nein'},
+ 'en': {'missing': '\n⚠️ Missing components: {packages}',
+        'console_question': 'Would you like to install them via pip now? (y/n): ',
+        'title': 'Missing components',
+        'libraries': 'The following libraries are missing: {packages}',
+        'gui_question': 'Would you like to install them now?',
+        'yes': 'Yes',
+        'no': 'No'},
+ 'it': {'missing': '\n⚠️ Componenti mancanti: {packages}',
+        'console_question': 'Installarli ora tramite pip? (s/n): ',
+        'title': 'Componenti mancanti',
+        'libraries': 'Mancano le seguenti librerie: {packages}',
+        'gui_question': 'Installarle ora?',
+        'yes': 'Sì',
+        'no': 'No'},
+ 'gr': {'missing': '\n⚠️ Στοιχεία που λείπουν: {packages}',
+        'console_question': 'Θέλετε να τα εγκαταστήσετε τώρα μέσω pip; (ν/ο): ',
+        'title': 'Στοιχεία που λείπουν',
+        'libraries': 'Λείπουν οι ακόλουθες βιβλιοθήκες: {packages}',
+        'gui_question': 'Θέλετε να τις εγκαταστήσετε τώρα;',
+        'yes': 'Ναι',
+        'no': 'Όχι'},
+ 'pl': {'missing': '\n⚠️ Brakujące komponenty: {packages}',
+        'console_question': 'Czy zainstalować je teraz przez pip? (t/n): ',
+        'title': 'Brakujące komponenty',
+        'libraries': 'Brakuje następujących bibliotek: {packages}',
+        'gui_question': 'Czy zainstalować je teraz?',
+        'yes': 'Tak',
+        'no': 'Nie'},
+ 'tr': {'missing': '\n⚠️ Eksik bileşenler: {packages}',
+        'console_question': 'Bunları şimdi pip ile yüklemek ister misiniz? (e/h): ',
+        'title': 'Eksik bileşenler',
+        'libraries': 'Aşağıdaki kütüphaneler eksik: {packages}',
+        'gui_question': 'Bunları şimdi yüklemek ister misiniz?',
+        'yes': 'Evet',
+        'no': 'Hayır'}}
+
+_WORKER_DEPENDENCY_YES = {'de': ('j', 'ja'),
+ 'en': ('y', 'yes'),
+ 'it': ('s', 'si', 'sì'),
+ 'gr': ('ν', 'ναι'),
+ 'pl': ('t', 'tak'),
+ 'tr': ('e', 'evet')}
+
+
+def _worker_dependency_language(language=None):
+    if language is None:
+        try:
+            language = locale.getlocale()[0]
+        except Exception:
+            language = None
+
+    lang = str(language or "en").strip().lower()[:2]
+    if lang == "el":
+        lang = "gr"
+
+    return lang if lang in _WORKER_DEPENDENCY_TEXTS else "en"
+
+
+def _worker_dependency_text(language, key, **kwargs):
+    lang = _worker_dependency_language(language)
+    return _WORKER_DEPENDENCY_TEXTS[lang][key].format(**kwargs)
+
+
+def _worker_dependency_confirmed(language, answer):
+    lang = _worker_dependency_language(language)
+    accepted = set(_WORKER_DEPENDENCY_YES[lang])
+    accepted.update(("j", "ja", "y", "yes"))
+    return str(answer).strip().casefold() in accepted
+
+
+def check_and_install_dependencies(required_packages, language=None):
+    language = _worker_dependency_language(language)
     missing_packages = []
     for pkg in required_packages:
         if importlib.util.find_spec(pkg) is None:
@@ -75,9 +179,9 @@ def check_and_install_dependencies(required_packages):
     if missing_packages:
         # Falls PyQt6 fehlt, können wir keine MessageBox zeigen!
         if "PyQt6" in missing_packages:
-            print(f"\n⚠️ Fehlende Komponenten: {', '.join(missing_packages)}")
-            choice = input("Möchten Sie diese jetzt via pip installieren? (j/n): ")
-            if choice.lower() == "j":
+            print(_worker_dependency_text(language, "missing", packages=", ".join(missing_packages)))
+            choice = input(_worker_dependency_text(language, "console_question"))
+            if _worker_dependency_confirmed(language, choice):
                 for pkg in missing_packages:
                     subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
                 # Neustart des Skripts
@@ -92,12 +196,20 @@ def check_and_install_dependencies(required_packages):
 
         msg = QMessageBox()
         msg.setIcon(QMessageBox.Icon.Information)
-        msg.setWindowTitle("Fehlende Komponenten")
-        msg.setText(f"Folgende Bibliotheken fehlen: {', '.join(missing_packages)}")
-        msg.setInformativeText("Möchten Sie diese jetzt installieren?")
+        msg.setWindowTitle(_worker_dependency_text(language, "title"))
+        msg.setText(_worker_dependency_text(language, "libraries", packages=", ".join(missing_packages)))
+        msg.setInformativeText(_worker_dependency_text(language, "gui_question"))
         msg.setStandardButtons(
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
+
+        msg.button(QMessageBox.StandardButton.Yes).setText(
+            _worker_dependency_text(language, "yes")
+        )
+        msg.button(QMessageBox.StandardButton.No).setText(
+            _worker_dependency_text(language, "no")
+        )
+        msg.setDefaultButton(QMessageBox.StandardButton.No)
 
         if msg.exec() == QMessageBox.StandardButton.Yes:
             for pkg in missing_packages:
@@ -195,7 +307,55 @@ def _windows_msys2_log_adapter(worker):
     return _log
 
 
-def _windows_prepare_or_reuse(tool, base_target_dir, log=None, repo_url=None):
+
+_WORKER_PROJECT_TEXTS = {'de': {'unknown_tool': 'Unbekanntes Tool: {tool}',
+        'existing_project': 'Vorhandener Projektordner erkannt: {path}',
+        'repository_target': 'Repository-Zielordner: {path}',
+        'repository_structure': "Das Repository wird im Projektordner abgelegt; Unterordner wie 'support' "
+                                'bleiben Unterordner.',
+        'project_path': 'Projektpfad: {path}'},
+ 'en': {'unknown_tool': 'Unknown tool: {tool}',
+        'existing_project': 'Existing project directory detected: {path}',
+        'repository_target': 'Repository destination directory: {path}',
+        'repository_structure': 'The repository is stored in the project directory; subdirectories such as '
+                                "'support' remain subdirectories.",
+        'project_path': 'Project path: {path}'},
+ 'it': {'unknown_tool': 'Strumento sconosciuto: {tool}',
+        'existing_project': 'Cartella di progetto esistente rilevata: {path}',
+        'repository_target': 'Cartella di destinazione del repository: {path}',
+        'repository_structure': 'Il repository viene salvato nella cartella del progetto; le sottocartelle '
+                                "come 'support' rimangono sottocartelle.",
+        'project_path': 'Percorso del progetto: {path}'},
+ 'gr': {'unknown_tool': 'Άγνωστο εργαλείο: {tool}',
+        'existing_project': 'Εντοπίστηκε υπάρχων φάκελος έργου: {path}',
+        'repository_target': 'Φάκελος προορισμού αποθετηρίου: {path}',
+        'repository_structure': 'Το αποθετήριο αποθηκεύεται στον φάκελο του έργου. Υποφάκελοι όπως ο '
+                                "'support' παραμένουν υποφάκελοι.",
+        'project_path': 'Διαδρομή έργου: {path}'},
+ 'pl': {'unknown_tool': 'Nieznane narzędzie: {tool}',
+        'existing_project': 'Wykryto istniejący katalog projektu: {path}',
+        'repository_target': 'Katalog docelowy repozytorium: {path}',
+        'repository_structure': 'Repozytorium jest zapisywane w katalogu projektu; podkatalogi takie jak '
+                                "'support' pozostają podkatalogami.",
+        'project_path': 'Ścieżka projektu: {path}'},
+ 'tr': {'unknown_tool': 'Bilinmeyen araç: {tool}',
+        'existing_project': 'Mevcut proje klasörü algılandı: {path}',
+        'repository_target': 'Depo hedef klasörü: {path}',
+        'repository_structure': "Depo proje klasörüne kaydedilir; 'support' gibi alt klasörler alt klasör "
+                                'olarak kalır.',
+        'project_path': 'Proje yolu: {path}'}}
+
+def _worker_project_text(language, key, **kwargs):
+    lang = str(language).strip().lower()[:2]
+    if lang == "el":
+        lang = "gr"
+    texts = _WORKER_PROJECT_TEXTS.get(
+        lang, _WORKER_PROJECT_TEXTS["en"]
+    )
+    return texts[key].format(**kwargs)
+
+
+def _windows_prepare_or_reuse(tool, base_target_dir, log=None, repo_url=None, *, language='de'):
     """Bereitet das ausgewählte Repository im richtigen Projektordner vor.
 
     Wenn der Benutzer den gemeinsamen Basisordner auswählt, wird das Repository
@@ -228,7 +388,7 @@ def _windows_prepare_or_reuse(tool, base_target_dir, log=None, repo_url=None):
         "s4": "simplebuild4",
     }
     if tool not in folder_names:
-        raise ValueError(f"Unbekanntes Tool: {tool}")
+        raise ValueError(_worker_project_text(language, "unknown_tool", tool=tool))
 
     project_name = folder_names[tool]
     # Ein direkt ausgewählter Projektordner darf nicht nochmals verschachtelt
@@ -245,17 +405,17 @@ def _windows_prepare_or_reuse(tool, base_target_dir, log=None, repo_url=None):
         return any((path / name).is_file() for name in ("s3", "s3.exe", "simplebuild"))
 
     if is_ready(target):
-        log(f"Vorhandener Projektordner erkannt: {target}")
+        log(_worker_project_text(language, "existing_project", path=target))
     else:
-        log(f"Repository-Zielordner: {target}")
-        log("Das Repository wird im Projektordner abgelegt; Unterordner wie 'support' bleiben Unterordner.")
+        log(_worker_project_text(language, "repository_target", path=target))
+        log(_worker_project_text(language, "repository_structure"))
 
     # prepare_tool/ensure_repository erwartet den konkreten Zielordner des
     # Repositorys, nicht dessen übergeordneten Basisordner.
-    result = prepare_tool(tool, str(target), log=log, repo_url=repo_url)
+    result = prepare_tool(tool, str(target), log=log, repo_url=repo_url, language=language)
 
     if target.is_dir():
-        log(f"Projektpfad: {target}")
+        log(_worker_project_text(language, "project_path", path=target))
         return target
     return result
 
@@ -292,9 +452,9 @@ class S3InstallWorker(QThread):
         language="en",
     ):
         super().__init__(parent)
-        self.language = str(language).lower()[:2]
-        if self.language not in TEXTS:
-            self.language = "en"
+        self.language = _worker_dependency_language(
+            language if language is not None else "en"
+        )
         self.texts = TEXTS.get(self.language, TEXTS.get("en", {}))
 
         self.base_target_dir = os.path.normpath(
@@ -302,7 +462,7 @@ class S3InstallWorker(QThread):
         )
 
         self.repo_url = (
-            repo_url or self.REPOSITORIES["S3 Standard (Original)"]
+            repo_url or self.REPOSITORIES["S3 Simplebuild (Original)"]
         )
 
         self.project_name = project_name or self._get_project_name()
@@ -335,7 +495,7 @@ class S3InstallWorker(QThread):
                     self.base_target_dir,
                     log=_windows_msys2_log_adapter(self),
                     repo_url=self.repo_url,
-                )
+                 language=self.language)
 
                 self.finished_signal.emit(
                     True,
@@ -458,15 +618,27 @@ import tempfile
 import time
 from PyQt6.QtCore import QThread, pyqtSignal
 
+_WORKER_EXIT_CODE_TEXTS = {'de': 'Exit-Code {code}',
+ 'en': 'Exit code {code}',
+ 'it': 'Codice di uscita {code}',
+ 'gr': 'Κωδικός εξόδου {code}',
+ 'pl': 'Kod zakończenia {code}',
+ 'tr': 'Çıkış kodu {code}'}
+
+def _worker_exit_code_text(language, code):
+    lang = _worker_dependency_language(language)
+    return _WORKER_EXIT_CODE_TEXTS[lang].format(code=code)
+
+
 class NcamBonecrewInstallWorker(QThread):
     finished_signal = pyqtSignal(bool, str)
 
     def __init__(self, base_target_dir, language="en"):
         super().__init__()
         self.base_target_dir = os.path.normpath(base_target_dir)
-        self.language = str(language).lower()[:2]
-        if self.language not in TEXTS:
-            self.language = "en"
+        self.language = _worker_dependency_language(
+            language if language is not None else "en"
+        )
         self.texts = TEXTS.get(self.language, TEXTS.get("en", {}))
 
     def run(self):
@@ -476,7 +648,7 @@ class NcamBonecrewInstallWorker(QThread):
             try:
                 installed_path = _windows_prepare_or_reuse(
                     "ncam", self.base_target_dir, log=_windows_msys2_log_adapter(self)
-                )
+                , language=self.language)
                 self.finished_signal.emit(
                     True, self.texts["ncam_success_path"].format(name="NCam Bonecrew", path=installed_path)
                 )
@@ -522,7 +694,7 @@ class NcamBonecrewInstallWorker(QThread):
             # trotz der Warnung "Clone succeeded" mit Code 128 (oder ungleich 0) abbrechen.
             # Deshalb prüfen wir, ob die wichtige Hauptdatei 's3' trotzdem erzeugt wurde.
             if result.returncode != 0 and not os.path.exists(os.path.join(temp_clone, "s3")):
-                git_err = result.stderr.strip() if result.stderr else f"Exit-Code {result.returncode}"
+                git_err = result.stderr.strip() if result.stderr else _worker_exit_code_text(self.language, result.returncode)
                 raise Exception(self.texts["ncam_git_error"].format(error=git_err))
 
             # 2. .git Ordner bereinigen (Windows Fix)
@@ -576,9 +748,9 @@ class S4InstallWorker(QThread):
     def __init__(self, base_target_dir, language="en"):
         super().__init__()
         self.base_target_dir = os.path.normpath(base_target_dir)
-        self.language = str(language).lower()[:2]
-        if self.language not in TEXTS:
-            self.language = "en"
+        self.language = _worker_dependency_language(
+            language if language is not None else "en"
+        )
         self.texts = TEXTS.get(self.language, TEXTS.get("en", {}))
 
     def run(self):
@@ -588,7 +760,7 @@ class S4InstallWorker(QThread):
             try:
                 installed_path = _windows_prepare_or_reuse(
                     "s4", self.base_target_dir, log=_windows_msys2_log_adapter(self)
-                )
+                , language=self.language)
                 self.finished_signal.emit(
                     True, self.texts["s4_success_path"].format(path=installed_path)
                 )
@@ -686,14 +858,14 @@ else:
 # ===================== SCRIPT DIR =====================
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
 
-def ensure_executable_self():
+def ensure_executable_self(language=None):
     """Setzt Ausführungsrechte für das eigene Skript (Linux/Unix)."""
     try:
         st = os.stat(__file__)
         if not (st.st_mode & stat.S_IXUSR):
             os.chmod(__file__, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     except Exception as e:
-        print(f"[WARN] Konnte Rechte nicht setzen: {e}")
+        print(_worker_check_text(language, "permission_error", error=e))
 
 # ===================== ZEIT =====================
 
@@ -709,6 +881,10 @@ class OSCamRevisionCheckWorker(QThread):
     """Liest die OSCam-Revision direkt aus globals.h im Hintergrund."""
 
     result_signal = pyqtSignal(str)
+
+    def __init__(self, parent=None, *, language=None):
+        super().__init__(parent)
+        self.language = _worker_dependency_language(language)
 
     SOURCES = (
         "https://git.streamboard.tv/common/oscam/-/raw/master/globals.h",
@@ -748,6 +924,6 @@ class OSCamRevisionCheckWorker(QThread):
                         return
 
             except Exception as exc:
-                print(f"[OSCam-Revisionsprüfung] Quelle nicht erreichbar: {url}: {exc}")
+                print(_worker_check_text(self.language, "revision_error", url=url, error=exc))
 
         self.result_signal.emit("")

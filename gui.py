@@ -132,6 +132,135 @@ from gui_settings import PatchManagerSettingsMixin
 from gui_core import PatchManagerCoreMixin
 
 
+
+
+_MAIN_GUI_TEXTS = {'de': {'initializing': 'Initialisiere Generator...',
+        'commit_count_label': 'Anzahl Commits:',
+        'color_label': 'Farbe:',
+        'log_button_text': ' Log speichern',
+        'copy_log_button': 'LOG KOPIEREN',
+        'copy_log_tooltip': 'Gesamte sichtbare Konsolenausgabe in die Zwischenablage kopieren',
+        'clear_console_button': 'KONSOLE LEEREN',
+        'clear_console_tooltip': 'Nur die sichtbare Konsolenausgabe leeren; Logdateien bleiben unverändert',
+        'analyze_build_logs_button': 'BUILD-LOG ANALYSIEREN',
+        'analyze_build_logs_tooltip': 'Das neueste Build-Protokoll auf typische Fehler und Warnungen prüfen',
+        'diagnostics_button': 'SYSTEM-DIAGNOSE',
+        'diagnostics_tooltip': 'System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; startet keinen '
+                               'Build',
+        'oscam_uptodate': 'OSCam ist aktuell.',
+        'modifier_button_text': 'Patch Autor',
+        'patch_online_download': 'Patches aus Git laden',
+        'final_label': '🛠️ Was bauen wir heute?'},
+ 'en': {'initializing': 'Initializing Generator...',
+        'commit_count_label': 'Commit Count:',
+        'color_label': 'Color:',
+        'log_button_text': ' Save Log',
+        'copy_log_button': 'COPY LOG',
+        'copy_log_tooltip': 'Copy all visible console output to the clipboard',
+        'clear_console_button': 'CLEAR CONSOLE',
+        'clear_console_tooltip': 'Clear only the visible console output; log files remain unchanged',
+        'analyze_build_logs_button': 'ANALYZE BUILD LOG',
+        'analyze_build_logs_tooltip': 'Check the newest build log for common errors and warnings',
+        'diagnostics_button': 'SYSTEM DIAGNOSTICS',
+        'diagnostics_tooltip': 'Check system, tool directories and existing build logs; does not start a '
+                               'build',
+        'oscam_uptodate': 'OSCam is up to date.',
+        'modifier_button_text': 'Patch Author',
+        'patch_online_download': 'Load Patches from Git',
+        'final_label': '🛠️ What are we building today?'},
+ 'it': {'initializing': 'Inizializzazione del generatore...',
+        'commit_count_label': 'Numero di commit:',
+        'color_label': 'Colore:',
+        'log_button_text': ' Salva log',
+        'copy_log_button': 'COPIA LOG',
+        'copy_log_tooltip': 'Copia negli appunti tutto il contenuto visibile della console',
+        'clear_console_button': 'SVUOTA CONSOLE',
+        'clear_console_tooltip': 'Cancella solo il contenuto visibile della console; i file di log rimangono '
+                                 'invariati',
+        'analyze_build_logs_button': 'ANALIZZA LOG DI BUILD',
+        'analyze_build_logs_tooltip': 'Controlla il log di build più recente per individuare errori e avvisi '
+                                      'comuni',
+        'diagnostics_button': 'DIAGNOSTICA DI SISTEMA',
+        'diagnostics_tooltip': 'Controlla il sistema, le directory degli strumenti e i log di build '
+                               'esistenti; non avvia alcuna compilazione',
+        'oscam_uptodate': 'OSCam è aggiornato.',
+        'modifier_button_text': 'Autore patch',
+        'patch_online_download': 'Carica patch da Git',
+        'final_label': '🛠️ Cosa compiliamo oggi?'},
+ 'gr': {'initializing': 'Αρχικοποίηση γεννήτριας...',
+        'commit_count_label': 'Αριθμός commits:',
+        'color_label': 'Χρώμα:',
+        'log_button_text': ' Αποθήκευση καταγραφής',
+        'copy_log_button': 'ΑΝΤΙΓΡΑΦΗ ΚΑΤΑΓΡΑΦΗΣ',
+        'copy_log_tooltip': 'Αντιγραφή όλου του ορατού περιεχομένου της κονσόλας στο πρόχειρο',
+        'clear_console_button': 'ΕΚΚΑΘΑΡΙΣΗ ΚΟΝΣΟΛΑΣ',
+        'clear_console_tooltip': 'Εκκαθάριση μόνο του ορατού περιεχομένου της κονσόλας· τα αρχεία καταγραφής '
+                                 'παραμένουν αμετάβλητα',
+        'analyze_build_logs_button': 'ΑΝΑΛΥΣΗ ΚΑΤΑΓΡΑΦΗΣ BUILD',
+        'analyze_build_logs_tooltip': 'Έλεγχος της νεότερης καταγραφής build για συνηθισμένα σφάλματα και '
+                                      'προειδοποιήσεις',
+        'diagnostics_button': 'ΔΙΑΓΝΩΣΤΙΚΟΣ ΕΛΕΓΧΟΣ',
+        'diagnostics_tooltip': 'Έλεγχος συστήματος, καταλόγων εργαλείων και υπαρχουσών καταγραφών build· δεν '
+                               'ξεκινά μεταγλώττιση',
+        'oscam_uptodate': 'Το OSCam είναι ενημερωμένο.',
+        'modifier_button_text': 'Δημιουργός patch',
+        'patch_online_download': 'Φόρτωση patches από Git',
+        'final_label': '🛠️ Τι θα μεταγλωττίσουμε σήμερα;'},
+ 'pl': {'initializing': 'Inicjalizacja generatora...',
+        'commit_count_label': 'Liczba commitów:',
+        'color_label': 'Kolor:',
+        'log_button_text': ' Zapisz log',
+        'copy_log_button': 'KOPIUJ LOG',
+        'copy_log_tooltip': 'Kopiuj całą widoczną zawartość konsoli do schowka',
+        'clear_console_button': 'WYCZYŚĆ KONSOLĘ',
+        'clear_console_tooltip': 'Wyczyść tylko widoczną zawartość konsoli; pliki logów pozostają bez zmian',
+        'analyze_build_logs_button': 'ANALIZUJ LOG KOMPILACJI',
+        'analyze_build_logs_tooltip': 'Sprawdź najnowszy log kompilacji pod kątem typowych błędów i '
+                                      'ostrzeżeń',
+        'diagnostics_button': 'DIAGNOSTYKA SYSTEMU',
+        'diagnostics_tooltip': 'Sprawdź system, katalogi narzędzi i istniejące logi kompilacji; nie '
+                               'uruchamia kompilacji',
+        'oscam_uptodate': 'OSCam jest aktualny.',
+        'modifier_button_text': 'Autor patcha',
+        'patch_online_download': 'Wczytaj patche z Git',
+        'final_label': '🛠️ Co dziś kompilujemy?'},
+ 'tr': {'initializing': 'Oluşturucu başlatılıyor...',
+        'commit_count_label': 'Commit sayısı:',
+        'color_label': 'Renk:',
+        'log_button_text': ' Günlüğü kaydet',
+        'copy_log_button': 'GÜNLÜĞÜ KOPYALA',
+        'copy_log_tooltip': 'Görünür konsol çıktısının tamamını panoya kopyala',
+        'clear_console_button': 'KONSOLU TEMİZLE',
+        'clear_console_tooltip': 'Yalnızca görünür konsol çıktısını temizle; günlük dosyaları değişmeden '
+                                 'kalır',
+        'analyze_build_logs_button': 'DERLEME GÜNLÜĞÜNÜ ANALİZ ET',
+        'analyze_build_logs_tooltip': 'En yeni derleme günlüğünü yaygın hatalar ve uyarılar açısından '
+                                      'kontrol et',
+        'diagnostics_button': 'SİSTEM TANILAMA',
+        'diagnostics_tooltip': 'Sistemi, araç dizinlerini ve mevcut derleme günlüklerini kontrol et; derleme '
+                               'başlatmaz',
+        'oscam_uptodate': 'OSCam güncel.',
+        'modifier_button_text': 'Yama yazarı',
+        'patch_online_download': 'Git üzerinden yamaları yükle',
+        'final_label': '🛠️ Bugün ne derliyoruz?'}}
+
+
+_MAIN_GUI_TEXTS['de'].update({'system_initializing': '🚀 Initialisiere System...   %p%', 's3_git_source_label': 'S3 Git-Quelle:', 'logo_load_error': 'Logo konnte nicht geladen werden'})
+_MAIN_GUI_TEXTS['en'].update({'system_initializing': '🚀 Initializing system...   %p%', 's3_git_source_label': 'S3 Git source:', 'logo_load_error': 'Could not load logo'})
+_MAIN_GUI_TEXTS['it'].update({'system_initializing': '🚀 Inizializzazione del sistema...   %p%', 's3_git_source_label': 'Sorgente Git S3:', 'logo_load_error': 'Impossibile caricare il logo'})
+_MAIN_GUI_TEXTS['gr'].update({'system_initializing': '🚀 Αρχικοποίηση συστήματος...   %p%', 's3_git_source_label': 'Πηγή Git S3:', 'logo_load_error': 'Δεν ήταν δυνατή η φόρτωση του λογότυπου'})
+_MAIN_GUI_TEXTS['pl'].update({'system_initializing': '🚀 Inicjalizacja systemu...   %p%', 's3_git_source_label': 'Źródło Git S3:', 'logo_load_error': 'Nie udało się wczytać logo'})
+_MAIN_GUI_TEXTS['tr'].update({'system_initializing': '🚀 Sistem başlatılıyor...   %p%', 's3_git_source_label': 'S3 Git kaynağı:', 'logo_load_error': 'Logo yüklenemedi'})
+
+def _main_gui_text(language, text_key):
+    language = str(language or "de").strip().lower()[:2]
+    if language == "el":
+        language = "gr"
+    if language not in _MAIN_GUI_TEXTS:
+        language = "en"
+    return _MAIN_GUI_TEXTS[language][text_key]
+
+
 class PatchManagerGUI(
     PatchManagerActionsMixin,
     PatchManagerGitMixin,
@@ -499,9 +628,7 @@ class PatchManagerGUI(
 
         lang = getattr(self, "LANG", "de").lower()
         init_msg = (
-            "Initialisiere Generator..."
-            if lang == "de"
-            else "Initializing Generator..."
+            _main_gui_text(lang, "initializing")
         )
 
         # Ganz am Ende der __init__ einfügen:
@@ -608,23 +735,27 @@ class PatchManagerGUI(
                 is_de = False
 
                 if hasattr(self, "commit_label"):
+                    if getattr(self, "s3_repo_label", None) is not None:
+                        self.s3_repo_label.setText(
+                            _main_gui_text(getattr(self, "LANG", "de"), "s3_git_source_label")
+                        )
                     self.commit_label.setText(
                         lang_dict.get(
                             "commit_count_label",
-                            "Anzahl Commits:" if is_de else "Commit Count:",
+                            _main_gui_text(getattr(self, "LANG", "de"), "commit_count_label"),
                         )
                     )
 
                 if hasattr(self, "color_label"):
                     self.color_label.setText(
-                        lang_dict.get("color_label", "Farbe:" if is_de else "Color:")
+                        lang_dict.get("color_label", _main_gui_text(getattr(self, "LANG", "de"), "color_label"))
                     )
 
                 if hasattr(self, "log_button"):
                     self.log_button.setText(
                         lang_dict.get(
                             "log_button_text",
-                            " Log speichern" if is_de else " Save Log",
+                            _main_gui_text(getattr(self, "LANG", "de"), "log_button_text"),
                         )
                     )
 
@@ -678,24 +809,22 @@ class PatchManagerGUI(
                 # Live-Konsole: neue Werkzeugbuttons der gewählten Sprache anpassen.
                 if hasattr(self, "copy_log_button"):
                     self.copy_log_button.setText(
-                        lang_dict.get("copy_log_button", "LOG KOPIEREN" if is_de else "COPY LOG")
+                        lang_dict.get("copy_log_button", _main_gui_text(getattr(self, "LANG", "de"), "copy_log_button"))
                     )
                     self.copy_log_button.setToolTip(
                         lang_dict.get(
                             "copy_log_tooltip",
-                            "Gesamte sichtbare Konsolenausgabe in die Zwischenablage kopieren"
-                            if is_de else "Copy all visible console output to the clipboard",
+                            _main_gui_text(getattr(self, "LANG", "de"), "copy_log_tooltip"),
                         )
                     )
                 if hasattr(self, "clear_console_button"):
                     self.clear_console_button.setText(
-                        lang_dict.get("clear_console_button", "KONSOLE LEEREN" if is_de else "CLEAR CONSOLE")
+                        lang_dict.get("clear_console_button", _main_gui_text(getattr(self, "LANG", "de"), "clear_console_button"))
                     )
                     self.clear_console_button.setToolTip(
                         lang_dict.get(
                             "clear_console_tooltip",
-                            "Nur die sichtbare Konsolenausgabe leeren; Logdateien bleiben unverändert"
-                            if is_de else "Clear only the visible console output; log files remain unchanged",
+                            _main_gui_text(getattr(self, "LANG", "de"), "clear_console_tooltip"),
                         )
                     )
                 if hasattr(self, "cyber_center_button"):
@@ -749,17 +878,17 @@ class PatchManagerGUI(
                 # BUILD-LOG-Analyse und Systemdiagnose ebenfalls live umschalten.
                 if hasattr(self, "analyze_build_logs_button"):
                     self.analyze_build_logs_button.setText(
-                        lang_dict.get("analyze_build_logs_button", "BUILD-LOG ANALYSIEREN" if is_de else "ANALYZE BUILD LOG")
+                        lang_dict.get("analyze_build_logs_button", _main_gui_text(getattr(self, "LANG", "de"), "analyze_build_logs_button"))
                     )
                     self.analyze_build_logs_button.setToolTip(
-                        lang_dict.get("analyze_build_logs_tooltip", "Das neueste Build-Protokoll auf typische Fehler und Warnungen prüfen" if is_de else "Check the newest build log for common errors and warnings")
+                        lang_dict.get("analyze_build_logs_tooltip", _main_gui_text(getattr(self, "LANG", "de"), "analyze_build_logs_tooltip"))
                     )
                 if hasattr(self, "diagnostics_button"):
                     self.diagnostics_button.setText(
-                        lang_dict.get("diagnostics_button", "SYSTEM-DIAGNOSE" if is_de else "SYSTEM DIAGNOSTICS")
+                        lang_dict.get("diagnostics_button", _main_gui_text(getattr(self, "LANG", "de"), "diagnostics_button"))
                     )
                     self.diagnostics_button.setToolTip(
-                        lang_dict.get("diagnostics_tooltip", "System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; startet keinen Build" if is_de else "Check system, tool directories and existing build logs; does not start a build")
+                        lang_dict.get("diagnostics_tooltip", _main_gui_text(getattr(self, "LANG", "de"), "diagnostics_tooltip"))
                     )
 
                 if hasattr(self, "header_label"):
@@ -767,47 +896,26 @@ class PatchManagerGUI(
                         strip_icons(lang_dict.get("settings_title", "Settings"))
                     )
 
-                # OSCam-Status kurz hervorheben
-                status_label = getattr(self, "status_label", None)
-                if status_label:
-                    timestamp = getattr(self, "last_timestamp", "--:--:--")
-                    rev = getattr(self, "current_rev", "----")
-                    msg = lang_dict.get(
-                        "oscam_uptodate",
-                        "OSCam ist aktuell." if is_de else "OSCam is up to date.",
-                    )
-                    state = {"count": 0}
-
-                    def blink_status():
-                        color = "#FF0000" if state["count"] % 2 == 0 else "#00FF00"
-                        status_label.setText(
-                            f"✅ <span style='font-size:24px;color:#FF0000;font-weight:bold;'>"
-                            f"[{timestamp}]</span> "
-                            f"<span style='font-size:24px;color:#00FF00;font-weight:bold;'>"
-                            f"{msg}</span> "
-                            f"<span style='font-size:24px;color:{color};font-weight:bold;'>"
-                            f"{rev}</span>"
-                        )
-                        state["count"] += 1
-                        if state["count"] < 6:
-                            QTimer.singleShot(300, blink_status)
-
-                    blink_status()
+                # Abschlussanimation erst nach dem Systemcheck.
+                self._stop_language_revision_blink()
+                self._language_revision_blink_pending = True
 
                 if hasattr(self, "btn_modifier"):
                     self.btn_modifier.setText(
-                        f"👤 {strip_icons(lang_dict.get('modifier_button_text', 'Patch Autor' if is_de else 'Patch Author'))}"
+                        f"👤 {strip_icons(lang_dict.get('modifier_button_text', _main_gui_text(getattr(self, 'LANG', 'de'), 'modifier_button_text')))}"
                     )
 
                 if hasattr(self, "btn_patch_online"):
                     self.btn_patch_online.setText(
-                        f"🌐 {strip_icons(lang_dict.get('patch_online_download', 'Patches aus Git laden' if is_de else 'Load Patches from Git'))}"
+                        f"🌐 {strip_icons(lang_dict.get('patch_online_download', _main_gui_text(getattr(self, 'LANG', 'de'), 'patch_online_download')))}"
                     )
 
                 # Theme und Tooltips nach den Textänderungen erneut anwenden
                 try:
                     if hasattr(self, "apply_global_button_style"):
                         self.apply_global_button_style()
+                    if hasattr(self, "_refresh_layout_action_tooltips"):
+                        self._refresh_layout_action_tooltips()
                 except Exception as exc:
                     log_error("Button-Theme/Tooltips konnten nicht aktualisiert werden", exc)
 
@@ -827,7 +935,7 @@ class PatchManagerGUI(
                     self.final_label.setText(
                         lang_dict.get(
                             "final_label",
-                            "🛠️ Was bauen wir heute?" if is_de else "🛠️ What are we building today?",
+                            _main_gui_text(getattr(self, "LANG", "de"), "final_label"),
                         )
                     )
                     self.final_label.hide()
@@ -850,7 +958,7 @@ class PatchManagerGUI(
                             final_label = QLabel(
                                 lang_dict.get(
                                     "final_label",
-                                    "🛠️ Was bauen wir heute?" if is_de else "🛠️ What are we building today?",
+                                    _main_gui_text(getattr(self, "LANG", "de"), "final_label"),
                                 ),
                                 self,
                             )
@@ -975,6 +1083,18 @@ class PatchManagerGUI(
                     all_texts = {}
 
             self.TEXT = all_texts.get(self.LANG, {})
+            # Refresh selection tooltips in the active language.
+            for _selection_attr, _selection_key in (
+                ('language_box', 'language_box_tooltip'),
+                ('color_box', 'color_theme_tooltip'),
+                ('commit_spin', 'commit_spin_tooltip'),
+            ):
+                _selection_widget = getattr(self, _selection_attr, None)
+                if _selection_widget is not None:
+                    try:
+                        _selection_widget.setToolTip(self.TEXT[_selection_key])
+                    except (RuntimeError, AttributeError):
+                        pass
             lang_dict = self.TEXT
 
             
@@ -1253,7 +1373,7 @@ class PatchManagerGUI(
             )
 
             pbar.setFormat(
-                "🚀 Initialisiere System...   %p%"
+                _main_gui_text(getattr(self, "LANG", "de"), "system_initializing")
             )
             pbar.show()
 
@@ -1527,6 +1647,10 @@ class PatchManagerGUI(
         # Abschlussmeldung erst nach dem beendeten Systemcheck anzeigen.
         try:
             self._show_final_label_after_system_check()
+
+            if getattr(self, "_language_revision_blink_pending", False):
+                self._language_revision_blink_pending = False
+                self._start_language_revision_blink()
         except Exception as label_exc:
             log_error(
                 "Abschlussmeldung konnte nicht angezeigt werden",
@@ -1624,6 +1748,7 @@ class PatchManagerGUI(
 
     def hide_final_label(self):
         """Blendet das finale Status-Label aus und stoppt dessen Blink-Timer."""
+        self._stop_language_revision_blink()
         timer = getattr(self, "_final_message_blink_timer", None)
 
         if timer is not None:
@@ -1637,6 +1762,129 @@ class PatchManagerGUI(
 
         from PyQt6.QtWidgets import QApplication
         QApplication.processEvents()
+
+    def _stop_language_revision_blink(self):
+        """Beendet eine vorherige gemeinsame Sprachwechselanimation."""
+        timer = getattr(self, "_language_revision_blink_timer", None)
+
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
+            self._language_revision_blink_timer = None
+
+    def _start_language_revision_blink(self):
+        """Revision und Abschlussmeldung synchron exakt dreimal blinken."""
+        import re
+        from PyQt6.QtCore import QTimer
+
+        self._stop_language_revision_blink()
+
+        status = getattr(self, "status_label", None)
+        label = getattr(self, "final_label", None)
+
+        if status is None or label is None:
+            return
+
+        original_html = status.text()
+        original_style = label.styleSheet()
+
+        # Ausschliesslich die Farbe des letzten Revisions-Spans
+        # aendern. Zeitstempel, Meldung und Revision bleiben erhalten.
+        revision_pattern = re.compile(
+            r"(<span\b[^>]*>)(\s*\(r[^<]+\)\s*)(</span>)",
+            re.IGNORECASE,
+        )
+
+        matches = list(revision_pattern.finditer(original_html))
+
+        if not matches:
+            print("[LANGUAGE-BLINK] Revisions-Span nicht gefunden")
+            return
+
+        revision = matches[-1]
+        opening = revision.group(1)
+
+        color_pattern = re.compile(
+            r"(?<![\w-])color\s*:\s*[^;\x22\x27}]+",
+            re.IGNORECASE,
+        )
+
+        if len(color_pattern.findall(opening)) != 1:
+            print("[LANGUAGE-BLINK] Revisionsfarbe nicht eindeutig")
+            return
+
+        if len(color_pattern.findall(original_style)) != 1:
+            print("[LANGUAGE-BLINK] Abschlussfarbe nicht eindeutig")
+            return
+
+        def revision_html(color):
+            changed = color_pattern.sub(
+                "color: " + color,
+                opening,
+                count=1,
+            )
+
+            return (
+                original_html[:revision.start(1)]
+                + changed
+                + original_html[revision.end(1):]
+            )
+
+        def final_style(color):
+            return color_pattern.sub(
+                "color: " + color,
+                original_style,
+                count=1,
+            )
+
+        phases = (
+            ("transparent", "transparent"),
+            ("#F70606", "cyan"),
+            ("transparent", "transparent"),
+            ("#F70606", "cyan"),
+            ("transparent", "transparent"),
+            ("#F70606", "cyan"),
+        )
+
+        timer = QTimer(self)
+        timer.setInterval(300)
+        self._language_revision_blink_timer = timer
+
+        state = {"index": 0}
+
+        label.show()
+        label.raise_()
+
+        def advance():
+            if getattr(
+                self, "_language_revision_blink_timer", None
+            ) is not timer:
+                return
+
+            index = state["index"]
+
+            revision_color, message_color = phases[index]
+
+            status.setText(revision_html(revision_color))
+            label.setStyleSheet(final_style(message_color))
+
+            # Originaler Startton bei jeder roten Blinkphase.
+            if revision_color == "#F70606":
+                sound_manager = getattr(self, "sound_manager", None)
+                if sound_manager and sound_manager.enabled:
+                    try:
+                        sound_manager.play_revision()
+                    except Exception as sound_exc:
+                        print("[LANGUAGE-BLINK] Sound:", sound_exc)
+
+            state["index"] += 1
+
+            if state["index"] == len(phases):
+                self._stop_language_revision_blink()
+
+        timer.timeout.connect(advance)
+        timer.start()
+
 
 
     # ========================== SimpleBuild 4 ==========================
@@ -2735,8 +2983,9 @@ class PatchManagerGUI(
             # Widgets können während des Schließens bereits zerstört sein.
             pass
 
-        # Buttonhöhen und Beschriftungen bei jeder Fenstergrößenänderung neu berechnen.
+        # Beschriftungen erst nach den übrigen Resize-Anpassungen berechnen.
         QTimer.singleShot(0, self._fit_all_button_texts)
+        QTimer.singleShot(100, self._fit_all_button_texts)
 
         # 1. Header-Steuerelemente responsiv anpassen
         if hasattr(self, "header_widget"):
@@ -3216,7 +3465,7 @@ class PatchManagerGUI(
 
         self.selected_s3_repository = saved_repo_name
 
-        self.s3_repo_label = QLabel("S3 Git-Quelle:")
+        self.s3_repo_label = QLabel(_main_gui_text(getattr(self, "LANG", "de"), "s3_git_source_label"))
         self.s3_repo_label.setAlignment(
             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
         )
@@ -3340,7 +3589,7 @@ class PatchManagerGUI(
                 self.original_pixmap = pixmap
                 QTimer.singleShot(0, self._fit_header_logo)
             else:
-                raise ValueError("Logo konnte nicht geladen werden")
+                raise ValueError(_main_gui_text(getattr(self, "LANG", "de"), "logo_load_error"))
 
         except Exception as exc:
             self.logo_label.setText("OSCAM TOOLKIT")
@@ -3348,7 +3597,7 @@ class PatchManagerGUI(
                 "color: white; font-size: 18px;"
             )
             self.original_pixmap = None
-            print(f"Logo konnte nicht geladen werden: {exc}")
+            print(f"{_main_gui_text(getattr(self, 'LANG', 'de'), 'logo_load_error')}: {exc}")
 
 
 

@@ -1063,6 +1063,128 @@ class StereoMeter(QWidget):
 # ============================================================
 
 
+MUSIC_UI_TEXT = {'de': {'title': 'OSCAM MUSIKPLAYER',
+        'tagline': 'ULTIMATIVES CYBERPUNK-HI-FI-ERLEBNIS',
+        'online': '● SYSTEM ONLINE',
+        'standby': 'DSP / BEREIT',
+        'left': '◈ LINKER KANAL',
+        'right': 'RECHTER KANAL ◈',
+        'reactor': '◈ AUDIO-REAKTOR ◈',
+        'ready': 'NEON BEAST // BEREIT',
+        'analyzer': 'ECHTZEIT-FREQUENZANALYSE',
+        'volume': '◖ GESAMTLAUTSTÄRKE',
+        'theme': '◈ NEON-FARBDESIGN',
+        'theme_tip': 'Neon-Farbdesign auswählen',
+        'footer': 'RGB-NEON-ENGINE • LIVE-DSP • STEREO-LAUTSPRECHER • OSCAM',
+        'previous': 'Vorheriger Titel',
+        'next': 'Nächster Titel',
+        'play': '▶ ABSPIELEN',
+        'stop': '■ STOPP',
+        'audio_error': 'AudioBufferOutput Fehler:'},
+ 'en': {'title': 'OSCAM MUSIC PLAYER',
+        'tagline': 'ULTIMATE CYBERPUNK HI-FI EXPERIENCE',
+        'online': '● SYSTEM ONLINE',
+        'standby': 'DSP / STANDBY',
+        'left': '◈ LEFT CHANNEL',
+        'right': 'RIGHT CHANNEL ◈',
+        'reactor': '◈  AUDIO REACTOR  ◈',
+        'ready': 'NEON BEAST // READY',
+        'analyzer': 'REALTIME FREQUENCY ANALYZER',
+        'volume': '◖ MASTER VOLUME',
+        'theme': '◈ NEON COLOR THEME',
+        'theme_tip': 'Choose neon color theme',
+        'footer': 'RGB NEON ENGINE  •  LIVE DSP  •  STEREO DRIVER ARRAY  •  OSCAM',
+        'previous': 'Previous track',
+        'next': 'Next track',
+        'play': '▶ PLAY',
+        'stop': '■ STOP',
+        'audio_error': 'AudioBufferOutput error:'},
+ 'it': {'title': 'LETTORE MUSICALE OSCAM',
+        'tagline': 'ESPERIENZA HI-FI CYBERPUNK DEFINITIVA',
+        'online': '● SISTEMA ONLINE',
+        'standby': 'DSP / IN ATTESA',
+        'left': '◈ CANALE SINISTRO',
+        'right': 'CANALE DESTRO ◈',
+        'reactor': '◈ REATTORE AUDIO ◈',
+        'ready': 'NEON BEAST // PRONTO',
+        'analyzer': 'ANALIZZATORE DI FREQUENZA IN TEMPO REALE',
+        'volume': '◖ VOLUME GENERALE',
+        'theme': '◈ TEMA COLORI NEON',
+        'theme_tip': 'Seleziona il tema di colori neon',
+        'footer': 'MOTORE RGB NEON • DSP LIVE • ALTOPARLANTI STEREO • OSCAM',
+        'previous': 'Brano precedente',
+        'next': 'Brano successivo',
+        'play': '▶ RIPRODUCI',
+        'stop': '■ STOP',
+        'audio_error': 'Errore AudioBufferOutput:'},
+ 'gr': {'title': 'ΑΝΑΠΑΡΑΓΩΓΗ ΜΟΥΣΙΚΗΣ OSCAM',
+        'tagline': 'ΑΠΟΛΥΤΗ ΕΜΠΕΙΡΙΑ CYBERPUNK HI-FI',
+        'online': '● ΣΥΣΤΗΜΑ ΣΕ ΣΥΝΔΕΣΗ',
+        'standby': 'DSP / ΑΝΑΜΟΝΗ',
+        'left': '◈ ΑΡΙΣΤΕΡΟ ΚΑΝΑΛΙ',
+        'right': 'ΔΕΞΙ ΚΑΝΑΛΙ ◈',
+        'reactor': '◈ ΑΝΤΙΔΡΑΣΤΗΡΑΣ ΗΧΟΥ ◈',
+        'ready': 'NEON BEAST // ΕΤΟΙΜΟ',
+        'analyzer': 'ΑΝΑΛΥΣΗ ΣΥΧΝΟΤΗΤΩΝ ΣΕ ΠΡΑΓΜΑΤΙΚΟ ΧΡΟΝΟ',
+        'volume': '◖ ΓΕΝΙΚΗ ΕΝΤΑΣΗ',
+        'theme': '◈ ΘΕΜΑ ΧΡΩΜΑΤΩΝ ΝΕΟΝ',
+        'theme_tip': 'Επιλογή θέματος χρωμάτων νέον',
+        'footer': 'ΜΗΧΑΝΗ RGB ΝΕΟΝ • ΖΩΝΤΑΝΟ DSP • ΣΤΕΡΕΟΦΩΝΙΚΑ ΗΧΕΙΑ • OSCAM',
+        'previous': 'Προηγούμενο κομμάτι',
+        'next': 'Επόμενο κομμάτι',
+        'play': '▶ ΑΝΑΠΑΡΑΓΩΓΗ',
+        'stop': '■ ΔΙΑΚΟΠΗ',
+        'audio_error': 'Σφάλμα AudioBufferOutput:'},
+ 'pl': {'title': 'ODTWARZACZ MUZYKI OSCAM',
+        'tagline': 'NAJWYŻSZEJ KLASY CYBERPUNK HI-FI',
+        'online': '● SYSTEM ONLINE',
+        'standby': 'DSP / GOTOWOŚĆ',
+        'left': '◈ LEWY KANAŁ',
+        'right': 'PRAWY KANAŁ ◈',
+        'reactor': '◈ REAKTOR AUDIO ◈',
+        'ready': 'NEON BEAST // GOTOWY',
+        'analyzer': 'ANALIZATOR CZĘSTOTLIWOŚCI NA ŻYWO',
+        'volume': '◖ GŁOŚNOŚĆ GŁÓWNA',
+        'theme': '◈ NEONOWY MOTYW KOLORÓW',
+        'theme_tip': 'Wybierz neonowy motyw kolorystyczny',
+        'footer': 'SILNIK RGB NEON • DSP NA ŻYWO • GŁOŚNIKI STEREO • OSCAM',
+        'previous': 'Poprzedni utwór',
+        'next': 'Następny utwór',
+        'play': '▶ ODTWARZAJ',
+        'stop': '■ STOP',
+        'audio_error': 'Błąd AudioBufferOutput:'},
+ 'tr': {'title': 'OSCAM MÜZİK ÇALAR',
+        'tagline': 'ÜST DÜZEY CYBERPUNK HI-FI DENEYİMİ',
+        'online': '● SİSTEM ÇEVRİMİÇİ',
+        'standby': 'DSP / BEKLEMEDE',
+        'left': '◈ SOL KANAL',
+        'right': 'SAĞ KANAL ◈',
+        'reactor': '◈ SES REAKTÖRÜ ◈',
+        'ready': 'NEON BEAST // HAZIR',
+        'analyzer': 'GERÇEK ZAMANLI FREKANS ANALİZİ',
+        'volume': '◖ ANA SES SEVİYESİ',
+        'theme': '◈ NEON RENK TEMASI',
+        'theme_tip': 'Neon renk temasını seç',
+        'footer': 'RGB NEON MOTORU • CANLI DSP • STEREO HOPARLÖRLER • OSCAM',
+        'previous': 'Önceki parça',
+        'next': 'Sonraki parça',
+        'play': '▶ OYNAT',
+        'stop': '■ DURDUR',
+        'audio_error': 'AudioBufferOutput hatası:'}}
+
+
+def normalize_music_language(language):
+    value = str(language).strip().lower().replace("-", "_")
+    value = value.split("_", 1)[0]
+    if value == "el":
+        value = "gr"
+    return value if value in MUSIC_UI_TEXT else "en"
+
+
+def music_ui_text(language, key):
+    return MUSIC_UI_TEXT[normalize_music_language(language)][key]
+
+
 class MusicPlayerWindow(QWidget):
 
     def __init__(self, host, parent=None):
@@ -1392,10 +1514,12 @@ class MusicPlayerWindow(QWidget):
         header = QHBoxLayout()
         brand_box = QVBoxLayout()
 
-        brand = QLabel("OSCAM MUSIC PLAYER")
+        brand = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'title'))
+        self._localized_title = brand
         brand.setObjectName("brand")
 
-        tagline = QLabel("ULTIMATE CYBERPUNK HI-FI EXPERIENCE")
+        tagline = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'tagline'))
+        self._localized_tagline = tagline
         tagline.setObjectName("tagline")
 
         brand_box.addWidget(brand)
@@ -1405,11 +1529,13 @@ class MusicPlayerWindow(QWidget):
 
         status_box = QVBoxLayout()
 
-        self.status_label = QLabel("● SYSTEM ONLINE")
+        self.status_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'online'))
+        self._localized_online = self.status_label
         self.status_label.setObjectName("status")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignRight)
 
-        self.signal_label = QLabel("DSP / STANDBY")
+        self.signal_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'standby'))
+        self._localized_standby = self.signal_label
         self.signal_label.setObjectName("tiny")
         self.signal_label.setAlignment(Qt.AlignmentFlag.AlignRight)
 
@@ -1426,7 +1552,8 @@ class MusicPlayerWindow(QWidget):
         deck.setSpacing(13)
 
         left_box = QVBoxLayout()
-        left_label = QLabel("◈ LEFT CHANNEL")
+        left_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'left'))
+        self._localized_left = left_label
         left_label.setObjectName("leftChannel")
         left_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -1435,7 +1562,8 @@ class MusicPlayerWindow(QWidget):
         left_box.addWidget(self.left_speaker, 1)
 
         right_box = QVBoxLayout()
-        right_label = QLabel("RIGHT CHANNEL ◈")
+        right_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'right'))
+        self._localized_right = right_label
         right_label.setObjectName("rightChannel")
         right_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -1450,12 +1578,14 @@ class MusicPlayerWindow(QWidget):
         center.setContentsMargins(15, 13, 15, 13)
         center.setSpacing(9)
 
-        reactor = QLabel("◈  AUDIO REACTOR  ◈")
+        reactor = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'reactor'))
+        self._localized_reactor = reactor
         reactor.setObjectName("section")
         reactor.setAlignment(Qt.AlignmentFlag.AlignCenter)
         center.addWidget(reactor)
 
-        self.track_label = QLabel("NEON BEAST // READY")
+        self.track_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'ready'))
+        self._localized_ready = self.track_label
         self.track_label.setObjectName("track")
         self.track_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.track_label.setWordWrap(True)
@@ -1468,7 +1598,8 @@ class MusicPlayerWindow(QWidget):
         )
         center.addWidget(self.track_combo)
 
-        spectrum_title = QLabel("REALTIME FREQUENCY ANALYZER")
+        spectrum_title = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'analyzer'))
+        self._localized_analyzer = spectrum_title
         spectrum_title.setObjectName("tiny")
         spectrum_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         center.addWidget(spectrum_title)
@@ -1528,8 +1659,8 @@ class MusicPlayerWindow(QWidget):
         controls.setSpacing(12)
 
         self.prev_btn = QPushButton("◀◀")
-        self.play_btn = QPushButton("▶ PLAY")
-        self.stop_btn = QPushButton("■ STOP")
+        self.play_btn = QPushButton(music_ui_text(getattr(self.host, "LANG", "de"), "play"))
+        self.stop_btn = QPushButton(music_ui_text(getattr(self.host, "LANG", "de"), "stop"))
         self.next_btn = QPushButton("▶▶")
 
         self.prev_btn.setMinimumSize(62, 48)
@@ -1558,7 +1689,8 @@ class MusicPlayerWindow(QWidget):
         volume_layout = QHBoxLayout(volume_panel)
         volume_layout.setContentsMargins(15, 10, 15, 10)
 
-        master = QLabel("◖ MASTER VOLUME")
+        master = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'volume'))
+        self._localized_volume = master
         master.setObjectName("section")
 
         self.volume = QSlider(Qt.Orientation.Horizontal)
@@ -1589,7 +1721,8 @@ class MusicPlayerWindow(QWidget):
         theme_layout = QHBoxLayout(theme_panel)
         theme_layout.setContentsMargins(15, 8, 15, 8)
 
-        theme_label = QLabel("◈ NEON COLOR THEME")
+        theme_label = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'theme'))
+        self._localized_theme = theme_label
         theme_label.setObjectName("section")
 
         self.theme_combo = QComboBox()
@@ -1603,7 +1736,7 @@ class MusicPlayerWindow(QWidget):
             self.theme_combo.setCurrentIndex(selected_index)
 
         self.theme_combo.currentIndexChanged.connect(self._change_theme)
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         theme_tooltips = {
             "de": "Neon-Farbdesign auswählen",
             "en": "Choose neon color theme",
@@ -1620,9 +1753,9 @@ class MusicPlayerWindow(QWidget):
         layout.addWidget(theme_panel)
 
         footer = QLabel(
-            "RGB NEON ENGINE  •  LIVE DSP  •  "
-            "STEREO DRIVER ARRAY  •  OSCAM"
+            music_ui_text(getattr(self.host, 'LANG', 'de'), 'footer')
         )
+        self._localized_footer = footer
         footer.setObjectName("tagline")
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(footer)
@@ -1636,7 +1769,7 @@ class MusicPlayerWindow(QWidget):
 
     
     def set_language(self):
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
 
         translations = {
             "de": ("▶ ABSPIELEN", "■ STOPP", "BEREIT FÜR DEN NÄCHSTEN BUILD-SOUND"),
@@ -1650,7 +1783,28 @@ class MusicPlayerWindow(QWidget):
         play_text, stop_text, ready_text = translations.get(lang, translations["en"])
 
         self.setWindowTitle("OSCam • NEON BEAST ULTIMATE")
-        self.play_btn.setText(play_text)
+        self._localized_title.setText(music_ui_text(lang, 'title'))
+        self._localized_tagline.setText(music_ui_text(lang, 'tagline'))
+        self._localized_left.setText(music_ui_text(lang, 'left'))
+        self._localized_right.setText(music_ui_text(lang, 'right'))
+        self._localized_reactor.setText(music_ui_text(lang, 'reactor'))
+        self._localized_analyzer.setText(music_ui_text(lang, 'analyzer'))
+        self._localized_volume.setText(music_ui_text(lang, 'volume'))
+        self._localized_theme.setText(music_ui_text(lang, 'theme'))
+        self._localized_footer.setText(music_ui_text(lang, 'footer'))
+        self.prev_btn.setToolTip(music_ui_text(lang, "previous"))
+        self.next_btn.setToolTip(music_ui_text(lang, "next"))
+        self.theme_combo.setToolTip(music_ui_text(lang, "theme_tip"))
+        button = getattr(self.host, "music_button", None)
+        pause_text = {
+            "de": "Ⅱ PAUSE", "en": "Ⅱ PAUSE",
+            "it": "Ⅱ PAUSA", "gr": "Ⅱ ΠΑΥΣΗ",
+            "pl": "Ⅱ PAUZA", "tr": "Ⅱ DURAKLAT",
+        }
+        self.play_btn.setText(
+            pause_text[lang] if button and button.isChecked()
+            else play_text
+        )
         self.stop_btn.setText(stop_text)
         self.volume_label.setText(f"{self.volume.value()} %")
 
@@ -1718,7 +1872,7 @@ class MusicPlayerWindow(QWidget):
 
     def _update_track_label(self):
         text = self.track_combo.currentText().strip()
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         ready_labels = {
             "de": "NEON BEAST // BEREIT",
             "en": "NEON BEAST // READY",
@@ -1772,7 +1926,7 @@ class MusicPlayerWindow(QWidget):
         self._stereo_levels = [0.0, 0.0]
         self._audio_bands = [.02] * 32
 
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         audio_status = {
             "de": ("DSP / PUFFER NICHT VERFÜGBAR", "DSP / AUDIO VERBUNDEN", "DSP / AUDIOFEHLER"),
             "en": ("DSP / BUFFER UNAVAILABLE", "DSP / AUDIO CONNECTED", "DSP / AUDIO ERROR"),
@@ -1805,7 +1959,7 @@ class MusicPlayerWindow(QWidget):
             self._buffer_output = None
             self._buffer_signal_connected = False
             self.signal_label.setText(audio_error)
-            print("AudioBufferOutput Fehler:", error)
+            print(music_ui_text(lang, "audio_error"), error)
 
     # ========================================================
     # LIVE AUDIO ANALYSIS
@@ -2018,7 +2172,7 @@ class MusicPlayerWindow(QWidget):
         button = getattr(self.host, "music_button", None)
 
         playing = bool(button and button.isChecked())
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         play_labels = {
             "de": "▶ ABSPIELEN", "en": "▶ PLAY",
             "it": "▶ RIPRODUCI", "pl": "▶ ODTWARZAJ",
@@ -2091,7 +2245,7 @@ class MusicPlayerWindow(QWidget):
         except (AttributeError, RuntimeError):
             playing = False
 
-        lang = str(getattr(self.host, "LANG", "de")).lower()[:2]
+        lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         status_texts = {
             "de": ("DSP / LIVE-AUDIO", "● AUDIOSTREAM AKTIV",
                    "DSP / WARTE AUF AUDIO", "● WARTE AUF SIGNAL",

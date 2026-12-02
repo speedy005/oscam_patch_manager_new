@@ -6,6 +6,259 @@ are imported from gui_support to keep behavior consistent across modules.
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
+_SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
+        'color': 'Farbe:',
+        'save_log': ' Log speichern',
+        'copy_log': 'LOG KOPIEREN',
+        'copy_log_tip': 'Gesamte sichtbare Konsolenausgabe in die Zwischenablage kopieren',
+        'clear_console': 'KONSOLE LEEREN',
+        'clear_console_tip': 'Nur die sichtbare Konsolenausgabe leeren; Logdateien bleiben unverändert',
+        'analyze_log': 'BUILD-LOG ANALYSIEREN',
+        'analyze_log_tip': 'Das neueste Build-Protokoll auf typische Fehler und Warnungen prüfen',
+        'diagnostics': 'SYSTEM-DIAGNOSE',
+        'diagnostics_tip': 'System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; startet keinen '
+                           'Build',
+        'settings': 'Einstellungen',
+        'oscam_current': 'OSCam ist aktuell.',
+        'github_configuration': 'GitHub Konfiguration',
+        'patch_author': 'Patch Autor',
+        'load_patches': 'Patches aus Git laden',
+        'build_question': '🛠️ Was bauen wir heute?',
+        'switching_language': 'Sprache wird angepasst...',
+        'checking_permissions': 'Schreibrechte werden geprüft...',
+        'loading_texts': 'Texte werden geladen...',
+        'updating_ui': 'UI wird aktualisiert...',
+        'install_tool': '{display_name} installieren',
+        'animation_check': 'Animation & Systemcheck...',
+        'tool_status': 'Tool Status',
+        'copy_command': 'Befehl kopieren',
+        'command_copied': 'Befehl kopiert',
+        'fix_permissions': 'Rechte reparieren',
+        'create_backup': '💾 Backup erstellen',
+        'github_configuration_hyphen': 'GitHub-Konfiguration',
+        's3_ncam_path': 'S3-NCam-Bonecrew-Pfad',
+        's4_path': 'S4-Pfad',
+        'select_s3_ncam_path': 'S3-NCam-Bonecrew-Pfad wählen',
+        'select_s4_path': 'S4-Pfad wählen',
+        'copy_s3_ncam_patch_tip': 'Kopiert oscam-emu.patch in den konfigurierten '
+                                  'S3-NCam-Bonecrew-Patch-Ordner.',
+        'copy_s4_patch_tip': 'Kopiert oscam-emu.patch in den konfigurierten S4-Patch-Ordner.',
+        'save_log_tip': 'Speichert den aktuellen Log-/Protokollinhalt in einer Datei.',
+        'build_log_history': 'BUILD-LOG-VERLAUF',
+        'build_log_history_tip': 'Alle Build-Logs nach Status, Zeit und Fehlerhinweisen vergleichen'},
+ 'en': {'commit_count': 'Commit Count:',
+        'color': 'Color:',
+        'save_log': ' Save Log',
+        'copy_log': 'COPY LOG',
+        'copy_log_tip': 'Copy all visible console output to the clipboard',
+        'clear_console': 'CLEAR CONSOLE',
+        'clear_console_tip': 'Clear only the visible console output; log files remain unchanged',
+        'analyze_log': 'ANALYZE BUILD LOG',
+        'analyze_log_tip': 'Check the newest build log for common errors and warnings',
+        'diagnostics': 'SYSTEM DIAGNOSTICS',
+        'diagnostics_tip': 'Check system, tool directories and existing build logs; does not start a build',
+        'settings': 'Settings',
+        'oscam_current': 'OSCam is up to date.',
+        'github_configuration': 'GitHub Configuration',
+        'patch_author': 'Patch Author',
+        'load_patches': 'Load Patches from Git',
+        'build_question': '🛠️ What are we building today?',
+        'switching_language': 'Switching language...',
+        'checking_permissions': 'Checking write permissions...',
+        'loading_texts': 'Loading texts...',
+        'updating_ui': 'Updating UI...',
+        'install_tool': 'Install {display_name}',
+        'animation_check': 'Animation & system check...',
+        'tool_status': 'Tool Status',
+        'copy_command': 'Copy Command',
+        'command_copied': 'Command copied',
+        'fix_permissions': 'Fix Permissions',
+        'create_backup': '💾 Create Backup',
+        'github_configuration_hyphen': 'GitHub Configuration',
+        's3_ncam_path': 'S3-NCam-Bonecrew path',
+        's4_path': 'S4 path',
+        'select_s3_ncam_path': 'Select the S3-NCam-Bonecrew path',
+        'select_s4_path': 'Select the S4 path',
+        'copy_s3_ncam_patch_tip': 'Copies oscam-emu.patch to the configured S3-NCam-Bonecrew patch folder.',
+        'copy_s4_patch_tip': 'Copies oscam-emu.patch to the configured S4 patch folder.',
+        'save_log_tip': 'Saves the current log output to a file.',
+        'build_log_history': 'BUILD LOG HISTORY',
+        'build_log_history_tip': 'Compare all build logs by status, time and error indicators'},
+ 'it': {'commit_count': 'Numero di commit:',
+        'color': 'Colore:',
+        'save_log': ' Salva log',
+        'copy_log': 'COPIA LOG',
+        'copy_log_tip': "Copia negli appunti tutto l'output visibile della console",
+        'clear_console': 'SVUOTA CONSOLE',
+        'clear_console_tip': "Cancella solo l'output visibile della console; i file di log restano invariati",
+        'analyze_log': 'ANALIZZA LOG DI COMPILAZIONE',
+        'analyze_log_tip': 'Controlla il log di compilazione più recente per individuare errori e avvisi '
+                           'comuni',
+        'diagnostics': 'DIAGNOSTICA DI SISTEMA',
+        'diagnostics_tip': 'Controlla il sistema, le directory degli strumenti e i log di compilazione '
+                           'esistenti; non avvia una compilazione',
+        'settings': 'Impostazioni',
+        'oscam_current': 'OSCam è aggiornato.',
+        'github_configuration': 'Configurazione GitHub',
+        'patch_author': 'Autore della patch',
+        'load_patches': 'Carica patch da Git',
+        'build_question': '🛠️ Cosa compiliamo oggi?',
+        'switching_language': 'Cambio della lingua...',
+        'checking_permissions': 'Verifica dei permessi di scrittura...',
+        'loading_texts': 'Caricamento dei testi...',
+        'updating_ui': "Aggiornamento dell'interfaccia...",
+        'install_tool': 'Installa {display_name}',
+        'animation_check': 'Animazione e controllo del sistema...',
+        'tool_status': 'Stato dello strumento',
+        'copy_command': 'Copia comando',
+        'command_copied': 'Comando copiato',
+        'fix_permissions': 'Correggi i permessi',
+        'create_backup': '💾 Crea backup',
+        'github_configuration_hyphen': 'Configurazione GitHub',
+        's3_ncam_path': 'Percorso S3-NCam-Bonecrew',
+        's4_path': 'Percorso S4',
+        'select_s3_ncam_path': 'Seleziona il percorso S3-NCam-Bonecrew',
+        'select_s4_path': 'Seleziona il percorso S4',
+        'copy_s3_ncam_patch_tip': 'Copia oscam-emu.patch nella cartella delle patch S3-NCam-Bonecrew '
+                                  'configurata.',
+        'copy_s4_patch_tip': 'Copia oscam-emu.patch nella cartella delle patch S4 configurata.',
+        'save_log_tip': 'Salva il contenuto attuale del log in un file.',
+        'build_log_history': 'CRONOLOGIA LOG DI COMPILAZIONE',
+        'build_log_history_tip': 'Confronta tutti i log di compilazione per stato, ora e indicatori di '
+                                 'errore'},
+ 'gr': {'commit_count': 'Αριθμός commits:',
+        'color': 'Χρώμα:',
+        'save_log': ' Αποθήκευση καταγραφής',
+        'copy_log': 'ΑΝΤΙΓΡΑΦΗ ΚΑΤΑΓΡΑΦΗΣ',
+        'copy_log_tip': 'Αντιγραφή ολόκληρης της ορατής εξόδου της κονσόλας στο πρόχειρο',
+        'clear_console': 'ΕΚΚΑΘΑΡΙΣΗ ΚΟΝΣΟΛΑΣ',
+        'clear_console_tip': 'Εκκαθάριση μόνο της ορατής εξόδου της κονσόλας· τα αρχεία καταγραφής '
+                             'παραμένουν αμετάβλητα',
+        'analyze_log': 'ΑΝΑΛΥΣΗ ΚΑΤΑΓΡΑΦΗΣ ΜΕΤΑΓΛΩΤΤΙΣΗΣ',
+        'analyze_log_tip': 'Έλεγχος της πιο πρόσφατης καταγραφής μεταγλώττισης για συνηθισμένα σφάλματα και '
+                           'προειδοποιήσεις',
+        'diagnostics': 'ΔΙΑΓΝΩΣΤΙΚΑ ΣΥΣΤΗΜΑΤΟΣ',
+        'diagnostics_tip': 'Έλεγχος συστήματος, καταλόγων εργαλείων και υπαρχουσών καταγραφών μεταγλώττισης· '
+                           'δεν ξεκινά μεταγλώττιση',
+        'settings': 'Ρυθμίσεις',
+        'oscam_current': 'Το OSCam είναι ενημερωμένο.',
+        'github_configuration': 'Ρύθμιση GitHub',
+        'patch_author': 'Δημιουργός patch',
+        'load_patches': 'Φόρτωση patches από το Git',
+        'build_question': '🛠️ Τι θα μεταγλωττίσουμε σήμερα;',
+        'switching_language': 'Αλλαγή γλώσσας...',
+        'checking_permissions': 'Έλεγχος δικαιωμάτων εγγραφής...',
+        'loading_texts': 'Φόρτωση κειμένων...',
+        'updating_ui': 'Ενημέρωση διεπαφής...',
+        'install_tool': 'Εγκατάσταση {display_name}',
+        'animation_check': 'Κινούμενα γραφικά και έλεγχος συστήματος...',
+        'tool_status': 'Κατάσταση εργαλείου',
+        'copy_command': 'Αντιγραφή εντολής',
+        'command_copied': 'Η εντολή αντιγράφηκε',
+        'fix_permissions': 'Διόρθωση δικαιωμάτων',
+        'create_backup': '💾 Δημιουργία αντιγράφου ασφαλείας',
+        'github_configuration_hyphen': 'Ρύθμιση GitHub',
+        's3_ncam_path': 'Διαδρομή S3-NCam-Bonecrew',
+        's4_path': 'Διαδρομή S4',
+        'select_s3_ncam_path': 'Επιλογή διαδρομής S3-NCam-Bonecrew',
+        'select_s4_path': 'Επιλογή διαδρομής S4',
+        'copy_s3_ncam_patch_tip': 'Αντιγράφει το oscam-emu.patch στον ρυθμισμένο φάκελο patches του '
+                                  'S3-NCam-Bonecrew.',
+        'copy_s4_patch_tip': 'Αντιγράφει το oscam-emu.patch στον ρυθμισμένο φάκελο patches του S4.',
+        'save_log_tip': 'Αποθηκεύει το τρέχον περιεχόμενο της καταγραφής σε αρχείο.',
+        'build_log_history': 'ΙΣΤΟΡΙΚΟ ΚΑΤΑΓΡΑΦΩΝ ΜΕΤΑΓΛΩΤΤΙΣΗΣ',
+        'build_log_history_tip': 'Σύγκριση όλων των καταγραφών μεταγλώττισης βάσει κατάστασης, χρόνου και '
+                                 'ενδείξεων σφάλματος'},
+ 'pl': {'commit_count': 'Liczba commitów:',
+        'color': 'Kolor:',
+        'save_log': ' Zapisz log',
+        'copy_log': 'KOPIUJ LOG',
+        'copy_log_tip': 'Kopiuj całą widoczną zawartość konsoli do schowka',
+        'clear_console': 'WYCZYŚĆ KONSOLĘ',
+        'clear_console_tip': 'Wyczyść tylko widoczną zawartość konsoli; pliki logów pozostają bez zmian',
+        'analyze_log': 'ANALIZUJ LOG KOMPILACJI',
+        'analyze_log_tip': 'Sprawdź najnowszy log kompilacji pod kątem typowych błędów i ostrzeżeń',
+        'diagnostics': 'DIAGNOSTYKA SYSTEMU',
+        'diagnostics_tip': 'Sprawdź system, katalogi narzędzi i istniejące logi kompilacji; nie uruchamia '
+                           'kompilacji',
+        'settings': 'Ustawienia',
+        'oscam_current': 'OSCam jest aktualny.',
+        'github_configuration': 'Konfiguracja GitHub',
+        'patch_author': 'Autor patcha',
+        'load_patches': 'Wczytaj patche z Git',
+        'build_question': '🛠️ Co dziś kompilujemy?',
+        'switching_language': 'Zmiana języka...',
+        'checking_permissions': 'Sprawdzanie uprawnień do zapisu...',
+        'loading_texts': 'Wczytywanie tekstów...',
+        'updating_ui': 'Aktualizowanie interfejsu...',
+        'install_tool': 'Zainstaluj {display_name}',
+        'animation_check': 'Animacja i sprawdzanie systemu...',
+        'tool_status': 'Stan narzędzia',
+        'copy_command': 'Kopiuj polecenie',
+        'command_copied': 'Polecenie skopiowane',
+        'fix_permissions': 'Napraw uprawnienia',
+        'create_backup': '💾 Utwórz kopię zapasową',
+        'github_configuration_hyphen': 'Konfiguracja GitHub',
+        's3_ncam_path': 'Ścieżka S3-NCam-Bonecrew',
+        's4_path': 'Ścieżka S4',
+        'select_s3_ncam_path': 'Wybierz ścieżkę S3-NCam-Bonecrew',
+        'select_s4_path': 'Wybierz ścieżkę S4',
+        'copy_s3_ncam_patch_tip': 'Kopiuje oscam-emu.patch do skonfigurowanego folderu patchy '
+                                  'S3-NCam-Bonecrew.',
+        'copy_s4_patch_tip': 'Kopiuje oscam-emu.patch do skonfigurowanego folderu patchy S4.',
+        'save_log_tip': 'Zapisuje bieżącą zawartość logu do pliku.',
+        'build_log_history': 'HISTORIA LOGÓW KOMPILACJI',
+        'build_log_history_tip': 'Porównaj wszystkie logi kompilacji według stanu, czasu i oznak błędów'},
+ 'tr': {'commit_count': 'Commit sayısı:',
+        'color': 'Renk:',
+        'save_log': ' Günlüğü kaydet',
+        'copy_log': 'GÜNLÜĞÜ KOPYALA',
+        'copy_log_tip': 'Görünen tüm konsol çıktısını panoya kopyala',
+        'clear_console': 'KONSOLU TEMİZLE',
+        'clear_console_tip': 'Yalnızca görünen konsol çıktısını temizle; günlük dosyaları değişmez',
+        'analyze_log': 'DERLEME GÜNLÜĞÜNÜ ANALİZ ET',
+        'analyze_log_tip': 'En son derleme günlüğünde yaygın hataları ve uyarıları kontrol et',
+        'diagnostics': 'SİSTEM TANILAMA',
+        'diagnostics_tip': 'Sistemi, araç dizinlerini ve mevcut derleme günlüklerini kontrol et; derleme '
+                           'başlatmaz',
+        'settings': 'Ayarlar',
+        'oscam_current': 'OSCam güncel.',
+        'github_configuration': 'GitHub yapılandırması',
+        'patch_author': 'Yama yazarı',
+        'load_patches': 'Yamaları Git üzerinden yükle',
+        'build_question': '🛠️ Bugün ne derliyoruz?',
+        'switching_language': 'Dil değiştiriliyor...',
+        'checking_permissions': 'Yazma izinleri kontrol ediliyor...',
+        'loading_texts': 'Metinler yükleniyor...',
+        'updating_ui': 'Arayüz güncelleniyor...',
+        'install_tool': '{display_name} yükle',
+        'animation_check': 'Animasyon ve sistem kontrolü...',
+        'tool_status': 'Araç durumu',
+        'copy_command': 'Komutu kopyala',
+        'command_copied': 'Komut kopyalandı',
+        'fix_permissions': 'İzinleri düzelt',
+        'create_backup': '💾 Yedek oluştur',
+        'github_configuration_hyphen': 'GitHub yapılandırması',
+        's3_ncam_path': 'S3-NCam-Bonecrew yolu',
+        's4_path': 'S4 yolu',
+        'select_s3_ncam_path': 'S3-NCam-Bonecrew yolunu seç',
+        'select_s4_path': 'S4 yolunu seç',
+        'copy_s3_ncam_patch_tip': 'oscam-emu.patch dosyasını yapılandırılmış S3-NCam-Bonecrew yama klasörüne '
+                                  'kopyalar.',
+        'copy_s4_patch_tip': 'oscam-emu.patch dosyasını yapılandırılmış S4 yama klasörüne kopyalar.',
+        'save_log_tip': 'Mevcut günlük içeriğini bir dosyaya kaydeder.',
+        'build_log_history': 'DERLEME GÜNLÜĞÜ GEÇMİŞİ',
+        'build_log_history_tip': 'Tüm derleme günlüklerini durum, zaman ve hata belirtilerine göre '
+                                 'karşılaştır'}}
+
+
+def _settings_rest_text(language, text_key, **kwargs):
+    language = str(language or "de").strip().lower()[:2]
+    language = {"el": "gr"}.get(language, language)
+    texts = _SETTINGS_REST_TEXTS.get(language, _SETTINGS_REST_TEXTS["en"])
+    return texts[text_key].format(**kwargs)
+
+
 class PatchManagerSettingsMixin:
     """Patch Manager Settings"""
 
@@ -71,60 +324,58 @@ class PatchManagerSettingsMixin:
                     self.commit_label.setText(
                         lang_dict.get(
                             "commit_count_label",
-                            "Anzahl Commits:" if is_de else "Commit Count:",
+                            _settings_rest_text(getattr(self, "LANG", "de"), "commit_count"),
                         )
                     )
 
                 if hasattr(self, "color_label"):
                     self.color_label.setText(
-                        lang_dict.get("color_label", "Farbe:" if is_de else "Color:")
+                        lang_dict.get("color_label", _settings_rest_text(getattr(self, "LANG", "de"), "color"))
                     )
 
                 if hasattr(self, "log_button"):
                     self.log_button.setText(
                         lang_dict.get(
                             "log_button_text",
-                            " Log speichern" if is_de else " Save Log",
+                            _settings_rest_text(getattr(self, "LANG", "de"), "save_log"),
                         )
                     )
 
                 # Live-Konsole: neue Werkzeugbuttons der gewählten Sprache anpassen.
                 if hasattr(self, "copy_log_button"):
                     self.copy_log_button.setText(
-                        lang_dict.get("copy_log_button", "LOG KOPIEREN" if is_de else "COPY LOG")
+                        lang_dict.get("copy_log_button", _settings_rest_text(getattr(self, "LANG", "de"), "copy_log"))
                     )
                     self.copy_log_button.setToolTip(
                         lang_dict.get(
                             "copy_log_tooltip",
-                            "Gesamte sichtbare Konsolenausgabe in die Zwischenablage kopieren"
-                            if is_de else "Copy all visible console output to the clipboard",
+                            _settings_rest_text(getattr(self, "LANG", "de"), "copy_log_tip"),
                         )
                     )
                 if hasattr(self, "clear_console_button"):
                     self.clear_console_button.setText(
-                        lang_dict.get("clear_console_button", "KONSOLE LEEREN" if is_de else "CLEAR CONSOLE")
+                        lang_dict.get("clear_console_button", _settings_rest_text(getattr(self, "LANG", "de"), "clear_console"))
                     )
                     self.clear_console_button.setToolTip(
                         lang_dict.get(
                             "clear_console_tooltip",
-                            "Nur die sichtbare Konsolenausgabe leeren; Logdateien bleiben unverändert"
-                            if is_de else "Clear only the visible console output; log files remain unchanged",
+                            _settings_rest_text(getattr(self, "LANG", "de"), "clear_console_tip"),
                         )
                     )
                 # BUILD-LOG-Analyse und Systemdiagnose ebenfalls live umschalten.
                 if hasattr(self, "analyze_build_logs_button"):
                     self.analyze_build_logs_button.setText(
-                        lang_dict.get("analyze_build_logs_button", "BUILD-LOG ANALYSIEREN" if is_de else "ANALYZE BUILD LOG")
+                        lang_dict.get("analyze_build_logs_button", _settings_rest_text(getattr(self, "LANG", "de"), "analyze_log"))
                     )
                     self.analyze_build_logs_button.setToolTip(
-                        lang_dict.get("analyze_build_logs_tooltip", "Das neueste Build-Protokoll auf typische Fehler und Warnungen prüfen" if is_de else "Check the newest build log for common errors and warnings")
+                        lang_dict.get("analyze_build_logs_tooltip", _settings_rest_text(getattr(self, "LANG", "de"), "analyze_log_tip"))
                     )
                 if hasattr(self, "diagnostics_button"):
                     self.diagnostics_button.setText(
-                        lang_dict.get("system_diagnostics_button", "SYSTEM-DIAGNOSE" if is_de else "SYSTEM DIAGNOSTICS")
+                        lang_dict.get("system_diagnostics_button", _settings_rest_text(getattr(self, "LANG", "de"), "diagnostics"))
                     )
                     self.diagnostics_button.setToolTip(
-                        lang_dict.get("system_diagnostics_tooltip", "System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; startet keinen Build" if is_de else "Check system, tool directories and existing build logs; does not start a build")
+                        lang_dict.get("system_diagnostics_tooltip", _settings_rest_text(getattr(self, "LANG", "de"), "diagnostics_tip"))
                     )
 
                 if hasattr(self, "header_label"):
@@ -132,7 +383,7 @@ class PatchManagerSettingsMixin:
                         strip_icons(
                             lang_dict.get(
                                 "settings_header",
-                                "Einstellungen" if is_de else "Settings",
+                                _settings_rest_text(getattr(self, "LANG", "de"), "settings"),
                             )
                         )
                     )
@@ -144,7 +395,7 @@ class PatchManagerSettingsMixin:
                     rev = getattr(self, "current_rev", "----")
                     msg = lang_dict.get(
                         "oscam_uptodate",
-                        "OSCam ist aktuell." if is_de else "OSCam is up to date.",
+                        _settings_rest_text(getattr(self, "LANG", "de"), "oscam_current"),
                     )
                     state = {"count": 0}
 
@@ -168,26 +419,28 @@ class PatchManagerSettingsMixin:
                 for box in self.findChildren(QGroupBox):
                     title = box.title()
                     if "Settings" in title or "Einstellungen" in title:
-                        box.setTitle("Einstellungen" if is_de else "Settings")
+                        box.setTitle(_settings_rest_text(getattr(self, "LANG", "de"), "settings"))
                     if any(term in title for term in ("Configuration", "Konfiguration", "GitHub")):
                         box.setTitle(
-                            "GitHub Konfiguration" if is_de else "GitHub Configuration"
+                            _settings_rest_text(getattr(self, "LANG", "de"), "github_configuration")
                         )
 
                 if hasattr(self, "btn_modifier"):
                     self.btn_modifier.setText(
-                        f"👤 {strip_icons(lang_dict.get('modifier_button_text', 'Patch Autor' if is_de else 'Patch Author'))}"
+                        f'''👤 {strip_icons(lang_dict.get('modifier_button_text', _settings_rest_text(getattr(self, "LANG", "de"), "patch_author")))}'''
                     )
 
                 if hasattr(self, "btn_patch_online"):
                     self.btn_patch_online.setText(
-                        f"🌐 {strip_icons(lang_dict.get('patch_online_download', 'Patches aus Git laden' if is_de else 'Load Patches from Git'))}"
+                        f'''🌐 {strip_icons(lang_dict.get('patch_online_download', _settings_rest_text(getattr(self, "LANG", "de"), "load_patches")))}'''
                     )
 
                 # Theme und Tooltips nach den Textänderungen erneut anwenden
                 try:
                     if hasattr(self, "apply_global_button_style"):
                         self.apply_global_button_style()
+                    if hasattr(self, "_refresh_layout_action_tooltips"):
+                        self._refresh_layout_action_tooltips()
                 except Exception as exc:
                     log_error("Button-Theme/Tooltips konnten nicht aktualisiert werden", exc)
 
@@ -207,7 +460,7 @@ class PatchManagerSettingsMixin:
                     self.final_label.setText(
                         lang_dict.get(
                             "final_label",
-                            "🛠️ Was bauen wir heute?" if is_de else "🛠️ What are we building today?",
+                            _settings_rest_text(getattr(self, "LANG", "de"), "build_question"),
                         )
                     )
                     self.final_label.hide()
@@ -228,7 +481,7 @@ class PatchManagerSettingsMixin:
                             final_label = QLabel(
                                 lang_dict.get(
                                     "final_label",
-                                    "🛠️ Was bauen wir heute?" if is_de else "🛠️ What are we building today?",
+                                    _settings_rest_text(getattr(self, "LANG", "de"), "build_question"),
                                 ),
                                 self,
                             )
@@ -314,7 +567,7 @@ class PatchManagerSettingsMixin:
                 print(f"[change_language] Sprache konnte nicht gespeichert werden: {save_exc}")
             is_de = self.LANG == "de"
 
-            overlay_text = "Sprache wird angepasst..." if is_de else "Switching language..."
+            overlay_text = _settings_rest_text(getattr(self, "LANG", "de"), "switching_language")
             update_pbar(10, f"⏳ {overlay_text}")
 
             if hasattr(self, "loading_overlay") and hasattr(self, "loading_label"):
@@ -332,7 +585,7 @@ class PatchManagerSettingsMixin:
                     log_error("Sprachwechsel-Sound fehlgeschlagen", exc)
 
             # Schreibrechte prüfen/reparieren, falls die Methode vorhanden ist
-            perm_text = "Schreibrechte werden geprüft..." if is_de else "Checking write permissions..."
+            perm_text = _settings_rest_text(getattr(self, "LANG", "de"), "checking_permissions")
             update_pbar(25, f"🔐 {perm_text}")
             fix_permissions = getattr(self, "fix_all_tool_permissions", None)
             if callable(fix_permissions):
@@ -341,7 +594,7 @@ class PatchManagerSettingsMixin:
                 except Exception as exc:
                     log_error("Rechteprüfung fehlgeschlagen", exc)
 
-            load_text = "Texte werden geladen..." if is_de else "Loading texts..."
+            load_text = _settings_rest_text(getattr(self, "LANG", "de"), "loading_texts")
             update_pbar(30, f"⏳ {load_text}")
 
             all_texts = globals().get("TEXTS", {})
@@ -353,10 +606,22 @@ class PatchManagerSettingsMixin:
                     all_texts = {}
 
             self.TEXT = all_texts.get(self.LANG, {})
+            # Refresh selection tooltips in the active language.
+            for _selection_attr, _selection_key in (
+                ('language_box', 'language_box_tooltip'),
+                ('color_box', 'color_theme_tooltip'),
+                ('commit_spin', 'commit_spin_tooltip'),
+            ):
+                _selection_widget = getattr(self, _selection_attr, None)
+                if _selection_widget is not None:
+                    try:
+                        _selection_widget.setToolTip(self.TEXT[_selection_key])
+                    except (RuntimeError, AttributeError):
+                        pass
             lang_dict = self.TEXT
 
             
-            ui_text = "UI wird aktualisiert..." if is_de else "Updating UI..."
+            ui_text = _settings_rest_text(getattr(self, "LANG", "de"), "updating_ui")
             update_pbar(50, f"⏳ {ui_text}")
 
             update_language = getattr(self, "update_language", None)
@@ -392,9 +657,7 @@ class PatchManagerSettingsMixin:
                     f"{display_name} OK"
                     if exists
                     else (
-                        f"{display_name} installieren"
-                        if is_de
-                        else f"Install {display_name}"
+                        _settings_rest_text(getattr(self, "LANG", "de"), "install_tool", display_name=display_name)
                     )
                 )
 
@@ -436,7 +699,7 @@ class PatchManagerSettingsMixin:
             except Exception as exc:
                 log_error("Button-Text-Anpassung fehlgeschlagen", exc)
 
-            anim_text = "Animation & Systemcheck..." if is_de else "Animation & system check..."
+            anim_text = _settings_rest_text(getattr(self, "LANG", "de"), "animation_check")
             update_pbar(80, f"⏳ {anim_text}")
 
             show_animation = getattr(self, "show_language_animation", None)
@@ -543,7 +806,7 @@ class PatchManagerSettingsMixin:
         }
 
         cmd = commands.get(tool_id, "N/A")
-        title = "Tool Status" if lang == "de" else "Tool Status"
+        title = _settings_rest_text(lang, "tool_status")
 
         # 2. TEXT-ZUSAMMENSTELLUNG (WEICHE)
         if is_installed:
@@ -583,7 +846,7 @@ class PatchManagerSettingsMixin:
         copy_btn = None
         if not is_installed and cmd != "N/A":
             copy_btn = box.addButton(
-                "Befehl kopieren" if lang == "de" else "Copy Command",
+                _settings_rest_text(lang, "copy_command"),
                 QMessageBox.ButtonRole.ActionRole,
             )
 
@@ -595,7 +858,7 @@ class PatchManagerSettingsMixin:
             QApplication.clipboard().setText(cmd)
             if hasattr(self, "append_info"):
                 log_msg = f"📋 {tool_id.upper()} " + (
-                    "Befehl kopiert" if lang == "de" else "Command copied"
+                    _settings_rest_text(lang, "command_copied")
                 )
                 self.append_info(getattr(self, "info_text", None), log_msg, "status")
 
@@ -621,7 +884,7 @@ class PatchManagerSettingsMixin:
             txt = f"{value}ms"
             style = f"color: {C_GRAY}; font-weight: bold; font-size: 18px; font-family: 'Segoe UI', sans-serif;"
 
-        self.lbl_speed_val.setText(txt)
+        self.lbl_speed_val.setText(self._localized_led_caption(txt))
         self.lbl_speed_val.setStyleSheet(style)
 
     def force_leds_static(self):
@@ -633,11 +896,8 @@ class PatchManagerSettingsMixin:
         # 2. Design-Modus ermitteln (Matrix oder Standard)
         is_matrix = False
         try:
-            # Prüft erst den Button-Text, falls vorhanden, sonst die Config
-            if hasattr(self, "btn_matrix") and self.btn_matrix:
-                is_matrix = "EXIT" in self.btn_matrix.text()
-            else:
-                is_matrix = self.cfg.get("theme_mode") == "matrix"
+            # Der Designzustand ist unabhängig von der Anzeigesprache.
+            is_matrix = self._matrix_mode_active()
         except:
             is_matrix = False
 
@@ -696,6 +956,67 @@ class PatchManagerSettingsMixin:
                 print(f"[CONFIG] Konnte Konfiguration nicht sichern: {backup_exc}")
             return {}
 
+
+
+    def _localized_led_caption(self, text):
+        """Lokalisiert ausschliesslich sichtbare LED-Statuswerte."""
+        keys = {
+            "OFF": "led_speed_off_display",
+            "STATIC": "led_speed_static_display",
+            "TURBO": "led_speed_turbo_display",
+        }
+
+        key = keys.get(str(text).strip().upper())
+
+        if key is None:
+            return text
+
+        lang = str(getattr(self, "LANG", "de")).strip().lower()[:2]
+
+        if lang == "el":
+            lang = "gr"
+
+        return TEXTS.get(lang, TEXTS["en"])[key]
+
+    def _refresh_led_speed_display(self, value=None):
+        """Aktualisiert nur die sichtbare LED-Statusanzeige."""
+        if value is None:
+            cfg = getattr(self, "current_config", None)
+            if not isinstance(cfg, dict):
+                return
+            value = cfg.get("blink_speed")
+            if value is None:
+                return
+
+        lang = str(getattr(self, "LANG", "de")).lower()[:2]
+        if lang == "el":
+            lang = "gr"
+
+        lang_dict = TEXTS.get(lang, TEXTS["en"])
+
+        if hasattr(self, "lbl_speed_val"):
+            if value <= 0:
+                self.lbl_speed_val.setText(lang_dict['led_speed_off_display'])
+                self.lbl_speed_val.setStyleSheet(
+                    "color: #777; font-weight: bold; font-size: 12px;"
+                )
+            elif value >= 950:
+                self.lbl_speed_val.setText(lang_dict['led_speed_static_display'])
+                self.lbl_speed_val.setStyleSheet(
+                    "color: #2ecc71; font-weight: bold; font-size: 12px;"
+                )
+            elif value <= 50:
+                self.lbl_speed_val.setText(lang_dict['led_speed_turbo_display'])
+                self.lbl_speed_val.setStyleSheet(
+                    "color: #FF0000; font-weight: bold; font-size: 12px;"
+                )
+            else:
+                self.lbl_speed_val.setText(f"{value}ms")
+                self.lbl_speed_val.setStyleSheet(
+                    "color: #aaa; font-weight: bold; font-size: 12px;"
+                )
+
+
     def update_blink_speed(self, value):
         """
         Nur User-LEDs blinken lassen, System-LEDs bleiben statisch.
@@ -706,27 +1027,7 @@ class PatchManagerSettingsMixin:
             return
 
         # 1. UI Feedback (Texte & Farben des Labels)
-        if hasattr(self, "lbl_speed_val"):
-            if value <= 0:
-                self.lbl_speed_val.setText("OFF")
-                self.lbl_speed_val.setStyleSheet(
-                    "color: #777; font-weight: bold; font-size: 12px;"
-                )
-            elif value >= 950:
-                self.lbl_speed_val.setText("STATIC")
-                self.lbl_speed_val.setStyleSheet(
-                    "color: #2ecc71; font-weight: bold; font-size: 12px;"
-                )
-            elif value <= 50:
-                self.lbl_speed_val.setText("TURBO")
-                self.lbl_speed_val.setStyleSheet(
-                    "color: #FF0000; font-weight: bold; font-size: 12px;"
-                )
-            else:
-                self.lbl_speed_val.setText(f"{value}ms")
-                self.lbl_speed_val.setStyleSheet(
-                    "color: #aaa; font-weight: bold; font-size: 12px;"
-                )
+        self._refresh_led_speed_display(value)
 
         # 2. Logik: Soll überhaupt geblinkt werden?
         # Wir prüfen den globalen "An/Aus"-Schalter aus der Config
@@ -891,12 +1192,22 @@ class PatchManagerSettingsMixin:
             }
         """
 
+    def _matrix_mode_active(self):
+        """Ermittelt den Matrix-Zustand ohne übersetzte Button-Texte."""
+        for attr in ("current_config", "cfg"):
+            config = getattr(self, attr, None)
+            if isinstance(config, dict):
+                mode = str(config.get("theme_mode", "")).strip().lower()
+                if mode in ("matrix", "standard"):
+                    return mode == "matrix"
+        return False
+
     def toggle_matrix(self, force_state=None):
         """
         Schaltet den Matrix-Modus ein oder aus.
 
         force_state:
-            None       -> Modus anhand des Button-Texts umschalten
+            None       -> Modus anhand des internen Zustands umschalten
             "matrix"   -> Matrix-Modus einschalten
             "standard" -> Standarddesign einschalten
         """
@@ -962,20 +1273,11 @@ class PatchManagerSettingsMixin:
             cfg.get("theme_mode", "standard")
         ).strip().lower()
 
-        button_text = str(btn.text()).strip().lower()
-
-        # Bei normalem Klick entscheidet der sichtbare Button-Text.
-        # "EXIT MATRIX" bedeutet: Matrix ist aktiv -> Standard einschalten.
-        # Andernfalls: Matrix einschalten.
+        # Bei normalem Klick entscheidet der interne Designzustand.
         if force_state is None:
-            if (
-                "exit matrix" in button_text
-                or "matrix verlassen" in button_text
-                or "matrix beenden" in button_text
-            ):
-                target_mode = "standard"
-            else:
-                target_mode = "matrix"
+            target_mode = (
+                "standard" if self._matrix_mode_active() else "matrix"
+            )
         else:
             target_mode = str(force_state).strip().lower()
 
@@ -1110,7 +1412,7 @@ class PatchManagerSettingsMixin:
 
                 # Button zeigt wieder die Aktivierungsaktion an
                 btn.setText(
-                    t.get("matrix_btn_enter", "📟 MATRIX MODE")
+                    t.get("matrix_mode", t.get("btn_matrix_on", "📟 MATRIX MODE"))
                 )
 
                 cfg["theme_mode"] = "standard"
@@ -1227,7 +1529,7 @@ class PatchManagerSettingsMixin:
         """Steuert das Blinken von Text und LEDs."""
         self._blink_state = not self._blink_state
         # 2. LEDs blinken lassen (Matrix-Check inklusive)
-        is_matrix = "EXIT" in self.btn_matrix.text()
+        is_matrix = self._matrix_mode_active()
 
         for led in self.status_leds:
             if self._blink_state:
@@ -1448,7 +1750,16 @@ class PatchManagerSettingsMixin:
         for attr, de_text, en_text in labels:
             label = getattr(self, attr, None)
             if label is not None:
-                label.setText(tr(de_text, en_text))
+                label_key = {
+                    "commit_label": "commit_count_label",
+                    "color_label": "color_label",
+                    "lang_label": "language_label",
+                }[attr]
+                label.setText(
+                    TEXTS.get(lang, TEXTS["en"]).get(
+                        label_key, tr(de_text, en_text)
+                    )
+                )
 
         # --------------------------------------------------
         # 4. Konfiguration laden und Pfade übernehmen
@@ -1599,8 +1910,7 @@ class PatchManagerSettingsMixin:
             # 5. Dateiberechtigungen reparieren
             (
             getattr(self, "btn_fix_perms", None),
-            "Rechte reparieren" if self.LANG == "de"
-            else "Fix Permissions",
+            _settings_rest_text(self.LANG, "fix_permissions"),
             "Fix Permissions",
             QStyle.StandardPixmap.SP_DialogNoButton,
             "🔐 <b>Rechte:</b> Setzt Schreibrechte für Tool-Dateien und Ordner neu.",
@@ -1609,7 +1919,27 @@ class PatchManagerSettingsMixin:
         ]
         for btn, de_text, en_text, icon, de_tip, en_tip in mapping:
             if btn is not None:
-                apply_final_style(btn, tr(de_text, en_text), icon)
+                button_keys = (
+                    ("btn_open_work", "open_work_folder_button"),
+                    ("btn_open_temp", "open_temp_repo_button"),
+                    ("btn_open_emu", "open_emu_git_button"),
+                    ("btn_check_tools", "check_tools_button"),
+                    ("btn_repo_url", "repo_url_button"),
+                    ("btn_modifier", "modifier_button_text"),
+                    ("btn_check_commit", "check_commit_button"),
+                    ("btn_fix_perms", "fix_permissions"),
+                )
+                text_key = next(
+                    (
+                        key for attr, key in button_keys
+                        if getattr(self, attr, None) is btn
+                    ),
+                    None,
+                )
+                text = TEXTS.get(lang, TEXTS["en"]).get(
+                    text_key, tr(de_text, en_text)
+                )
+                apply_final_style(btn, text, icon)
                 btn.setToolTip(tr(de_tip, en_tip))
                 btn.setToolTipDuration(10000)
 
@@ -1663,7 +1993,11 @@ class PatchManagerSettingsMixin:
         # --------------------------------------------------
         matrix_btn = getattr(self, "btn_matrix", None)
         if matrix_btn is not None:
-            matrix_btn.setText(tr("🔙 MATRIX Beenden", "🔙 EXIT MATRIX"))
+            matrix_active = self._matrix_mode_active()
+            matrix_key = "matrix_btn_exit" if matrix_active else "matrix_mode"
+            matrix_btn.setText(
+                TEXTS.get(lang, TEXTS["en"])[matrix_key]
+            )
             matrix_btn.setMinimumSize(240, 50)
             matrix_btn.setToolTip(
                 tr("Verlässt den Matrix-Modus.", "Exits Matrix mode.")
@@ -1758,6 +2092,19 @@ class PatchManagerSettingsMixin:
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         lang_dict = TEXTS.get(lang, TEXTS.get("en", {}))
         self.TEXT = lang_dict
+        self._refresh_led_speed_display()
+        # Refresh selection tooltips in the active language.
+        for _selection_attr, _selection_key in (
+            ('language_box', 'language_box_tooltip'),
+            ('color_box', 'color_theme_tooltip'),
+            ('commit_spin', 'commit_spin_tooltip'),
+        ):
+            _selection_widget = getattr(self, _selection_attr, None)
+            if _selection_widget is not None:
+                try:
+                    _selection_widget.setToolTip(self.TEXT[_selection_key])
+                except (RuntimeError, AttributeError):
+                    pass
 
         # Helferfunktion für Übersetzungen
         def get_t(key, default=None):
@@ -1790,6 +2137,8 @@ class PatchManagerSettingsMixin:
             for key, val in self.option_buttons.items():
                 if isinstance(val, (list, tuple)) and len(val) >= 2:
                     try:
+                        if key == "plugin_update":
+                            continue
                         prefix = "💻 " if "terminal" in str(key).lower() else ""
                         val[0].setText(f"{prefix}{get_t('github_emu_config_button' if key == 'github_emu_config' else key, val[1])}")
                     except RuntimeError:
@@ -1799,16 +2148,15 @@ class PatchManagerSettingsMixin:
             self.btn_backup_gui.setText(
                 self.TEXT.get(
                     "backup_button_text",
-                    "💾 Backup erstellen" if self.LANG == "de"
-                    else "💾 Create Backup"
+                    _settings_rest_text(self.LANG, "create_backup")
                 )
             )
         # --- B) HEADER (Die Haupt-Fehlerquelle) ---
-        safe_ui("controls_header", "setText", get_t("settings_header", "Einstellungen" if lang == "de" else "Settings"))
+        safe_ui("controls_header", "setText", get_t("settings_header", _settings_rest_text(lang, "settings")))
         safe_ui(
             "github_header",
             "setText",
-            get_t("github_config_header", "GitHub-Konfiguration" if lang == "de" else "GitHub Configuration"),
+            get_t("github_config_header", _settings_rest_text(lang, "github_configuration_hyphen")),
         )
 
         # --- C) ORDNER-BUTTONS ---
@@ -1850,32 +2198,26 @@ class PatchManagerSettingsMixin:
         safe_ui("btn_backup_gui", "setText", get_t("backup_button_text"))
 
         # --- PATCH-ORDNER / PATCH-KOPIERBUTTONS ---
-        safe_ui("header_btn_s3_ncam", "setText", get_t("patch_folder_s3_ncam", "S3-NCam-Bonecrew-Pfad" if lang == "de" else "S3-NCam-Bonecrew path"))
-        safe_ui("header_btn_s4", "setText", get_t("patch_folder_s4", "S4-Pfad" if lang == "de" else "S4 path"))
+        safe_ui("header_btn_s3_ncam", "setText", get_t("patch_folder_s3_ncam", _settings_rest_text(lang, "s3_ncam_path")))
+        safe_ui("header_btn_s4", "setText", get_t("patch_folder_s4", _settings_rest_text(lang, "s4_path")))
         safe_ui("header_btn_patch_ncam", "setText", get_t("patch_copy_s3_ncam", "Patch → S3-NCam"))
         safe_ui("header_btn_patch_s4", "setText", get_t("patch_copy_s4", "Patch → S4"))
-        safe_ui("header_btn_s3_ncam", "setToolTip", get_t("patch_folder_s3_ncam_tooltip", "S3-NCam-Bonecrew-Pfad wählen" if lang == "de" else "Select the S3-NCam-Bonecrew path"))
-        safe_ui("header_btn_s4", "setToolTip", get_t("patch_folder_s4_tooltip", "S4-Pfad wählen" if lang == "de" else "Select the S4 path"))
+        safe_ui("header_btn_s3_ncam", "setToolTip", get_t("patch_folder_s3_ncam_tooltip", _settings_rest_text(lang, "select_s3_ncam_path")))
+        safe_ui("header_btn_s4", "setToolTip", get_t("patch_folder_s4_tooltip", _settings_rest_text(lang, "select_s4_path")))
         safe_ui(
             "header_btn_patch_ncam",
             "setToolTip",
-            "Kopiert oscam-emu.patch in den konfigurierten S3-NCam-Bonecrew-Patch-Ordner."
-            if lang == "de"
-            else "Copies oscam-emu.patch to the configured S3-NCam-Bonecrew patch folder.",
+            _settings_rest_text(lang, "copy_s3_ncam_patch_tip"),
         )
         safe_ui(
             "header_btn_patch_s4",
             "setToolTip",
-            "Kopiert oscam-emu.patch in den konfigurierten S4-Patch-Ordner."
-            if lang == "de"
-            else "Copies oscam-emu.patch to the configured S4 patch folder.",
+            _settings_rest_text(lang, "copy_s4_patch_tip"),
         )
         safe_ui(
             "log_button",
             "setToolTip",
-            "Speichert den aktuellen Log-/Protokollinhalt in einer Datei."
-            if lang == "de"
-            else "Saves the current log output to a file.",
+            _settings_rest_text(lang, "save_log_tip"),
         )
 
         # --- E) LABELS & SYSTEM ---
@@ -1894,18 +2236,34 @@ class PatchManagerSettingsMixin:
             get_t("github_upload_button", "GitHub Upload"),
         )
         safe_ui("clean_emu_button", "setText", get_t("clean_emu_button", "Bereinigen"))
-        safe_ui("copy_log_button", "setText", get_t("copy_log_button", "LOG KOPIEREN" if lang == "de" else "COPY LOG"))
-        safe_ui("analyze_build_logs_button", "setText", get_t("analyze_build_logs_button", "BUILD-LOG ANALYSIEREN" if lang == "de" else "ANALYZE BUILD LOG"))
-        safe_ui("diagnostics_button", "setText", get_t("system_diagnostics_button", "SYSTEM-DIAGNOSE" if lang == "de" else "SYSTEM DIAGNOSTICS"))
-        safe_ui("log_history_button", "setText", get_t("build_log_history_button", "BUILD-LOG-VERLAUF" if lang == "de" else "BUILD LOG HISTORY"))
-        safe_ui("clear_console_button", "setText", get_t("clear_console_button", "KONSOLE LEEREN" if lang == "de" else "CLEAR CONSOLE"))
-        safe_ui("copy_log_button", "setToolTip", get_t("copy_log_tooltip", "Gesamte sichtbare Konsolenausgabe in die Zwischenablage kopieren" if lang == "de" else "Copy all visible console output to the clipboard"))
-        safe_ui("clear_console_button", "setToolTip", get_t("clear_console_tooltip", "Nur die sichtbare Konsolenausgabe leeren; Logdateien bleiben unverändert" if lang == "de" else "Clear only the visible console output; log files remain unchanged"))
-        safe_ui("analyze_build_logs_button", "setToolTip", get_t("analyze_build_logs_tooltip", "Das neueste Build-Protokoll auf typische Fehler und Warnungen prüfen" if lang == "de" else "Check the newest build log for common errors and warnings"))
-        safe_ui("diagnostics_button", "setToolTip", get_t("system_diagnostics_tooltip", "System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; startet keinen Build" if lang == "de" else "Check system, tool directories and existing build logs; does not start a build"))
-        safe_ui("log_history_button", "setToolTip", get_t("build_log_history_tooltip", "Alle Build-Logs nach Status, Zeit und Fehlerhinweisen vergleichen" if lang == "de" else "Compare all build logs by status, time and error indicators"))
+        safe_ui("copy_log_button", "setText", get_t("copy_log_button", _settings_rest_text(lang, "copy_log")))
+        safe_ui("analyze_build_logs_button", "setText", get_t("analyze_build_logs_button", _settings_rest_text(lang, "analyze_log")))
+        safe_ui("diagnostics_button", "setText", get_t("system_diagnostics_button", _settings_rest_text(lang, "diagnostics")))
+        safe_ui("log_history_button", "setText", get_t("build_log_history_button", _settings_rest_text(lang, "build_log_history")))
+        safe_ui("clear_console_button", "setText", get_t("clear_console_button", _settings_rest_text(lang, "clear_console")))
+        safe_ui("copy_log_button", "setToolTip", get_t("copy_log_tooltip", _settings_rest_text(lang, "copy_log_tip")))
+        safe_ui("clear_console_button", "setToolTip", get_t("clear_console_tooltip", _settings_rest_text(lang, "clear_console_tip")))
+        safe_ui("analyze_build_logs_button", "setToolTip", get_t("analyze_build_logs_tooltip", _settings_rest_text(lang, "analyze_log_tip")))
+        safe_ui("diagnostics_button", "setToolTip", get_t("system_diagnostics_tooltip", _settings_rest_text(lang, "diagnostics_tip")))
+        safe_ui("log_history_button", "setToolTip", get_t("build_log_history_tooltip", _settings_rest_text(lang, "build_log_history_tip")))
 
         
+
+        # Main-window titles and persistent controls.
+        safe_ui("console_panel", "setTitle", get_t("console_panel_title"))
+        safe_ui("grid_container", "setTitle", get_t("patch_build_title"))
+        safe_ui("status_info_label", "setText", get_t("system_status"))
+        safe_ui("telemetry_cb", "setText", get_t("stats_checkbox"))
+        safe_ui("btn_theme", "setText", get_t("theme_button"))
+
+        from PyQt6.QtWidgets import QGroupBox
+        for panel in self.findChildren(QGroupBox):
+            if panel.objectName() == "installationToolsPanel":
+                panel.setTitle(get_t("installation_tools_title"))
+
+        update_state = getattr(self, "update_plugin_button_state", None)
+        if callable(update_state):
+            update_state()
 
         # Tooltips und Hover-Farben nach allen Textänderungen synchronisieren.
         try:

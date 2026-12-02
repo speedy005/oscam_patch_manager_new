@@ -6,6 +6,74 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QMessageBox
 
 
+_MUSIC_MIXIN_TEXTS = {'de': {'player_title': 'Music Player',
+        'player_open_error': 'Der externe Player konnte nicht geladen werden:\\n{error}',
+        'random_track': '🔀 Zufälliger Titel',
+        'choose_track': 'Musiktitel auswählen',
+        'music_on': '🎵 Musik einschalten',
+        'music_off': '🎵 Musik ausschalten',
+        'no_music': '🎵 Keine Musik gefunden',
+        'background_title': 'Hintergrundmusik',
+        'missing_files': "Lege MP3-, WAV-, OGG-, FLAC-, M4A- oder AAC-Dateien in den Ordner 'sounds' neben "
+                         'der GUI-Datei.'},
+ 'en': {'player_title': 'Music Player',
+        'player_open_error': 'The external player could not be loaded:\\n{error}',
+        'random_track': '🔀 Random track',
+        'choose_track': 'Choose a music track',
+        'music_on': '🎵 Music on',
+        'music_off': '🎵 Music off',
+        'no_music': '🎵 No music found',
+        'background_title': 'Background music',
+        'missing_files': "Place MP3, WAV, OGG, FLAC, M4A or AAC files in the 'sounds' folder next to the GUI "
+                         'file.'},
+ 'it': {'player_title': 'Lettore musicale',
+        'player_open_error': 'Impossibile caricare il lettore esterno:\\n{error}',
+        'random_track': '🔀 Brano casuale',
+        'choose_track': 'Seleziona un brano musicale',
+        'music_on': '🎵 Attiva musica',
+        'music_off': '🎵 Disattiva musica',
+        'no_music': '🎵 Nessuna musica trovata',
+        'background_title': 'Musica di sottofondo',
+        'missing_files': "Inserisci i file MP3, WAV, OGG, FLAC, M4A o AAC nella cartella 'sounds' accanto al "
+                         'file della GUI.'},
+ 'gr': {'player_title': 'Αναπαραγωγή μουσικής',
+        'player_open_error': 'Δεν ήταν δυνατή η φόρτωση του εξωτερικού προγράμματος αναπαραγωγής:\\n{error}',
+        'random_track': '🔀 Τυχαίο κομμάτι',
+        'choose_track': 'Επιλέξτε μουσικό κομμάτι',
+        'music_on': '🎵 Ενεργοποίηση μουσικής',
+        'music_off': '🎵 Απενεργοποίηση μουσικής',
+        'no_music': '🎵 Δεν βρέθηκε μουσική',
+        'background_title': 'Μουσική υπόκρουση',
+        'missing_files': "Τοποθετήστε αρχεία MP3, WAV, OGG, FLAC, M4A ή AAC στον φάκελο 'sounds' δίπλα στο "
+                         'αρχείο της εφαρμογής.'},
+ 'pl': {'player_title': 'Odtwarzacz muzyki',
+        'player_open_error': 'Nie można załadować zewnętrznego odtwarzacza:\\n{error}',
+        'random_track': '🔀 Losowy utwór',
+        'choose_track': 'Wybierz utwór muzyczny',
+        'music_on': '🎵 Włącz muzykę',
+        'music_off': '🎵 Wyłącz muzykę',
+        'no_music': '🎵 Nie znaleziono muzyki',
+        'background_title': 'Muzyka w tle',
+        'missing_files': "Umieść pliki MP3, WAV, OGG, FLAC, M4A lub AAC w folderze 'sounds' obok pliku GUI."},
+ 'tr': {'player_title': 'Müzik çalar',
+        'player_open_error': 'Harici müzik çalar yüklenemedi:\\n{error}',
+        'random_track': '🔀 Rastgele parça',
+        'choose_track': 'Müzik parçası seç',
+        'music_on': '🎵 Müziği aç',
+        'music_off': '🎵 Müziği kapat',
+        'no_music': '🎵 Müzik bulunamadı',
+        'background_title': 'Arka plan müziği',
+        'missing_files': "MP3, WAV, OGG, FLAC, M4A veya AAC dosyalarını GUI dosyasının yanındaki 'sounds' "
+                         'klasörüne yerleştirin.'}}
+
+
+def _music_mixin_text(owner, text_key, **kwargs):
+    language = str(getattr(owner, "LANG", "de") or "de").strip().lower()[:2]
+    language = "gr" if language == "el" else language
+    texts = _MUSIC_MIXIN_TEXTS.get(language, _MUSIC_MIXIN_TEXTS["en"])
+    return texts[text_key].format(**kwargs)
+
+
 class MusicPlayerMixin:
     def open_external_music_player(self):
         """Öffnet den separaten Player aus music_player.py."""
@@ -22,8 +90,8 @@ class MusicPlayerMixin:
             print(f"[MUSIC PLAYER] Player konnte nicht geöffnet werden: {exc}")
             QMessageBox.warning(
                 self,
-                "Music Player",
-                f"Der externe Player konnte nicht geladen werden:\\n{exc}"
+                _music_mixin_text(self, "player_title"),
+                _music_mixin_text(self, "player_open_error", error=exc)
             )
 
     def _load_background_music_files(self):
@@ -54,7 +122,7 @@ class MusicPlayerMixin:
         is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("🔀 Zufälliger Titel" if is_de else "🔀 Random track", "__random__")
+        combo.addItem(_music_mixin_text(self, "random_track"), "__random__")
         for path in files:
             combo.addItem("🎧 " + Path(path).stem, path)
         restore_index = combo.findData(previous_selection)
@@ -64,7 +132,7 @@ class MusicPlayerMixin:
         combo.setCurrentIndex(restore_index if restore_index >= 0 else 0)
         if hasattr(self, "_music_settings"):
             self._music_settings.setValue("music/track", combo.currentData())
-        combo.setToolTip("Musiktitel auswählen" if is_de else "Choose a music track")
+        combo.setToolTip(_music_mixin_text(self, "choose_track"))
         combo.blockSignals(False)
 
     def _save_music_state(self, **updates):
@@ -126,7 +194,7 @@ class MusicPlayerMixin:
             if player is not None:
                 player.stop()
             if button is not None:
-                button.setText("🎵 Musik einschalten" if is_de else "🎵 Music on")
+                button.setText(_music_mixin_text(self, "music_on"))
             return
 
         self._refresh_background_music_titles()
@@ -136,16 +204,12 @@ class MusicPlayerMixin:
                 button.blockSignals(True)
                 button.setChecked(False)
                 button.blockSignals(False)
-                button.setText("🎵 Keine Musik gefunden" if is_de else "🎵 No music found")
+                button.setText(_music_mixin_text(self, "no_music"))
             QMessageBox.information(
                 self,
-                "Hintergrundmusik" if is_de else "Background music",
+                _music_mixin_text(self, "background_title"),
                 (
-                    "Lege MP3-, WAV-, OGG-, FLAC-, M4A- oder AAC-Dateien "
-                    "in den Ordner 'sounds' neben der GUI-Datei."
-                    if is_de else
-                    "Place MP3, WAV, OGG, FLAC, M4A or AAC files "
-                    "in the 'sounds' folder next to the GUI file."
+                    _music_mixin_text(self, "missing_files")
                 )
             )
             return
@@ -174,14 +238,14 @@ class MusicPlayerMixin:
 
             self._play_random_background_track()
             if button is not None:
-                button.setText("🎵 Musik ausschalten" if is_de else "🎵 Music off")
+                button.setText(_music_mixin_text(self, "music_off"))
         except Exception as exc:
             print(f"[MUSIC] Wiedergabe konnte nicht gestartet werden: {exc}")
             if button is not None:
                 button.blockSignals(True)
                 button.setChecked(False)
                 button.blockSignals(False)
-                button.setText("🎵 Musik einschalten" if is_de else "🎵 Music on")
+                button.setText(_music_mixin_text(self, "music_on"))
 
     def _play_random_background_track(self):
         from PyQt6.QtCore import QUrl

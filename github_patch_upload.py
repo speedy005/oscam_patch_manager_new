@@ -29,6 +29,38 @@ from paths import PATCH_FILE
 from translations import TEXTS
 from workers import safe_play
 
+_GITHUB_PATCH_ERROR_TEXTS = {'de': {'https_required': 'Die GitHub Repository-URL muss mit https:// beginnen.',
+        'patch_file_undefined': 'PATCH_FILE ist nicht definiert.',
+        'token_security_error': 'Sicherheitsfehler: GitHub-Token wurde in der Remote-URL erkannt.'},
+ 'en': {'https_required': 'The GitHub repository URL must start with https://.',
+        'patch_file_undefined': 'PATCH_FILE is not defined.',
+        'token_security_error': 'Security error: A GitHub token was detected in the remote URL.'},
+ 'it': {'https_required': "L'URL del repository GitHub deve iniziare con https://.",
+        'patch_file_undefined': 'PATCH_FILE non è definito.',
+        'token_security_error': "Errore di sicurezza: è stato rilevato un token GitHub nell'URL remoto."},
+ 'gr': {'https_required': 'Η διεύθυνση URL του αποθετηρίου GitHub πρέπει να αρχίζει με https://.',
+        'patch_file_undefined': 'Το PATCH_FILE δεν έχει οριστεί.',
+        'token_security_error': 'Σφάλμα ασφαλείας: εντοπίστηκε διακριτικό GitHub στην απομακρυσμένη '
+                                'διεύθυνση URL.'},
+ 'pl': {'https_required': 'Adres URL repozytorium GitHub musi zaczynać się od https://.',
+        'patch_file_undefined': 'PATCH_FILE nie jest zdefiniowany.',
+        'token_security_error': 'Błąd bezpieczeństwa: wykryto token GitHub w zdalnym adresie URL.'},
+ 'tr': {'https_required': "GitHub depo URL'si https:// ile başlamalıdır.",
+        'patch_file_undefined': 'PATCH_FILE tanımlanmamış.',
+        'token_security_error': "Güvenlik hatası: Uzak depo URL'sinde GitHub erişim belirteci algılandı."}}
+
+def _github_patch_error_text(language, key):
+    lang = str(language or "de").strip().lower()[:2]
+
+    if lang == "el":
+        lang = "gr"
+
+    if lang not in _GITHUB_PATCH_ERROR_TEXTS:
+        lang = "en"
+
+    return _GITHUB_PATCH_ERROR_TEXTS[lang][key]
+
+
 def github_upload_patch_file(
     gui_instance=None,
     info_widget=None,
@@ -659,8 +691,7 @@ sys.stdout.write(value)
         ):
 
             raise RuntimeError(
-                "Die GitHub Repository-URL muss "
-                "mit https:// beginnen."
+                _github_patch_error_text(lang, 'https_required')
             )
 
         # ========================================================
@@ -674,7 +705,7 @@ sys.stdout.write(value)
         if not patch_file:
 
             raise RuntimeError(
-                "PATCH_FILE ist nicht definiert."
+                _github_patch_error_text(lang, 'patch_file_undefined')
             )
 
         patch_file = os.path.abspath(
@@ -830,9 +861,7 @@ sys.stdout.write(value)
             if token and token in remote_url:
 
                 raise RuntimeError(
-                    "Sicherheitsfehler: "
-                    "GitHub-Token wurde in der "
-                    "Remote-URL erkannt."
+                    _github_patch_error_text(lang, 'token_security_error')
                 )
 
         except TypeError:

@@ -152,7 +152,7 @@ AI_TRANSLATIONS = {
         "config": "Konfiguracja",
     },
     "tr": {
-        "title": "OSCam Yap zekâ Asistanı", "provider": "Sağlayıcı",
+        "title": "OSCam Yapay Zekâ Asistanı", "provider": "Sağlayıcı",
         "model": "Model", "api_key": "API Anahtarı",
         "settings": "Yapay zekâ sağlayıcısı ve API",
         "privacy": "Not: Mesajlarınız seçilen yapay zekâ sağlayıcısına gönderilir. Parola veya gizli erişim bilgileri göndermeyin.",
@@ -176,6 +176,10 @@ for _language, _values in {'en': {'test_prompt': 'Hello! Reply briefly in Englis
     AI_TRANSLATIONS[_language].update(_values)
 
 
+
+# Localized API test heading.
+for _language, _label in {'de': 'API-Test', 'en': 'API test', 'it': 'Test API', 'gr': 'Έλεγχος API', 'pl': 'Test API', 'tr': 'API testi'}.items():
+    AI_TRANSLATIONS[_language]["api_test_heading"] = _label
 
 PROVIDERS = {
     "OpenRouter (Free)": {
@@ -488,7 +492,7 @@ class AIAssistantDialog(QDialog):
             self.t["testing"]
         )
         self.output.append(
-            f"<b>API-Test: {provider} – {model}</b><br>{self.t['checking']}"
+            f"<b>{self.t['api_test_heading']}: {provider} – {model}</b><br>{self.t['checking']}"
         )
 
         self.test_worker = APITestWorker(provider, model, key, self.lang)

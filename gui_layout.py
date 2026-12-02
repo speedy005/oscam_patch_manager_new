@@ -7,13 +7,432 @@ from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared nam
 from gui_helpers import _PatchCreateWorker
 
 
+_LAYOUT_REST_TEXTS = {'de': {'fix_permissions': 'Rechte reparieren',
+        'processing': 'Verarbeite...',
+        'done': '✅ OK!',
+        'patch_running': 'Patch-Erstellung läuft bereits.',
+        'patch_failed': 'Patch-Erstellung fehlgeschlagen: {message}',
+        'patch_finished': 'Patch-Erstellung beendet.',
+        'patch_revision': 'Patch-Revision: {revision}',
+        'revision_missing': 'Keine Patch-Version im Header gefunden.',
+        'revision_error': 'Patch-Revision konnte nicht gelesen werden: {error}',
+        'apply_title': 'Patch anwenden?',
+        'apply_warning': 'Der Patch kann Dateien im Zielprojekt verändern.\n'
+                         '\n'
+                         'Stelle sicher, dass wichtige Änderungen gesichert sind.\n'
+                         'Möchtest du fortfahren?',
+        'yes': 'Ja',
+        'no': 'Nein',
+        'clear_title': 'Patch-Ordner leeren?',
+        'clear_warning': 'Diese Aktion kann Dateien im Patch-Ordner löschen.\n'
+                         '\n'
+                         'Bitte prüfe, ob du benötigte Dateien gesichert hast.\n'
+                         'Möchtest du wirklich fortfahren?',
+        'clear_folder': 'Patch-Ordner leeren',
+        'install_s3_direct': '🚀 Install S3',
+        'install_s4_direct': '🚀 Install S4',
+        'install_ncam_direct': '🚀 Install NCam-speedy',
+        'installation_tools_direct': 'INSTALLATION & TOOLS',
+        'check_clicked_direct': '🚨 PATCH CHECK BUTTON WURDE GEDRÜCKT!',
+        'check_unavailable_direct': '❌ self.check_patch ist nicht aufrufbar!',
+        'check_start_error_direct': '❌ Fehler beim Starten des Patch-Checks:\n{error}',
+        'apply_cancel_direct': 'Patch-Anwendung vom Benutzer abgebrochen.',
+        'apply_error_direct': 'Patch konnte nicht angewendet werden: {error}',
+        'apply_error_title_direct': 'Patch-Fehler',
+        'apply_error_dialog_direct': 'Der Patch konnte nicht angewendet werden.\n\n{error}',
+        'clean_cancel_direct': 'Bereinigung des Patch-Ordners abgebrochen.',
+        'clean_error_direct': 'Patch-Ordner konnte nicht bereinigt werden: {error}',
+        'clean_error_title_direct': 'Bereinigungsfehler',
+        'clean_error_dialog_direct': 'Der Patch-Ordner konnte nicht bereinigt werden.\n\n{error}'},
+ 'en': {'fix_permissions': 'Fix Permissions',
+        'processing': 'Processing...',
+        'done': '✅ Done!',
+        'patch_running': 'Patch creation is already running.',
+        'patch_failed': 'Patch creation failed: {message}',
+        'patch_finished': 'Patch creation finished.',
+        'patch_revision': 'Patch revision: {revision}',
+        'revision_missing': 'No patch version found in the header.',
+        'revision_error': 'Could not read patch revision: {error}',
+        'apply_title': 'Apply patch?',
+        'apply_warning': 'The patch may modify files in the target project.\n'
+                         '\n'
+                         'Make sure important changes are backed up.\n'
+                         'Do you want to continue?',
+        'yes': 'Yes',
+        'no': 'No',
+        'clear_title': 'Clear patch folder?',
+        'clear_warning': 'This action may delete files in the patch folder.\n'
+                         '\n'
+                         'Make sure you have backed up any files you need.\n'
+                         'Do you really want to continue?',
+        'clear_folder': 'Clear Patch Folder',
+        'install_s3_direct': '🚀 Install S3',
+        'install_s4_direct': '🚀 Install S4',
+        'install_ncam_direct': '🚀 Install NCam-speedy',
+        'installation_tools_direct': 'INSTALLATION & TOOLS',
+        'check_clicked_direct': '🚨 PATCH CHECK BUTTON WAS PRESSED!',
+        'check_unavailable_direct': '❌ self.check_patch is not callable!',
+        'check_start_error_direct': '❌ Error starting the patch check:\n{error}',
+        'apply_cancel_direct': 'Patch application cancelled by the user.',
+        'apply_error_direct': 'Patch could not be applied: {error}',
+        'apply_error_title_direct': 'Patch error',
+        'apply_error_dialog_direct': 'The patch could not be applied.\n\n{error}',
+        'clean_cancel_direct': 'Patch folder cleanup cancelled.',
+        'clean_error_direct': 'Patch folder could not be cleaned: {error}',
+        'clean_error_title_direct': 'Cleanup error',
+        'clean_error_dialog_direct': 'The patch folder could not be cleaned.\n\n{error}'},
+ 'it': {'fix_permissions': 'Correggi permessi',
+        'processing': 'Elaborazione...',
+        'done': '✅ Completato!',
+        'patch_running': 'La creazione della patch è già in corso.',
+        'patch_failed': 'Creazione della patch non riuscita: {message}',
+        'patch_finished': 'Creazione della patch terminata.',
+        'patch_revision': 'Revisione della patch: {revision}',
+        'revision_missing': "Nessuna versione della patch trovata nell'intestazione.",
+        'revision_error': 'Impossibile leggere la revisione della patch: {error}',
+        'apply_title': 'Applicare la patch?',
+        'apply_warning': 'La patch può modificare i file del progetto di destinazione.\n'
+                         '\n'
+                         'Assicurati di aver salvato una copia delle modifiche importanti.\n'
+                         'Vuoi continuare?',
+        'yes': 'Sì',
+        'no': 'No',
+        'clear_title': 'Svuotare la cartella delle patch?',
+        'clear_warning': 'Questa azione può eliminare file dalla cartella delle patch.\n'
+                         '\n'
+                         'Verifica di aver creato una copia di sicurezza dei file necessari.\n'
+                         'Vuoi davvero continuare?',
+        'clear_folder': 'Svuota cartella delle patch',
+        'install_s3_direct': '🚀 Installa S3',
+        'install_s4_direct': '🚀 Installa S4',
+        'install_ncam_direct': '🚀 Installa NCam-speedy',
+        'installation_tools_direct': 'INSTALLAZIONE E STRUMENTI',
+        'check_clicked_direct': '🚨 PULSANTE DI VERIFICA PATCH PREMUTO!',
+        'check_unavailable_direct': '❌ self.check_patch non è richiamabile!',
+        'check_start_error_direct': "❌ Errore durante l'avvio della verifica della patch:\n{error}",
+        'apply_cancel_direct': "Applicazione della patch annullata dall'utente.",
+        'apply_error_direct': 'Impossibile applicare la patch: {error}',
+        'apply_error_title_direct': 'Errore della patch',
+        'apply_error_dialog_direct': 'Impossibile applicare la patch.\n\n{error}',
+        'clean_cancel_direct': 'Pulizia della cartella delle patch annullata.',
+        'clean_error_direct': 'Impossibile pulire la cartella delle patch: {error}',
+        'clean_error_title_direct': 'Errore di pulizia',
+        'clean_error_dialog_direct': 'Impossibile pulire la cartella delle patch.\n\n{error}'},
+ 'gr': {'fix_permissions': 'Διόρθωση δικαιωμάτων',
+        'processing': 'Επεξεργασία...',
+        'done': '✅ Ολοκληρώθηκε!',
+        'patch_running': 'Η δημιουργία του patch βρίσκεται ήδη σε εξέλιξη.',
+        'patch_failed': 'Η δημιουργία του patch απέτυχε: {message}',
+        'patch_finished': 'Η δημιουργία του patch ολοκληρώθηκε.',
+        'patch_revision': 'Αναθεώρηση patch: {revision}',
+        'revision_missing': 'Δεν βρέθηκε έκδοση του patch στην κεφαλίδα.',
+        'revision_error': 'Δεν ήταν δυνατή η ανάγνωση της αναθεώρησης του patch: {error}',
+        'apply_title': 'Εφαρμογή του patch;',
+        'apply_warning': 'Το patch μπορεί να τροποποιήσει αρχεία στο έργο προορισμού.\n'
+                         '\n'
+                         'Βεβαιωθείτε ότι έχετε δημιουργήσει αντίγραφα ασφαλείας των σημαντικών αλλαγών.\n'
+                         'Θέλετε να συνεχίσετε;',
+        'yes': 'Ναι',
+        'no': 'Όχι',
+        'clear_title': 'Εκκαθάριση του φακέλου patch;',
+        'clear_warning': 'Αυτή η ενέργεια μπορεί να διαγράψει αρχεία από τον φάκελο patch.\n'
+                         '\n'
+                         'Βεβαιωθείτε ότι έχετε αντίγραφα ασφαλείας των απαραίτητων αρχείων.\n'
+                         'Θέλετε πραγματικά να συνεχίσετε;',
+        'clear_folder': 'Εκκαθάριση φακέλου patch',
+        'install_s3_direct': '🚀 Εγκατάσταση S3',
+        'install_s4_direct': '🚀 Εγκατάσταση S4',
+        'install_ncam_direct': '🚀 Εγκατάσταση NCam-speedy',
+        'installation_tools_direct': 'ΕΓΚΑΤΑΣΤΑΣΗ ΚΑΙ ΕΡΓΑΛΕΙΑ',
+        'check_clicked_direct': '🚨 ΠΑΤΗΘΗΚΕ ΤΟ ΚΟΥΜΠΙ ΕΛΕΓΧΟΥ PATCH!',
+        'check_unavailable_direct': '❌ Η self.check_patch δεν είναι διαθέσιμη για κλήση!',
+        'check_start_error_direct': '❌ Σφάλμα κατά την έναρξη του ελέγχου patch:\n{error}',
+        'apply_cancel_direct': 'Η εφαρμογή του patch ακυρώθηκε από τον χρήστη.',
+        'apply_error_direct': 'Δεν ήταν δυνατή η εφαρμογή του patch: {error}',
+        'apply_error_title_direct': 'Σφάλμα patch',
+        'apply_error_dialog_direct': 'Δεν ήταν δυνατή η εφαρμογή του patch.\n\n{error}',
+        'clean_cancel_direct': 'Ο καθαρισμός του φακέλου patch ακυρώθηκε.',
+        'clean_error_direct': 'Δεν ήταν δυνατός ο καθαρισμός του φακέλου patch: {error}',
+        'clean_error_title_direct': 'Σφάλμα καθαρισμού',
+        'clean_error_dialog_direct': 'Δεν ήταν δυνατός ο καθαρισμός του φακέλου patch.\n\n{error}'},
+ 'pl': {'fix_permissions': 'Napraw uprawnienia',
+        'processing': 'Przetwarzanie...',
+        'done': '✅ Gotowe!',
+        'patch_running': 'Tworzenie patcha już trwa.',
+        'patch_failed': 'Tworzenie patcha nie powiodło się: {message}',
+        'patch_finished': 'Zakończono tworzenie patcha.',
+        'patch_revision': 'Rewizja patcha: {revision}',
+        'revision_missing': 'Nie znaleziono wersji patcha w nagłówku.',
+        'revision_error': 'Nie można odczytać rewizji patcha: {error}',
+        'apply_title': 'Zastosować patch?',
+        'apply_warning': 'Patch może zmienić pliki w projekcie docelowym.\n'
+                         '\n'
+                         'Upewnij się, że wykonano kopię zapasową ważnych zmian.\n'
+                         'Czy chcesz kontynuować?',
+        'yes': 'Tak',
+        'no': 'Nie',
+        'clear_title': 'Opróżnić folder patchy?',
+        'clear_warning': 'Ta operacja może usunąć pliki z folderu patchy.\n'
+                         '\n'
+                         'Upewnij się, że wykonano kopię zapasową potrzebnych plików.\n'
+                         'Czy na pewno chcesz kontynuować?',
+        'clear_folder': 'Opróżnij folder patchy',
+        'install_s3_direct': '🚀 Zainstaluj S3',
+        'install_s4_direct': '🚀 Zainstaluj S4',
+        'install_ncam_direct': '🚀 Zainstaluj NCam-speedy',
+        'installation_tools_direct': 'INSTALACJA I NARZĘDZIA',
+        'check_clicked_direct': '🚨 NACIŚNIĘTO PRZYCISK SPRAWDZANIA PATCHA!',
+        'check_unavailable_direct': '❌ Nie można wywołać self.check_patch!',
+        'check_start_error_direct': '❌ Błąd podczas uruchamiania sprawdzania patcha:\n{error}',
+        'apply_cancel_direct': 'Nakładanie patcha anulowane przez użytkownika.',
+        'apply_error_direct': 'Nie udało się nałożyć patcha: {error}',
+        'apply_error_title_direct': 'Błąd patcha',
+        'apply_error_dialog_direct': 'Nie udało się nałożyć patcha.\n\n{error}',
+        'clean_cancel_direct': 'Anulowano czyszczenie folderu patchy.',
+        'clean_error_direct': 'Nie udało się wyczyścić folderu patchy: {error}',
+        'clean_error_title_direct': 'Błąd czyszczenia',
+        'clean_error_dialog_direct': 'Nie udało się wyczyścić folderu patchy.\n\n{error}'},
+ 'tr': {'fix_permissions': 'İzinleri düzelt',
+        'processing': 'İşleniyor...',
+        'done': '✅ Tamamlandı!',
+        'patch_running': 'Yama oluşturma işlemi zaten devam ediyor.',
+        'patch_failed': 'Yama oluşturulamadı: {message}',
+        'patch_finished': 'Yama oluşturma işlemi tamamlandı.',
+        'patch_revision': 'Yama revizyonu: {revision}',
+        'revision_missing': 'Başlıkta yama sürümü bulunamadı.',
+        'revision_error': 'Yama revizyonu okunamadı: {error}',
+        'apply_title': 'Yama uygulansın mı?',
+        'apply_warning': 'Yama, hedef projedeki dosyaları değiştirebilir.\n'
+                         '\n'
+                         'Önemli değişikliklerin yedeklendiğinden emin olun.\n'
+                         'Devam etmek istiyor musunuz?',
+        'yes': 'Evet',
+        'no': 'Hayır',
+        'clear_title': 'Yama klasörü temizlensin mi?',
+        'clear_warning': 'Bu işlem yama klasöründeki dosyaları silebilir.\n'
+                         '\n'
+                         'Gerekli dosyaları yedeklediğinizden emin olun.\n'
+                         'Gerçekten devam etmek istiyor musunuz?',
+        'clear_folder': 'Yama klasörünü temizle',
+        'install_s3_direct': '🚀 S3 kur',
+        'install_s4_direct': '🚀 S4 kur',
+        'install_ncam_direct': '🚀 NCam-speedy kur',
+        'installation_tools_direct': 'KURULUM VE ARAÇLAR',
+        'check_clicked_direct': '🚨 YAMA KONTROL DÜĞMESİNE BASILDI!',
+        'check_unavailable_direct': '❌ self.check_patch çağrılabilir değil!',
+        'check_start_error_direct': '❌ Yama kontrolü başlatılırken hata oluştu:\n{error}',
+        'apply_cancel_direct': 'Yama uygulaması kullanıcı tarafından iptal edildi.',
+        'apply_error_direct': 'Yama uygulanamadı: {error}',
+        'apply_error_title_direct': 'Yama hatası',
+        'apply_error_dialog_direct': 'Yama uygulanamadı.\n\n{error}',
+        'clean_cancel_direct': 'Yama klasörünü temizleme işlemi iptal edildi.',
+        'clean_error_direct': 'Yama klasörü temizlenemedi: {error}',
+        'clean_error_title_direct': 'Temizleme hatası',
+        'clean_error_dialog_direct': 'Yama klasörü temizlenemedi.\n\n{error}'}}
+
+
+def _layout_rest_text(owner, text_key, **kwargs):
+    language = str(getattr(owner, "LANG", "de") or "de").strip().lower()[:2]
+    language = "gr" if language == "el" else language
+    texts = _LAYOUT_REST_TEXTS.get(language, _LAYOUT_REST_TEXTS["en"])
+    return texts[text_key].format(**kwargs)
+
+
+_LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt die neuesten Commits vom Server an.',
+                'en': '🔍 <b>Git Status:</b> Shows the latest commits from the server.',
+                'it': '🔍 <b>Stato Git:</b> Mostra gli ultimi commit dal server.',
+                'gr': '🔍 <b>Κατάσταση Git:</b> Εμφανίζει τα τελευταία commit από τον διακομιστή.',
+                'pl': '🔍 <b>Stan Git:</b> Wyświetla najnowsze commity z serwera.',
+                'tr': '🔍 <b>Git durumu:</b> Sunucudaki en son commitleri gösterir.'},
+ 'plugin_update': {'de': '🔄 <b>Update:</b> Sucht nach neuen Versionen für Plugins und Tools.',
+                   'en': '🔄 <b>Update:</b> Checks for new versions of plugins and tools.',
+                   'it': '🔄 <b>Aggiornamento:</b> Cerca nuove versioni dei plugin e degli strumenti.',
+                   'gr': '🔄 <b>Ενημέρωση:</b> Αναζητά νέες εκδόσεις προσθέτων και εργαλείων.',
+                   'pl': '🔄 <b>Aktualizacja:</b> Sprawdza nowe wersje wtyczek i narzędzi.',
+                   'tr': '🔄 <b>Güncelleme:</b> Eklentilerin ve araçların yeni sürümlerini arar.'},
+ 'restart_tool': {'de': '♻️ <b>Neustart:</b> Startet den Patch Manager komplett neu.',
+                  'en': '♻️ <b>Restart:</b> Restarts the patch manager completely.',
+                  'it': '♻️ <b>Riavvio:</b> Riavvia completamente il Patch Manager.',
+                  'gr': '♻️ <b>Επανεκκίνηση:</b> Επανεκκινεί πλήρως το Patch Manager.',
+                  'pl': '♻️ <b>Restart:</b> Uruchamia ponownie cały Patch Manager.',
+                  'tr': '♻️ <b>Yeniden başlat:</b> Patch Manager uygulamasını tamamen yeniden başlatır.'},
+ 'restart_tool_admin': {'de': '🔐 <b>Admin-Neustart:</b> Startet das Tool mit Administratorrechten.',
+                        'en': '🔐 <b>Admin restart:</b> Restarts the tool with elevated privileges.',
+                        'it': '🔐 <b>Riavvio come amministratore:</b> Avvia lo strumento con privilegi elevati.',
+                        'gr': '🔐 <b>Επανεκκίνηση διαχειριστή:</b> Εκκινεί το εργαλείο με αυξημένα δικαιώματα.',
+                        'pl': '🔐 <b>Restart administratora:</b> Uruchamia narzędzie z podwyższonymi '
+                              'uprawnieniami.',
+                        'tr': '🔐 <b>Yönetici olarak yeniden başlat:</b> Aracı yükseltilmiş yetkilerle başlatır.'},
+ 'edit_patch_header': {'de': '📝 <b>Header:</b> Bearbeite die Beschreibungs-Daten des Patches.',
+                       'en': '📝 <b>Header:</b> Edit the patch description metadata.',
+                       'it': '📝 <b>Intestazione:</b> Modifica i dati descrittivi della patch.',
+                       'gr': '📝 <b>Κεφαλίδα:</b> Επεξεργάζεται τα περιγραφικά στοιχεία του patch.',
+                       'pl': '📝 <b>Nagłówek:</b> Edytuje dane opisowe patcha.',
+                       'tr': '📝 <b>Başlık:</b> Patch açıklama bilgilerini düzenler.'},
+ 'github_emu_config': {'de': '⚙️ <b>Config:</b> GitHub Token und Emu-Einstellungen konfigurieren.',
+                       'en': '⚙️ <b>Config:</b> Configure GitHub tokens and Emu settings.',
+                       'it': '⚙️ <b>Configurazione:</b> Configura i token GitHub e le impostazioni Emu.',
+                       'gr': '⚙️ <b>Ρυθμίσεις:</b> Ρυθμίζει τα token GitHub και τις επιλογές Emu.',
+                       'pl': '⚙️ <b>Konfiguracja:</b> Konfiguruje tokeny GitHub i ustawienia Emu.',
+                       'tr': '⚙️ <b>Yapılandırma:</b> GitHub tokenlerini ve Emu ayarlarını yapılandırır.'},
+ 'github_upload_patch': {'de': '⬆️ <b>Upload:</b> Lädt die aktuelle Patch-Datei in dein GitHub Repo.',
+                         'en': '⬆️ <b>Upload:</b> Uploads the current patch file to your GitHub repo.',
+                         'it': '⬆️ <b>Caricamento:</b> Carica il file patch corrente nel tuo repository GitHub.',
+                         'gr': '⬆️ <b>Μεταφόρτωση:</b> Μεταφορτώνει το τρέχον αρχείο patch στο αποθετήριο GitHub '
+                               'σας.',
+                         'pl': '⬆️ <b>Przesyłanie:</b> Przesyła bieżący plik patcha do Twojego repozytorium '
+                               'GitHub.',
+                         'tr': '⬆️ <b>Yükleme:</b> Mevcut patch dosyasını GitHub deponuza yükler.'},
+ 'github_upload_emu': {'de': '📂 <b>Upload:</b> Lädt den gesamten Emu-Ordner auf GitHub hoch.',
+                       'en': '📂 <b>Upload:</b> Uploads the entire Emu folder to GitHub.',
+                       'it': "📂 <b>Caricamento:</b> Carica l'intera cartella Emu su GitHub.",
+                       'gr': '📂 <b>Μεταφόρτωση:</b> Μεταφορτώνει ολόκληρο τον φάκελο Emu στο GitHub.',
+                       'pl': '📂 <b>Przesyłanie:</b> Przesyła cały folder Emu do GitHub.',
+                       'tr': "📂 <b>Yükleme:</b> Emu klasörünün tamamını GitHub'a yükler."},
+ 'oscam_emu_git_patch': {'de': '🛠️ <b>Patch Emu:</b> Wendet Änderungen auf das Emu-Git Repository an.',
+                         'en': '🛠️ <b>Patch Emu:</b> Applies changes to the Emu-Git repository.',
+                         'it': '🛠️ <b>Patch Emu:</b> Applica le modifiche al repository Git Emu.',
+                         'gr': '🛠️ <b>Patch Emu:</b> Εφαρμόζει αλλαγές στο αποθετήριο Git Emu.',
+                         'pl': '🛠️ <b>Patch Emu:</b> Stosuje zmiany w repozytorium Git Emu.',
+                         'tr': '🛠️ <b>Emu patch:</b> Değişiklikleri Emu Git deposuna uygular.'},
+ 'oscam_emu_git_clear': {'de': '🧹 <b>Clear:</b> Bereinigt das lokale Emu-Verzeichnis (Reset).',
+                         'en': '🧹 <b>Clear:</b> Cleans the local Emu directory (reset).',
+                         'it': '🧹 <b>Pulizia:</b> Pulisce la directory Emu locale (ripristino).',
+                         'gr': '🧹 <b>Καθαρισμός:</b> Καθαρίζει τον τοπικό κατάλογο Emu (επαναφορά).',
+                         'pl': '🧹 <b>Czyszczenie:</b> Czyści lokalny katalog Emu (reset).',
+                         'tr': '🧹 <b>Temizle:</b> Yerel Emu dizinini temizler (sıfırlama).'},
+ 's3_menu': {'de': '🚀 <b>S3 Menü:</b> Öffnet das Standard s3_simplebuild Terminal.',
+             'en': '🚀 <b>S3 Menu:</b> Opens the standard s3_simplebuild terminal.',
+             'it': '🚀 <b>Menu S3:</b> Apre il terminale s3_simplebuild standard.',
+             'gr': '🚀 <b>Μενού S3:</b> Ανοίγει το προεπιλεγμένο τερματικό s3_simplebuild.',
+             'pl': '🚀 <b>Menu S3:</b> Otwiera standardowy terminal s3_simplebuild.',
+             'tr': '🚀 <b>S3 menüsü:</b> Standart s3_simplebuild terminalini açar.'},
+ 's4_menu': {'de': '🚀 <b>S4 Menü:</b> Öffnet das S4 Simplebuild Terminal.',
+             'en': '🚀 <b>S4 Menu:</b> Opens the S4 Simplebuild terminal.',
+             'it': '🚀 <b>Menu S4:</b> Apre il terminale S4 Simplebuild.',
+             'gr': '🚀 <b>Μενού S4:</b> Ανοίγει το τερματικό S4 Simplebuild.',
+             'pl': '🚀 <b>Menu S4:</b> Otwiera terminal S4 Simplebuild.',
+             'tr': '🚀 <b>S4 menüsü:</b> S4 Simplebuild terminalini açar.'},
+ 'ncam_menu': {'de': '🏴\u200d☠️ <b>NCam:</b> Startet das spezialisierte NCam Bonecrew Menü.',
+               'en': '🏴\u200d☠️ <b>NCam:</b> Launches the specialized NCam Bonecrew menu.',
+               'it': '🏴\u200d☠️ <b>NCam:</b> Avvia il menu specializzato NCam Bonecrew.',
+               'gr': '🏴\u200d☠️ <b>NCam:</b> Εκκινεί το εξειδικευμένο μενού NCam Bonecrew.',
+               'pl': '🏴\u200d☠️ <b>NCam:</b> Uruchamia specjalistyczne menu NCam Bonecrew.',
+               'tr': '🏴\u200d☠️ <b>NCam:</b> Özel NCam Bonecrew menüsünü başlatır.'},
+ 'fix_perms': {'de': '🔓 <b>Rechte:</b> Fixiert Schreibrechte für alle Ordner/Dateien.',
+               'en': '🔓 <b>Rights:</b> Fixes write permissions for all folders/files.',
+               'it': '🔓 <b>Permessi:</b> Corregge i permessi di scrittura di tutte le cartelle e dei file.',
+               'gr': '🔓 <b>Δικαιώματα:</b> Διορθώνει τα δικαιώματα εγγραφής όλων των φακέλων και αρχείων.',
+               'pl': '🔓 <b>Uprawnienia:</b> Naprawia uprawnienia zapisu wszystkich folderów i plików.',
+               'tr': '🔓 <b>İzinler:</b> Tüm klasör ve dosyaların yazma izinlerini düzeltir.'},
+ 'speedy_oscam_build': {'de': 'Speedy OSCam Build Tool',
+                        'en': 'Speedy OSCam Build Tool',
+                        'it': 'Speedy OSCam Build Tool',
+                        'gr': 'Speedy OSCam Build Tool',
+                        'pl': 'Speedy OSCam Build Tool',
+                        'tr': 'Speedy OSCam Build Tool'},
+ 'streamboard_checkout': {'de': '📌 <b>Streamboard Revision:</b> Beliebigen Streamboard-Commit als Patch-Basis '
+                                'auswählen.',
+                          'en': '📌 <b>Streamboard Revision:</b> Select any Streamboard commit as the patch base.',
+                          'it': '📌 <b>Revisione Streamboard:</b> Seleziona un commit Streamboard come base della '
+                                'patch.',
+                          'gr': '📌 <b>Αναθεώρηση Streamboard:</b> Επιλέγει οποιοδήποτε commit Streamboard ως βάση '
+                                'του patch.',
+                          'pl': '📌 <b>Rewizja Streamboard:</b> Wybiera dowolny commit Streamboard jako podstawę '
+                                'patcha.',
+                          'tr': '📌 <b>Streamboard revizyonu:</b> Herhangi bir Streamboard commitini patch temeli '
+                                'olarak seçer.'},
+ 'oscam_emu_revision': {'de': '📌 <b>OSCam-Emu Revision:</b> Beliebigen OSCam-Emu-Commit als Patch-Basis '
+                              'auswählen.',
+                        'en': '📌 <b>OSCam-Emu Revision:</b> Select any OSCam-Emu commit as the patch base.',
+                        'it': '📌 <b>Revisione OSCam-Emu:</b> Seleziona un commit OSCam-Emu come base della patch.',
+                        'gr': '📌 <b>Αναθεώρηση OSCam-Emu:</b> Επιλέγει οποιοδήποτε commit OSCam-Emu ως βάση του '
+                              'patch.',
+                        'pl': '📌 <b>Rewizja OSCam-Emu:</b> Wybiera dowolny commit OSCam-Emu jako podstawę patcha.',
+                        'tr': '📌 <b>OSCam-Emu revizyonu:</b> Herhangi bir OSCam-Emu commitini patch temeli olarak '
+                              'seçer.'},
+ 'patch_create': {'de': 'Erstellt einen neuen Patch aus den aktuellen Änderungen',
+                  'en': 'Creates a new patch from current changes',
+                  'it': 'Crea una nuova patch dalle modifiche correnti',
+                  'gr': 'Δημιουργεί νέο patch από τις τρέχουσες αλλαγές',
+                  'pl': 'Tworzy nowy patch z bieżących zmian',
+                  'tr': 'Mevcut değişikliklerden yeni bir patch oluşturur'},
+ 'patch_renew': {'de': 'Erneuert den vorhandenen Patch im Arbeitsverzeichnis',
+                 'en': 'Renews the existing patch in work directory',
+                 'it': 'Rinnova la patch esistente nella directory di lavoro',
+                 'gr': 'Ανανεώνει το υπάρχον patch στον κατάλογο εργασίας',
+                 'pl': 'Odświeża istniejący patch w katalogu roboczym',
+                 'tr': 'Çalışma dizinindeki mevcut patchi yeniler'},
+ 'patch_check': {'de': 'Prüft, ob der Patch sauber auf den Quellcode anwendbar ist',
+                 'en': 'Checks if the patch can be applied cleanly',
+                 'it': 'Verifica se la patch può essere applicata correttamente al codice sorgente',
+                 'gr': 'Ελέγχει αν το patch μπορεί να εφαρμοστεί σωστά στον πηγαίο κώδικα',
+                 'pl': 'Sprawdza, czy patch można poprawnie zastosować do kodu źródłowego',
+                 'tr': 'Patchin kaynak koda sorunsuz uygulanıp uygulanamayacağını denetler'},
+ 'patch_apply': {'de': 'Wendet den Patch permanent auf die OSCam-Sourcen an',
+                 'en': 'Applies the patch permanently to OSCam sources',
+                 'it': 'Applica definitivamente la patch ai sorgenti OSCam',
+                 'gr': 'Εφαρμόζει μόνιμα το patch στον πηγαίο κώδικα OSCam',
+                 'pl': 'Stosuje patch na stałe do kodu źródłowego OSCam',
+                 'tr': 'Patchi OSCam kaynak koduna kalıcı olarak uygular'},
+ 'patch_zip': {'de': 'Packt alle Patch-Dateien in ein ZIP-Archiv',
+               'en': 'Compresses all patch files into a ZIP archive',
+               'it': 'Comprime tutti i file patch in un archivio ZIP',
+               'gr': 'Συμπιέζει όλα τα αρχεία patch σε αρχείο ZIP',
+               'pl': 'Pakuje wszystkie pliki patchy do archiwum ZIP',
+               'tr': 'Tüm patch dosyalarını bir ZIP arşivinde sıkıştırır'},
+ 'backup_old': {'de': 'Sichert den aktuellen Stand in den Backup-Ordner',
+                'en': 'Backs up the current state to backup folder',
+                'it': 'Salva lo stato corrente nella cartella di backup',
+                'gr': 'Αποθηκεύει την τρέχουσα κατάσταση στον φάκελο αντιγράφων ασφαλείας',
+                'pl': 'Zapisuje bieżący stan w folderze kopii zapasowych',
+                'tr': 'Mevcut durumu yedekleme klasörüne kaydeder'},
+ 'clean_folder': {'de': 'Löscht temporäre Dateien im Patch-Verzeichnis',
+                  'en': 'Deletes temporary files in patch directory',
+                  'it': 'Elimina i file temporanei nella directory delle patch',
+                  'gr': 'Διαγράφει προσωρινά αρχεία από τον κατάλογο patch',
+                  'pl': 'Usuwa pliki tymczasowe z katalogu patchy',
+                  'tr': 'Patch dizinindeki geçici dosyaları siler'},
+ 'change_old_dir': {'de': 'Wählt ein anderes Verzeichnis für alte Patches aus',
+                    'en': 'Selects a different directory for old patches',
+                    'it': "Seleziona un'altra directory per le vecchie patch",
+                    'gr': 'Επιλέγει διαφορετικό κατάλογο για τα παλαιά patch',
+                    'pl': 'Wybiera inny katalog dla starych patchy',
+                    'tr': 'Eski patchler için farklı bir dizin seçer'},
+ 'exit': {'de': 'Beendet das Programm sicher',
+          'en': 'Exit the program safely',
+          'it': 'Chiude il programma in modo sicuro',
+          'gr': 'Τερματίζει το πρόγραμμα με ασφάλεια',
+          'pl': 'Bezpiecznie zamyka program',
+          'tr': 'Programı güvenli şekilde kapatır'}}
+
+
+def _layout_action_tooltip(owner, key, de_text, en_text):
+    language = str(
+        getattr(owner, "LANG", "de") or "de"
+    ).strip().lower()[:2]
+
+    if language == "el":
+        language = "gr"
+
+    if language == "de":
+        return de_text
+
+    if language == "en":
+        return en_text
+
+    return _LAYOUT_ACTION_TOOLTIPS.get(
+        key, {}
+    ).get(language, en_text)
+
+
 class PatchManagerLayoutMixin:
     """Patch Manager Layout"""
 
     def create_buttons(self):
-        self.btn_s3 = QPushButton("🚀 Install S3")
-        self.btn_s4 = QPushButton("🚀 Install S4")
-        self.btn_ncam = QPushButton("🚀 Install NCam-speedy")
+        self.btn_s3 = QPushButton(_layout_rest_text(self, "install_s3_direct"))
+        self.btn_s4 = QPushButton(_layout_rest_text(self, "install_s4_direct"))
+        self.btn_ncam = QPushButton(_layout_rest_text(self, "install_ncam_direct"))
 
     def _responsive_button_height(self):
         """Berechnet eine einheitliche Buttonhöhe (30–50 px) anhand der Bildschirmhöhe."""
@@ -27,8 +446,179 @@ class PatchManagerLayoutMixin:
         # 720 px -> 30 px, 1080 px -> 40 px, 1440 px -> 50 px.
         return max(30, min(50, int(round(30 + (screen_height - 720) * 20 / 720))))
 
+
+    def _fit_button_caption(self, btn, limit=None, measure_only=False):
+        """Passt die Schrift an, ohne Beschriftung oder Funktion zu ändern."""
+        import re
+        from PyQt6.QtGui import QFont, QFontMetrics
+        from PyQt6.QtWidgets import QStyle, QStyleOptionButton, QPushButton
+
+        text = btn.text()
+        if not text or btn.width() <= 1:
+            return
+
+        # Eigene Schriftregel entfernen, fremde Styles unverändert lassen.
+        current_style = btn.styleSheet()
+        base_style = re.sub(
+            r"\n/\* OSCAM_CAPTION_BEGIN \*/.*?/\* OSCAM_CAPTION_END \*/",
+            "",
+            current_style,
+            flags=re.S,
+        )
+
+        # Die Ausgangsgröße wird bei jedem Durchlauf neu berechnet.
+        # Dadurch kann die Schrift nach einem Sprachwechsel wieder wachsen.
+        window_width = max(480, self.width())
+        max_size = max(10, min(14, int(window_width / 140)))
+
+        parent = btn.parentWidget()
+        while parent is not None:
+            if parent is getattr(self, "header_widget", None):
+                max_size = max(7, min(10, int(window_width / 150)))
+                break
+            parent = parent.parentWidget()
+
+        if limit is not None:
+            max_size = min(max_size, max(7, int(limit)))
+
+        available = btn.contentsRect().width() - 16
+
+        if isinstance(btn, QPushButton):
+            option = QStyleOptionButton()
+            btn.initStyleOption(option)
+            content = btn.style().subElementRect(
+                QStyle.SubElement.SE_PushButtonContents,
+                option,
+                btn,
+            )
+            if content.width() > 0:
+                available = min(available, content.width() - 8)
+
+        if not btn.icon().isNull():
+            available -= btn.iconSize().width() + 6
+
+        available = max(1, available)
+
+        font = QFont(btn.font())
+        font.setBold(True)
+
+        chosen = 7
+        fits = False
+
+        for size in range(max_size, 6, -1):
+            font.setPointSize(size)
+            if max(QFontMetrics(font, btn).horizontalAdvance(line) for line in text.splitlines()) <= available:
+                chosen = size
+                fits = True
+                break
+
+        if measure_only:
+            return chosen, available, fits
+
+        font.setPointSize(chosen)
+
+        # Lokale CSS-Regel verhindert, dass globale Theme-Regeln
+        # die berechnete Schriftgröße wieder überschreiben.
+        selector = "QPushButton" if isinstance(btn, QPushButton) else "QToolButton"
+
+        rule = (
+            "\n/* OSCAM_CAPTION_BEGIN */\n"
+            + selector
+            + " { font-size: "
+            + str(chosen)
+            + "pt; }\n"
+            + "/* OSCAM_CAPTION_END */"
+        )
+
+        new_style = base_style + rule
+
+        if btn.styleSheet() != new_style:
+            btn.setStyleSheet(new_style)
+
+        if btn.font().pointSize() != chosen:
+            btn.setFont(font)
+
+        # Vorhandene fachliche Tooltips nicht überschreiben.
+        old_generated = getattr(btn, "_caption_generated_tooltip", None)
+        tooltip = btn.toolTip()
+
+        if not tooltip or tooltip == old_generated:
+            if tooltip != text:
+                btn.setToolTip(text)
+            btn._caption_generated_tooltip = text
+
+        return chosen, available, fits
+
+    def _fit_button_caption_rows(self, buttons):
+        """Gemeinsame Schriftgroesse pro sichtbarer Buttonreihe."""
+        groups = {}
+        seen = set()
+
+        for btn in buttons:
+            try:
+                if id(btn) in seen:
+                    continue
+
+                seen.add(id(btn))
+
+                if not btn.text() or btn.width() <= 1:
+                    continue
+
+                if btn.window() is not self.window():
+                    continue
+
+                if not btn.isVisibleTo(self):
+                    continue
+
+                result = self._fit_button_caption(
+                    btn, measure_only=True
+                )
+
+                if result is None:
+                    continue
+
+                size, available, fits = result
+
+                parent = btn.parentWidget()
+                row = btn.geometry().center().y()
+
+                parent_groups = groups.setdefault(
+                    id(parent), []
+                )
+
+                for group in parent_groups:
+                    if abs(group["row"] - row) <= 4:
+                        break
+                else:
+                    group = {
+                        "row": row,
+                        "items": [],
+                    }
+                    parent_groups.append(group)
+
+                group["items"].append((btn, size))
+
+            except RuntimeError:
+                continue
+
+        for parent_groups in groups.values():
+            for group in parent_groups:
+                common_size = min(
+                    size for btn, size in group["items"]
+                )
+
+                for btn, size in group["items"]:
+                    try:
+                        self._fit_button_caption(
+                            btn, limit=common_size
+                        )
+                    except RuntimeError:
+                        continue
+
+
     def _fit_all_button_texts(self):
         """Zentriert und skaliert alle Buttons nach jeder Größen-/Textänderung."""
+        caption_buttons = []
         from PyQt6.QtWidgets import QPushButton, QToolButton, QSizePolicy
         from PyQt6.QtGui import QFont, QFontMetrics
 
@@ -61,6 +651,8 @@ class PatchManagerLayoutMixin:
                 if id(btn) in seen:
                     continue
                 seen.add(id(btn))
+                if btn.window() is not self.window():
+                    continue
                 text = " ".join(btn.text().replace("\n", " ").split())
                 # Header- und Konsolenbuttons behalten ihre bisherige Höhe.
                 # Alle übrigen Buttons des Hauptfensters sind auf maximal 40 px begrenzt.
@@ -110,25 +702,13 @@ class PatchManagerLayoutMixin:
                     btn.setStyleSheet(style + "\n" + center_rule)
 
                 if text:
-                    btn.setToolTip(btn.toolTip() or text)
-                    font = QFont(btn.font())
-                    font.setBold(True)
-                    available = max(45, btn.contentsRect().width() - 16)
-                    if btn.width() <= 1:
-                        available = max(45, btn.sizeHint().width() - 16)
-                    # So groß wie möglich, aber so klein wie nötig, damit der
-                    # komplette Text einzeilig in die vorhandene Buttonbreite passt.
-                    min_point_size = 8 if id(btn) in option_button_ids else 7
-                    for point_size in range(min(14, max(min_point_size, font.pointSize())), min_point_size - 1, -1):
-                        font.setPointSize(point_size)
-                        if QFontMetrics(font).horizontalAdvance(text) <= available:
-                            break
-                    btn.setFont(font)
+                    caption_buttons.append(btn)
                 btn.updateGeometry()
             except RuntimeError:
                 continue
             except Exception as exc:
                 print(f"[_fit_all_button_texts] Button-Anpassung fehlgeschlagen: {exc}")
+        self._fit_button_caption_rows(caption_buttons)
 
     def create_action_button(
         self,
@@ -314,6 +894,8 @@ class PatchManagerLayoutMixin:
             button = getattr(self, name, None)
             if button is not None:
                 button.setFixedSize(280, 50)
+
+        self._fit_all_button_texts()
 
     def _fit_header_logo(self):
         """Skaliert das Banner proportional bis zur maximalen Größe."""
@@ -653,7 +1235,7 @@ class PatchManagerLayoutMixin:
             ),
             (
                 "fix_perms",
-                "Rechte reparieren" if is_de else "Fix Permissions",
+                _layout_rest_text(self, "fix_permissions"),
                 "#D3D3D3",
                 self.fix_all_tool_permissions,
                 "black",
@@ -693,7 +1275,7 @@ class PatchManagerLayoutMixin:
             ),
         ]
 
-        container = QGroupBox("INSTALLATION & TOOLS")
+        container = QGroupBox(_layout_rest_text(self, "installation_tools_direct"))
         container.setObjectName("installationToolsPanel")
         options_grid = QGridLayout(container)
         options_grid.setSpacing(6)
@@ -778,9 +1360,7 @@ class PatchManagerLayoutMixin:
                         )
 
                         msg = (
-                            "Verarbeite..."
-                            if is_de
-                            else "Processing..."
+                            _layout_rest_text(self, "processing")
                         )
 
                         pbar.setFormat(f"⚙️ {msg} %p%")
@@ -813,9 +1393,7 @@ class PatchManagerLayoutMixin:
                         if pbar:
                             pbar.setValue(100)
                             pbar.setFormat(
-                                "✅ OK!"
-                                if is_de
-                                else "✅ Done!"
+                                _layout_rest_text(self, "done")
                             )
 
                     except Exception as e:
@@ -863,8 +1441,11 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             # TOOLTIP
             # -----------------------------------------------------
+            btn._layout_action_tooltip_data = (
+                key, tt_de, tt_en
+            )
             btn.setToolTip(
-                tt_de if is_de else tt_en
+                _layout_action_tooltip(self, key, tt_de, tt_en)
             )
 
             btn.setStyleSheet(
@@ -1021,6 +1602,21 @@ class PatchManagerLayoutMixin:
             and "info_text" in TEXTS.get(self.LANG, {})
         ):
             self.info_text.setPlainText(TEXTS[self.LANG]["info_text"])
+
+    def _refresh_layout_action_tooltips(self):
+        """Aktualisiert vorhandene Aktions-Tooltips."""
+        for btn in self.findChildren(QPushButton):
+            data = getattr(
+                btn, "_layout_action_tooltip_data", None
+            )
+            if data is None:
+                continue
+            key, tt_de, tt_en = data
+            btn.setToolTip(
+                _layout_action_tooltip(
+                    self, key, tt_de, tt_en
+                )
+            )
 
     def update_buttons_language(self):
         self.github_upload_patch_button.setText(TEXTS[LANG]["github_upload_patch"])
@@ -1210,8 +1806,7 @@ class PatchManagerLayoutMixin:
                             is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
                             self.append_info(
                                 self.info_text,
-                                "Patch-Erstellung läuft bereits."
-                                if is_de else "Patch creation is already running.",
+                                _layout_rest_text(self, "patch_running"),
                                 "warning"
                             )
                             return current
@@ -1230,9 +1825,7 @@ class PatchManagerLayoutMixin:
                     lambda message: self.append_info(
                         self.info_text,
                         (
-                            f"Patch-Erstellung fehlgeschlagen: {message}"
-                            if str(getattr(self, "LANG", "de")).lower().startswith("de")
-                            else f"Patch creation failed: {message}"
+                            _layout_rest_text(self, "patch_failed", message=message)
                         ),
                         "error"
                     )
@@ -1271,9 +1864,7 @@ class PatchManagerLayoutMixin:
                         self.info_text,
                         T.get(
                             "patch_creation_finished",
-                            "Patch-Erstellung beendet."
-                            if lang == "de"
-                            else "Patch creation finished."
+                            _layout_rest_text(self, "patch_finished")
                         ),
                         "success"
                     )
@@ -1297,9 +1888,7 @@ class PatchManagerLayoutMixin:
                                     self.append_info(
                                         self.info_text,
                                         (
-                                f"Patch-Revision: {match.group(1)}"
-                                if lang == "de"
-                                else f"Patch revision: {match.group(1)}"
+                                _layout_rest_text(self, "patch_revision", revision=match.group(1))
                             ),
                                         "success"
                                     )
@@ -1308,9 +1897,7 @@ class PatchManagerLayoutMixin:
                                 self.append_info(
                                     self.info_text,
                                     (
-                                    "Keine Patch-Version im Header gefunden."
-                                    if lang == "de"
-                                    else "No patch version found in the header."
+                                    _layout_rest_text(self, "revision_missing")
                                 ),
                                     "warning"
                                 )
@@ -1319,9 +1906,7 @@ class PatchManagerLayoutMixin:
                         self.append_info(
                             self.info_text,
                             (
-                            f"Patch-Revision konnte nicht gelesen werden: {exc}"
-                            if lang == "de"
-                            else f"Could not read patch revision: {exc}"
+                            _layout_rest_text(self, "revision_error", error=exc)
                         ),
                             "warning"
                         )
@@ -1403,7 +1988,7 @@ class PatchManagerLayoutMixin:
 
                         self.append_info(
                             self.info_text,
-                            "🚨 PATCH CHECK BUTTON WURDE GEDRÜCKT!",
+                            _layout_rest_text(self, "check_clicked_direct"),
                             "info"
                         )
 
@@ -1441,7 +2026,7 @@ class PatchManagerLayoutMixin:
 
                         self.append_info(
                             self.info_text,
-                            "❌ self.check_patch ist nicht aufrufbar!",
+                            _layout_rest_text(self, "check_unavailable_direct"),
                             "error"
                         )
 
@@ -1519,9 +2104,7 @@ class PatchManagerLayoutMixin:
                         self.append_info(
                             self.info_text,
                             (
-                                "❌ Fehler beim Starten "
-                                "des Patch-Checks:\n"
-                                f"{exc}"
+                                _layout_rest_text(self, "check_start_error_direct", error=exc)
                             ),
                             "error"
                         )
@@ -1541,28 +2124,22 @@ class PatchManagerLayoutMixin:
                 is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
                 confirm = QMessageBox(self)
                 confirm.setIcon(QMessageBox.Icon.Warning)
-                confirm.setWindowTitle("Patch anwenden?" if is_de else "Apply patch?")
+                confirm.setWindowTitle(_layout_rest_text(self, "apply_title"))
                 confirm.setText(
-                    "Der Patch kann Dateien im Zielprojekt verändern.\n\n"
-                    "Stelle sicher, dass wichtige Änderungen gesichert sind.\n"
-                    "Möchtest du fortfahren?"
-                    if is_de else
-                    "The patch may modify files in the target project.\n\n"
-                    "Make sure important changes are backed up.\n"
-                    "Do you want to continue?"
+                    _layout_rest_text(self, "apply_warning")
                 )
                 confirm.setStandardButtons(
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 )
                 confirm.setDefaultButton(QMessageBox.StandardButton.No)
-                confirm.button(QMessageBox.StandardButton.Yes).setText("Ja" if is_de else "Yes")
-                confirm.button(QMessageBox.StandardButton.No).setText("Nein" if is_de else "No")
+                confirm.button(QMessageBox.StandardButton.Yes).setText(_layout_rest_text(self, "yes"))
+                confirm.button(QMessageBox.StandardButton.No).setText(_layout_rest_text(self, "no"))
                 answer = confirm.exec()
                 if answer != QMessageBox.StandardButton.Yes:
                     try:
                         self.append_info(
                             self.info_text,
-                            "Patch-Anwendung vom Benutzer abgebrochen.",
+                            _layout_rest_text(self, "apply_cancel_direct"),
                             "warning",
                         )
                     except Exception:
@@ -1584,15 +2161,15 @@ class PatchManagerLayoutMixin:
                     try:
                         self.append_info(
                             self.info_text,
-                            f"Patch konnte nicht angewendet werden: {exc}",
+                            _layout_rest_text(self, "apply_error_direct", error=exc),
                             "error",
                         )
                     except Exception:
                         pass
                     QMessageBox.critical(
                         self,
-                        "Patch-Fehler",
-                        f"Der Patch konnte nicht angewendet werden.\n\n{exc}",
+                        _layout_rest_text(self, "apply_error_title_direct"),
+                        _layout_rest_text(self, "apply_error_dialog_direct", error=exc),
                     )
                     return False
 
@@ -1633,29 +2210,23 @@ class PatchManagerLayoutMixin:
                 confirm = QMessageBox(self)
                 confirm.setIcon(QMessageBox.Icon.Warning)
                 confirm.setWindowTitle(
-                    "Patch-Ordner leeren?" if is_de else "Clear patch folder?"
+                    _layout_rest_text(self, "clear_title")
                 )
                 confirm.setText(
-                    "Diese Aktion kann Dateien im Patch-Ordner löschen.\n\n"
-                    "Bitte prüfe, ob du benötigte Dateien gesichert hast.\n"
-                    "Möchtest du wirklich fortfahren?"
-                    if is_de else
-                    "This action may delete files in the patch folder.\n\n"
-                    "Make sure you have backed up any files you need.\n"
-                    "Do you really want to continue?"
+                    _layout_rest_text(self, "clear_warning")
                 )
                 confirm.setStandardButtons(
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 )
                 confirm.setDefaultButton(QMessageBox.StandardButton.No)
-                confirm.button(QMessageBox.StandardButton.Yes).setText("Ja" if is_de else "Yes")
-                confirm.button(QMessageBox.StandardButton.No).setText("Nein" if is_de else "No")
+                confirm.button(QMessageBox.StandardButton.Yes).setText(_layout_rest_text(self, "yes"))
+                confirm.button(QMessageBox.StandardButton.No).setText(_layout_rest_text(self, "no"))
                 answer = confirm.exec()
                 if answer != QMessageBox.StandardButton.Yes:
                     try:
                         self.append_info(
                             self.info_text,
-                            "Bereinigung des Patch-Ordners abgebrochen.",
+                            _layout_rest_text(self, "clean_cancel_direct"),
                             "warning",
                         )
                     except Exception:
@@ -1673,15 +2244,15 @@ class PatchManagerLayoutMixin:
                     try:
                         self.append_info(
                             self.info_text,
-                            f"Patch-Ordner konnte nicht bereinigt werden: {exc}",
+                            _layout_rest_text(self, "clean_error_direct", error=exc),
                             "error",
                         )
                     except Exception:
                         pass
                     QMessageBox.critical(
                         self,
-                        "Bereinigungsfehler",
-                        f"Der Patch-Ordner konnte nicht bereinigt werden.\n\n{exc}",
+                        _layout_rest_text(self, "clean_error_title_direct"),
+                        _layout_rest_text(self, "clean_error_dialog_direct", error=exc),
                     )
                     return False
 
@@ -1831,10 +2402,7 @@ class PatchManagerLayoutMixin:
                     ):
 
                         button_text = (
-                            "Patch-Ordner leeren"
-                            if is_de
-                            else
-                            "Clear Patch Folder"
+                            _layout_rest_text(self, "clear_folder")
                         )
 
                 print(
@@ -2102,11 +2670,11 @@ class PatchManagerLayoutMixin:
                 # TOOLTIP
                 # =====================================================
 
+                btn._layout_action_tooltip_data = (
+                    key, tt_de, tt_en
+                )
                 btn.setToolTip(
-                    tt_de
-                    if is_de
-                    else
-                    tt_en
+                    _layout_action_tooltip(self, key, tt_de, tt_en)
                 )
 
                 # =====================================================

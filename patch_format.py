@@ -420,6 +420,76 @@ def save_github_config(cfg):
         pass
 
 # ===================== GITHUB UPLOAD =====================
+
+
+_PATCH_FORMAT_UPLOAD_TEXTS = {'de': {'upload': '🔹 GitHub Upload...',
+        'started': 'GitHub Upload gestartet...',
+        'config': 'Config prüfen...',
+        'init': 'Git Init...',
+        'remote': 'Remote...',
+        'commit': 'Commit...',
+        'push': 'Push...',
+        'success': '✅ Upload erfolgreich!',
+        'failed': '❌ Upload fehlgeschlagen!'},
+ 'en': {'upload': '🔹 GitHub Upload...',
+        'started': 'GitHub Upload started...',
+        'config': 'Checking config...',
+        'init': 'Git Init...',
+        'remote': 'Remote...',
+        'commit': 'Commit...',
+        'push': 'Pushing...',
+        'success': '✅ Upload Success!',
+        'failed': '❌ Upload Failed!'},
+ 'it': {'upload': '🔹 Caricamento su GitHub...',
+        'started': 'Caricamento su GitHub avviato...',
+        'config': 'Verifica configurazione...',
+        'init': 'Inizializzazione Git...',
+        'remote': 'Repository remoto...',
+        'commit': 'Creazione commit...',
+        'push': 'Invio al repository...',
+        'success': '✅ Caricamento riuscito!',
+        'failed': '❌ Caricamento non riuscito!'},
+ 'gr': {'upload': '🔹 Μεταφόρτωση στο GitHub...',
+        'started': 'Η μεταφόρτωση στο GitHub ξεκίνησε...',
+        'config': 'Έλεγχος ρυθμίσεων...',
+        'init': 'Αρχικοποίηση Git...',
+        'remote': 'Απομακρυσμένο αποθετήριο...',
+        'commit': 'Δημιουργία commit...',
+        'push': 'Αποστολή στο αποθετήριο...',
+        'success': '✅ Η μεταφόρτωση ολοκληρώθηκε επιτυχώς!',
+        'failed': '❌ Η μεταφόρτωση απέτυχε!'},
+ 'pl': {'upload': '🔹 Przesyłanie do GitHub...',
+        'started': 'Rozpoczęto przesyłanie do GitHub...',
+        'config': 'Sprawdzanie konfiguracji...',
+        'init': 'Inicjalizacja Git...',
+        'remote': 'Zdalne repozytorium...',
+        'commit': 'Tworzenie commitu...',
+        'push': 'Wysyłanie do repozytorium...',
+        'success': '✅ Przesyłanie zakończone pomyślnie!',
+        'failed': '❌ Przesyłanie nie powiodło się!'},
+ 'tr': {'upload': "🔹 GitHub'a yükleniyor...",
+        'started': "GitHub'a yükleme başlatıldı...",
+        'config': 'Yapılandırma kontrol ediliyor...',
+        'init': 'Git başlatılıyor...',
+        'remote': 'Uzak depo...',
+        'commit': 'Commit oluşturuluyor...',
+        'push': 'Depoya gönderiliyor...',
+        'success': '✅ Yükleme başarılı!',
+        'failed': '❌ Yükleme başarısız!'}}
+
+def _patch_format_upload_text(owner, text_key):
+    raw = getattr(owner, "LANG", "de")
+    language = str(raw or "de").strip().lower()[:2]
+
+    if language == "el":
+        language = "gr"
+
+    if language not in _PATCH_FORMAT_UPLOAD_TEXTS:
+        language = "en"
+
+    return _PATCH_FORMAT_UPLOAD_TEXTS[language][text_key]
+
+
 def _github_upload(
     dir_path,
     repo_url,
@@ -492,18 +562,18 @@ def _github_upload(
             safe_play(sound)
 
     # --- Ablauf ---
-    update_p(10, "🔹 GitHub Upload..." if is_de else "🔹 GitHub Upload...")
-    log("GitHub Upload gestartet..." if is_de else "GitHub Upload started...")
+    update_p(10, _patch_format_upload_text(gui_instance, "upload"))
+    log(_patch_format_upload_text(gui_instance, "started"))
 
     # Lade GitHub Config (Annahme: global verfügbar)
     cfg = globals().get("load_github_config", lambda: {})()
-    update_p(30, "Config prüfen..." if is_de else "Checking config...")
+    update_p(30, _patch_format_upload_text(gui_instance, "config"))
 
     # Git Init Vorbereitung
     git_dir = os.path.join(dir_path, ".git")
     if os.path.exists(git_dir):
         shutil.rmtree(git_dir, ignore_errors=True)
-    update_p(50, "Git Init..." if is_de else "Git Init...")
+    update_p(50, _patch_format_upload_text(gui_instance, "init"))
 
     # Auth Token URL
     token_url = repo_url.replace(
@@ -518,29 +588,29 @@ def _github_upload(
         return -1
 
     run("git init")
-    update_p(60, "Remote..." if is_de else "Remote...")
+    update_p(60, _patch_format_upload_text(gui_instance, "remote"))
     run(f"git remote add origin {token_url}")
     run(f"git checkout -b {branch}")
 
     # Commit
-    update_p(75, "Commit..." if is_de else "Commit...")
+    update_p(75, _patch_format_upload_text(gui_instance, "commit"))
     run(f'git config user.name "{cfg.get("user_name", "speedy005")}"')
     run(f'git config user.email "{cfg.get("user_email", "67871007+speedy005@users.noreply.github.com")}"')
     run("git add -A")
     run(f'git commit -m "{commit_msg}" --allow-empty')
 
     # Push
-    update_p(90, "Push..." if is_de else "Pushing...")
+    update_p(90, _patch_format_upload_text(gui_instance, "push"))
     code = run(f"git push origin {branch} --force")
 
     # Finale
     if code == 0:
-        msg = "✅ Upload erfolgreich!" if is_de else "✅ Upload Success!"
+        msg = _patch_format_upload_text(gui_instance, "success")
         update_p(100, msg)
         log(msg, "success")
         play_sound("success")
     else:
-        msg = "❌ Upload fehlgeschlagen!" if is_de else "❌ Upload Failed!"
+        msg = _patch_format_upload_text(gui_instance, "failed")
         update_p(100, msg, is_err=True)
         log(msg, "error")
         play_sound("error")

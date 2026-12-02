@@ -51,35 +51,230 @@ SKIP_EXTENSIONS = {".zip", ".php", ".png", ".md"}
 LANG = "de"
 
 TEXT = {
-    "de": {
-        "language": "Sprache wählen: [1] Deutsch  [2] English",
-        "title": "OSCam Patch Manager - Installer",
-        "path": "Installationsordner (leer = aktueller Ordner): ",
-        "overwrite": "Dateien überschreiben? [j/N]: ",
-        "download": "Lade Projektdateien herunter ...",
-        "python": "Prüfe Python ...",
-        "missing_python": "Python 3.9 oder neuer wurde nicht gefunden.",
-        "system": "Prüfe System-Python und Abhängigkeiten ...",
-        "venv": "Verwende virtuelle Umgebung .venv ...",
-        "success": "Installation abgeschlossen.",
-        "error": "FEHLER",
-        "cancel": "Installation abgebrochen.",
+    'de': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Installer',
+        'path': 'Installationsordner (leer = aktueller Ordner): ',
+        'overwrite': 'Dateien überschreiben? [j/N]: ',
+        'download': 'Lade Projektdateien herunter ...',
+        'python': 'Prüfe Python ...',
+        'missing_python': 'Python 3.9 oder neuer wurde nicht gefunden.',
+        'system': 'Prüfe System-Python und Abhängigkeiten ...',
+        'venv': 'Verwende virtuelle Umgebung .venv ...',
+        'success': 'Installation abgeschlossen.',
+        'error': 'FEHLER',
+        'cancel': 'Installation abgebrochen.',
+        'invalid_list': 'GitHub lieferte eine ungültige oder unvollständige Dateiliste.',
+        'main_not_found': 'main.py wurde im Repository nicht gefunden.',
+        'unsafe_path': 'Unsicherer Pfad: {relative}',
+        'skip': 'Überspringe: {relative}',
+        'download_failed': 'Download fehlgeschlagen: {relative}: {last_error}',
+        'skip_sounds': 'Überspringe sounds/ (Ordner existiert bereits)',
+        'main_missing': 'main.py fehlt nach dem Download.',
+        'downloaded': 'Heruntergeladen: {count}/{total}',
+        'no_requirements': 'Keine requirements.txt gefunden.',
+        'pip_unavailable': 'pip ist nicht verfügbar.',
+        'venv_failed': '.venv konnte nicht erstellt werden. Unter Linux python3-venv installieren und den Installer erneut starten.',
+        'venv_incomplete': 'Virtuelle Umgebung unvollständig: {venv}',
+        'dependency_failed': 'Installation der Abhängigkeiten in .venv fehlgeschlagen.',
+        'launcher_created': 'Startdatei erstellt: {name}',
+        'python_failed': 'Das ausgewählte Python konnte nicht gestartet werden.',
+        'syntax_failed': 'main.py hat die Syntaxprüfung nicht bestanden.',
+        'invalid_directory': 'Installationspfad ist kein Ordner: {root}',
+        'installed_folder': 'Installationsordner: {root}',
+        'press_enter': 'Zum Beenden Enter drücken...',
     },
-    "en": {
-        "language": "Choose language: [1] Deutsch  [2] English",
-        "title": "OSCam Patch Manager - Installer",
-        "path": "Installation folder (empty = current folder): ",
-        "overwrite": "Overwrite files? [y/N]: ",
-        "download": "Downloading project files ...",
-        "python": "Checking Python ...",
-        "missing_python": "Python 3.9 or newer was not found.",
-        "system": "Checking system Python and dependencies ...",
-        "venv": "Using virtual environment .venv ...",
-        "success": "Installation complete.",
-        "error": "ERROR",
-        "cancel": "Installation cancelled.",
+    'en': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Installer',
+        'path': 'Installation folder (empty = current folder): ',
+        'overwrite': 'Overwrite files? [y/N]: ',
+        'download': 'Downloading project files ...',
+        'python': 'Checking Python ...',
+        'missing_python': 'Python 3.9 or newer was not found.',
+        'system': 'Checking system Python and dependencies ...',
+        'venv': 'Using virtual environment .venv ...',
+        'success': 'Installation complete.',
+        'error': 'ERROR',
+        'cancel': 'Installation cancelled.',
+        'invalid_list': 'GitHub returned an invalid or truncated file list.',
+        'main_not_found': 'main.py was not found in the repository.',
+        'unsafe_path': 'Unsafe path: {relative}',
+        'skip': 'Skip: {relative}',
+        'download_failed': 'Download failed for {relative}: {last_error}',
+        'skip_sounds': 'Skip: sounds/ (folder already exists)',
+        'main_missing': 'main.py is missing after download.',
+        'downloaded': 'Downloaded: {count}/{total}',
+        'no_requirements': 'No requirements.txt found.',
+        'pip_unavailable': 'pip is unavailable.',
+        'venv_failed': 'Could not create .venv. On Linux, install the python3-venv package and rerun this installer.',
+        'venv_incomplete': 'Virtual environment is incomplete: {venv}',
+        'dependency_failed': 'Dependency installation failed inside .venv.',
+        'launcher_created': 'Launcher created: {name}',
+        'python_failed': 'Selected Python could not be started.',
+        'syntax_failed': 'main.py failed the syntax check.',
+        'invalid_directory': 'Installation path is not a directory: {root}',
+        'installed_folder': 'Installation folder: {root}',
+        'press_enter': 'Press Enter to exit...',
+    },
+    'it': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Installazione',
+        'path': 'Cartella di installazione (vuoto = cartella corrente): ',
+        'overwrite': 'Sovrascrivere i file? [s/N]: ',
+        'download': 'Download dei file del progetto ...',
+        'python': 'Verifica di Python ...',
+        'missing_python': 'Python 3.9 o successivo non trovato.',
+        'system': 'Verifica di Python di sistema e delle dipendenze ...',
+        'venv': "Utilizzo dell'ambiente virtuale .venv ...",
+        'success': 'Installazione completata.',
+        'error': 'ERRORE',
+        'cancel': 'Installazione annullata.',
+        'invalid_list': 'GitHub ha restituito un elenco di file non valido o incompleto.',
+        'main_not_found': 'main.py non trovato nel repository.',
+        'unsafe_path': 'Percorso non sicuro: {relative}',
+        'skip': 'Salta: {relative}',
+        'download_failed': 'Download non riuscito: {relative}: {last_error}',
+        'skip_sounds': 'Salta sounds/ (cartella già esistente)',
+        'main_missing': 'main.py manca dopo il download.',
+        'downloaded': 'Scaricati: {count}/{total}',
+        'no_requirements': 'requirements.txt non trovato.',
+        'pip_unavailable': 'pip non disponibile.',
+        'venv_failed': 'Impossibile creare .venv. Su Linux installare python3-venv e riavviare il programma di installazione.',
+        'venv_incomplete': 'Ambiente virtuale incompleto: {venv}',
+        'dependency_failed': 'Installazione delle dipendenze in .venv non riuscita.',
+        'launcher_created': 'File di avvio creato: {name}',
+        'python_failed': 'Impossibile avviare Python selezionato.',
+        'syntax_failed': 'main.py non ha superato il controllo sintattico.',
+        'invalid_directory': 'Il percorso di installazione non è una cartella: {root}',
+        'installed_folder': 'Cartella di installazione: {root}',
+        'press_enter': 'Premere Invio per uscire...',
+    },
+    'gr': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Εγκατάσταση',
+        'path': 'Φάκελος εγκατάστασης (κενό = τρέχων φάκελος): ',
+        'overwrite': 'Αντικατάσταση αρχείων; [ν/Ο]: ',
+        'download': 'Λήψη αρχείων του έργου ...',
+        'python': 'Έλεγχος Python ...',
+        'missing_python': 'Δεν βρέθηκε Python 3.9 ή νεότερη.',
+        'system': 'Έλεγχος Python συστήματος και εξαρτήσεων ...',
+        'venv': 'Χρήση εικονικού περιβάλλοντος .venv ...',
+        'success': 'Η εγκατάσταση ολοκληρώθηκε.',
+        'error': 'ΣΦΑΛΜΑ',
+        'cancel': 'Η εγκατάσταση ακυρώθηκε.',
+        'invalid_list': 'Το GitHub επέστρεψε μη έγκυρη ή ελλιπή λίστα αρχείων.',
+        'main_not_found': 'Το main.py δεν βρέθηκε στο αποθετήριο.',
+        'unsafe_path': 'Μη ασφαλής διαδρομή: {relative}',
+        'skip': 'Παράλειψη: {relative}',
+        'download_failed': 'Αποτυχία λήψης: {relative}: {last_error}',
+        'skip_sounds': 'Παράλειψη sounds/ (ο φάκελος υπάρχει ήδη)',
+        'main_missing': 'Το main.py λείπει μετά τη λήψη.',
+        'downloaded': 'Λήφθηκαν: {count}/{total}',
+        'no_requirements': 'Δεν βρέθηκε requirements.txt.',
+        'pip_unavailable': 'Το pip δεν είναι διαθέσιμο.',
+        'venv_failed': 'Αδυναμία δημιουργίας .venv. Στο Linux εγκαταστήστε το python3-venv και εκτελέστε ξανά την εγκατάσταση.',
+        'venv_incomplete': 'Ελλιπές εικονικό περιβάλλον: {venv}',
+        'dependency_failed': 'Αποτυχία εγκατάστασης εξαρτήσεων στο .venv.',
+        'launcher_created': 'Δημιουργήθηκε αρχείο εκκίνησης: {name}',
+        'python_failed': 'Αδυναμία εκκίνησης της επιλεγμένης Python.',
+        'syntax_failed': 'Το main.py απέτυχε στον συντακτικό έλεγχο.',
+        'invalid_directory': 'Η διαδρομή εγκατάστασης δεν είναι φάκελος: {root}',
+        'installed_folder': 'Φάκελος εγκατάστασης: {root}',
+        'press_enter': 'Πατήστε Enter για έξοδο...',
+    },
+    'pl': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Instalator',
+        'path': 'Folder instalacji (puste = bieżący folder): ',
+        'overwrite': 'Nadpisać pliki? [t/N]: ',
+        'download': 'Pobieranie plików projektu ...',
+        'python': 'Sprawdzanie Python ...',
+        'missing_python': 'Nie znaleziono Python 3.9 lub nowszego.',
+        'system': 'Sprawdzanie systemowego Python i zależności ...',
+        'venv': 'Używanie środowiska wirtualnego .venv ...',
+        'success': 'Instalacja zakończona.',
+        'error': 'BŁĄD',
+        'cancel': 'Instalacja anulowana.',
+        'invalid_list': 'GitHub zwrócił nieprawidłową lub niepełną listę plików.',
+        'main_not_found': 'Nie znaleziono main.py w repozytorium.',
+        'unsafe_path': 'Niebezpieczna ścieżka: {relative}',
+        'skip': 'Pominięto: {relative}',
+        'download_failed': 'Pobieranie nie powiodło się: {relative}: {last_error}',
+        'skip_sounds': 'Pominięto sounds/ (folder już istnieje)',
+        'main_missing': 'Brak main.py po pobraniu.',
+        'downloaded': 'Pobrano: {count}/{total}',
+        'no_requirements': 'Nie znaleziono requirements.txt.',
+        'pip_unavailable': 'pip jest niedostępny.',
+        'venv_failed': 'Nie można utworzyć .venv. W Linux zainstaluj python3-venv i uruchom instalator ponownie.',
+        'venv_incomplete': 'Niekompletne środowisko wirtualne: {venv}',
+        'dependency_failed': 'Instalacja zależności w .venv nie powiodła się.',
+        'launcher_created': 'Utworzono plik startowy: {name}',
+        'python_failed': 'Nie można uruchomić wybranego Python.',
+        'syntax_failed': 'main.py nie przeszedł kontroli składni.',
+        'invalid_directory': 'Ścieżka instalacji nie jest folderem: {root}',
+        'installed_folder': 'Folder instalacji: {root}',
+        'press_enter': 'Naciśnij Enter, aby zakończyć...',
+    },
+    'tr': {
+        'language': 'Sprache / Language / Lingua / Γλώσσα / Język / Dil:\n[1] Deutsch  [2] English  [3] Italiano\n[4] Ελληνικά  [5] Polski  [6] Türkçe',
+        'title': 'OSCam Patch Manager - Kurulum',
+        'path': 'Kurulum klasörü (boş = geçerli klasör): ',
+        'overwrite': 'Dosyaların üzerine yazılsın mı? [e/H]: ',
+        'download': 'Proje dosyaları indiriliyor ...',
+        'python': 'Python kontrol ediliyor ...',
+        'missing_python': 'Python 3.9 veya daha yeni bir sürüm bulunamadı.',
+        'system': 'Sistem Python ve bağımlılıklar kontrol ediliyor ...',
+        'venv': '.venv sanal ortamı kullanılıyor ...',
+        'success': 'Kurulum tamamlandı.',
+        'error': 'HATA',
+        'cancel': 'Kurulum iptal edildi.',
+        'invalid_list': 'GitHub geçersiz veya eksik bir dosya listesi döndürdü.',
+        'main_not_found': 'main.py depoda bulunamadı.',
+        'unsafe_path': 'Güvenli olmayan yol: {relative}',
+        'skip': 'Atlanıyor: {relative}',
+        'download_failed': 'İndirme başarısız: {relative}: {last_error}',
+        'skip_sounds': 'sounds/ atlanıyor (klasör zaten var)',
+        'main_missing': 'İndirmeden sonra main.py eksik.',
+        'downloaded': 'İndirildi: {count}/{total}',
+        'no_requirements': 'requirements.txt bulunamadı.',
+        'pip_unavailable': 'pip kullanılamıyor.',
+        'venv_failed': '.venv oluşturulamadı. Linux üzerinde python3-venv paketini kurup yükleyiciyi yeniden çalıştırın.',
+        'venv_incomplete': 'Sanal ortam eksik: {venv}',
+        'dependency_failed': '.venv içinde bağımlılık kurulumu başarısız.',
+        'launcher_created': 'Başlatıcı oluşturuldu: {name}',
+        'python_failed': 'Seçilen Python başlatılamadı.',
+        'syntax_failed': 'main.py sözdizimi denetiminden geçemedi.',
+        'invalid_directory': 'Kurulum yolu bir klasör değil: {root}',
+        'installed_folder': 'Kurulum klasörü: {root}',
+        'press_enter': 'Çıkmak için Enter tuşuna basın...',
     },
 }
+
+LANGUAGE_CHOICES = {
+    "1": "de", "2": "en", "3": "it",
+    "4": "gr", "5": "pl", "6": "tr",
+}
+
+YES_ANSWERS = {
+    "de": {"j", "ja"},
+    "en": {"y", "yes"},
+    "it": {"s", "si", "sì"},
+    "gr": {"ν", "ναι"},
+    "pl": {"t", "tak"},
+    "tr": {"e", "evet"},
+}
+
+def installer_text(key, **kwargs):
+    return TEXT[LANG][key].format(**kwargs)
+
+def select_language(answer):
+    return LANGUAGE_CHOICES.get(answer.strip(), "de")
+
+def confirm_overwrite(answer, language):
+    return answer.strip().lower() in (
+        YES_ANSWERS.get(language, set()) | {"j", "ja", "y", "yes"}
+    )
 
 
 def say(key):
@@ -148,7 +343,7 @@ def request_bytes(url):
 def repository_files():
     data = json.loads(request_bytes(API_URL).decode("utf-8"))
     if not isinstance(data, dict) or data.get("truncated"):
-        raise RuntimeError("GitHub returned an invalid or truncated file list.")
+        raise RuntimeError(installer_text("invalid_list"))
 
     result = []
     for item in data.get("tree", []):
@@ -174,7 +369,7 @@ def repository_files():
         result.append("/".join(parts))
 
     if "main.py" not in result:
-        raise RuntimeError("main.py was not found in the repository.")
+        raise RuntimeError(installer_text("main_not_found"))
 
     return sorted(set(result))
 
@@ -182,13 +377,13 @@ def repository_files():
 def download_one(relative, root, overwrite):
     parts = relative.split("/")
     if not parts or any(p in ("", ".", "..") for p in parts):
-        raise RuntimeError(f"Unsafe path: {relative}")
+        raise RuntimeError(installer_text("unsafe_path", relative=relative))
 
     destination = root.joinpath(*parts).resolve()
     destination.relative_to(root.resolve())
 
     if destination.exists() and not overwrite:
-        print(f"Skip: {relative}")
+        print(installer_text("skip", relative=relative))
         return False
 
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -208,7 +403,7 @@ def download_one(relative, root, overwrite):
             if attempt < 2:
                 time.sleep(attempt + 1)
 
-    raise RuntimeError(f"Download failed for {relative}: {last_error}")
+    raise RuntimeError(installer_text("download_failed", relative=relative, last_error=last_error))
 
 
 def download_project(root, overwrite):
@@ -221,7 +416,7 @@ def download_project(root, overwrite):
     install_sounds = not sounds_dir.exists()
 
     if not install_sounds:
-        print("Skip: sounds/ (Ordner existiert bereits)")
+        print(installer_text("skip_sounds"))
 
     # Dateien herunterladen
     for index, relative in enumerate(files, 1):
@@ -237,9 +432,9 @@ def download_project(root, overwrite):
         print(f"[{index}/{len(files)}] {relative}")
 
     if not (root / "main.py").is_file():
-        raise RuntimeError("main.py is missing after download.")
+        raise RuntimeError(installer_text("main_missing"))
 
-    print(f"Downloaded: {count}/{len(files)}")
+    print(installer_text("downloaded", count=count, total=len(files)))
 
 
 def get_venv_python(venv):
@@ -251,11 +446,11 @@ def get_venv_python(venv):
 def install_requirements(command, root):
     requirements = root / "requirements.txt"
     if not requirements.is_file():
-        print("No requirements.txt found.")
+        print(installer_text("no_requirements"))
         return True
 
     if not run(command + ["-m", "pip", "--version"], quiet=True):
-        print("pip is unavailable.")
+        print(installer_text("pip_unavailable"))
         return False
 
     # Never use sudo or request administrator elevation.
@@ -290,16 +485,15 @@ def configure_environment(root, system_python):
             timeout=120,
         ):
             raise RuntimeError(
-                "Could not create .venv. On Linux, install the "
-                "python3-venv package and rerun this installer."
+                installer_text("venv_failed")
             )
 
     if not venv_python.is_file():
-        raise RuntimeError(f"Virtual environment is incomplete: {venv}")
+        raise RuntimeError(installer_text("venv_incomplete", venv=venv))
 
     command = [str(venv_python)]
     if not install_requirements(command, root):
-        raise RuntimeError("Dependency installation failed inside .venv.")
+        raise RuntimeError(installer_text("dependency_failed"))
 
     return command
 
@@ -359,19 +553,19 @@ def write_launcher(root, command):
         launcher.write_bytes(content.encode("utf-8"))
         launcher.chmod(0o755)
 
-    print(f"Launcher created: {launcher.name}")
+    print(installer_text("launcher_created", name=launcher.name))
 
 
 def verify_python(command, root):
     if not run(command + ["--version"], cwd=root, timeout=15):
-        raise RuntimeError("Selected Python could not be started.")
+        raise RuntimeError(installer_text("python_failed"))
 
     if not run(
         command + ["-m", "py_compile", "main.py"],
         cwd=root,
         timeout=30,
     ):
-        raise RuntimeError("main.py failed the syntax check.")
+        raise RuntimeError(installer_text("syntax_failed"))
 
 
 def main():
@@ -379,7 +573,7 @@ def main():
 
     print(TEXT["de"]["language"])
     try:
-        LANG = "en" if input("> ").strip() == "2" else "de"
+        LANG = select_language(input("> "))
     except (EOFError, KeyboardInterrupt):
         return 1
 
@@ -405,7 +599,7 @@ def main():
 
     root = (Path(entered).expanduser() if entered else Path.cwd()).resolve()
     if root.exists() and not root.is_dir():
-        raise RuntimeError(f"Installation path is not a directory: {root}")
+        raise RuntimeError(installer_text("invalid_directory", root=root))
     root.mkdir(parents=True, exist_ok=True)
 
     overwrite = True
@@ -414,7 +608,7 @@ def main():
             answer = input(TEXT[LANG]["overwrite"]).strip().lower()
         except (EOFError, KeyboardInterrupt):
             answer = ""
-        overwrite = answer in {"j", "ja", "y", "yes"}
+        overwrite = confirm_overwrite(answer, LANG)
 
     download_project(root, overwrite)
     command = configure_environment(root, system_python)
@@ -422,7 +616,7 @@ def main():
     write_launcher(root, command)
 
     say("success")
-    print(f"Installation folder: {root}")
+    print(installer_text("installed_folder", root=root))
     return 0
 
 
@@ -438,7 +632,7 @@ if __name__ == "__main__":
 
     if code:
         try:
-            input("Press Enter to exit...")
+            input(installer_text("press_enter"))
         except (EOFError, KeyboardInterrupt):
             pass
 

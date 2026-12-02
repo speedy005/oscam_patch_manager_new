@@ -10,6 +10,51 @@ import os
 import psutil
 
 
+_CYBER_CENTER_DYNAMIC_TEXTS = {'de': {'modules': '09 MODULE',
+        'files': '{count} Dateien',
+        'conflicts': '{conflicts} Konflikte · {duplicates} Duplikate',
+        'scan_errors': ' · {count} Scanfehler',
+        'backup_size': '{size:.1f} MB belegt',
+        'build_logs': '{count} Build-Logs'},
+ 'en': {'modules': '09 MODULES',
+        'files': '{count} files',
+        'conflicts': '{conflicts} conflicts · {duplicates} duplicates',
+        'scan_errors': ' · {count} scan errors',
+        'backup_size': '{size:.1f} MB used',
+        'build_logs': '{count} build logs'},
+ 'it': {'modules': '09 MODULI',
+        'files': '{count} file',
+        'conflicts': '{conflicts} conflitti · {duplicates} duplicati',
+        'scan_errors': ' · {count} errori di scansione',
+        'backup_size': '{size:.1f} MB occupati',
+        'build_logs': '{count} log di compilazione'},
+ 'gr': {'modules': '09 ΕΝΟΤΗΤΕΣ',
+        'files': '{count} αρχεία',
+        'conflicts': '{conflicts} συγκρούσεις · {duplicates} διπλότυπα',
+        'scan_errors': ' · {count} σφάλματα σάρωσης',
+        'backup_size': '{size:.1f} MB σε χρήση',
+        'build_logs': '{count} αρχεία καταγραφής build'},
+ 'pl': {'modules': '09 MODUŁÓW',
+        'files': '{count} plików',
+        'conflicts': '{conflicts} konfliktów · {duplicates} duplikatów',
+        'scan_errors': ' · {count} błędów skanowania',
+        'backup_size': '{size:.1f} MB zajęte',
+        'build_logs': '{count} dzienników kompilacji'},
+ 'tr': {'modules': '09 MODÜL',
+        'files': '{count} dosya',
+        'conflicts': '{conflicts} çakışma · {duplicates} yinelenen',
+        'scan_errors': ' · {count} tarama hatası',
+        'backup_size': '{size:.1f} MB kullanılıyor',
+        'build_logs': '{count} derleme günlüğü'}}
+
+def _cyber_center_text(owner, text_key, **kwargs):
+    lang = str(getattr(owner, 'language', 'de')).strip().lower()[:2]
+    if lang == 'el':
+        lang = 'gr'
+    texts = _CYBER_CENTER_DYNAMIC_TEXTS.get(lang, _CYBER_CENTER_DYNAMIC_TEXTS['en'])
+    return texts[text_key].format(**kwargs)
+
+
 class CyberCenterDialog(QDialog):
     """Central launcher for the OSCam Control Center modules."""
 
@@ -37,10 +82,14 @@ class CyberCenterDialog(QDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        self.language = str(language).strip().lower()[:2]
+        if self.language == "el":
+            self.language = "gr"
+        if self.language not in ("de", "en", "it", "gr", "pl", "tr"):
+            self.language = "en"
         self.colors = colors if isinstance(colors, dict) else {}
 
-        self.setWindowTitle("OSCam Control Center")
+        self.setWindowTitle(self._localized_center_title())
         self.setMinimumSize(900, 680)
         self.resize(1120, 820)
 
@@ -66,6 +115,25 @@ class CyberCenterDialog(QDialog):
 
         self._refresh_system_tile()
         self._refresh_scan_tiles()
+
+
+    def _localized_center_title(self):
+        """Einheitlicher Fenstertitel fuer alle sechs Sprachen."""
+        titles = {
+            'de': 'OSCam Kontrollzentrum',
+            'en': 'OSCam Control Center',
+            'it': 'Centro di controllo OSCam',
+            'gr': 'Κέντρο ελέγχου OSCam',
+            'pl': 'Centrum sterowania OSCam',
+            'tr': 'OSCam Kontrol Merkezi',
+        }
+
+        lang = str(getattr(self, "language", "en")).strip().lower()[:2]
+
+        if lang == "el":
+            lang = "gr"
+
+        return titles.get(lang, titles["en"])
 
     def _tr(self, german, english):
         fixed = {
@@ -176,7 +244,7 @@ class CyberCenterDialog(QDialog):
         brand = QVBoxLayout()
         brand.setSpacing(4)
 
-        title = QLabel("OSCAM CONTROL CENTER")
+        title = QLabel(self._localized_center_title().upper())
         title.setObjectName("mainTitle")
         title.setStyleSheet("font-size: 32px; font-weight: 900; letter-spacing: 2px;")
 
@@ -191,7 +259,7 @@ class CyberCenterDialog(QDialog):
         header.addLayout(brand)
         header.addStretch(1)
 
-        module_count = QLabel("09 MODULE")
+        module_count = QLabel(_cyber_center_text(self, "modules"))
         module_count.setObjectName("moduleCount")
         module_count.setAlignment(Qt.AlignmentFlag.AlignCenter)
         header.addWidget(module_count)
@@ -605,17 +673,11 @@ class CyberCenterDialog(QDialog):
                                     conflicts += 1
 
             self.overview_values["patches"].setText(
-                self._tr(f"{patch_total} Dateien", f"{patch_total} files")
+                _cyber_center_text(self, "files", count=patch_total)
             )
-            detail = self._tr(
-                f"{conflicts} Konflikte · {duplicates} Duplikate",
-                f"{conflicts} conflicts · {duplicates} duplicates"
-            )
+            detail = _cyber_center_text(self, "conflicts", conflicts=conflicts, duplicates=duplicates)
             if patch_errors:
-                detail += self._tr(
-                    f" · {patch_errors} Scanfehler",
-                    f" · {patch_errors} scan errors"
-                )
+                detail += _cyber_center_text(self, "scan_errors", count=patch_errors)
             self.overview_details["patches"].setText(detail)
         except Exception as exc:
             self.overview_values["patches"].setText("—")
@@ -649,10 +711,10 @@ class CyberCenterDialog(QDialog):
 
             size_mb = backup_bytes / (1024 * 1024)
             self.overview_values["backups"].setText(
-                self._tr(f"{backup_count} Dateien", f"{backup_count} files")
+                _cyber_center_text(self, "files", count=backup_count)
             )
             self.overview_details["backups"].setText(
-                self._tr(f"{size_mb:.1f} MB belegt", f"{size_mb:.1f} MB used")
+                _cyber_center_text(self, "backup_size", size=size_mb)
             )
         except Exception as exc:
             self.overview_values["backups"].setText("—")
@@ -691,7 +753,7 @@ class CyberCenterDialog(QDialog):
                     )
 
             self.overview_values["builds"].setText(
-                self._tr(f"{len(logs)} Build-Logs", f"{len(logs)} build logs")
+                _cyber_center_text(self, "build_logs", count=len(logs))
             )
             self.overview_details["builds"].setText(latest_status)
         except Exception as exc:
@@ -853,7 +915,7 @@ class CyberCenterDialog(QDialog):
         }
         QMessageBox.information(
             self,
-            "OSCam Control Center",
+            self._localized_center_title(),
             messages.get(self.language, messages["en"]).format(
                 title=titles[module_key]
             )

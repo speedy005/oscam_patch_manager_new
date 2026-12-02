@@ -990,7 +990,91 @@ def clean_patch_folder(
         getattr(gui_instance, "LANG", "de")
     ).lower()
 
-    is_de = lang.startswith("de")
+    _clean_translations = {
+        'de': {
+            'start': '🧹 Patch-Ordner wird geleert...',
+            'missing': 'ℹ️ {name} nicht vorhanden',
+            'deleting': '🗑️ Lösche: {name}',
+            'not_folder': 'Der Pfad ist kein Ordner.',
+            'file_is_folder': 'Dateipfad verweist auf einen Ordner.',
+            'delete_failed': 'Löschen fehlgeschlagen.',
+            'deleted': '✓ Gelöscht: {name}',
+            'error': '❌ Konnte nicht gelöscht werden: {name} — {error}',
+            'success': '✅ Patch-Ordner vollständig geleert ({deleted_count} entfernt)',
+            'partial': '⚠️ Bereinigung teilweise fehlgeschlagen ({failed_count} Fehler, {deleted_count} entfernt)',
+            'streamboard': '[CLEAN] streamboard-git wird zum Löschen vorgemerkt.',
+        },
+        'en': {
+            'start': '🧹 Cleaning patch folder...',
+            'missing': 'ℹ️ {name} not found',
+            'deleting': '🗑️ Deleting: {name}',
+            'not_folder': 'The path is not a folder.',
+            'file_is_folder': 'File path points to a folder.',
+            'delete_failed': 'Deletion failed.',
+            'deleted': '✓ Deleted: {name}',
+            'error': '❌ Could not delete: {name} — {error}',
+            'success': '✅ Patch folder completely cleaned ({deleted_count} removed)',
+            'partial': '⚠️ Cleanup partially failed ({failed_count} errors, {deleted_count} removed)',
+            'streamboard': '[CLEAN] streamboard-git marked for deletion.',
+        },
+        'it': {
+            'start': '🧹 Pulizia della cartella delle patch...',
+            'missing': 'ℹ️ {name} non trovato',
+            'deleting': '🗑️ Eliminazione: {name}',
+            'not_folder': 'Il percorso non è una cartella.',
+            'file_is_folder': 'Il percorso del file indica una cartella.',
+            'delete_failed': 'Eliminazione non riuscita.',
+            'deleted': '✓ Eliminato: {name}',
+            'error': '❌ Impossibile eliminare: {name} — {error}',
+            'success': '✅ Cartella delle patch completamente pulita ({deleted_count} rimossi)',
+            'partial': '⚠️ Pulizia parzialmente non riuscita ({failed_count} errori, {deleted_count} rimossi)',
+            'streamboard': "[CLEAN] streamboard-git contrassegnato per l'eliminazione.",
+        },
+        'gr': {
+            'start': '🧹 Εκκαθάριση φακέλου patch...',
+            'missing': 'ℹ️ {name} δεν βρέθηκε',
+            'deleting': '🗑️ Διαγραφή: {name}',
+            'not_folder': 'Η διαδρομή δεν είναι φάκελος.',
+            'file_is_folder': 'Η διαδρομή αρχείου δείχνει σε φάκελο.',
+            'delete_failed': 'Η διαγραφή απέτυχε.',
+            'deleted': '✓ Διαγράφηκε: {name}',
+            'error': '❌ Αδυναμία διαγραφής: {name} — {error}',
+            'success': '✅ Ο φάκελος patch εκκαθαρίστηκε πλήρως ({deleted_count} αφαιρέθηκαν)',
+            'partial': '⚠️ Η εκκαθάριση απέτυχε εν μέρει ({failed_count} σφάλματα, {deleted_count} αφαιρέθηκαν)',
+            'streamboard': '[CLEAN] Το streamboard-git επισημάνθηκε για διαγραφή.',
+        },
+        'pl': {
+            'start': '🧹 Czyszczenie folderu patchy...',
+            'missing': 'ℹ️ Nie znaleziono: {name}',
+            'deleting': '🗑️ Usuwanie: {name}',
+            'not_folder': 'Ścieżka nie jest folderem.',
+            'file_is_folder': 'Ścieżka pliku wskazuje folder.',
+            'delete_failed': 'Usuwanie nie powiodło się.',
+            'deleted': '✓ Usunięto: {name}',
+            'error': '❌ Nie można usunąć: {name} — {error}',
+            'success': '✅ Folder patchy całkowicie wyczyszczony (usunięto: {deleted_count})',
+            'partial': '⚠️ Czyszczenie częściowo nieudane ({failed_count} błędów, usunięto: {deleted_count})',
+            'streamboard': '[CLEAN] streamboard-git oznaczono do usunięcia.',
+        },
+        'tr': {
+            'start': '🧹 Yama klasörü temizleniyor...',
+            'missing': 'ℹ️ {name} bulunamadı',
+            'deleting': '🗑️ Siliniyor: {name}',
+            'not_folder': 'Yol bir klasör değil.',
+            'file_is_folder': 'Dosya yolu bir klasörü gösteriyor.',
+            'delete_failed': 'Silme başarısız oldu.',
+            'deleted': '✓ Silindi: {name}',
+            'error': '❌ Silinemedi: {name} — {error}',
+            'success': '✅ Yama klasörü tamamen temizlendi ({deleted_count} öğe kaldırıldı)',
+            'partial': '⚠️ Temizleme kısmen başarısız ({failed_count} hata, {deleted_count} öğe kaldırıldı)',
+            'streamboard': '[CLEAN] streamboard-git silinmek üzere işaretlendi.',
+        },
+    }
+
+    def _clean_text(key, **kwargs):
+        return _clean_translations.get(
+            lang[:2], _clean_translations["en"]
+        )[key].format(**kwargs)
 
     pbar = getattr(
         gui_instance,
@@ -1078,9 +1162,7 @@ def clean_patch_folder(
     # ---------------------------------------------------------
 
     start_text = (
-        "🧹 Patch-Ordner wird geleert..."
-        if is_de
-        else "🧹 Cleaning patch folder..."
+        _clean_text("start")
     )
 
     update_progress(5, start_text)
@@ -1184,7 +1266,7 @@ def clean_patch_folder(
     if clear_streamboard and TEMP_REPO:
         targets.append((TEMP_REPO, "folder"))
         log(
-            "[CLEAN] streamboard-git wird zum Löschen vorgemerkt.",
+            _clean_text("streamboard"),
             "info"
         )
 
@@ -1239,12 +1321,12 @@ def clean_patch_folder(
         try:
             if not os.path.lexists(path):
                 log(
-                    f"ℹ️ {name} nicht vorhanden" if is_de else f"ℹ️ {name} not found",
+                    _clean_text("missing", name=name),
                     "info"
                 )
             else:
                 log(
-                    f"🗑️ Lösche: {name}" if is_de else f"🗑️ Deleting: {name}",
+                    _clean_text("deleting", name=name),
                     "info"
                 )
 
@@ -1258,7 +1340,7 @@ def clean_patch_folder(
                         )
                     else:
                         raise RuntimeError(
-                            ("Der Pfad ist kein Ordner." if is_de else "The path is not a folder.")
+                            (_clean_text("not_folder"))
                         )
 
                 else:
@@ -1267,7 +1349,7 @@ def clean_patch_folder(
                         and not os.path.islink(path)
                     ):
                         raise RuntimeError(
-                            ("Dateipfad verweist auf einen Ordner." if is_de else "File path points to a folder.")
+                            (_clean_text("file_is_folder"))
                         )
 
                     try:
@@ -1282,13 +1364,13 @@ def clean_patch_folder(
 
                 if os.path.lexists(path):
                     raise RuntimeError(
-                        ("Löschen fehlgeschlagen." if is_de else "Deletion failed.")
+                        (_clean_text("delete_failed"))
                     )
 
                 deleted_count += 1
 
                 log(
-                    f"✓ Gelöscht: {name}" if is_de else f"✓ Deleted: {name}",
+                    _clean_text("deleted", name=name),
                     "success"
                 )
 
@@ -1297,9 +1379,7 @@ def clean_patch_folder(
 
             log(
                 (
-                    f"❌ Konnte nicht gelöscht werden: {name} — {error}"
-                    if is_de
-                    else f"❌ Could not delete: {name} — {error}"
+                    _clean_text("error", error=error, name=name)
                 ),
                 "error"
             )
@@ -1317,12 +1397,7 @@ def clean_patch_folder(
 
     if failed_count == 0:
         final_text = (
-            "✅ Patch-Ordner vollständig geleert "
-            f"({deleted_count} entfernt)"
-            if is_de
-            else
-            "✅ Patch folder completely cleaned "
-            f"({deleted_count} removed)"
+            _clean_text("success", deleted_count=deleted_count)
         )
 
         log(final_text, "success")
@@ -1348,14 +1423,7 @@ def clean_patch_folder(
         return True
 
     final_text = (
-        f"⚠️ Bereinigung teilweise fehlgeschlagen "
-        f"({failed_count} Fehler, "
-        f"{deleted_count} entfernt)"
-        if is_de
-        else
-        f"⚠️ Cleanup partially failed "
-        f"({failed_count} errors, "
-        f"{deleted_count} removed)"
+        _clean_text("partial", deleted_count=deleted_count, failed_count=failed_count)
     )
 
     log(final_text, "warning")
@@ -1450,6 +1518,87 @@ def get_streamboard_version():
 
 
 # ===================== PATCH FUNCTIONS =====================
+
+
+_PATCH_OPERATION_TEXTS = {'de': {'git_command_failed': 'Git-Befehl fehlgeschlagen',
+        'validation_worktree': '[PATCH] Erstelle temporären Validierungs-Worktree...',
+        'validation_apply': '[PATCH] Wende Patch im temporären Worktree an...',
+        'error': '❌ Fehler!',
+        'preparing': 'Vorbereiten...',
+        'patch_file_undefined': 'PATCH_FILE ist nicht definiert.',
+        'checking_patch': 'Patch prüfen...',
+        'backup_old_patch': 'Alten Patch sichern...',
+        'installing_patch': 'Neuen Patch installieren...',
+        'patch_installed': 'Patch installiert...',
+        'patch_done': '✅ Patch fertig!'},
+ 'en': {'git_command_failed': 'Git command failed',
+        'validation_worktree': '[PATCH] Creating temporary validation worktree...',
+        'validation_apply': '[PATCH] Applying patch in temporary worktree...',
+        'error': '❌ Error!',
+        'preparing': 'Preparing...',
+        'patch_file_undefined': 'PATCH_FILE is not defined.',
+        'checking_patch': 'Checking patch...',
+        'backup_old_patch': 'Backing up old patch...',
+        'installing_patch': 'Installing new patch...',
+        'patch_installed': 'Patch installed...',
+        'patch_done': '✅ Patch done!'},
+ 'it': {'git_command_failed': 'Comando Git non riuscito',
+        'validation_worktree': '[PATCH] Creazione del worktree temporaneo di verifica...',
+        'validation_apply': '[PATCH] Applicazione della patch nel worktree temporaneo...',
+        'error': '❌ Errore!',
+        'preparing': 'Preparazione...',
+        'patch_file_undefined': 'PATCH_FILE non è definito.',
+        'checking_patch': 'Verifica della patch...',
+        'backup_old_patch': 'Backup della patch precedente...',
+        'installing_patch': 'Installazione della nuova patch...',
+        'patch_installed': 'Patch installata...',
+        'patch_done': '✅ Patch completata!'},
+ 'gr': {'git_command_failed': 'Η εντολή Git απέτυχε',
+        'validation_worktree': '[PATCH] Δημιουργία προσωρινού worktree επαλήθευσης...',
+        'validation_apply': '[PATCH] Εφαρμογή του patch στο προσωρινό worktree...',
+        'error': '❌ Σφάλμα!',
+        'preparing': 'Προετοιμασία...',
+        'patch_file_undefined': 'Το PATCH_FILE δεν έχει οριστεί.',
+        'checking_patch': 'Έλεγχος του patch...',
+        'backup_old_patch': 'Δημιουργία αντιγράφου ασφαλείας του παλιού patch...',
+        'installing_patch': 'Εγκατάσταση του νέου patch...',
+        'patch_installed': 'Το patch εγκαταστάθηκε...',
+        'patch_done': '✅ Το patch ολοκληρώθηκε!'},
+ 'pl': {'git_command_failed': 'Polecenie Git nie powiodło się',
+        'validation_worktree': '[PATCH] Tworzenie tymczasowego worktree do weryfikacji...',
+        'validation_apply': '[PATCH] Nakładanie poprawki w tymczasowym worktree...',
+        'error': '❌ Błąd!',
+        'preparing': 'Przygotowywanie...',
+        'patch_file_undefined': 'PATCH_FILE nie jest zdefiniowany.',
+        'checking_patch': 'Sprawdzanie poprawki...',
+        'backup_old_patch': 'Tworzenie kopii zapasowej starej poprawki...',
+        'installing_patch': 'Instalowanie nowej poprawki...',
+        'patch_installed': 'Poprawka zainstalowana...',
+        'patch_done': '✅ Poprawka gotowa!'},
+ 'tr': {'git_command_failed': 'Git komutu başarısız oldu',
+        'validation_worktree': '[PATCH] Geçici doğrulama worktree oluşturuluyor...',
+        'validation_apply': '[PATCH] Yama geçici worktree içinde uygulanıyor...',
+        'error': '❌ Hata!',
+        'preparing': 'Hazırlanıyor...',
+        'patch_file_undefined': 'PATCH_FILE tanımlanmamış.',
+        'checking_patch': 'Yama kontrol ediliyor...',
+        'backup_old_patch': 'Eski yama yedekleniyor...',
+        'installing_patch': 'Yeni yama kuruluyor...',
+        'patch_installed': 'Yama kuruldu...',
+        'patch_done': '✅ Yama tamamlandı!'}}
+
+def _patch_operation_text(language, text_key):
+    lang = str(language or "de").strip().lower()[:2]
+
+    if lang == "el":
+        lang = "gr"
+
+    if lang not in _PATCH_OPERATION_TEXTS:
+        lang = "en"
+
+    return _PATCH_OPERATION_TEXTS[lang][text_key]
+
+
 def create_patch(
     gui_instance=None,
     info_widget=None,
@@ -1729,10 +1878,7 @@ def create_patch(
                 stderr
                 or stdout
                 or (
-                    "Git-Befehl fehlgeschlagen"
-                    if is_de
-                    else
-                    "Git command failed"
+                    _patch_operation_text(current_lang, "git_command_failed")
                 )
             )
 
@@ -2689,9 +2835,7 @@ def create_patch(
 
             log(
                 (
-                    "[PATCH] Erstelle temporären Validierungs-Worktree..."
-                    if is_de
-                    else "[PATCH] Creating temporary validation worktree..."
+                    _patch_operation_text(current_lang, "validation_worktree")
                 )
             )
 
@@ -2710,9 +2854,7 @@ def create_patch(
 
             log(
                 (
-                    "[PATCH] Wende Patch im temporären Worktree an..."
-                    if is_de
-                    else "[PATCH] Applying patch in temporary worktree..."
+                    _patch_operation_text(current_lang, "validation_apply")
                 )
             )
 
@@ -4854,9 +4996,7 @@ def backup_old_patch(
         )
 
         finalize_pbar(
-            "❌ Fehler!"
-            if is_de
-            else "❌ Error!"
+            _patch_operation_text(lang, "error")
         )
 
         # ---------------------------------------------------------
@@ -4881,9 +5021,7 @@ def backup_old_patch(
 
     set_progress(
         10,
-        "Vorbereiten..."
-        if is_de
-        else "Preparing..."
+        _patch_operation_text(lang, "preparing")
     )
 
     log(
@@ -4900,10 +5038,7 @@ def backup_old_patch(
 
     if not new_patch:
         return fail(
-            "PATCH_FILE ist nicht definiert."
-            if is_de
-            else
-            "PATCH_FILE is not defined."
+            _patch_operation_text(lang, "patch_file_undefined")
         )
 
     new_patch = os.path.abspath(
@@ -5166,9 +5301,7 @@ def backup_old_patch(
     # ---------------------------------------------------------
     set_progress(
         25,
-        "Patch prüfen..."
-        if is_de
-        else "Checking patch..."
+        _patch_operation_text(lang, "checking_patch")
     )
 
     # ---------------------------------------------------------
@@ -5176,9 +5309,7 @@ def backup_old_patch(
     # ---------------------------------------------------------
     set_progress(
         40,
-        "Alten Patch sichern..."
-        if is_de
-        else "Backing up old patch..."
+        _patch_operation_text(lang, "backup_old_patch")
     )
 
     if make_backup and os.path.isfile(old_patch):
@@ -5295,9 +5426,7 @@ def backup_old_patch(
     # ---------------------------------------------------------
     set_progress(
         65,
-        "Neuen Patch installieren..."
-        if is_de
-        else "Installing new patch..."
+        _patch_operation_text(lang, "installing_patch")
     )
 
     try:
@@ -5373,9 +5502,7 @@ def backup_old_patch(
 
         set_progress(
             90,
-            "Patch installiert..."
-            if is_de
-            else "Patch installed..."
+            _patch_operation_text(lang, "patch_installed")
         )
 
     except Exception as exc:
@@ -5512,9 +5639,7 @@ def backup_old_patch(
     # FERTIG
     # ---------------------------------------------------------
     finalize_pbar(
-        "✅ Patch fertig!"
-        if is_de
-        else "✅ Patch done!"
+        _patch_operation_text(lang, "patch_done")
     )
 
     print(

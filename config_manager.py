@@ -26,6 +26,94 @@ from datetime import datetime, timezone
 from paths import CONFIG_FILE
 from workers import safe_play
 
+
+_CONFIG_MANAGER_TEXTS = {'de': {'invalid_updates': 'save_config erwartet ein dict, erhalten: {type_name}',
+        'invalid_config': 'Vorhandene config.json ist ungültig und wurde nicht überschrieben: {error}',
+        'exit_saved': '✅ Beendet & Gespeichert',
+        'settings_saved': '✅ Einstellungen gespeichert',
+        'save_error': 'Fehler beim Speichern: {error}',
+        'create_config_error': '⚠️ Fehler beim Erstellen der Config: {error}',
+        'save_config_error': '⚠️ Fehler beim Speichern der Config: {error}',
+        'critical_config_error': '⚠️ Kritischer Config Fehler: {error}'},
+ 'en': {'invalid_updates': 'save_config expects a dict, received: {type_name}',
+        'invalid_config': 'The existing config.json is invalid and was not overwritten: {error}',
+        'exit_saved': '✅ Exit & Saved',
+        'settings_saved': '✅ Settings saved',
+        'save_error': 'Error saving settings: {error}',
+        'create_config_error': '⚠️ Error creating the configuration: {error}',
+        'save_config_error': '⚠️ Error saving the configuration: {error}',
+        'critical_config_error': '⚠️ Critical configuration error: {error}'},
+ 'it': {'invalid_updates': 'save_config richiede un dict, ricevuto: {type_name}',
+        'invalid_config': 'Il file config.json esistente non è valido e non è stato sovrascritto: {error}',
+        'exit_saved': '✅ Uscita e salvataggio completati',
+        'settings_saved': '✅ Impostazioni salvate',
+        'save_error': 'Errore durante il salvataggio: {error}',
+        'create_config_error': '⚠️ Errore durante la creazione della configurazione: {error}',
+        'save_config_error': '⚠️ Errore durante il salvataggio della configurazione: {error}',
+        'critical_config_error': '⚠️ Errore critico di configurazione: {error}'},
+ 'gr': {'invalid_updates': 'Η save_config απαιτεί dict, ελήφθη: {type_name}',
+        'invalid_config': 'Το υπάρχον config.json δεν είναι έγκυρο και δεν αντικαταστάθηκε: {error}',
+        'exit_saved': '✅ Έξοδος και αποθήκευση',
+        'settings_saved': '✅ Οι ρυθμίσεις αποθηκεύτηκαν',
+        'save_error': 'Σφάλμα κατά την αποθήκευση: {error}',
+        'create_config_error': '⚠️ Σφάλμα δημιουργίας της διαμόρφωσης: {error}',
+        'save_config_error': '⚠️ Σφάλμα αποθήκευσης της διαμόρφωσης: {error}',
+        'critical_config_error': '⚠️ Κρίσιμο σφάλμα διαμόρφωσης: {error}'},
+ 'pl': {'invalid_updates': 'save_config oczekuje dict, otrzymano: {type_name}',
+        'invalid_config': 'Istniejący plik config.json jest nieprawidłowy i nie został nadpisany: {error}',
+        'exit_saved': '✅ Zakończono i zapisano',
+        'settings_saved': '✅ Ustawienia zapisane',
+        'save_error': 'Błąd podczas zapisywania: {error}',
+        'create_config_error': '⚠️ Błąd podczas tworzenia konfiguracji: {error}',
+        'save_config_error': '⚠️ Błąd podczas zapisywania konfiguracji: {error}',
+        'critical_config_error': '⚠️ Krytyczny błąd konfiguracji: {error}'},
+ 'tr': {'invalid_updates': 'save_config bir dict bekliyor, alınan: {type_name}',
+        'invalid_config': 'Mevcut config.json geçersiz ve üzerine yazılmadı: {error}',
+        'exit_saved': '✅ Çıkıldı ve kaydedildi',
+        'settings_saved': '✅ Ayarlar kaydedildi',
+        'save_error': 'Kaydetme hatası: {error}',
+        'create_config_error': '⚠️ Yapılandırma oluşturma hatası: {error}',
+        'save_config_error': '⚠️ Yapılandırma kaydetme hatası: {error}',
+        'critical_config_error': '⚠️ Kritik yapılandırma hatası: {error}'}}
+
+
+def _config_manager_language(owner=None):
+    """Resolve the GUI language or read the saved configuration."""
+    import json
+
+    language = getattr(owner, "LANG", None)
+
+    if language is None:
+        try:
+            with open(
+                globals().get("CONFIG_FILE", "config.json"),
+                "r",
+                encoding="utf-8-sig",
+            ) as handle:
+                config = json.load(handle)
+
+            if isinstance(config, dict):
+                language = config.get("language", "de")
+
+        except (OSError, ValueError, TypeError):
+            pass
+
+    if language is None:
+        language = "de"
+
+    language = str(language).strip().lower()[:2]
+
+    if language == "el":
+        language = "gr"
+
+    return language if language in _CONFIG_MANAGER_TEXTS else "en"
+
+
+def _config_manager_text(owner, text_key, **kwargs):
+    language = _config_manager_language(owner)
+    return _CONFIG_MANAGER_TEXTS[language][text_key].format(**kwargs)
+
+
 def save_config(cfg_updates, gui_instance=None, silent=False):
     """
     Speichert Config-Updates und synchronisiert Timer, ProgressBar, Theme sowie S3, S4 & NCam Pfade.
@@ -44,7 +132,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             cfg_updates = {}
         if not isinstance(cfg_updates, dict):
             raise TypeError(
-                f"save_config erwartet ein dict, erhalten: {type(cfg_updates).__name__}"
+                _config_manager_text(gui_instance, 'invalid_updates', type_name=type(cfg_updates).__name__)
             )
         cfg_updates = dict(cfg_updates)
 
@@ -56,8 +144,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
                     current_cfg = json.load(f)
             except Exception as exc:
                 raise ValueError(
-                    "Vorhandene config.json ist ungültig und wurde nicht überschrieben: "
-                    + str(exc)
+                    _config_manager_text(gui_instance, 'invalid_config', error=str(exc))
                 ) from exc
 
         # --- OS-SCHUTZ: Pfade vor dem Mergen plattformunabhängig säubern ---
@@ -161,7 +248,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
                 lang = getattr(gui_instance, "LANG", "de").lower()[:2]
 
                 if is_closing:
-                    msg = "✅ Beendet & Gespeichert" if lang == "de" else "✅ Exit & Saved"
+                    msg = _config_manager_text(gui_instance, 'exit_saved')
                     log_color = "#FFD700"
                     pbar_style = (
                         "QProgressBar::chunk {"
@@ -171,7 +258,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
                         "border-radius:5px;}"
                     )
                 else:
-                    msg = "✅ Einstellungen gespeichert" if lang == "de" else "✅ Settings saved"
+                    msg = _config_manager_text(gui_instance, 'settings_saved')
                     log_color = "#00FF41" if "matrix" in str(current_cfg.get("theme_mode")).lower() else "#00FFFF"
                     pbar_style = "QProgressBar::chunk { background-color: #2ecc71; border-radius: 5px; }"
 
@@ -196,7 +283,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
         return True
 
     except Exception as e:
-        print(f"Fehler beim Speichern: {e}")
+        print(_config_manager_text(gui_instance, 'save_error', error=e))
         return False
 
 # ===================== CONFIG =====================
@@ -265,7 +352,7 @@ def load_config(gui_instance=None):
             with open(CONFIG_FILE, "w", encoding="utf-8") as f:
                 json.dump(default_cfg, f, indent=4, ensure_ascii=False)
         except Exception as e:
-            print(f"⚠️ Fehler beim Erstellen der Config: {e}")
+            print(_config_manager_text(gui_instance, 'create_config_error', error=e))
         return default_cfg.copy()
 
     try:
@@ -329,7 +416,7 @@ def load_config(gui_instance=None):
                 with open(CONFIG_FILE, "w", encoding="utf-8") as f:
                     json.dump(cfg, f, indent=4, ensure_ascii=False)
             except Exception as e:
-                print(f"⚠️ Fehler beim Speichern der Config: {e}")
+                print(_config_manager_text(gui_instance, 'save_config_error', error=e))
 
         # --- Globale Variablen setzen ---
         globals()["EMUREPO"] = cfg["EMUREPO"]
@@ -392,7 +479,7 @@ def load_config(gui_instance=None):
         return cfg
 
     except Exception as e:
-        print(f"⚠️ Kritischer Config Fehler: {e}")
+        print(_config_manager_text(gui_instance, 'critical_config_error', error=e))
         return default_cfg.copy()
 
 # ===================== INFOSCREEN =====================

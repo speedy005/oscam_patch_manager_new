@@ -133,21 +133,72 @@ def _config_path():
 
 
 if "TEXTS" not in globals():
-    TEXTS = {
-        "de": {
-            "github_dialog_title": "GitHub-Konfiguration",
-            "patch_repo_label": "Patch-Repository:",
-            "patch_branch_label": "Patch-Branch:",
-            "emu_repo_label": "EMU-Repository:",
-            "emu_branch_label": "EMU-Branch:",
-            "github_username_label": "GitHub-Benutzer:",
-            "github_token_label": "GitHub-Token:",
-            "github_user_name_label": "Git-Name:",
-            "github_user_email_label": "Git-E-Mail:",
-            "save": "Speichern",
-            "cancel": "Abbrechen",
-        }
-    }
+    TEXTS = {'de': {'github_dialog_title': 'GitHub-Konfiguration',
+            'patch_repo_label': 'Patch-Repository:',
+            'patch_branch_label': 'Patch-Branch:',
+            'emu_repo_label': 'EMU-Repository:',
+            'emu_branch_label': 'EMU-Branch:',
+            'github_username_label': 'GitHub-Benutzer:',
+            'github_token_label': 'GitHub-Token:',
+            'github_user_name_label': 'Git-Name:',
+            'github_user_email_label': 'Git-E-Mail:',
+            'save': 'Speichern',
+            'cancel': 'Abbrechen'},
+     'en': {'github_dialog_title': 'GitHub configuration',
+            'patch_repo_label': 'Patch repository:',
+            'patch_branch_label': 'Patch branch:',
+            'emu_repo_label': 'EMU repository:',
+            'emu_branch_label': 'EMU branch:',
+            'github_username_label': 'GitHub username:',
+            'github_token_label': 'GitHub token:',
+            'github_user_name_label': 'Git name:',
+            'github_user_email_label': 'Git email:',
+            'save': 'Save',
+            'cancel': 'Cancel'},
+     'it': {'github_dialog_title': 'Configurazione GitHub',
+            'patch_repo_label': 'Repository patch:',
+            'patch_branch_label': 'Branch patch:',
+            'emu_repo_label': 'Repository EMU:',
+            'emu_branch_label': 'Branch EMU:',
+            'github_username_label': 'Nome utente GitHub:',
+            'github_token_label': 'Token GitHub:',
+            'github_user_name_label': 'Nome Git:',
+            'github_user_email_label': 'E-mail Git:',
+            'save': 'Salva',
+            'cancel': 'Annulla'},
+     'gr': {'github_dialog_title': 'Διαμόρφωση GitHub',
+            'patch_repo_label': 'Αποθετήριο patch:',
+            'patch_branch_label': 'Κλάδος patch:',
+            'emu_repo_label': 'Αποθετήριο EMU:',
+            'emu_branch_label': 'Κλάδος EMU:',
+            'github_username_label': 'Όνομα χρήστη GitHub:',
+            'github_token_label': 'Token GitHub:',
+            'github_user_name_label': 'Όνομα Git:',
+            'github_user_email_label': 'Email Git:',
+            'save': 'Αποθήκευση',
+            'cancel': 'Ακύρωση'},
+     'pl': {'github_dialog_title': 'Konfiguracja GitHub',
+            'patch_repo_label': 'Repozytorium patchy:',
+            'patch_branch_label': 'Gałąź patchy:',
+            'emu_repo_label': 'Repozytorium EMU:',
+            'emu_branch_label': 'Gałąź EMU:',
+            'github_username_label': 'Nazwa użytkownika GitHub:',
+            'github_token_label': 'Token GitHub:',
+            'github_user_name_label': 'Nazwa Git:',
+            'github_user_email_label': 'E-mail Git:',
+            'save': 'Zapisz',
+            'cancel': 'Anuluj'},
+     'tr': {'github_dialog_title': 'GitHub yapılandırması',
+            'patch_repo_label': 'Yama deposu:',
+            'patch_branch_label': 'Yama dalı:',
+            'emu_repo_label': 'EMU deposu:',
+            'emu_branch_label': 'EMU dalı:',
+            'github_username_label': 'GitHub kullanıcı adı:',
+            'github_token_label': 'GitHub erişim belirteci:',
+            'github_user_name_label': 'Git adı:',
+            'github_user_email_label': 'Git e-posta adresi:',
+            'save': 'Kaydet',
+            'cancel': 'İptal'}}
 
 
 if "load_github_config" not in globals():
@@ -198,13 +249,75 @@ if "save_github_config" not in globals():
 # GITHUB-KONFIGURATIONSDIALOG
 # ============================================================
 
+
+_SPLASH_REST_TEXTS = {'de': {'task_error': 'Fehler bei der Hintergrundaufgabe: {error}',
+        'timeout': 'Zeitüberschreitung',
+        'dashboard': '◈  OSCAM // MATRIX-STARTÜBERSICHT',
+        'boot_system': 'OSCAM\nSYSTEMSTART',
+        'premium': '◈  OSCAM // PREMIUM-START',
+        'neural': '◈  OSCAM // NEURALER START',
+        'secure_link': 'SICHERE VERBINDUNG',
+        'disk': 'LAUFWERK',
+        'online_final': 'SYSTEM ONLINE — ABSCHLUSSSEQUENZ'},
+ 'en': {'task_error': 'Background task failed: {error}',
+        'timeout': 'Timeout',
+        'dashboard': '◈  OSCAM // MATRIX BOOT DASHBOARD',
+        'boot_system': 'OSCAM\nBOOT SYSTEM',
+        'premium': '◈  OSCAM // PREMIUM START',
+        'neural': '◈  OSCAM // NEURAL BOOT',
+        'secure_link': 'SECURE LINK',
+        'disk': 'DISK',
+        'online_final': 'SYSTEM ONLINE — FINAL SEQUENCE'},
+ 'it': {'task_error': "Errore nell'attività in background: {error}",
+        'timeout': 'Tempo scaduto',
+        'dashboard': '◈  OSCAM // PANNELLO DI AVVIO MATRIX',
+        'boot_system': 'OSCAM\nAVVIO SISTEMA',
+        'premium': '◈  OSCAM // AVVIO PREMIUM',
+        'neural': '◈  OSCAM // AVVIO NEURALE',
+        'secure_link': 'CONNESSIONE SICURA',
+        'disk': 'DISCO',
+        'online_final': 'SISTEMA ONLINE — SEQUENZA FINALE'},
+ 'gr': {'task_error': 'Σφάλμα εργασίας παρασκηνίου: {error}',
+        'timeout': 'Λήξη χρονικού ορίου',
+        'dashboard': '◈  OSCAM // ΠΙΝΑΚΑΣ ΕΚΚΙΝΗΣΗΣ MATRIX',
+        'boot_system': 'OSCAM\nΕΚΚΙΝΗΣΗ ΣΥΣΤΗΜΑΤΟΣ',
+        'premium': '◈  OSCAM // ΕΚΚΙΝΗΣΗ PREMIUM',
+        'neural': '◈  OSCAM // ΝΕΥΡΩΝΙΚΗ ΕΚΚΙΝΗΣΗ',
+        'secure_link': 'ΑΣΦΑΛΗΣ ΣΥΝΔΕΣΗ',
+        'disk': 'ΔΙΣΚΟΣ',
+        'online_final': 'ΣΥΣΤΗΜΑ ONLINE — ΤΕΛΙΚΗ ΑΚΟΛΟΥΘΙΑ'},
+ 'pl': {'task_error': 'Błąd zadania w tle: {error}',
+        'timeout': 'Przekroczono limit czasu',
+        'dashboard': '◈  OSCAM // PANEL STARTOWY MATRIX',
+        'boot_system': 'OSCAM\nSTART SYSTEMU',
+        'premium': '◈  OSCAM // START PREMIUM',
+        'neural': '◈  OSCAM // START NEURONOWY',
+        'secure_link': 'BEZPIECZNE POŁĄCZENIE',
+        'disk': 'DYSK',
+        'online_final': 'SYSTEM ONLINE — SEKWENCJA KOŃCOWA'},
+ 'tr': {'task_error': 'Arka plan görevi hatası: {error}',
+        'timeout': 'Zaman aşımı',
+        'dashboard': '◈  OSCAM // MATRIX BAŞLATMA PANELİ',
+        'boot_system': 'OSCAM\nSİSTEM BAŞLATMA',
+        'premium': '◈  OSCAM // PREMIUM BAŞLATMA',
+        'neural': '◈  OSCAM // SİNİRSEL BAŞLATMA',
+        'secure_link': 'GÜVENLİ BAĞLANTI',
+        'disk': 'DİSK',
+        'online_final': 'SİSTEM ÇEVRİMİÇİ — SON AŞAMA'}}
+
+
+def _splash_rest_text(language, key, **kwargs):
+    lang = _splash_language(language)
+    return _SPLASH_REST_TEXTS[lang][key].format(**kwargs)
+
+
 class GithubConfigDialog(QDialog):
     """GitHub-Konfiguration für den Patch Manager."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.lang = getattr(parent, "LANG", "de")
+        self.lang = _splash_language(getattr(parent, "LANG", None))
         translations = TEXTS.get(
             self.lang,
             TEXTS.get("de", {}),
@@ -254,7 +367,7 @@ class GithubConfigDialog(QDialog):
             )
 
         except Exception as exc:
-            print(f"Konfiguration konnte nicht geladen werden: {exc}")
+            print(_splash_error_text("config_load", language=self.lang, error=exc))
 
         fields = [
             ("patch_repo_label", "Patch-Repository:", self.patch_repo),
@@ -312,8 +425,8 @@ class GithubConfigDialog(QDialog):
         except Exception as exc:
             QMessageBox.critical(
                 self,
-                "GitHub-Konfiguration",
-                f"Speichern fehlgeschlagen:\n{exc}",
+                _splash_error_text("github_title", language=self.lang),
+                _splash_error_text("config_save", language=self.lang, error=exc),
             )
 
 
@@ -355,7 +468,7 @@ class TaskWorker(QThread):
 
         except Exception as exc:
             self.info.emit(
-                f"Fehler bei der Hintergrundaufgabe: {exc}",
+                _splash_rest_text(None, "task_error", error=exc),
                 "error",
             )
             self.progress.emit(100)
@@ -594,7 +707,7 @@ class SplashSoundManager:
             )
 
         except Exception as exc:
-            print(f"Audio nicht verfügbar: {exc}")
+            print(_splash_error_text("audio_unavailable", error=exc))
 
             self.enabled = False
             self.players.clear()
@@ -700,7 +813,7 @@ class SplashSoundManager:
             return True
 
         except Exception as exc:
-            print(f"Hintergrundmusik konnte nicht starten: {exc}")
+            print(_splash_error_text("music_failed", error=exc))
             return False
 
     def play(self, event, volume=None, force=False):
@@ -748,7 +861,7 @@ class SplashSoundManager:
             return True
 
         except Exception as exc:
-            print(f"Soundeffekt '{event}' fehlgeschlagen: {exc}")
+            print(_splash_error_text("sound_failed", event=event, error=exc))
             return False
 
     def is_playing(self, event):
@@ -790,6 +903,26 @@ class SplashSoundManager:
 # BOOTSTRAP-WORKER
 # ============================================================
 
+
+_SPLASH_BOOTSTRAP_TEXTS = {'de': {'scan': 'PRÜFE SYSTEMUMGEBUNG ...', 'git_ready': 'GIT VERFÜGBAR', 'git_missing': 'GIT NICHT GEFUNDEN – PRÜFE PYTHON-PAKETE', 'install': 'INSTALLIERE {package} ...', 'install_error': 'Installation von {package} fehlgeschlagen:\n{details}', 'no_details': 'Keine Fehlerdetails verfügbar.', 'bootstrap_error': 'Bootstrap-Fehler: {error}', 'cancel': 'ABBRECHEN  ×', 'close': 'SCHLIESSEN  ×', 'checking': 'PRÜFE SYSTEM UND ABHÄNGIGKEITEN ...', 'failed': 'SYSTEMSTART FEHLGESCHLAGEN:\n{result}', 'restart_required': 'PAKETE INSTALLIERT – NEUSTART ERFORDERLICH ...', 'online': 'SYSTEM BEREIT – ABSCHLUSSSEQUENZ LÄUFT', 'restart_failed': 'NEUSTART FEHLGESCHLAGEN:\n{error}'}, 'en': {'scan': 'CHECKING SYSTEM ENVIRONMENT ...', 'git_ready': 'GIT AVAILABLE', 'git_missing': 'GIT NOT FOUND – CHECKING PYTHON PACKAGES', 'install': 'INSTALLING {package} ...', 'install_error': 'Installation of {package} failed:\n{details}', 'no_details': 'No error details available.', 'bootstrap_error': 'Bootstrap error: {error}', 'cancel': 'CANCEL  ×', 'close': 'CLOSE  ×', 'checking': 'SCANNING SYSTEM AND DEPENDENCIES ...', 'failed': 'BOOTSTRAP FAILED:\n{result}', 'restart_required': 'PACKAGES INSTALLED — RESTART REQUIRED ...', 'online': 'SYSTEM ONLINE  //  FINAL SEQUENCE PENDING', 'restart_failed': 'RESTART FAILED:\n{error}'}, 'it': {'scan': 'CONTROLLO AMBIENTE DI SISTEMA ...', 'git_ready': 'GIT DISPONIBILE', 'git_missing': 'GIT NON TROVATO – CONTROLLO PACCHETTI PYTHON', 'install': 'INSTALLAZIONE DI {package} ...', 'install_error': 'Installazione di {package} non riuscita:\n{details}', 'no_details': "Nessun dettaglio dell'errore disponibile.", 'bootstrap_error': 'Errore di avvio: {error}', 'cancel': 'ANNULLA  ×', 'close': 'CHIUDI  ×', 'checking': 'CONTROLLO SISTEMA E DIPENDENZE ...', 'failed': 'AVVIO NON RIUSCITO:\n{result}', 'restart_required': 'PACCHETTI INSTALLATI – RIAVVIO NECESSARIO ...', 'online': 'SISTEMA PRONTO – SEQUENZA FINALE IN CORSO', 'restart_failed': 'RIAVVIO NON RIUSCITO:\n{error}'}, 'gr': {'scan': 'ΕΛΕΓΧΟΣ ΠΕΡΙΒΑΛΛΟΝΤΟΣ ΣΥΣΤΗΜΑΤΟΣ ...', 'git_ready': 'ΤΟ GIT ΕΙΝΑΙ ΔΙΑΘΕΣΙΜΟ', 'git_missing': 'ΤΟ GIT ΔΕΝ ΒΡΕΘΗΚΕ – ΕΛΕΓΧΟΣ ΠΑΚΕΤΩΝ PYTHON', 'install': 'ΕΓΚΑΤΑΣΤΑΣΗ {package} ...', 'install_error': 'Αποτυχία εγκατάστασης του {package}:\n{details}', 'no_details': 'Δεν υπάρχουν λεπτομέρειες σφάλματος.', 'bootstrap_error': 'Σφάλμα αρχικοποίησης: {error}', 'cancel': 'ΑΚΥΡΩΣΗ  ×', 'close': 'ΚΛΕΙΣΙΜΟ  ×', 'checking': 'ΕΛΕΓΧΟΣ ΣΥΣΤΗΜΑΤΟΣ ΚΑΙ ΕΞΑΡΤΗΣΕΩΝ ...', 'failed': 'ΑΠΟΤΥΧΙΑ ΕΚΚΙΝΗΣΗΣ:\n{result}', 'restart_required': 'ΤΑ ΠΑΚΕΤΑ ΕΓΚΑΤΑΣΤΑΘΗΚΑΝ – ΑΠΑΙΤΕΙΤΑΙ ΕΠΑΝΕΚΚΙΝΗΣΗ ...', 'online': 'ΣΥΣΤΗΜΑ ΕΤΟΙΜΟ – ΤΕΛΙΚΗ ΑΚΟΛΟΥΘΙΑ', 'restart_failed': 'ΑΠΟΤΥΧΙΑ ΕΠΑΝΕΚΚΙΝΗΣΗΣ:\n{error}'}, 'pl': {'scan': 'SPRAWDZANIE ŚRODOWISKA SYSTEMOWEGO ...', 'git_ready': 'GIT DOSTĘPNY', 'git_missing': 'NIE ZNALEZIONO GIT – SPRAWDZANIE PAKIETÓW PYTHON', 'install': 'INSTALOWANIE {package} ...', 'install_error': 'Instalacja {package} nie powiodła się:\n{details}', 'no_details': 'Brak szczegółów błędu.', 'bootstrap_error': 'Błąd inicjalizacji: {error}', 'cancel': 'ANULUJ  ×', 'close': 'ZAMKNIJ  ×', 'checking': 'SPRAWDZANIE SYSTEMU I ZALEŻNOŚCI ...', 'failed': 'URUCHAMIANIE NIE POWIODŁO SIĘ:\n{result}', 'restart_required': 'PAKIETY ZAINSTALOWANE – WYMAGANY RESTART ...', 'online': 'SYSTEM GOTOWY – SEKWENCJA KOŃCOWA', 'restart_failed': 'RESTART NIE POWIÓDŁ SIĘ:\n{error}'}, 'tr': {'scan': 'SİSTEM ORTAMI DENETLENİYOR ...', 'git_ready': 'GIT KULLANILABİLİR', 'git_missing': 'GIT BULUNAMADI – PYTHON PAKETLERİ DENETLENİYOR', 'install': '{package} YÜKLENİYOR ...', 'install_error': '{package} kurulumu başarısız:\n{details}', 'no_details': 'Hata ayrıntıları mevcut değil.', 'bootstrap_error': 'Başlatma hatası: {error}', 'cancel': 'İPTAL  ×', 'close': 'KAPAT  ×', 'checking': 'SİSTEM VE BAĞIMLILIKLAR DENETLENİYOR ...', 'failed': 'BAŞLATMA BAŞARISIZ:\n{result}', 'restart_required': 'PAKETLER YÜKLENDİ – YENİDEN BAŞLATMA GEREKLİ ...', 'online': 'SİSTEM HAZIR – SON AŞAMA', 'restart_failed': 'YENİDEN BAŞLATMA BAŞARISIZ:\n{error}'}}
+
+
+def _splash_language(language=None):
+    if language is None:
+        from bootstrap import _bootstrap_language
+        language = _bootstrap_language()
+    lang = str(language).strip().lower()[:2]
+    if lang == "el":
+        lang = "gr"
+    return lang if lang in _SPLASH_BOOTSTRAP_TEXTS else "en"
+
+
+def _splash_bootstrap_text(language, key, **kwargs):
+    return _SPLASH_BOOTSTRAP_TEXTS[
+        _splash_language(language)
+    ][key].format(**kwargs)
+
+
 class SplashBootstrapWorker(QThread):
     """Prüft und installiert benötigte Pakete im Hintergrund."""
 
@@ -797,8 +930,9 @@ class SplashBootstrapWorker(QThread):
     progress_changed = pyqtSignal(int)
     completed = pyqtSignal(bool, str)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, language=None):
         super().__init__(parent)
+        self.language = _splash_language(language)
 
         self.cancel_requested = False
         self._process = None
@@ -861,7 +995,7 @@ class SplashBootstrapWorker(QThread):
                         process.kill()
                         process.wait()
 
-                        return -1, "", "Zeitüberschreitung"
+                        return -1, "", _splash_rest_text(self.language, "timeout")
 
                     time.sleep(0.1)
 
@@ -896,14 +1030,14 @@ class SplashBootstrapWorker(QThread):
                 return
 
             self.progress_changed.emit(5)
-            self.status_changed.emit("PRÜFE SYSTEMUMGEBUNG ...")
+            self.status_changed.emit(_splash_bootstrap_text(self.language, "scan"))
 
             if os.name == "nt":
                 if shutil.which("git"):
-                    self.status_changed.emit("GIT VERFÜGBAR")
+                    self.status_changed.emit(_splash_bootstrap_text(self.language, "git_ready"))
                 else:
                     self.status_changed.emit(
-                        "GIT NICHT GEFUNDEN – PRÜFE PYTHON-PAKETE"
+                        _splash_bootstrap_text(self.language, "git_missing")
                     )
 
             missing = []
@@ -944,7 +1078,7 @@ class SplashBootstrapWorker(QThread):
                     return
 
                 self.status_changed.emit(
-                    f"INSTALLIERE {package.upper()} ..."
+                    _splash_bootstrap_text(self.language, "install", package=package.upper())
                 )
 
                 code, stdout, stderr = self._run_command([
@@ -966,8 +1100,10 @@ class SplashBootstrapWorker(QThread):
 
                     self.completed.emit(
                         False,
-                        f"Installation von {package} fehlgeschlagen:\n"
-                        f"{details or 'Keine Fehlerdetails verfügbar.'}",
+                        _splash_bootstrap_text(self.language, "install_error",
+                            package=package,
+                            details=details or _splash_bootstrap_text(
+                                self.language, "no_details")),
                     )
                     return
 
@@ -982,7 +1118,7 @@ class SplashBootstrapWorker(QThread):
         except Exception as exc:
             self.completed.emit(
                 False,
-                f"Bootstrap-Fehler: {exc}",
+                _splash_bootstrap_text(self.language, "bootstrap_error", error=exc),
             )
 
 
@@ -1063,6 +1199,98 @@ class MatrixLogoWidget(QWidget):
 # CINEMATIC MATRIX SPLASH
 # ============================================================
 
+
+_SPLASH_ANIMATION_TEXTS = {'de': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'LIVE-DIAGNOSE  •  SYSTEMSTART', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'MEHRFARBIGER ENERGIEKERN  •  SYSTEMSTART', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'QUANTENPORTAL  •  SYSTEMSTART', 'SECURE SYSTEM INITIALIZATION': 'SICHERER SYSTEMSTART', 'SYSTEM START': 'SYSTEMSTART', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'PATCH-ANALYSE  •  REPOSITORY-SYNC  •  DIAGNOSE', 'INITIALIZING NEURAL INTERFACE ...': 'NEURONALE SCHNITTSTELLE WIRD INITIALISIERT ...', 'DASHBOARD INITIALIZED': 'DASHBOARD INITIALISIERT', 'BOOTSTRAP ERROR': 'SYSTEMSTART-FEHLER', 'AUDIO OPTIONAL': 'AUDIO OPTIONAL', 'ON': 'AN'}, 'en': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION', 'SECURE SYSTEM INITIALIZATION': 'SECURE SYSTEM INITIALIZATION', 'SYSTEM START': 'SYSTEM START', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS', 'INITIALIZING NEURAL INTERFACE ...': 'INITIALIZING NEURAL INTERFACE ...', 'DASHBOARD INITIALIZED': 'DASHBOARD INITIALIZED', 'BOOTSTRAP ERROR': 'BOOTSTRAP ERROR', 'AUDIO OPTIONAL': 'AUDIO OPTIONAL', 'ON': 'ON'}, 'it': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'DIAGNOSTICA LIVE  •  AVVIO SISTEMA', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'NUCLEO MULTICOLORE  •  AVVIO SISTEMA', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'PORTALE QUANTISTICO  •  AVVIO SISTEMA', 'SECURE SYSTEM INITIALIZATION': 'AVVIO SICURO DEL SISTEMA', 'SYSTEM START': 'AVVIO SISTEMA', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'ANALISI PATCH  •  SINCRONIZZAZIONE  •  DIAGNOSTICA', 'INITIALIZING NEURAL INTERFACE ...': 'INIZIALIZZAZIONE INTERFACCIA NEURALE ...', 'DASHBOARD INITIALIZED': 'DASHBOARD INIZIALIZZATA', 'BOOTSTRAP ERROR': 'ERRORE DI AVVIO', 'AUDIO OPTIONAL': 'AUDIO FACOLTATIVO', 'ON': 'ATTIVO'}, 'gr': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'ΖΩΝΤΑΝΗ ΔΙΑΓΝΩΣΗ  •  ΕΚΚΙΝΗΣΗ', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'ΠΟΛΥΧΡΩΜΟΣ ΠΥΡΗΝΑΣ  •  ΕΚΚΙΝΗΣΗ', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'ΚΒΑΝΤΙΚΗ ΠΥΛΗ  •  ΕΚΚΙΝΗΣΗ', 'SECURE SYSTEM INITIALIZATION': 'ΑΣΦΑΛΗΣ ΕΚΚΙΝΗΣΗ ΣΥΣΤΗΜΑΤΟΣ', 'SYSTEM START': 'ΕΚΚΙΝΗΣΗ ΣΥΣΤΗΜΑΤΟΣ', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'ΑΝΑΛΥΣΗ PATCH  •  ΣΥΓΧΡΟΝΙΣΜΟΣ  •  ΔΙΑΓΝΩΣΗ', 'INITIALIZING NEURAL INTERFACE ...': 'ΑΡΧΙΚΟΠΟΙΗΣΗ ΝΕΥΡΩΝΙΚΗΣ ΔΙΕΠΑΦΗΣ ...', 'DASHBOARD INITIALIZED': 'Ο ΠΙΝΑΚΑΣ ΕΛΕΓΧΟΥ ΕΙΝΑΙ ΕΤΟΙΜΟΣ', 'BOOTSTRAP ERROR': 'ΣΦΑΛΜΑ ΕΚΚΙΝΗΣΗΣ', 'AUDIO OPTIONAL': 'ΠΡΟΑΙΡΕΤΙΚΟΣ ΗΧΟΣ', 'ON': 'ΕΝΕΡΓΟ'}, 'pl': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'DIAGNOSTYKA NA ŻYWO  •  START SYSTEMU', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'WIELOKOLOROWY RDZEŃ  •  START SYSTEMU', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'PORTAL KWANTOWY  •  START SYSTEMU', 'SECURE SYSTEM INITIALIZATION': 'BEZPIECZNY START SYSTEMU', 'SYSTEM START': 'START SYSTEMU', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'ANALIZA PATCHY  •  SYNCHRONIZACJA  •  DIAGNOSTYKA', 'INITIALIZING NEURAL INTERFACE ...': 'INICJALIZACJA INTERFEJSU NEURONOWEGO ...', 'DASHBOARD INITIALIZED': 'PANEL ZAINICJALIZOWANY', 'BOOTSTRAP ERROR': 'BŁĄD URUCHAMIANIA', 'AUDIO OPTIONAL': 'DŹWIĘK OPCJONALNY', 'ON': 'WŁ.'}, 'tr': {'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION': 'CANLI TANI  •  SİSTEM BAŞLATMA', 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION': 'ÇOK RENKLİ ENERJİ ÇEKİRDEĞİ  •  BAŞLATMA', 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION': 'KUANTUM PORTALI  •  SİSTEM BAŞLATMA', 'SECURE SYSTEM INITIALIZATION': 'GÜVENLİ SİSTEM BAŞLATMA', 'SYSTEM START': 'SİSTEM BAŞLATMA', 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS': 'YAMA ANALİZİ  •  EŞİTLEME  •  TANI', 'INITIALIZING NEURAL INTERFACE ...': 'SİNİRSEL ARAYÜZ BAŞLATILIYOR ...', 'DASHBOARD INITIALIZED': 'KONTROL PANELİ BAŞLATILDI', 'BOOTSTRAP ERROR': 'BAŞLATMA HATASI', 'AUDIO OPTIONAL': 'SES İSTEĞE BAĞLI', 'ON': 'AÇIK'}}
+
+
+def _splash_animation_text(language, key):
+    return _SPLASH_ANIMATION_TEXTS[
+        _splash_language(language)
+    ][key]
+
+
+
+_SPLASH_DYNAMIC_TEXTS = {'de': {'footer': 'CORE v4.0  •  LEISTUNGSMODUS  •  TON: {state}  •  DATEIEN: {count}', 'power': 'KERNLEISTUNG: {power:03d}%', 'monitor_error': 'SYSTEMMONITOR NICHT VERFÜGBAR: {error}'}, 'en': {'footer': 'CORE v4.0  •  POWER MODE  •  SOUND: {state}  •  FILES: {count}', 'power': 'CORE POWER: {power:03d}%', 'monitor_error': 'SYSTEM MONITOR UNAVAILABLE: {error}'}, 'it': {'footer': 'CORE v4.0  •  MODALITÀ POTENZA  •  AUDIO: {state}  •  FILE: {count}', 'power': 'POTENZA NUCLEO: {power:03d}%', 'monitor_error': 'MONITOR DI SISTEMA NON DISPONIBILE: {error}'}, 'gr': {'footer': 'CORE v4.0  •  ΛΕΙΤΟΥΡΓΙΑ ΙΣΧΥΟΣ  •  ΗΧΟΣ: {state}  •  ΑΡΧΕΙΑ: {count}', 'power': 'ΙΣΧΥΣ ΠΥΡΗΝΑ: {power:03d}%', 'monitor_error': 'ΜΗ ΔΙΑΘΕΣΙΜΗ ΠΑΡΑΚΟΛΟΥΘΗΣΗ ΣΥΣΤΗΜΑΤΟΣ: {error}'}, 'pl': {'footer': 'CORE v4.0  •  TRYB MOCY  •  DŹWIĘK: {state}  •  PLIKI: {count}', 'power': 'MOC RDZENIA: {power:03d}%', 'monitor_error': 'MONITOR SYSTEMU NIEDOSTĘPNY: {error}'}, 'tr': {'footer': 'CORE v4.0  •  GÜÇ MODU  •  SES: {state}  •  DOSYALAR: {count}', 'power': 'ÇEKİRDEK GÜCÜ: {power:03d}%', 'monitor_error': 'SİSTEM İZLEYİCİSİ KULLANILAMIYOR: {error}'}}
+
+
+def _splash_dynamic_text(language, key, **kwargs):
+    return _SPLASH_DYNAMIC_TEXTS[
+        _splash_language(language)
+    ][key].format(**kwargs)
+
+
+
+_SPLASH_ERROR_TEXTS = {'de': {'config_load': 'Konfiguration konnte nicht geladen werden: {error}', 'github_title': 'GitHub-Konfiguration', 'config_save': 'Speichern fehlgeschlagen:\n{error}', 'audio_unavailable': 'Audio nicht verfügbar: {error}', 'music_failed': 'Hintergrundmusik konnte nicht starten: {error}', 'sound_failed': "Soundeffekt '{event}' fehlgeschlagen: {error}"}, 'en': {'config_load': 'Configuration could not be loaded: {error}', 'github_title': 'GitHub configuration', 'config_save': 'Saving failed:\n{error}', 'audio_unavailable': 'Audio unavailable: {error}', 'music_failed': 'Background music could not start: {error}', 'sound_failed': "Sound effect '{event}' failed: {error}"}, 'it': {'config_load': 'Impossibile caricare la configurazione: {error}', 'github_title': 'Configurazione GitHub', 'config_save': 'Salvataggio non riuscito:\n{error}', 'audio_unavailable': 'Audio non disponibile: {error}', 'music_failed': 'Impossibile avviare la musica di sottofondo: {error}', 'sound_failed': "Effetto sonoro '{event}' non riuscito: {error}"}, 'gr': {'config_load': 'Αδυναμία φόρτωσης της διαμόρφωσης: {error}', 'github_title': 'Διαμόρφωση GitHub', 'config_save': 'Αποτυχία αποθήκευσης:\n{error}', 'audio_unavailable': 'Ο ήχος δεν είναι διαθέσιμος: {error}', 'music_failed': 'Αδυναμία έναρξης μουσικής υπόκρουσης: {error}', 'sound_failed': "Αποτυχία ηχητικού εφέ '{event}': {error}"}, 'pl': {'config_load': 'Nie można wczytać konfiguracji: {error}', 'github_title': 'Konfiguracja GitHub', 'config_save': 'Zapisywanie nie powiodło się:\n{error}', 'audio_unavailable': 'Dźwięk niedostępny: {error}', 'music_failed': 'Nie można uruchomić muzyki w tle: {error}', 'sound_failed': "Błąd efektu dźwiękowego '{event}': {error}"}, 'tr': {'config_load': 'Yapılandırma yüklenemedi: {error}', 'github_title': 'GitHub yapılandırması', 'config_save': 'Kaydetme başarısız:\n{error}', 'audio_unavailable': 'Ses kullanılamıyor: {error}', 'music_failed': 'Arka plan müziği başlatılamadı: {error}', 'sound_failed': "'{event}' ses efekti başarısız: {error}"}}
+
+
+def _splash_error_text(key, *, language=None, **kwargs):
+    return _SPLASH_ERROR_TEXTS[
+        _splash_language(language)
+    ][key].format(**kwargs)
+
+
+_SPLASH_HUD_TEXTS = {'de': {'nebula': 'NEBULA // QUANTENANTRIEB',
+        'horizon': 'EREIGNISHORIZONT: AKTIV',
+        'portal': 'PORTALENERGIE: {progress:03d}%',
+        'quantum': 'OSC // QUANTENSYSTEME',
+        'sequence': 'ANTRIEBSSEQUENZ',
+        'reactor': 'REAKTOR 360 // ONLINE',
+        'energy_core': 'MEHRFARBIGER ENERGIEKERN',
+        'system_monitor': 'SYS.MON / OSCAM-KERN',
+        'glitches': 'GLITCH-EREIGNISSE: {count:03d}'},
+ 'en': {'nebula': 'NEBULA // QUANTUM OVERDRIVE',
+        'horizon': 'EVENT HORIZON: ACTIVE',
+        'portal': 'PORTAL ENERGY: {progress:03d}%',
+        'quantum': 'OSC // QUANTUM SYSTEMS',
+        'sequence': 'OVERDRIVE SEQUENCE',
+        'reactor': 'REACTOR 360 // ONLINE',
+        'energy_core': 'MULTICOLOR ENERGY CORE',
+        'system_monitor': 'SYS.MON / OSCAM CORE',
+        'glitches': 'GLITCH EVENTS: {count:03d}'},
+ 'it': {'nebula': 'NEBULA // SPINTA QUANTICA',
+        'horizon': 'ORIZZONTE EVENTI: ATTIVO',
+        'portal': 'ENERGIA PORTALE: {progress:03d}%',
+        'quantum': 'OSC // SISTEMI QUANTICI',
+        'sequence': 'SEQUENZA DI SPINTA',
+        'reactor': 'REATTORE 360 // ONLINE',
+        'energy_core': 'NUCLEO MULTICOLORE',
+        'system_monitor': 'MON.SIS / NUCLEO OSCAM',
+        'glitches': 'EVENTI GLITCH: {count:03d}'},
+ 'gr': {'nebula': 'NEBULA // ΚΒΑΝΤΙΚΗ ΩΘΗΣΗ',
+        'horizon': 'ΟΡΙΖΟΝΤΑΣ: ΕΝΕΡΓΟΣ',
+        'portal': 'ΕΝΕΡΓΕΙΑ ΠΥΛΗΣ: {progress:03d}%',
+        'quantum': 'OSC // ΚΒΑΝΤΙΚΑ ΣΥΣΤΗΜΑΤΑ',
+        'sequence': 'ΑΚΟΛΟΥΘΙΑ ΩΘΗΣΗΣ',
+        'reactor': 'ΑΝΤΙΔΡΑΣΤΗΡΑΣ 360 // ΕΝΕΡΓΟΣ',
+        'energy_core': 'ΠΟΛΥΧΡΩΜΟΣ ΠΥΡΗΝΑΣ',
+        'system_monitor': 'ΕΛΕΓΧΟΣ / ΠΥΡΗΝΑΣ OSCAM',
+        'glitches': 'ΣΥΜΒΑΝΤΑ GLITCH: {count:03d}'},
+ 'pl': {'nebula': 'NEBULA // NAPĘD KWANTOWY',
+        'horizon': 'HORYZONT ZDARZEŃ: AKTYWNY',
+        'portal': 'ENERGIA PORTALU: {progress:03d}%',
+        'quantum': 'OSC // SYSTEMY KWANTOWE',
+        'sequence': 'SEKWENCJA NAPĘDU',
+        'reactor': 'REAKTOR 360 // AKTYWNY',
+        'energy_core': 'WIELOBARWNY RDZEŃ',
+        'system_monitor': 'MON.SYS / RDZEŃ OSCAM',
+        'glitches': 'ZDARZENIA GLITCH: {count:03d}'},
+ 'tr': {'nebula': 'NEBULA // KUANTUM İTKİSİ',
+        'horizon': 'OLAY UFKU: ETKİN',
+        'portal': 'PORTAL ENERJİSİ: {progress:03d}%',
+        'quantum': 'OSC // KUANTUM SİSTEMLERİ',
+        'sequence': 'İTKİ DİZİSİ',
+        'reactor': 'REAKTÖR 360 // ÇEVRİMİÇİ',
+        'energy_core': 'ÇOK RENKLİ ENERJİ ÇEKİRDEĞİ',
+        'system_monitor': 'SİS.İZLEME / OSCAM ÇEKİRDEĞİ',
+        'glitches': 'GLITCH OLAYLARI: {count:03d}'}}
+
+
+def _splash_hud_text(language, key, **kwargs):
+    return _SPLASH_HUD_TEXTS[
+        _splash_language(language)
+    ][key].format(**kwargs)
+
+
 class CinematicMatrixSplash(QWidget):
     """Animierter Matrix-Splashscreen mit mindestens 15 Sekunden Laufzeit."""
 
@@ -1140,8 +1368,9 @@ class CinematicMatrixSplash(QWidget):
 
 
 
-    def __init__(self, duration=22000, parent=None, sound_enabled=True, sound_volume=65, variant='bot', animation_speed=100, sound_profile=None):
+    def __init__(self, duration=22000, parent=None, sound_enabled=True, sound_volume=65, variant='bot', animation_speed=100, sound_profile=None, *, language=None):
         super().__init__(parent)
+        self.language = _splash_language(language)
 
         try:
             duration = int(duration)
@@ -1388,13 +1617,13 @@ class CinematicMatrixSplash(QWidget):
             return
 
         if self.variant == "dashboard":
-            self.title.setText("◈  OSCAM // MATRIX BOOT DASHBOARD")
-            self.lbl_logo.setText("OSCAM\nBOOT SYSTEM")
+            self.title.setText(_splash_rest_text(self.language, "dashboard"))
+            self.lbl_logo.setText(_splash_rest_text(self.language, "boot_system"))
             self.lbl_logo.setStyleSheet(
                 "color:#65E6FF;background:transparent;border:none;"
                 "font-weight:800;letter-spacing:5px;"
             )
-            subtitle_text = "LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION"
+            subtitle_text = _splash_animation_text(self.language, 'LIVE DIAGNOSTICS  •  SYSTEM INITIALIZATION')
 
             if getattr(self, "pbar", None) is not None:
                 self.pbar.setStyleSheet("""
@@ -1434,7 +1663,7 @@ class CinematicMatrixSplash(QWidget):
             self._reactor360_glow.setColor(QColor(0, 229, 255))
             self._reactor360_glow.setBlurRadius(24)
             self.lbl_logo.setGraphicsEffect(self._reactor360_glow)
-            subtitle_text = "MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION"
+            subtitle_text = _splash_animation_text(self.language, 'MULTICOLOR ENERGY CORE  •  SYSTEM INITIALIZATION')
 
             self.ui.setAttribute(
                 Qt.WidgetAttribute.WA_TranslucentBackground, True
@@ -1532,7 +1761,7 @@ class CinematicMatrixSplash(QWidget):
             self._nebula_fly_logo.setGraphicsEffect(self._nebula_glow)
             self._nebula_fly_logo.raise_()
 
-            subtitle_text = "QUANTUM PORTAL  •  SYSTEM INITIALIZATION"
+            subtitle_text = _splash_animation_text(self.language, 'QUANTUM PORTAL  •  SYSTEM INITIALIZATION')
 
             self.ui.setAttribute(
                 Qt.WidgetAttribute.WA_TranslucentBackground, True
@@ -1584,13 +1813,13 @@ class CinematicMatrixSplash(QWidget):
                 """)
 
         elif self.variant == "premium":
-            self.title.setText("◈  OSCAM // PREMIUM START")
+            self.title.setText(_splash_rest_text(self.language, "premium"))
             self.lbl_logo.setText("OSCAM\nPATCH MANAGER")
             self.lbl_logo.setStyleSheet(
                 "color:#65E6FF;background:transparent;border:none;"
                 "font-weight:800;letter-spacing:5px;"
             )
-            subtitle_text = "SECURE SYSTEM INITIALIZATION"
+            subtitle_text = _splash_animation_text(self.language, 'SECURE SYSTEM INITIALIZATION')
 
             # Dreifarbiger Neon-Pulse nur fuer Premium
             self._premium_glow = QGraphicsDropShadowEffect(self.lbl_logo)
@@ -1642,7 +1871,7 @@ class CinematicMatrixSplash(QWidget):
                 "color:#D7E2EA;background:transparent;border:none;"
                 "font-weight:600;letter-spacing:3px;"
             )
-            subtitle_text = "SYSTEM START"
+            subtitle_text = _splash_animation_text(self.language, 'SYSTEM START')
 
         self.lbl_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_logo.setWordWrap(True)
@@ -1674,13 +1903,13 @@ class CinematicMatrixSplash(QWidget):
         # Kopfzeile bleibt am oberen Rand.
         header = QHBoxLayout()
 
-        self.title = QLabel("◈  OSCAM // NEURAL BOOT")
+        self.title = QLabel(_splash_rest_text(self.language, "neural"))
         self.title.setFont(QFont("Consolas", 11, QFont.Weight.Bold))
         self.title.setStyleSheet(
             "color:#8DFFB0;border:none;background:transparent;"
         )
 
-        self.host = QLabel(f"OS: {self.os_type.upper()}  •  SECURE LINK")
+        self.host = QLabel(f"OS: {self.os_type.upper()}  •  " + _splash_rest_text(self.language, "secure_link"))
         self.host.setFont(QFont("Consolas", 9))
         self.host.setStyleSheet(
             "color:#00B83F;border:none;background:transparent;"
@@ -1741,7 +1970,7 @@ class CinematicMatrixSplash(QWidget):
         )
 
         self.subtitle = QLabel(
-            "PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS"
+            _splash_animation_text(self.language, 'PATCH INTELLIGENCE  •  REPOSITORY SYNC  •  DIAGNOSTICS')
         )
         self.subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.subtitle.setFont(QFont("Consolas", 9))
@@ -1767,7 +1996,7 @@ class CinematicMatrixSplash(QWidget):
         layout.addLayout(center_layout, 0)
         layout.addStretch(1)
 
-        self.status = QLabel("INITIALIZING NEURAL INTERFACE ...")
+        self.status = QLabel(_splash_animation_text(self.language, 'INITIALIZING NEURAL INTERFACE ...'))
         self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status.setWordWrap(True)
         self.status.setFont(QFont("Consolas", 10, QFont.Weight.Bold))
@@ -1803,7 +2032,7 @@ class CinematicMatrixSplash(QWidget):
 
         if self.variant == "dashboard":
             self.dashboard_metrics = QLabel(
-                "CPU: --%   RAM: --%   DISK: --%   PYTHON: "
+                "CPU: --%   RAM: --%   " + _splash_rest_text(self.language, "disk") + ": --%   PYTHON: "
                 + platform.python_version()
             )
             self.dashboard_metrics.setFont(QFont("Consolas", 9, QFont.Weight.Bold))
@@ -1829,13 +2058,12 @@ class CinematicMatrixSplash(QWidget):
                 }
             """)
             layout.addWidget(self.dashboard_log)
-            self._append_dashboard_log("DASHBOARD INITIALIZED")
+            self._append_dashboard_log(_splash_animation_text(self.language, 'DASHBOARD INITIALIZED'))
 
         footer = QHBoxLayout()
-        sound_state = "ON" if self.sounds.enabled else "AUDIO OPTIONAL"
+        sound_state = _splash_animation_text(self.language, 'ON') if self.sounds.enabled else _splash_animation_text(self.language, 'AUDIO OPTIONAL')
         self.volume_label = QLabel(
-            f"CORE v4.0  •  POWER MODE  •  SOUND: {sound_state}"
-            f"  •  {len(self.sounds.files)} FILE(S)"
+            _splash_dynamic_text(self.language, "footer", state=sound_state, count=len(self.sounds.files))
         )
         self.volume_label.setFont(QFont("Consolas", 8))
         self.volume_label.setStyleSheet(
@@ -1844,7 +2072,7 @@ class CinematicMatrixSplash(QWidget):
         footer.addWidget(self.volume_label)
         footer.addStretch(1)
 
-        self.close_button = QPushButton("ABBRECHEN  ×")
+        self.close_button = QPushButton(_splash_bootstrap_text(self.language, "cancel"))
         self.close_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.close_button.setStyleSheet("""
             QPushButton {
@@ -1898,14 +2126,16 @@ class CinematicMatrixSplash(QWidget):
             disk = psutil.disk_usage(os.path.abspath(os.sep)).percent
 
             label.setText(
-                f"CPU: {cpu:5.1f}%   "
-                f"RAM: {ram:5.1f}%   "
-                f"DISK: {disk:5.1f}%   "
-                f"PYTHON: {platform.python_version()}"
+                (
+        f"CPU: {cpu:5.1f}%   "
+        f"RAM: {ram:5.1f}%   "
+        f"{_splash_rest_text(self.language, 'disk')}: {disk:5.1f}%   "
+        f"PYTHON: {platform.python_version()}"
+    )
             )
         except Exception as exc:
             label.setText(
-                f"SYSTEM MONITOR UNAVAILABLE: {type(exc).__name__}"
+                _splash_dynamic_text(self.language, "monitor_error", error=type(exc).__name__)
             )
 
     def center_on_screen(self):
@@ -2277,10 +2507,10 @@ class CinematicMatrixSplash(QWidget):
         self._bootstrap_success = False
 
         self.status.setText(
-            "SCANNING SYSTEM AND DEPENDENCIES ..."
+            _splash_bootstrap_text(self.language, "checking")
         )
 
-        self._worker = SplashBootstrapWorker(self)
+        self._worker = SplashBootstrapWorker(self, language=self.language)
 
         self._worker.status_changed.connect(self._on_status)
         self._worker.progress_changed.connect(self._on_progress)
@@ -2346,14 +2576,14 @@ class CinematicMatrixSplash(QWidget):
                 return
 
             self._bootstrap_success = False
-            self._append_dashboard_log("BOOTSTRAP ERROR")
+            self._append_dashboard_log(_splash_animation_text(self.language, 'BOOTSTRAP ERROR'))
             self.sounds.play("error", 0.70, force=True)
 
-            self.status.setText("BOOTSTRAP FAILED:\n" + result)
+            self.status.setText(_splash_bootstrap_text(self.language, "failed", result=result))
             self.status.setStyleSheet(
                 "color:#FF496C;border:none;background:transparent;"
             )
-            self.close_button.setText("SCHLIESSEN  ×")
+            self.close_button.setText(_splash_bootstrap_text(self.language, "close"))
 
             if not self._error_close_scheduled:
                 self._error_close_scheduled = True
@@ -2366,17 +2596,17 @@ class CinematicMatrixSplash(QWidget):
             self.prog = 100
             self.pbar.setValue(100)
             self.status.setText(
-                "PACKAGES INSTALLED — RESTART REQUIRED ..."
+                _splash_bootstrap_text(self.language, "restart_required")
             )
             return
 
         self._bootstrap_success = True
-        self._append_dashboard_log("SYSTEM ONLINE — FINAL SEQUENCE")
+        self._append_dashboard_log(_splash_rest_text(self.language, "online_final"))
         self.prog = 100
         self.pbar.setValue(100)
 
         self.status.setText(
-            "SYSTEM ONLINE  //  FINAL SEQUENCE PENDING"
+            _splash_bootstrap_text(self.language, "online")
         )
         self.status.setStyleSheet(
             "color:#9DFFB0;border:none;background:transparent;"
@@ -2476,13 +2706,13 @@ class CinematicMatrixSplash(QWidget):
             self._restart_pending = False
 
             self.status.setText(
-                f"RESTART FAILED:\n{exc}"
+                _splash_bootstrap_text(self.language, "restart_failed", error=exc)
             )
             self.status.setStyleSheet(
                 "color:#FF496C;border:none;background:transparent;"
             )
 
-            self.close_button.setText("SCHLIESSEN  ×")
+            self.close_button.setText(_splash_bootstrap_text(self.language, "close"))
             self._bootstrap_success = False
             self._bootstrap_done = True
 
@@ -2763,24 +2993,24 @@ class CinematicMatrixSplash(QWidget):
 
             painter.setFont(QFont("Consolas", 9))
             painter.setPen(QColor(165, 185, 255, 220))
-            painter.drawText(32, 58, "NEBULA // QUANTUM OVERDRIVE")
-            painter.drawText(32, 76, "EVENT HORIZON: ACTIVE")
+            painter.drawText(32, 58, _splash_hud_text(self.language, "nebula"))
+            painter.drawText(32, 76, _splash_hud_text(self.language, "horizon"))
             painter.drawText(
                 width - 220, 58,
-                f"CORE POWER: {int(50 + pulse * 50):03d}%"
+                _splash_dynamic_text(self.language, "power", power=int(50 + pulse * 50))
             )
             painter.drawText(
                 width - 220, 76,
-                f"PORTAL ENERGY: {self.prog:03d}%"
+                _splash_hud_text(self.language, "portal", progress=self.prog)
             )
             # Untere HUD-Texte oberhalb der Messskala platzieren.
             painter.drawText(
                 30, height - 65,
-                "OSC // QUANTUM SYSTEMS"
+                _splash_hud_text(self.language, "quantum")
             )
             painter.drawText(
                 width - 205, height - 65,
-                "OVERDRIVE SEQUENCE"
+                _splash_hud_text(self.language, "sequence")
             )
 
             painter.end()
@@ -3017,13 +3247,13 @@ class CinematicMatrixSplash(QWidget):
             painter.setPen(QColor(57, 255, 136, 185))
             painter.drawText(
                 margin + 5, margin + 22,
-                "REACTOR 360 // ONLINE"
+                _splash_hud_text(self.language, "reactor")
             )
             painter.setPen(QColor(0, 229, 255, 175))
             painter.drawText(
                 width - margin - 180,
                 height - margin - 8,
-                "MULTICOLOR ENERGY CORE"
+                _splash_hud_text(self.language, "energy_core")
             )
 
             painter.end()
@@ -3251,8 +3481,8 @@ class CinematicMatrixSplash(QWidget):
         # HUD
         painter.setFont(QFont("Consolas", 9))
         painter.setPen(QColor(0, 255, 65, 190))
-        painter.drawText(28, height - 30, "SYS.MON / OSCAM CORE")
-        painter.drawText(width - 235, height - 30, f"GLITCH EVENTS: {self.glitch_count:03d}")
+        painter.drawText(28, height - 30, _splash_hud_text(self.language, "system_monitor"))
+        painter.drawText(width - 235, height - 30, _splash_hud_text(self.language, "glitches", count=self.glitch_count))
 
         if self.flash_alpha > 0:
             painter.fillRect(self.rect(), QColor(0, 255, 65, self.flash_alpha))

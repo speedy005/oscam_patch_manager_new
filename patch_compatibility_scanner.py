@@ -12,6 +12,60 @@ from PyQt6.QtWidgets import (
 )
 
 
+_SCANNER_DYNAMIC_TEXTS = {'de': {'findings': '{count} Auffälligkeit(en) gefunden:\n\n',
+        'summary': '\n'
+                   '\n'
+                   'Geprüfte Patch-Dateien: {files}\n'
+                   'Verglichene Hunk-Paare: {compared}\n'
+                   '\n'
+                   'Hinweis: Die Originaldateien wurden nicht verändert.'},
+ 'en': {'findings': '{count} finding(s) detected:\n\n',
+        'summary': '\n'
+                   '\n'
+                   'Patch files checked: {files}\n'
+                   'Hunk pairs compared: {compared}\n'
+                   '\n'
+                   'Note: Original files were not modified.'},
+ 'it': {'findings': 'Anomalie rilevate: {count}\n\n',
+        'summary': '\n'
+                   '\n'
+                   'File patch verificati: {files}\n'
+                   'Coppie di hunk confrontate: {compared}\n'
+                   '\n'
+                   'Nota: I file originali non sono stati modificati.'},
+ 'gr': {'findings': 'Ευρήματα που εντοπίστηκαν: {count}\n\n',
+        'summary': '\n'
+                   '\n'
+                   'Αρχεία patch που ελέγχθηκαν: {files}\n'
+                   'Ζεύγη hunk που συγκρίθηκαν: {compared}\n'
+                   '\n'
+                   'Σημείωση: Τα αρχικά αρχεία δεν τροποποιήθηκαν.'},
+ 'pl': {'findings': 'Liczba wykrytych nieprawidłowości: {count}\n\n',
+        'summary': '\n'
+                   '\n'
+                   'Sprawdzone pliki patch: {files}\n'
+                   'Porównane pary fragmentów: {compared}\n'
+                   '\n'
+                   'Uwaga: Oryginalne pliki nie zostały zmienione.'},
+ 'tr': {'findings': '{count} bulgu tespit edildi:\n\n',
+        'summary': '\n'
+                   '\n'
+                   'Denetlenen yama dosyaları: {files}\n'
+                   'Karşılaştırılan değişiklik bloğu çiftleri: {compared}\n'
+                   '\n'
+                   'Not: Orijinal dosyalar değiştirilmedi.'}}
+
+
+def _scanner_dynamic_text(language, text_key, **kwargs):
+    language = str(language).strip().lower()[:2]
+    if language == "el":
+        language = "gr"
+    table = _SCANNER_DYNAMIC_TEXTS.get(
+        language, _SCANNER_DYNAMIC_TEXTS["en"]
+    )
+    return table[text_key].format(**kwargs)
+
+
 def _parse_patch(path):
     """Parse changed file sections and unified-diff hunks."""
     text = Path(path).read_text(encoding="utf-8", errors="replace")
@@ -88,7 +142,10 @@ class PatchCompatibilityDialog(QDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors if isinstance(colors, dict) else {}
         self.patch_paths = []
 
@@ -101,7 +158,7 @@ class PatchCompatibilityDialog(QDialog):
         layout = QVBoxLayout(self)
 
         title = QLabel(self._tr(
-            "PATCH COMPATIBILITY SCANNER",
+            "PATCH-KOMPATIBILITÄTSPRÜFUNG",
             "PATCH COMPATIBILITY SCANNER"
         ))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -201,7 +258,7 @@ class PatchCompatibilityDialog(QDialog):
                 "Dosyalar (*.patch *.diff);;Tüm dosyalar (*)"
             ],
         
-            'PATCH COMPATIBILITY SCANNER': ['VERIFICA COMPATIBILITÀ PATCH', 'ΕΛΕΓΧΟΣ ΣΥΜΒΑΤΟΤΗΤΑΣ PATCH', 'KONTROLA ZGODNOŚCI PATCHY', 'YAMA UYUMLULUK DENETLEYİCİSİ'],
+            'PATCH-KOMPATIBILITÄTSPRÜFUNG': ['VERIFICA COMPATIBILITÀ PATCH', 'ΕΛΕΓΧΟΣ ΣΥΜΒΑΤΟΤΗΤΑΣ PATCH', 'KONTROLA ZGODNOŚCI PATCHY', 'YAMA UYUMLULUK DENETLEYİCİSİ'],
         }
 
         if self.language == "de":
@@ -311,9 +368,8 @@ class PatchCompatibilityDialog(QDialog):
                             )
 
         if findings:
-            result = self._tr(
-                f"{len(findings)} Auffälligkeit(en) gefunden:\n\n",
-                f"{len(findings)} finding(s) detected:\n\n"
+            result = _scanner_dynamic_text(
+                self.language, "findings", count=len(findings)
             ) + "\n\n------------------------------\n\n".join(findings)
         else:
             result = self._tr(
@@ -323,12 +379,8 @@ class PatchCompatibilityDialog(QDialog):
                 "This does not guarantee full compatibility."
             )
 
-        summary = self._tr(
-            f"\n\nGeprüfte Patch-Dateien: {len(parsed)}"
-            f"\nVerglichene Hunk-Paare: {compared}"
-            f"\n\nHinweis: Die Originaldateien wurden nicht verändert.",
-            f"\n\nPatch files checked: {len(parsed)}"
-            f"\nHunk pairs compared: {compared}"
-            f"\n\nNote: Original files were not modified."
+        summary = _scanner_dynamic_text(
+            self.language, "summary",
+            files=len(parsed), compared=compared
         )
         self.results.setPlainText(result + summary)

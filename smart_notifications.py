@@ -20,7 +20,10 @@ class SmartNotificationsDialog(QDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors or {}
         self.root = Path(__file__).resolve().parent
         self.log_dir = self.root / "build_logs"
@@ -78,6 +81,9 @@ class SmartNotificationsDialog(QDialog):
             return en
 
         index = {"it": 0, "gr": 1, "pl": 2, "tr": 3}[self.language]
+        if de == "Fehler" and en == "Error":
+            return ["Errore", "Σφάλμα", "Błąd", "Hata"][index]
+
         if de in translations:
             return translations[de][index]
 

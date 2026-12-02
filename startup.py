@@ -14,10 +14,259 @@ import traceback
 from PyQt6.QtCore import Qt, QTimer, QLibraryInfo
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from bootstrap import auto_install_emoji_font
+from bootstrap import auto_install_emoji_font, _bootstrap_language
 from dialogs_splash import CinematicMatrixSplash
 from gui import PatchManagerGUI
 from paths import CONFIG_FILE
+
+
+_STARTUP_TEXTS = {'de': {'windows_elevation': 'Windows konnte die Prozessrechte nicht erhöhen (Fehler {result}).',
+        'linux_elevation': 'Weder pkexec noch sudo wurde gefunden. Root-Rechte können nicht angefordert werden.',
+        'git_available': '[GIT] Git verfügbar:',
+        'git_missing': 'Git fehlt',
+        'git_question': 'Git wurde nicht gefunden oder funktioniert nicht.\n'
+                        '\n'
+                        'Soll Git jetzt automatisch installiert werden?',
+        'git_installation': 'Git-Installation',
+        'winget_missing': 'winget wurde nicht gefunden.\n'
+                          '\n'
+                          'Bitte Git manuell installieren:\n'
+                          'https://git-scm.com/download/win',
+        'winget_failed': 'Git konnte über winget nicht installiert werden.',
+        'package_manager_missing': 'Kein unterstützter Linux-Paketmanager gefunden.',
+        'sudo_missing': 'sudo wurde nicht gefunden.',
+        'git_failed': 'Git-Installation fehlgeschlagen: {command}',
+        'git_unsupported': 'Automatische Git-Installation für {system} nicht eingerichtet.',
+        'git_unreachable': 'Git wurde installiert, ist aber noch nicht erreichbar.',
+        'git_version_failed': 'Git-Version konnte nicht geprüft werden.',
+        'git_installed': 'Git installiert',
+        'git_success': 'Git wurde erfolgreich installiert:\n\n{version}\n\nDer Patch Manager wird neu gestartet.',
+        'git_error_title': 'Git-Installationsfehler',
+        'qtsvg_missing': 'QtSvg-Komponente fehlt',
+        'qtsvg_question': 'Die QtSvg-Komponente fehlt.\n\nSoll sie jetzt automatisch installiert werden?',
+        'qtsvg_unsupported_title': 'Nicht unterstütztes Betriebssystem',
+        'qtsvg_unsupported': 'Automatische QtSvg-Installation für {system} ist nicht eingerichtet.',
+        'qtsvg_failed_title': 'Installation fehlgeschlagen',
+        'qtsvg_failed': 'QtSvg konnte nicht automatisch installiert werden.\n'
+                        '\n'
+                        'Bitte prüfe die Administratorrechte und die Python-Paketinstallation.',
+        'qtsvg_success_title': 'Installation erfolgreich',
+        'qtsvg_success': 'QtSvg wurde installiert.\nDer OSCam Patch Manager wird neu gestartet.',
+        'qtsvg_error_title': 'QtSvg-Installationsfehler',
+        'trace_start': '[TRACE] actually_start() wurde erreicht',
+        'persistent_timer': '[PERSISTENT-TIMER] Qt-Timer funktioniert',
+        'timer_test': '[TIMER-TEST] Qt-Timer funktioniert',
+        'trace_restore': '[TRACE] restore_main_window() wurde erreicht',
+        'update_missing': '[SYSTEM] Update konnte nicht automatisch gestartet werden: Methode nicht gefunden.',
+        'fatal_title': 'Systemfehler',
+        'fatal_message': 'Kritischer Fehler beim Laden des Kern-Moduls.',
+        'splash_disabled': '[SYSTEM] Splash-Screen deaktiviert – starte Hauptfenster direkt.',
+        'splash_skipped': '[SYSTEM] Splash-Screen übersprungen: {error}'},
+ 'en': {'windows_elevation': 'Windows could not elevate the process (error {result}).',
+        'linux_elevation': 'Neither pkexec nor sudo was found; cannot request root privileges.',
+        'git_available': '[GIT] Git available:',
+        'git_missing': 'Git missing',
+        'git_question': 'Git was not found or is not working.\n\nInstall Git automatically now?',
+        'git_installation': 'Git installation',
+        'winget_missing': 'winget was not found.\n'
+                          '\n'
+                          'Please install Git manually:\n'
+                          'https://git-scm.com/download/win',
+        'winget_failed': 'Git could not be installed using winget.',
+        'package_manager_missing': 'No supported Linux package manager found.',
+        'sudo_missing': 'sudo was not found.',
+        'git_failed': 'Git installation failed: {command}',
+        'git_unsupported': 'Automatic Git installation is not configured for {system}.',
+        'git_unreachable': 'Git was installed but is not yet accessible.',
+        'git_version_failed': 'Could not check the Git version.',
+        'git_installed': 'Git installed',
+        'git_success': 'Git was installed successfully:\n\n{version}\n\nThe Patch Manager will restart.',
+        'git_error_title': 'Git installation error',
+        'qtsvg_missing': 'QtSvg component missing',
+        'qtsvg_question': 'The QtSvg component is missing.\n\nInstall it automatically now?',
+        'qtsvg_unsupported_title': 'Unsupported operating system',
+        'qtsvg_unsupported': 'Automatic QtSvg installation is not configured for {system}.',
+        'qtsvg_failed_title': 'Installation failed',
+        'qtsvg_failed': 'QtSvg could not be installed automatically.\n'
+                        '\n'
+                        'Please check administrator privileges and the Python package installation.',
+        'qtsvg_success_title': 'Installation successful',
+        'qtsvg_success': 'QtSvg has been installed.\nThe OSCam Patch Manager will restart.',
+        'qtsvg_error_title': 'QtSvg installation error',
+        'trace_start': '[TRACE] actually_start() reached',
+        'persistent_timer': '[PERSISTENT-TIMER] Qt timer is working',
+        'timer_test': '[TIMER-TEST] Qt timer is working',
+        'trace_restore': '[TRACE] restore_main_window() reached',
+        'update_missing': '[SYSTEM] Update could not start automatically: method not found.',
+        'fatal_title': 'System failure',
+        'fatal_message': 'Critical error while loading the core module.',
+        'splash_disabled': '[SYSTEM] Splash screen disabled – starting the main window directly.',
+        'splash_skipped': '[SYSTEM] Splash screen skipped: {error}'},
+ 'it': {'windows_elevation': 'Windows non ha potuto elevare i privilegi del processo (errore {result}).',
+        'linux_elevation': 'Non è stato trovato né pkexec né sudo; impossibile richiedere i privilegi root.',
+        'git_available': '[GIT] Git disponibile:',
+        'git_missing': 'Git mancante',
+        'git_question': 'Git non è stato trovato o non funziona.\n\nInstallare Git automaticamente ora?',
+        'git_installation': 'Installazione di Git',
+        'winget_missing': 'winget non è stato trovato.\n'
+                          '\n'
+                          'Installare Git manualmente:\n'
+                          'https://git-scm.com/download/win',
+        'winget_failed': 'Impossibile installare Git tramite winget.',
+        'package_manager_missing': 'Nessun gestore di pacchetti Linux supportato trovato.',
+        'sudo_missing': 'sudo non è stato trovato.',
+        'git_failed': 'Installazione di Git non riuscita: {command}',
+        'git_unsupported': 'Installazione automatica di Git non configurata per {system}.',
+        'git_unreachable': 'Git è stato installato ma non è ancora accessibile.',
+        'git_version_failed': 'Impossibile verificare la versione di Git.',
+        'git_installed': 'Git installato',
+        'git_success': 'Git è stato installato correttamente:\n\n{version}\n\nIl Patch Manager verrà riavviato.',
+        'git_error_title': 'Errore di installazione Git',
+        'qtsvg_missing': 'Componente QtSvg mancante',
+        'qtsvg_question': 'Il componente QtSvg è mancante.\n\nInstallarlo automaticamente ora?',
+        'qtsvg_unsupported_title': 'Sistema operativo non supportato',
+        'qtsvg_unsupported': 'Installazione automatica di QtSvg non configurata per {system}.',
+        'qtsvg_failed_title': 'Installazione non riuscita',
+        'qtsvg_failed': 'Impossibile installare QtSvg automaticamente.\n'
+                        '\n'
+                        "Verificare i privilegi di amministratore e l'installazione dei pacchetti Python.",
+        'qtsvg_success_title': 'Installazione riuscita',
+        'qtsvg_success': 'QtSvg è stato installato.\nOSCam Patch Manager verrà riavviato.',
+        'qtsvg_error_title': 'Errore di installazione QtSvg',
+        'trace_start': '[TRACE] actually_start() raggiunto',
+        'persistent_timer': '[PERSISTENT-TIMER] Il timer Qt funziona',
+        'timer_test': '[TIMER-TEST] Il timer Qt funziona',
+        'trace_restore': '[TRACE] restore_main_window() raggiunto',
+        'update_missing': "[SYSTEM] Impossibile avviare automaticamente l'aggiornamento: metodo non trovato.",
+        'fatal_title': 'Errore di sistema',
+        'fatal_message': 'Errore critico durante il caricamento del modulo principale.',
+        'splash_disabled': '[SYSTEM] Schermata iniziale disattivata – avvio diretto della finestra principale.',
+        'splash_skipped': '[SYSTEM] Schermata iniziale ignorata: {error}'},
+ 'gr': {'windows_elevation': 'Τα Windows δεν μπόρεσαν να αυξήσουν τα δικαιώματα της διεργασίας (σφάλμα {result}).',
+        'linux_elevation': 'Δεν βρέθηκε ούτε το pkexec ούτε το sudo. Δεν είναι δυνατή η αίτηση δικαιωμάτων root.',
+        'git_available': '[GIT] Το Git είναι διαθέσιμο:',
+        'git_missing': 'Το Git λείπει',
+        'git_question': 'Το Git δεν βρέθηκε ή δεν λειτουργεί.\n\nΝα εγκατασταθεί αυτόματα τώρα;',
+        'git_installation': 'Εγκατάσταση Git',
+        'winget_missing': 'Το winget δεν βρέθηκε.\n'
+                          '\n'
+                          'Εγκαταστήστε το Git χειροκίνητα:\n'
+                          'https://git-scm.com/download/win',
+        'winget_failed': 'Δεν ήταν δυνατή η εγκατάσταση του Git μέσω winget.',
+        'package_manager_missing': 'Δεν βρέθηκε υποστηριζόμενος διαχειριστής πακέτων Linux.',
+        'sudo_missing': 'Το sudo δεν βρέθηκε.',
+        'git_failed': 'Αποτυχία εγκατάστασης Git: {command}',
+        'git_unsupported': 'Η αυτόματη εγκατάσταση Git δεν έχει ρυθμιστεί για {system}.',
+        'git_unreachable': 'Το Git εγκαταστάθηκε αλλά δεν είναι ακόμη προσβάσιμο.',
+        'git_version_failed': 'Δεν ήταν δυνατός ο έλεγχος της έκδοσης Git.',
+        'git_installed': 'Το Git εγκαταστάθηκε',
+        'git_success': 'Το Git εγκαταστάθηκε επιτυχώς:\n\n{version}\n\nΟ Patch Manager θα επανεκκινηθεί.',
+        'git_error_title': 'Σφάλμα εγκατάστασης Git',
+        'qtsvg_missing': 'Λείπει το στοιχείο QtSvg',
+        'qtsvg_question': 'Λείπει το στοιχείο QtSvg.\n\nΝα εγκατασταθεί αυτόματα τώρα;',
+        'qtsvg_unsupported_title': 'Μη υποστηριζόμενο λειτουργικό σύστημα',
+        'qtsvg_unsupported': 'Η αυτόματη εγκατάσταση QtSvg δεν έχει ρυθμιστεί για {system}.',
+        'qtsvg_failed_title': 'Αποτυχία εγκατάστασης',
+        'qtsvg_failed': 'Δεν ήταν δυνατή η αυτόματη εγκατάσταση του QtSvg.\n'
+                        '\n'
+                        'Ελέγξτε τα δικαιώματα διαχειριστή και την εγκατάσταση των πακέτων Python.',
+        'qtsvg_success_title': 'Επιτυχής εγκατάσταση',
+        'qtsvg_success': 'Το QtSvg εγκαταστάθηκε.\nΟ OSCam Patch Manager θα επανεκκινηθεί.',
+        'qtsvg_error_title': 'Σφάλμα εγκατάστασης QtSvg',
+        'trace_start': '[TRACE] Εκτελέστηκε η actually_start()',
+        'persistent_timer': '[PERSISTENT-TIMER] Ο χρονοδιακόπτης Qt λειτουργεί',
+        'timer_test': '[TIMER-TEST] Ο χρονοδιακόπτης Qt λειτουργεί',
+        'trace_restore': '[TRACE] Εκτελέστηκε η restore_main_window()',
+        'update_missing': '[SYSTEM] Η ενημέρωση δεν ξεκίνησε αυτόματα: η μέθοδος δεν βρέθηκε.',
+        'fatal_title': 'Σφάλμα συστήματος',
+        'fatal_message': 'Κρίσιμο σφάλμα κατά τη φόρτωση της βασικής μονάδας.',
+        'splash_disabled': '[SYSTEM] Η αρχική οθόνη απενεργοποιήθηκε – άμεση εκκίνηση του κύριου παραθύρου.',
+        'splash_skipped': '[SYSTEM] Η αρχική οθόνη παραλείφθηκε: {error}'},
+ 'pl': {'windows_elevation': 'Windows nie mógł podwyższyć uprawnień procesu (błąd {result}).',
+        'linux_elevation': 'Nie znaleziono pkexec ani sudo. Nie można zażądać uprawnień root.',
+        'git_available': '[GIT] Git dostępny:',
+        'git_missing': 'Brak Git',
+        'git_question': 'Nie znaleziono Git lub Git nie działa.\n\nCzy zainstalować Git automatycznie?',
+        'git_installation': 'Instalacja Git',
+        'winget_missing': 'Nie znaleziono winget.\n\nZainstaluj Git ręcznie:\nhttps://git-scm.com/download/win',
+        'winget_failed': 'Nie udało się zainstalować Git przez winget.',
+        'package_manager_missing': 'Nie znaleziono obsługiwanego menedżera pakietów Linux.',
+        'sudo_missing': 'Nie znaleziono sudo.',
+        'git_failed': 'Instalacja Git nie powiodła się: {command}',
+        'git_unsupported': 'Automatyczna instalacja Git nie jest skonfigurowana dla {system}.',
+        'git_unreachable': 'Git został zainstalowany, ale nie jest jeszcze dostępny.',
+        'git_version_failed': 'Nie udało się sprawdzić wersji Git.',
+        'git_installed': 'Git zainstalowany',
+        'git_success': 'Git został pomyślnie zainstalowany:\n'
+                       '\n'
+                       '{version}\n'
+                       '\n'
+                       'Patch Manager zostanie uruchomiony ponownie.',
+        'git_error_title': 'Błąd instalacji Git',
+        'qtsvg_missing': 'Brak komponentu QtSvg',
+        'qtsvg_question': 'Brakuje komponentu QtSvg.\n\nCzy zainstalować go automatycznie?',
+        'qtsvg_unsupported_title': 'Nieobsługiwany system operacyjny',
+        'qtsvg_unsupported': 'Automatyczna instalacja QtSvg nie jest skonfigurowana dla {system}.',
+        'qtsvg_failed_title': 'Instalacja nie powiodła się',
+        'qtsvg_failed': 'Nie udało się automatycznie zainstalować QtSvg.\n'
+                        '\n'
+                        'Sprawdź uprawnienia administratora i instalację pakietów Python.',
+        'qtsvg_success_title': 'Instalacja zakończona pomyślnie',
+        'qtsvg_success': 'QtSvg został zainstalowany.\nOSCam Patch Manager zostanie uruchomiony ponownie.',
+        'qtsvg_error_title': 'Błąd instalacji QtSvg',
+        'trace_start': '[TRACE] Osiągnięto actually_start()',
+        'persistent_timer': '[PERSISTENT-TIMER] Timer Qt działa',
+        'timer_test': '[TIMER-TEST] Timer Qt działa',
+        'trace_restore': '[TRACE] Osiągnięto restore_main_window()',
+        'update_missing': '[SYSTEM] Nie można automatycznie rozpocząć aktualizacji: nie znaleziono metody.',
+        'fatal_title': 'Błąd systemu',
+        'fatal_message': 'Błąd krytyczny podczas ładowania modułu głównego.',
+        'splash_disabled': '[SYSTEM] Ekran startowy wyłączony – bezpośrednie uruchamianie okna głównego.',
+        'splash_skipped': '[SYSTEM] Pominięto ekran startowy: {error}'},
+ 'tr': {'windows_elevation': 'Windows işlem yetkilerini yükseltemedi (hata {result}).',
+        'linux_elevation': 'pkexec veya sudo bulunamadı. Root yetkileri istenemiyor.',
+        'git_available': '[GIT] Git kullanılabilir:',
+        'git_missing': 'Git eksik',
+        'git_question': 'Git bulunamadı veya çalışmıyor.\n\nGit şimdi otomatik olarak kurulsun mu?',
+        'git_installation': 'Git kurulumu',
+        'winget_missing': "winget bulunamadı.\n\nGit'i elle kurun:\nhttps://git-scm.com/download/win",
+        'winget_failed': 'Git, winget üzerinden kurulamadı.',
+        'package_manager_missing': 'Desteklenen bir Linux paket yöneticisi bulunamadı.',
+        'sudo_missing': 'sudo bulunamadı.',
+        'git_failed': 'Git kurulumu başarısız: {command}',
+        'git_unsupported': '{system} için otomatik Git kurulumu yapılandırılmamış.',
+        'git_unreachable': 'Git kuruldu ancak henüz erişilemiyor.',
+        'git_version_failed': 'Git sürümü kontrol edilemedi.',
+        'git_installed': 'Git kuruldu',
+        'git_success': 'Git başarıyla kuruldu:\n\n{version}\n\nPatch Manager yeniden başlatılacak.',
+        'git_error_title': 'Git kurulum hatası',
+        'qtsvg_missing': 'QtSvg bileşeni eksik',
+        'qtsvg_question': 'QtSvg bileşeni eksik.\n\nŞimdi otomatik olarak kurulsun mu?',
+        'qtsvg_unsupported_title': 'Desteklenmeyen işletim sistemi',
+        'qtsvg_unsupported': '{system} için otomatik QtSvg kurulumu yapılandırılmamış.',
+        'qtsvg_failed_title': 'Kurulum başarısız',
+        'qtsvg_failed': 'QtSvg otomatik olarak kurulamadı.\n'
+                        '\n'
+                        'Yönetici yetkilerini ve Python paket kurulumunu kontrol edin.',
+        'qtsvg_success_title': 'Kurulum başarılı',
+        'qtsvg_success': 'QtSvg kuruldu.\nOSCam Patch Manager yeniden başlatılacak.',
+        'qtsvg_error_title': 'QtSvg kurulum hatası',
+        'trace_start': '[TRACE] actually_start() işlevine ulaşıldı',
+        'persistent_timer': '[PERSISTENT-TIMER] Qt zamanlayıcısı çalışıyor',
+        'timer_test': '[TIMER-TEST] Qt zamanlayıcısı çalışıyor',
+        'trace_restore': '[TRACE] restore_main_window() işlevine ulaşıldı',
+        'update_missing': '[SYSTEM] Güncelleme otomatik başlatılamadı: yöntem bulunamadı.',
+        'fatal_title': 'Sistem hatası',
+        'fatal_message': 'Çekirdek modül yüklenirken kritik hata oluştu.',
+        'splash_disabled': '[SYSTEM] Açılış ekranı devre dışı – ana pencere doğrudan başlatılıyor.',
+        'splash_skipped': '[SYSTEM] Açılış ekranı atlandı: {error}'}}
+
+
+def _startup_text(key, **kwargs):
+    language = _bootstrap_language()
+    return _STARTUP_TEXTS.get(
+        language, _STARTUP_TEXTS["de"]
+    )[key].format(**kwargs)
 
 
 def _is_elevated():
@@ -59,7 +308,7 @@ def _restart_elevated():
             )
             if result <= 32:
                 raise RuntimeError(
-                    f"Windows could not elevate the process (error {result})."
+                    _startup_text("windows_elevation", result=result)
                 )
             return True
         return False
@@ -71,7 +320,7 @@ def _restart_elevated():
         launcher = shutil.which("pkexec") or shutil.which("sudo")
         if not launcher:
             raise RuntimeError(
-                "Neither pkexec nor sudo was found; cannot request root privileges."
+                _startup_text("linux_elevation")
             )
 
         env_values = {}
@@ -119,14 +368,13 @@ def _ensure_git():
             check=False
         )
         if result.returncode == 0:
-            print("[GIT] Git verfügbar:", result.stdout.strip(), flush=True)
+            print(_startup_text("git_available"), result.stdout.strip(), flush=True)
             return True
 
     answer = QMessageBox.question(
         None,
-        "Git fehlt",
-        "Git wurde nicht gefunden oder funktioniert nicht.\n\n"
-        "Soll Git jetzt automatisch installiert werden?",
+        _startup_text("git_missing"),
+        _startup_text("git_question"),
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         QMessageBox.StandardButton.Yes,
     )
@@ -143,10 +391,8 @@ def _ensure_git():
             if not winget:
                 QMessageBox.warning(
                     None,
-                    "Git-Installation",
-                    "winget wurde nicht gefunden.\n\n"
-                    "Bitte Git manuell installieren:\n"
-                    "https://git-scm.com/download/win"
+                    _startup_text("git_installation"),
+                    _startup_text("winget_missing")
                 )
                 return False
 
@@ -163,7 +409,7 @@ def _ensure_git():
             )
 
             if result.returncode != 0:
-                raise RuntimeError("Git konnte über winget nicht installiert werden.")
+                raise RuntimeError(_startup_text("winget_failed"))
 
             # Git für den aktuellen Prozess verfügbar machen.
             candidates = [
@@ -195,14 +441,14 @@ def _ensure_git():
             elif shutil.which("zypper"):
                 commands = [["zypper", "--non-interactive", "install", "git"]]
             else:
-                raise RuntimeError("Kein unterstützter Linux-Paketmanager gefunden.")
+                raise RuntimeError(_startup_text("package_manager_missing"))
 
             if hasattr(os, "geteuid") and os.geteuid() == 0:
                 launcher = []
             else:
                 sudo = shutil.which("sudo")
                 if not sudo:
-                    raise RuntimeError("sudo wurde nicht gefunden.")
+                    raise RuntimeError(_startup_text("sudo_missing"))
                 launcher = [sudo]
 
             for command in commands:
@@ -212,12 +458,11 @@ def _ensure_git():
                 )
                 if result.returncode != 0:
                     raise RuntimeError(
-                        "Git-Installation fehlgeschlagen: "
-                        + " ".join(command)
+                        _startup_text("git_failed", command=" ".join(command))
                     )
         else:
             raise RuntimeError(
-                f"Automatische Git-Installation für {system} nicht eingerichtet."
+                _startup_text("git_unsupported", system=system)
             )
 
         # Installation überprüfen.
@@ -225,7 +470,7 @@ def _ensure_git():
 
         if not git:
             raise RuntimeError(
-                "Git wurde installiert, ist aber noch nicht erreichbar."
+                _startup_text("git_unreachable")
             )
 
         result = subprocess.run(
@@ -236,14 +481,12 @@ def _ensure_git():
         )
 
         if result.returncode != 0:
-            raise RuntimeError("Git-Version konnte nicht geprüft werden.")
+            raise RuntimeError(_startup_text("git_version_failed"))
 
         QMessageBox.information(
             None,
-            "Git installiert",
-            "Git wurde erfolgreich installiert:\n\n"
-            + result.stdout.strip()
-            + "\n\nDer Patch Manager wird neu gestartet."
+            _startup_text("git_installed"),
+            _startup_text("git_success", version=result.stdout.strip())
         )
 
         os.execv(sys.executable, [sys.executable] + sys.argv)
@@ -251,7 +494,7 @@ def _ensure_git():
     except Exception as exc:
         QMessageBox.warning(
             None,
-            "Git-Installationsfehler",
+            _startup_text("git_error_title"),
             str(exc)
         )
         return False
@@ -271,9 +514,8 @@ def _ensure_qtsvg():
 
     answer = QMessageBox.question(
         None,
-        "QtSvg-Komponente fehlt",
-        "Die QtSvg-Komponente fehlt.\n\n"
-        "Soll sie jetzt automatisch installiert werden?",
+        _startup_text("qtsvg_missing"),
+        _startup_text("qtsvg_question"),
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         QMessageBox.StandardButton.Yes,
     )
@@ -368,19 +610,16 @@ def _ensure_qtsvg():
         else:
             QMessageBox.warning(
                 None,
-                "Nicht unterstütztes Betriebssystem",
-                f"Automatische QtSvg-Installation für {system} "
-                "ist nicht eingerichtet."
+                _startup_text("qtsvg_unsupported_title"),
+                _startup_text("qtsvg_unsupported", system=system)
             )
             return False
 
         if result.returncode != 0:
             QMessageBox.warning(
                 None,
-                "Installation fehlgeschlagen",
-                "QtSvg konnte nicht automatisch installiert werden.\n\n"
-                "Bitte prüfe die Administratorrechte und die "
-                "Python-Paketinstallation."
+                _startup_text("qtsvg_failed_title"),
+                _startup_text("qtsvg_failed")
             )
             return False
 
@@ -389,9 +628,8 @@ def _ensure_qtsvg():
 
         QMessageBox.information(
             None,
-            "Installation erfolgreich",
-            "QtSvg wurde installiert.\n"
-            "Der OSCam Patch Manager wird neu gestartet."
+            _startup_text("qtsvg_success_title"),
+            _startup_text("qtsvg_success")
         )
 
         os.execv(sys.executable, [sys.executable] + sys.argv)
@@ -399,7 +637,7 @@ def _ensure_qtsvg():
     except Exception as exc:
         QMessageBox.warning(
             None,
-            "QtSvg-Installationsfehler",
+            _startup_text("qtsvg_error_title"),
             str(exc)
         )
         return False
@@ -472,7 +710,7 @@ def main():
 
     def actually_start():
         nonlocal main_window
-        print("[TRACE] actually_start() wurde erreicht", flush=True)
+        print(_startup_text("trace_start"), flush=True)
         try:
             main_window = PatchManagerGUI()
 
@@ -481,16 +719,16 @@ def main():
             main_window._debug_timer = QTimer(main_window)
             main_window._debug_timer.setSingleShot(True)
             main_window._debug_timer.timeout.connect(
-                lambda: print("[PERSISTENT-TIMER] Qt-Timer funktioniert", flush=True)
+                lambda: print(_startup_text("persistent_timer"), flush=True)
             )
             main_window._debug_timer.start(3000)
-            QTimer.singleShot(3000, lambda: print("[TIMER-TEST] Qt-Timer funktioniert", flush=True))
+            QTimer.singleShot(3000, lambda: print(_startup_text("timer_test"), flush=True))
             main_window.raise_()
 
             # Fenstergeometrie nach dem Anzeigen wiederherstellen.
 
             def restore_main_window():
-                print("[TRACE] restore_main_window() wurde erreicht", flush=True)
+                print(_startup_text("trace_restore"), flush=True)
                 try:
                     main_window._restore_window_state_after_show()
                 except Exception:
@@ -645,8 +883,7 @@ def main():
                     )
                 else:
                     print(
-                        "[SYSTEM] Update konnte nicht automatisch "
-                        "gestartet werden: Methode nicht gefunden."
+                        _startup_text("update_missing")
                     )
 
             if hasattr(main_window, "update_ui_texts"):
@@ -664,8 +901,8 @@ def main():
             print(f"FATAL ERROR:\n{details}")
             message = QMessageBox()
             message.setIcon(QMessageBox.Icon.Critical)
-            message.setWindowTitle("SYSTEM FAILURE")
-            message.setText("Kritischer Fehler beim Laden des Kern-Moduls.")
+            message.setWindowTitle(_startup_text("fatal_title"))
+            message.setText(_startup_text("fatal_message"))
             message.setDetailedText(details)
             message.setStyleSheet(
                 "background-color: #050505; color: #00ff41; "
@@ -692,7 +929,7 @@ def main():
         splash_mode = "bot"
 
     if splash_mode == "off":
-        print("[SYSTEM] Splash-Screen deaktiviert – starte Hauptfenster direkt.")
+        print(_startup_text("splash_disabled"))
         QTimer.singleShot(0, actually_start)
     else:
         try:
@@ -735,7 +972,7 @@ def main():
             splash.finished.connect(launch_main_gui)
             splash.show()
         except Exception as exc:
-            print(f"[SYSTEM] Splash-Screen übersprungen: {exc}")
+            print(_startup_text("splash_skipped", error=exc))
             actually_start()
 
     return app.exec()

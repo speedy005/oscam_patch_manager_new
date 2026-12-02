@@ -2556,3 +2556,186 @@ TEXTS.setdefault('it', {}).update({'check_commit_new_hash': 'Nuovo:', 'check_com
 TEXTS.setdefault('gr', {}).update({'check_commit_new_hash': 'Νέο:', 'check_commit_old_hash': 'Παλιό:'})
 TEXTS.setdefault('pl', {}).update({'check_commit_new_hash': 'Nowy:', 'check_commit_old_hash': 'Stary:'})
 TEXTS.setdefault('tr', {}).update({'check_commit_new_hash': 'Yeni:', 'check_commit_old_hash': 'Eski:'})
+
+
+# Final localized interface labels.
+_FINAL_UI_TRANSLATIONS = {
+    'de': {
+        'btn_matrix_off': '🔙 MATRIX VERLASSEN',
+        'btn_matrix_on': '📟 MATRIX-MODUS',
+        'matrix_btn_enter': '📟 MATRIX-MODUS',
+        'matrix_btn_exit': '🔙 MATRIX VERLASSEN',
+        'btn_plugin_update': 'Plugin aktualisieren',
+        'github_emu_config_button': 'GitHub-Konfiguration',
+        'patch_build_title': 'PATCH & ERSTELLUNG',
+        'patch_dl_title': 'Patch herunterladen',
+        'stats_checkbox': 'Statistik',
+    },
+    'gr': {
+        'patch_build_title': 'PATCH & ΜΕΤΑΓΛΩΤΤΙΣΗ',
+    },
+}
+for _lang, _values in _FINAL_UI_TRANSLATIONS.items():
+    TEXTS[_lang].update(_values)
+del _FINAL_UI_TRANSLATIONS, _lang, _values
+
+
+# Central six-language completion
+# Technical patch header labels remain language-independent.
+TEXTS['de'].update({'generic_error': '❌ Fehler: {error}',
+ 'github_emu_credentials_missing': 'GitHub-Emu-Zugangsdaten fehlen!',
+ 'ui.info': 'Info / Hilfe',
+ 'ui.language': 'Sprache:',
+ 'system_diagnostics_button': 'SYSTEM-DIAGNOSE',
+ 'system_diagnostics_tooltip': 'System, Tool-Verzeichnisse und vorhandene Build-Logs prüfen; '
+                               'startet keinen Build',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by',
+ 'log_dep_check': 'Prüfung: Git ({}), Patch ({}), Sound ({})',
+ 'log_status_ok': 'Status: Alle Abhängigkeiten geladen. Bereit.'})
+TEXTS['en'].update({'generic_error': '❌ Error: {error}',
+ 'github_emu_credentials_missing': 'GitHub EMU credentials are missing!',
+ 'ui.info': 'Info / Help',
+ 'ui.language': 'Language:',
+ 'system_diagnostics_button': 'SYSTEM DIAGNOSTICS',
+ 'system_diagnostics_tooltip': 'Check system, tool directories and existing build logs; does not '
+                               'start a build',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by',
+ 'log_dep_check': 'Check: Git ({}), Patch ({}), Sound ({})',
+ 'log_status_ok': 'Status: All dependencies loaded. Ready.'})
+TEXTS['it'].update({'generic_error': '❌ Errore: {error}',
+ 'github_emu_credentials_missing': 'Mancano le credenziali GitHub EMU!',
+ 'ui.info': 'Informazioni / Aiuto',
+ 'ui.language': 'Lingua:',
+ 'system_diagnostics_button': 'DIAGNOSTICA DI SISTEMA',
+ 'system_diagnostics_tooltip': 'Controlla il sistema, le directory degli strumenti e i log di '
+                               'compilazione esistenti; non avvia una compilazione',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by'})
+TEXTS['gr'].update({'generic_error': '❌ Σφάλμα: {error}',
+ 'github_emu_credentials_missing': 'Λείπουν τα στοιχεία πρόσβασης GitHub EMU!',
+ 'ui.info': 'Πληροφορίες / Βοήθεια',
+ 'ui.language': 'Γλώσσα:',
+ 'system_diagnostics_button': 'ΔΙΑΓΝΩΣΤΙΚΑ ΣΥΣΤΗΜΑΤΟΣ',
+ 'system_diagnostics_tooltip': 'Έλεγχος συστήματος, καταλόγων εργαλείων και υπαρχουσών καταγραφών '
+                               'μεταγλώττισης· δεν ξεκινά μεταγλώττιση',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by'})
+TEXTS['pl'].update({'generic_error': '❌ Błąd: {error}',
+ 'github_emu_credentials_missing': 'Brak danych dostępowych GitHub EMU!',
+ 'ui.info': 'Informacje / Pomoc',
+ 'ui.language': 'Język:',
+ 'system_diagnostics_button': 'DIAGNOSTYKA SYSTEMU',
+ 'system_diagnostics_tooltip': 'Sprawdź system, katalogi narzędzi i istniejące logi kompilacji; '
+                               'nie uruchamia kompilacji',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by'})
+TEXTS['tr'].update({'generic_error': '❌ Hata: {error}',
+ 'github_emu_credentials_missing': 'GitHub EMU erişim bilgileri eksik!',
+ 'ui.info': 'Bilgi / Yardım',
+ 'ui.language': 'Dil:',
+ 'system_diagnostics_button': 'SİSTEM TANILAMA',
+ 'system_diagnostics_tooltip': 'Sistemi, araç dizinlerini ve mevcut derleme günlüklerini kontrol '
+                               'et; derleme başlatmaz',
+ 'patch_version_header': 'patch version',
+ 'patch_date': 'patch date',
+ 'patch_modified_by': 'patch modified by'})
+
+
+# Final language quality corrections
+TEXTS['de']['inactive'] = 'Inaktiv'
+TEXTS['de']['info_text'] = 'Dieses Tool ist ein umfassender OSCam Emu Patch Manager.\n\nFunktionen:\n- Patch erstellen: Erstellt den Patch aus OSCam-Quellcode.\n- Patch erneuern: Aktualisiert den bestehenden Patch.\n- Patch prüfen: Überprüft, ob der Patch korrekt angewendet werden kann.\n- Patch anwenden: Wendet den Patch auf das lokale OSCam-Emu Git-Repository an.\n- Patch zippen: Packt den Patch in eine ZIP-Datei.\n- Patch sichern: Sichert die alte Patch-Datei und überschreibt sie mit der neuen Version.\n- Patch-Ordner leeren: Löscht temporäre Dateien im Patch-Ordner (wichtige Dateien bleiben erhalten).\n- OSCam-Emu Git patchen: Wendet den Patch direkt auf das OSCam-Emu Git-Repository an.\n- OSCam-Emu Git bereinigen: Löscht das lokale OSCam-Emu Git-Verzeichnis.\n- GitHub Upload: Upload des Patches oder des OSCam-Emu Git-Ordners auf GitHub.\n- GitHub Konfiguration verwalten: Benutzername, Token, Repository-URL und Branch anpassen.\n- Sprache und Farbe anpassen: GUI-Sprache zwischen Deutsch, Englisch, Italienisch, Griechisch, Polnisch und Türkisch wechseln, Farben für Buttons/Progressbar ändern.\n- Fortschrittsanzeige: Fortschritt von Aktionen in der Progressbar sichtbar.\n- Commit-Anzeige: Zeigt die letzten Commits aus dem lokalen Repository an.\n\n⚠️ Hinweis: Beim Patch-Upload wird nur `oscam-emu.patch` überschrieben; andere Dateien bleiben unverändert.'
+TEXTS['de']['s3_write_error'] = 'Keine Schreibrechte in diesem Ordner!\n{error}'
+TEXTS['en']['inactive'] = 'Inactive'
+TEXTS['en']['info_text'] = 'This tool is a complete OSCam Emu Patch Manager.\n\nFeatures:\n- Create Patch: Generates a patch from the OSCam source code.\n- Renew Patch: Updates the existing patch.\n- Check Patch: Verifies if the patch can be applied correctly.\n- Apply Patch: Applies the patch to the local OSCam-Emu Git repository.\n- Zip Patch: Packs the patch into a ZIP file.\n- Backup Patch: Backs up the old patch and overwrites it with the new version.\n- Clean Patch Folder: Deletes temporary files in the patch folder (important files remain).\n- Patch OSCam-Emu Git: Applies the patch directly to the OSCam-Emu Git repository.\n- Clean OSCam-Emu Git: Deletes the local OSCam-Emu Git folder.\n- GitHub Upload: Uploads the patch or the OSCam-Emu Git folder to GitHub.\n- Manage GitHub Credentials: Configure username, token, repository URL, and branch.\n- Change Language and Color: Switch GUI language between German, English, Italian, Greek, Polish and Turkish, change button/progressbar colors.\n- Progress Display: Shows action progress in the progress bar.\n- Show Commits: Displays the latest commits from the local repository.\n\n⚠️ Note: Only `oscam-emu.patch` is overwritten during patch upload; all other files remain untouched.'
+TEXTS['en']['s3_write_error'] = 'No write permissions in this folder!\n{error}'
+TEXTS['gr']['info_text'] = 'Αυτό το εργαλείο είναι ένας ολοκληρωμένος διαχειριστής patch OSCam Emu.\n\nΛειτουργίες:\n- Δημιουργία patch: Δημιουργεί ένα patch από τον πηγαίο κώδικα του OSCam.\n- Ανανέωση patch: Ενημερώνει το υπάρχον patch.\n- Έλεγχος patch: Επαληθεύει αν το patch μπορεί να εφαρμοστεί σωστά.\n- Εφαρμογή patch: Εφαρμόζει το patch στο τοπικό αποθετήριο OSCam-Emu Git.\n- Συμπίεση patch: Συσκευάζει το patch σε αρχείο ZIP.\n- Αντίγραφο ασφαλείας patch: Δημιουργεί αντίγραφο του παλιού patch και το αντικαθιστά με τη νέα έκδοση.\n- Καθαρισμός φακέλου patch: Διαγράφει προσωρινά αρχεία από τον φάκελο patch (τα σημαντικά αρχεία παραμένουν).\n- Τροποποίηση OSCam-Emu Git: Εφαρμόζει το patch απευθείας στο αποθετήριο OSCam-Emu Git.\n- Καθαρισμός OSCam-Emu Git: Διαγράφει τον τοπικό φάκελο OSCam-Emu Git.\n- Μεταφόρτωση στο GitHub: Μεταφορτώνει το patch ή τον φάκελο OSCam-Emu Git στο GitHub.\n- Διαχείριση στοιχείων GitHub: Ρυθμίζει όνομα χρήστη, token, URL αποθετηρίου και branch.\n- Αλλαγή γλώσσας και χρώματος: Αλλάζει τη γλώσσα του γραφικού περιβάλλοντος μεταξύ γερμανικών, αγγλικών, ιταλικών, ελληνικών, πολωνικών και τουρκικών και τα χρώματα των κουμπιών και της γραμμής προόδου.\n- Ένδειξη προόδου: Εμφανίζει την πρόοδο των ενεργειών στη γραμμή προόδου.\n- Εμφάνιση commits: Εμφανίζει τα πιο πρόσφατα commits από το τοπικό αποθετήριο.\n\n⚠️ Σημείωση: Κατά τη μεταφόρτωση patch αντικαθίσταται μόνο το `oscam-emu.patch`. Όλα τα υπόλοιπα αρχεία παραμένουν ανέπαφα.'
+TEXTS['gr']['s3_write_error'] = 'Δεν υπάρχουν δικαιώματα εγγραφής σε αυτόν τον φάκελο!\n{error}'
+TEXTS['it']['info_text'] = "Questo strumento è un gestore completo di patch OSCam Emu.\n\nFunzioni:\n- Crea patch: genera una patch dal codice sorgente OSCam.\n- Rinnova patch: aggiorna la patch esistente.\n- Verifica patch: controlla se la patch può essere applicata correttamente.\n- Applica patch: applica la patch al repository Git locale OSCam-Emu.\n- Comprimi patch: crea un archivio ZIP della patch.\n- Backup patch: salva la vecchia patch e la sostituisce con la nuova versione.\n- Pulisci cartella patch: elimina i file temporanei dalla cartella (i file importanti rimangono).\n- Patch OSCam-Emu Git: applica la patch direttamente al repository Git OSCam-Emu.\n- Pulisci OSCam-Emu Git: elimina la cartella Git locale OSCam-Emu.\n- Caricamento GitHub: carica la patch o la cartella OSCam-Emu Git su GitHub.\n- Gestione credenziali GitHub: configura nome utente, token, URL del repository e branch.\n- Lingua e colore: cambia la lingua dell'interfaccia tra tedesco, inglese, italiano, greco, polacco e turco e i colori di pulsanti e barra di avanzamento.\n- Visualizzazione avanzamento: mostra il progresso delle operazioni.\n- Mostra commit: visualizza gli ultimi commit del repository locale.\n\n⚠️ Nota: durante il caricamento della patch viene sovrascritto solo il file `oscam-emu.patch`; tutti gli altri file rimangono invariati."
+TEXTS['it']['s3_write_error'] = 'Nessun permesso di scrittura in questa cartella!\n{error}'
+TEXTS['pl']['info_text'] = 'To narzędzie jest kompletnym menedżerem patchy OSCam Emu.\n\nFunkcje:\n- Utwórz patch: generuje patch z kodu źródłowego OSCam.\n- Odśwież patch: aktualizuje istniejący patch.\n- Sprawdź patch: weryfikuje, czy patch można poprawnie zastosować.\n- Zastosuj patch: stosuje patch do lokalnego repozytorium Git OSCam-Emu.\n- Spakuj patch: tworzy archiwum ZIP z patchem.\n- Kopia zapasowa patcha: zapisuje stary patch i zastępuje go nową wersją.\n- Wyczyść folder patchy: usuwa pliki tymczasowe z folderu patchy (ważne pliki pozostają).\n- Patch OSCam-Emu Git: stosuje patch bezpośrednio do repozytorium Git OSCam-Emu.\n- Wyczyść OSCam-Emu Git: usuwa lokalny folder Git OSCam-Emu.\n- Przesyłanie do GitHub: wysyła patch lub folder OSCam-Emu Git do GitHub.\n- Zarządzanie danymi GitHub: konfiguracja nazwy użytkownika, tokenu, adresu repozytorium i gałęzi.\n- Zmiana języka i kolorów: zmienia język interfejsu na niemiecki, angielski, włoski, grecki, polski lub turecki oraz kolory przycisków i paska postępu.\n- Pasek postępu: pokazuje postęp wykonywanych operacji.\n- Pokaż commity: wyświetla najnowsze commity lokalnego repozytorium.\n\n⚠️ Uwaga: podczas przesyłania patcha nadpisywany jest tylko plik `oscam-emu.patch`; wszystkie pozostałe pliki pozostają bez zmian.'
+TEXTS['pl']['s3_write_error'] = 'Brak uprawnień do zapisu w tym folderze!\n{error}'
+TEXTS['tr']['info_text'] = "Bu araç, kapsamlı bir OSCam Emu Patch Manager uygulamasıdır.\n\nÖzellikler:\n- Patch oluştur: OSCam kaynak kodundan bir patch oluşturur.\n- Patch yenile: Mevcut patch'i günceller.\n- Patch kontrolü: Patch'in doğru şekilde uygulanıp uygulanamayacağını denetler.\n- Patch uygula: Patch'i yerel OSCam-Emu Git deposuna uygular.\n- Patch'i ZIP'le: Patch'i bir ZIP dosyasına paketler.\n- Patch yedeği: Eski patch'in yedeğini alır ve üzerine yeni sürümü yazar.\n- Patch klasörünü temizle: Patch klasöründeki geçici dosyaları siler (önemli dosyalar korunur).\n- OSCam-Emu Git patch'i: Patch'i doğrudan OSCam-Emu Git deposuna uygular.\n- OSCam-Emu Git'i temizle: Yerel OSCam-Emu Git klasörünü siler.\n- GitHub'a yükle: Patch'i veya OSCam-Emu Git klasörünü GitHub'a yükler.\n- GitHub kimlik bilgilerini yönet: Kullanıcı adını, token'ı, depo URL'sini ve dalı yapılandırır.\n- Dil ve renk değiştir: GUI dilini Almanca, İngilizce, İtalyanca, Yunanca, Lehçe veya Türkçe olarak değiştirir ve düğme/ilerleme çubuğu renklerini ayarlar.\n- İlerleme göstergesi: İşlem ilerlemesini ilerleme çubuğunda gösterir.\n- Commit'leri göster: Yerel depodaki en son commit'leri görüntüler.\n\n⚠️ Not: Patch yükleme sırasında yalnızca `oscam-emu.patch` dosyasının üzerine yazılır; diğer tüm dosyalar değiştirilmeden kalır."
+TEXTS['tr']['s3_write_error'] = 'Bu klasörde yazma izni yok!\n{error}'
+
+
+# Final main-window display translations.
+_MAIN_WINDOW_DISPLAY_TEXTS = {'de': {'stats_checkbox': 'Statistik', 'console_panel_title': 'LIVE-SYSTEMKONSOLE / STATUS & PROTOKOLLE', 'system_status': 'SYSTEMSTATUS:', 'theme_button': '🌓 DESIGN', 'language_label': 'Sprache:', 'open_work_folder_button': 'Arbeitsordner', 'open_temp_repo_button': 'Streamboard Git-Ordner', 'open_emu_git_button': 'Emu Git-Ordner', 'check_tools_button': 'Tools prüfen', 'check_commit_button': 'Commit-Prüfung', 'matrix_btn_exit': '🔙 MATRIX VERLASSEN', 'matrix_mode': '📟 MATRIX-MODUS', 'installation_tools_title': 'INSTALLATION & TOOLS'}, 'en': {'stats_checkbox': 'Statistics', 'console_panel_title': 'LIVE SYSTEM CONSOLE / STATUS & LOGS', 'system_status': 'SYSTEM STATUS:', 'theme_button': '🌓 THEME', 'language_label': 'Language:', 'open_work_folder_button': 'Work Folder', 'open_temp_repo_button': 'Streamboard Git Folder', 'open_emu_git_button': 'Emu Git Folder', 'check_tools_button': 'Check Tools', 'check_commit_button': 'Commit Check', 'matrix_btn_exit': '🔙 EXIT MATRIX', 'matrix_mode': '📟 MATRIX MODE', 'installation_tools_title': 'INSTALLATION & TOOLS'}, 'it': {'stats_checkbox': 'Statistiche', 'console_panel_title': 'CONSOLE LIVE / STATO E LOG', 'system_status': 'STATO SISTEMA:', 'theme_button': '🌓 TEMA', 'language_label': 'Lingua:', 'open_work_folder_button': 'Cartella di lavoro', 'open_temp_repo_button': 'Cartella Git Streamboard', 'open_emu_git_button': 'Cartella Git Emu', 'check_tools_button': 'Verifica strumenti', 'check_commit_button': 'Verifica commit', 'matrix_btn_exit': '🔙 ESCI DA MATRIX', 'matrix_mode': '📟 MODALITÀ MATRIX', 'installation_tools_title': 'INSTALLAZIONE E STRUMENTI'}, 'gr': {'stats_checkbox': 'Στατιστικά', 'console_panel_title': 'ΖΩΝΤΑΝΗ ΚΟΝΣΟΛΑ / ΚΑΤΑΣΤΑΣΗ & LOG', 'system_status': 'ΚΑΤΑΣΤΑΣΗ:', 'theme_button': '🌓 ΘΕΜΑ', 'language_label': 'Γλώσσα:', 'open_work_folder_button': 'Φάκελος εργασίας', 'open_temp_repo_button': 'Φάκελος Git Streamboard', 'open_emu_git_button': 'Φάκελος Git Emu', 'check_tools_button': 'Έλεγχος εργαλείων', 'check_commit_button': 'Έλεγχος commit', 'matrix_btn_exit': '🔙 ΕΞΟΔΟΣ MATRIX', 'matrix_mode': '📟 ΛΕΙΤΟΥΡΓΙΑ MATRIX', 'installation_tools_title': 'ΕΓΚΑΤΑΣΤΑΣΗ ΚΑΙ ΕΡΓΑΛΕΙΑ'}, 'pl': {'stats_checkbox': 'Statystyki', 'console_panel_title': 'KONSOLA NA ŻYWO / STAN I LOGI', 'system_status': 'STAN SYSTEMU:', 'theme_button': '🌓 MOTYW', 'language_label': 'Język:', 'open_work_folder_button': 'Folder roboczy', 'open_temp_repo_button': 'Folder Git Streamboard', 'open_emu_git_button': 'Folder Git Emu', 'check_tools_button': 'Sprawdź narzędzia', 'check_commit_button': 'Sprawdź commit', 'matrix_btn_exit': '🔙 WYJDŹ Z MATRIX', 'matrix_mode': '📟 TRYB MATRIX', 'installation_tools_title': 'INSTALACJA I NARZĘDZIA'}, 'tr': {'stats_checkbox': 'İstatistik', 'console_panel_title': 'CANLI KONSOL / DURUM VE GÜNLÜKLER', 'system_status': 'SİSTEM DURUMU:', 'theme_button': '🌓 TEMA', 'language_label': 'Dil:', 'open_work_folder_button': 'Çalışma klasörü', 'open_temp_repo_button': 'Streamboard Git klasörü', 'open_emu_git_button': 'Emu Git klasörü', 'check_tools_button': 'Araçları denetle', 'check_commit_button': 'Commit denetimi', 'matrix_btn_exit': "🔙 MATRIX'TEN ÇIK", 'matrix_mode': '📟 MATRIX MODU', 'installation_tools_title': 'KURULUM VE ARAÇLAR'}}
+for _display_lang, _display_texts in _MAIN_WINDOW_DISPLAY_TEXTS.items():
+    TEXTS[_display_lang].update(_display_texts)
+del _display_lang, _display_texts
+
+
+# Abschliessende Korrekturen kompakter Buttonbeschriftungen.
+TEXTS['en']['s4_install_button'] = 'Install S4'
+TEXTS['it']['restart_tool_admin'] = 'Riavvia come admin'
+TEXTS['gr']['restart_tool_admin'] = 'Επανεκκίνηση ως admin'
+TEXTS['pl']['restart_tool_admin'] = 'Restart jako admin'
+
+
+# Compact main-window captions
+TEXTS['de'].update({'commit_count_label': 'Commits:', 'log_button_text': ' Log speichern', 'log_button': 'Log speichern', 'cyber_center_button': 'OSCAM KONTROLLZENTRUM', 'repo_url_button': 'Emu-Repo-URL', 'open_temp_repo_button': 'Streamboard-Ordner', 'temp_repo_button': 'Streamboard-Ordner', 'oscam_source_button': 'OSCam Git-URL', 'patch_build_title': 'PATCH / BUILD', 'analyze_build_logs_button': 'BUILD-LOG-ANALYSE', 'log_history_button': 'BUILD-LOG-VERLAUF', 'patch_folder_s3_ncam': 'S3-NCam Patch-Pfad', 'patch_folder_s4': 'S4 Patch-Pfad', 'patch_copy_s3_ncam': 'Patch nach S3-NCam', 'patch_copy_s4': 'Patch nach S4', 'backup_old': 'S3 Backup / Erneuern'})
+TEXTS['en'].update({'commit_count_label': 'Commits:', 'log_button_text': ' Save log', 'log_button': 'Save log', 'cyber_center_button': 'OSCAM CONTROL CENTER', 'repo_url_button': 'Emu Repo URL', 'open_temp_repo_button': 'Streamboard Folder', 'temp_repo_button': 'Streamboard Folder', 'oscam_source_button': 'OSCam Git URL', 'patch_build_title': 'PATCH / BUILD', 'analyze_build_logs_button': 'ANALYZE BUILD LOG', 'log_history_button': 'BUILD LOG HISTORY', 'patch_folder_s3_ncam': 'S3-NCam Patch Path', 'patch_folder_s4': 'S4 Patch Path', 'patch_copy_s3_ncam': 'Copy to S3-NCam', 'patch_copy_s4': 'Copy Patch to S4', 'backup_old': 'S3 Backup / Renew'})
+TEXTS['it'].update({'commit_count_label': 'Commit:', 'log_button_text': ' Salva log', 'log_button': 'Salva log', 'cyber_center_button': 'CENTRO CONTROLLO OSCAM', 'repo_url_button': 'URL repo Emu', 'open_temp_repo_button': 'Cartella Streamboard', 'temp_repo_button': 'Cartella Streamboard', 'oscam_source_button': 'URL Git OSCam', 'patch_build_title': 'PATCH / COMPILAZIONE', 'analyze_build_logs_button': 'ANALISI LOG BUILD', 'log_history_button': 'STORICO LOG BUILD', 'patch_folder_s3_ncam': 'Percorso S3-NCam', 'patch_folder_s4': 'Percorso patch S4', 'patch_copy_s3_ncam': 'Copia in S3-NCam', 'patch_copy_s4': 'Copia patch in S4', 'backup_old': 'Backup / Rinnova S3'})
+TEXTS['gr'].update({'commit_count_label': 'Commits:', 'log_button_text': ' Αποθήκευση log', 'log_button': 'Αποθήκευση log', 'cyber_center_button': 'ΚΕΝΤΡΟ ΕΛΕΓΧΟΥ OSCAM', 'repo_url_button': 'URL αποθετηρίου Emu', 'open_temp_repo_button': 'Φάκελος Streamboard', 'temp_repo_button': 'Φάκελος Streamboard', 'oscam_source_button': 'URL Git OSCam', 'patch_build_title': 'PATCH / ΜΕΤΑΓΛΩΤΤΙΣΗ', 'analyze_build_logs_button': 'ΑΝΑΛΥΣΗ LOG BUILD', 'log_history_button': 'ΙΣΤΟΡΙΚΟ LOG BUILD', 'patch_folder_s3_ncam': 'Διαδρομή S3-NCam', 'patch_folder_s4': 'Διαδρομή patch S4', 'patch_copy_s3_ncam': 'Patch σε S3-NCam', 'patch_copy_s4': 'Patch σε S4', 'backup_old': 'Backup / Ανανέωση S3'})
+TEXTS['pl'].update({'commit_count_label': 'Commity:', 'log_button_text': ' Zapisz log', 'log_button': 'Zapisz log', 'cyber_center_button': 'CENTRUM OSCAM', 'repo_url_button': 'URL repo Emu', 'open_temp_repo_button': 'Folder Streamboard', 'temp_repo_button': 'Folder Streamboard', 'oscam_source_button': 'URL Git OSCam', 'patch_build_title': 'PATCH / KOMPILACJA', 'analyze_build_logs_button': 'ANALIZA LOGU', 'log_history_button': 'HISTORIA LOGÓW', 'patch_folder_s3_ncam': 'Ścieżka S3-NCam', 'patch_folder_s4': 'Ścieżka patcha S4', 'patch_copy_s3_ncam': 'Kopiuj do S3-NCam', 'patch_copy_s4': 'Kopiuj patch do S4', 'backup_old': 'Kopia / Odnów S3'})
+TEXTS['tr'].update({'commit_count_label': 'Commit:', 'log_button_text': ' Log kaydet', 'log_button': 'Log kaydet', 'cyber_center_button': 'OSCAM KONTROL MERKEZİ', 'repo_url_button': 'Emu depo URL', 'open_temp_repo_button': 'Streamboard klasörü', 'temp_repo_button': 'Streamboard klasörü', 'oscam_source_button': 'OSCam Git URL', 'patch_build_title': 'PATCH / DERLEME', 'analyze_build_logs_button': 'DERLEME LOG ANALİZİ', 'log_history_button': 'DERLEME LOG GEÇMİŞİ', 'patch_folder_s3_ncam': 'S3-NCam yolu', 'patch_folder_s4': 'S4 patch yolu', 'patch_copy_s3_ncam': "S3-NCam'e kopyala", 'patch_copy_s4': "S4'e patch kopyala", 'backup_old': 'S3 Yedek / Yenile'})
+
+
+# Lokalisierte LED-Geschwindigkeitsanzeige.
+_LED_SPEED_DISPLAY_TEXTS = {
+    'de': {
+        'led_speed_off_display': 'AUS',
+        'led_speed_static_display': 'STATISCH',
+        'led_speed_turbo_display': 'TURBO',
+    },
+    'en': {
+        'led_speed_off_display': 'OFF',
+        'led_speed_static_display': 'STATIC',
+        'led_speed_turbo_display': 'TURBO',
+    },
+    'it': {
+        'led_speed_off_display': 'SPENTO',
+        'led_speed_static_display': 'FISSO',
+        'led_speed_turbo_display': 'TURBO',
+    },
+    'gr': {
+        'led_speed_off_display': 'ΚΛΕΙΣΤΟ',
+        'led_speed_static_display': 'ΣΤΑΘΕΡΟ',
+        'led_speed_turbo_display': 'ΤΟΥΡΜΠΟ',
+    },
+    'pl': {
+        'led_speed_off_display': 'WYŁ.',
+        'led_speed_static_display': 'STAŁE',
+        'led_speed_turbo_display': 'TURBO',
+    },
+    'tr': {
+        'led_speed_off_display': 'KAPALI',
+        'led_speed_static_display': 'SABİT',
+        'led_speed_turbo_display': 'TURBO',
+    },
+}
+
+for _led_lang, _led_texts in _LED_SPEED_DISPLAY_TEXTS.items():
+    TEXTS[_led_lang].update(_led_texts)
+
+
+# Einheitliche Anzeigetexte fuer identische Bedienelemente.
+# Die praktisch geprueften Hauptfenstertexte haben Vorrang.
+_FINAL_DISPLAY_CONSISTENCY = (
+    ("system_diagnostics_button", "diagnostics_button"),
+    ("system_diagnostics_tooltip", "diagnostics_tooltip"),
+    ("music_tooltip", "music_toggle_tooltip"),
+)
+
+for _display_lang in ("de", "en", "it", "gr", "pl", "tr"):
+    for _display_target, _display_reference in _FINAL_DISPLAY_CONSISTENCY:
+        TEXTS[_display_lang][_display_target] = TEXTS[_display_lang][_display_reference]
+
+del _display_lang, _display_target, _display_reference

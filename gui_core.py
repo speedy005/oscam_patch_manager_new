@@ -6,6 +6,539 @@ are imported from gui_support to keep behavior consistent across modules.
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
+
+_CORE_REST_TEXTS = {'de': {'core_107': 'Lädt verfügbare Patches aus dem Git-Repository und zeigt deren Versionen an.',
+        'core_112': 'Anonyme Nutzungsstatistik aktivieren oder deaktivieren.',
+        'core_117': 'Speichert den aktuellen Log-/Protokollinhalt in einer Datei.',
+        'core_122': 'Ändert den Namen des Patch-Autors.',
+        'core_127': 'Zeigt oder ändert die URL des OSCam-Emu-Repositories.',
+        'core_132': 'Öffnet den Arbeitsordner.',
+        'core_136': 'Öffnet den lokalen temporären Git-Clone.',
+        'core_140': 'Öffnet das OSCam-Emu-Repository.',
+        'core_144': 'Prüft Compiler und benötigte Abhängigkeiten.',
+        'core_148': 'Prüft den aktuellen Git-Commit.',
+        'core_152': 'Wählt den Patch-Ordner für S3/NCam aus.',
+        'core_156': 'Wählt den S4-Patch-Ordner aus.',
+        'core_160': 'Kopiert den Patch in den konfigurierten S3/NCam-Ordner.',
+        'core_164': 'Kopiert den Patch in den konfigurierten S4-Ordner.',
+        'core_168': 'Linksklick: S3 öffnen/starten. Rechtsklick: Installationspfad ändern.',
+        'core_172': 'Linksklick: S4 öffnen/starten. Rechtsklick: Installationspfad ändern.',
+        'core_176': 'Linksklick: NCam öffnen/starten. Rechtsklick: Installationspfad ändern.',
+        'core_180': 'Zeigt Informationen zum Programm.',
+        'core_184': 'Schaltet den Matrix-Modus um.',
+        'core_188': 'Öffnet oder ändert die OSCam-Quellrepository-URL.',
+        'core_192': 'Verwaltet das OSCam-Emu-Git-Repository und den Patch.',
+        'core_196': 'Lädt den aktuellen Patch zu GitHub hoch.',
+        'core_200': 'Bereinigt das lokale OSCam-Emu-Git-Repository.',
+        'core_213': 'Aktion: {label}',
+        'core_215': 'Aktion ausführen',
+        'core_346': 'Helles Design',
+        'core_374': 'Dunkles Design',
+        'core_398': 'SYSTEM MATRIX...',
+        'core_443': 'Zeigt Informationen über das OSCam Toolkit an.',
+        'core_539': 'Hauptautor:',
+        'core_545': 'Emu-Patch:',
+        'core_550': 'Lizenz:',
+        'core_567': 'OSCam-Quellrepository',
+        'core_589': 'Unbekannt',
+        'core_610': '© 2026 speedy005 - Alle Rechte vorbehalten.',
+        'core_623': 'Schließen',
+        'checkout_1022': 'STREAMREPO ist nicht definiert.',
+        'checkout_1037': 'Git wurde nicht gefunden.',
+        'checkout_1078': 'Das Streamboard-Arbeitsverzeichnis enthält lokale Änderungen.\n'
+                         '\n'
+                         'Bitte zuerst committen/stashen oder den Ordner bereinigen.\n'
+                         'Es werden von diesem Dialog keine Dateien gelöscht.',
+        'checkout_1106': 'Wähle einen Commit aus oder gib einen vollständigen Git-SHA ein.\n'
+                         'Der ausgewählte Commit wird detached ausgecheckt und für die Patch-Erstellung '
+                         'verwendet.',
+        'checkout_1117': 'Repository für Commit-Liste:',
+        'checkout_1182': 'Aktuell ausgewählt: {current}',
+        'checkout_1192': 'Vollständigen 40-stelligen Commit-SHA eingeben',
+        'checkout_1199': 'Commit-Liste aktualisieren',
+        'checkout_1212': 'OK',
+        'checkout_1216': 'Abbrechen',
+        'checkout_1300': 'Keine Branches im ausgewählten Repository gefunden.',
+        'checkout_1397': 'Bitte einen Commit auswählen oder eine SHA eingeben.',
+        'checkout_1407': 'Es muss eine vollständige 40-stellige Git-SHA eingegeben werden.',
+        'checkout_1434': 'Der gewünschte Commit konnte nicht aus Streamboard geladen werden.',
+        'checkout_1451': 'Der ausgewählte Commit konnte nicht exakt ausgecheckt werden.',
+        'checkout_1466': 'Streamboard Basis: {short_sha}',
+        'checkout_1487': 'Commit erfolgreich ausgewählt:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Dieser Commit wird bei der nächsten Patch-Erstellung als Basis verwendet.',
+        'checkout_1582': 'PATCH_EMU_GIT_DIR ist nicht definiert.',
+        'checkout_1597': 'Git wurde nicht gefunden.',
+        'checkout_1662': 'Das OSCam-Emu-Arbeitsverzeichnis enthält lokale Änderungen.\n'
+                         '\n'
+                         'Bitte zuerst committen/stashen oder den Ordner bereinigen.\n'
+                         'Es werden von diesem Dialog keine Dateien gelöscht.',
+        'checkout_1785': 'Wähle einen OSCam-Emu-Commit aus oder gib einen vollständigen 40-stelligen Git-SHA '
+                         'ein.',
+        'checkout_1798': 'Aktuell ausgewählt: {current}',
+        'checkout_1816': 'Vollständigen 40-stelligen Commit-SHA eingeben',
+        'checkout_1823': 'Commit-Liste aktualisieren',
+        'checkout_1838': 'OK',
+        'checkout_1842': 'Abbrechen',
+        'checkout_1983': 'Bitte einen Commit auswählen oder eine SHA eingeben.',
+        'checkout_1993': 'Es muss eine vollständige 40-stellige Git-SHA eingegeben werden.',
+        'checkout_2016': 'Der gewünschte OSCam-Emu-Commit konnte nicht aus dem Repository geladen werden.',
+        'checkout_2035': 'Der ausgewählte OSCam-Emu-Commit konnte nicht exakt ausgecheckt werden.',
+        'checkout_2051': 'OSCam-Emu Basis: {short_sha}',
+        'checkout_2067': 'Commit erfolgreich ausgewählt:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Dieser Commit wird bei der nächsten Patch-Erstellung als OSCam-Emu-Basis '
+                         'verwendet.'},
+ 'en': {'core_107': 'Loads available patches from the Git repository and shows their versions.',
+        'core_112': 'Enable or disable anonymous usage statistics.',
+        'core_117': 'Saves the current log output to a file.',
+        'core_122': 'Changes the patch author name.',
+        'core_127': 'Shows or changes the OSCam-Emu repository URL.',
+        'core_132': 'Opens the working folder.',
+        'core_136': 'Opens the local temporary Git clone.',
+        'core_140': 'Opens the OSCam-Emu repository.',
+        'core_144': 'Checks compilers and required dependencies.',
+        'core_148': 'Checks the current Git commit.',
+        'core_152': 'Selects the S3/NCam patch folder.',
+        'core_156': 'Selects the S4 patch folder.',
+        'core_160': 'Copies the patch to the configured S3/NCam folder.',
+        'core_164': 'Copies the patch to the configured S4 folder.',
+        'core_168': 'Left-click: open/start S3. Right-click: change installation path.',
+        'core_172': 'Left-click: open/start S4. Right-click: change installation path.',
+        'core_176': 'Left-click: open/start NCam. Right-click: change installation path.',
+        'core_180': 'Shows information about the application.',
+        'core_184': 'Toggles Matrix mode.',
+        'core_188': 'Opens or changes the OSCam source repository URL.',
+        'core_192': 'Manages the OSCam-Emu Git repository and patch.',
+        'core_196': 'Uploads the current patch to GitHub.',
+        'core_200': 'Cleans the local OSCam-Emu Git repository.',
+        'core_213': 'Action: {label}',
+        'core_215': 'Perform action',
+        'core_346': 'Light Mode',
+        'core_374': 'Dark Mode',
+        'core_398': 'MATRIX ACTIVE',
+        'core_443': 'Displays information about the OSCam Toolkit.',
+        'core_539': 'Main Author:',
+        'core_545': 'Emu Patch:',
+        'core_550': 'License:',
+        'core_567': 'OSCam source repository',
+        'core_589': 'Unknown',
+        'core_610': '© 2026 speedy005 - All rights reserved.',
+        'core_623': 'Close',
+        'checkout_1022': 'STREAMREPO is not defined.',
+        'checkout_1037': 'Git was not found.',
+        'checkout_1078': 'The Streamboard working tree contains local changes.\n'
+                         '\n'
+                         'Please commit/stash them or clean the repository first.\n'
+                         'This dialog will not delete any files.',
+        'checkout_1106': 'Select a commit or enter a full Git SHA.\n'
+                         'The selected commit will be checked out detached and used as the patch base.',
+        'checkout_1117': 'Repository for commit list:',
+        'checkout_1182': 'Currently selected: {current}',
+        'checkout_1192': 'Enter full 40-character commit SHA',
+        'checkout_1199': 'Refresh commit list',
+        'checkout_1212': 'OK',
+        'checkout_1216': 'Cancel',
+        'checkout_1300': 'No branches found in the selected repository.',
+        'checkout_1397': 'Please select a commit or enter a SHA.',
+        'checkout_1407': 'A complete 40-character Git SHA is required.',
+        'checkout_1434': 'The requested commit could not be fetched from Streamboard.',
+        'checkout_1451': 'The selected commit could not be checked out exactly.',
+        'checkout_1466': 'Streamboard base: {short_sha}',
+        'checkout_1487': 'Commit selected successfully:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'This commit will be used as the base for the next patch.',
+        'checkout_1582': 'PATCH_EMU_GIT_DIR is not defined.',
+        'checkout_1597': 'Git was not found.',
+        'checkout_1662': 'The OSCam-Emu working tree contains local changes.\n'
+                         '\n'
+                         'Please commit/stash them or clean the repository first.\n'
+                         'This dialog will not delete any files.',
+        'checkout_1785': 'Select an OSCam-Emu commit or enter a full 40-character Git SHA.',
+        'checkout_1798': 'Currently selected: {current}',
+        'checkout_1816': 'Enter full 40-character commit SHA',
+        'checkout_1823': 'Refresh commit list',
+        'checkout_1838': 'OK',
+        'checkout_1842': 'Cancel',
+        'checkout_1983': 'Please select a commit or enter a SHA.',
+        'checkout_1993': 'A complete 40-character Git SHA is required.',
+        'checkout_2016': 'The requested OSCam-Emu commit could not be fetched from the repository.',
+        'checkout_2035': 'The selected OSCam-Emu commit could not be checked out exactly.',
+        'checkout_2051': 'OSCam-Emu base: {short_sha}',
+        'checkout_2067': 'Commit selected successfully:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'This commit will be used as the OSCam-Emu base for the next patch.'},
+ 'it': {'core_107': 'Carica le patch disponibili dal repository Git e ne mostra le versioni.',
+        'core_112': 'Attiva o disattiva le statistiche di utilizzo anonime.',
+        'core_117': 'Salva il contenuto attuale del log in un file.',
+        'core_122': "Modifica il nome dell'autore della patch.",
+        'core_127': "Mostra o modifica l'URL del repository OSCam-Emu.",
+        'core_132': 'Apre la cartella di lavoro.',
+        'core_136': 'Apre il clone Git locale temporaneo.',
+        'core_140': 'Apre il repository OSCam-Emu.',
+        'core_144': 'Controlla i compilatori e le dipendenze necessarie.',
+        'core_148': 'Controlla il commit Git corrente.',
+        'core_152': 'Seleziona la cartella delle patch S3/NCam.',
+        'core_156': 'Seleziona la cartella delle patch S4.',
+        'core_160': 'Copia la patch nella cartella S3/NCam configurata.',
+        'core_164': 'Copia la patch nella cartella S4 configurata.',
+        'core_168': 'Clic sinistro: apri/avvia S3. Clic destro: modifica il percorso di installazione.',
+        'core_172': 'Clic sinistro: apri/avvia S4. Clic destro: modifica il percorso di installazione.',
+        'core_176': 'Clic sinistro: apri/avvia NCam. Clic destro: modifica il percorso di installazione.',
+        'core_180': 'Mostra informazioni sul programma.',
+        'core_184': 'Attiva o disattiva la modalità Matrix.',
+        'core_188': "Apre o modifica l'URL del repository sorgente OSCam.",
+        'core_192': 'Gestisce il repository Git OSCam-Emu e la patch.',
+        'core_196': 'Carica la patch corrente su GitHub.',
+        'core_200': 'Pulisce il repository Git locale OSCam-Emu.',
+        'core_213': 'Azione: {label}',
+        'core_215': 'Esegui azione',
+        'core_346': 'Tema chiaro',
+        'core_374': 'Tema scuro',
+        'core_398': 'MATRIX ATTIVA',
+        'core_443': 'Mostra informazioni su OSCam Toolkit.',
+        'core_539': 'Autore principale:',
+        'core_545': 'Patch Emu:',
+        'core_550': 'Licenza:',
+        'core_567': 'Repository sorgente OSCam',
+        'core_589': 'Sconosciuto',
+        'core_610': '© 2026 speedy005 - Tutti i diritti riservati.',
+        'core_623': 'Chiudi',
+        'checkout_1022': 'STREAMREPO non è definito.',
+        'checkout_1037': 'Git non è stato trovato.',
+        'checkout_1078': 'La directory di lavoro Streamboard contiene modifiche locali.\n'
+                         '\n'
+                         'Esegui prima un commit o uno stash oppure pulisci il repository.\n'
+                         'Questa finestra non eliminerà alcun file.',
+        'checkout_1106': 'Seleziona un commit o inserisci uno SHA Git completo.\n'
+                         'Il commit selezionato verrà estratto in modalità detached HEAD e utilizzato come '
+                         'base della patch.',
+        'checkout_1117': "Repository per l'elenco dei commit:",
+        'checkout_1182': 'Selezione attuale: {current}',
+        'checkout_1192': 'Inserisci lo SHA completo del commit di 40 caratteri',
+        'checkout_1199': 'Aggiorna elenco dei commit',
+        'checkout_1212': 'OK',
+        'checkout_1216': 'Annulla',
+        'checkout_1300': 'Nessun branch trovato nel repository selezionato.',
+        'checkout_1397': 'Seleziona un commit o inserisci uno SHA.',
+        'checkout_1407': 'È necessario inserire uno SHA Git completo di 40 caratteri.',
+        'checkout_1434': 'Impossibile recuperare il commit richiesto da Streamboard.',
+        'checkout_1451': 'Impossibile eseguire il checkout esatto del commit selezionato.',
+        'checkout_1466': 'Base Streamboard: {short_sha}',
+        'checkout_1487': 'Commit selezionato correttamente:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Questo commit verrà utilizzato come base per la prossima creazione della patch.',
+        'checkout_1582': 'PATCH_EMU_GIT_DIR non è definito.',
+        'checkout_1597': 'Git non è stato trovato.',
+        'checkout_1662': 'La directory di lavoro OSCam-Emu contiene modifiche locali.\n'
+                         '\n'
+                         'Esegui prima un commit o uno stash oppure pulisci il repository.\n'
+                         'Questa finestra non eliminerà alcun file.',
+        'checkout_1785': 'Seleziona un commit OSCam-Emu o inserisci uno SHA Git completo di 40 caratteri.',
+        'checkout_1798': 'Selezione attuale: {current}',
+        'checkout_1816': 'Inserisci lo SHA completo del commit di 40 caratteri',
+        'checkout_1823': 'Aggiorna elenco dei commit',
+        'checkout_1838': 'OK',
+        'checkout_1842': 'Annulla',
+        'checkout_1983': 'Seleziona un commit o inserisci uno SHA.',
+        'checkout_1993': 'È necessario inserire uno SHA Git completo di 40 caratteri.',
+        'checkout_2016': 'Impossibile recuperare dal repository il commit OSCam-Emu richiesto.',
+        'checkout_2035': 'Impossibile eseguire il checkout esatto del commit OSCam-Emu selezionato.',
+        'checkout_2051': 'Base OSCam-Emu: {short_sha}',
+        'checkout_2067': 'Commit selezionato correttamente:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Questo commit verrà utilizzato come base OSCam-Emu per la prossima creazione della '
+                         'patch.'},
+ 'gr': {'core_107': 'Φορτώνει τα διαθέσιμα patches από το αποθετήριο Git και εμφανίζει τις εκδόσεις τους.',
+        'core_112': 'Ενεργοποίηση ή απενεργοποίηση ανώνυμων στατιστικών χρήσης.',
+        'core_117': 'Αποθηκεύει το τρέχον περιεχόμενο της καταγραφής σε αρχείο.',
+        'core_122': 'Αλλάζει το όνομα του δημιουργού του patch.',
+        'core_127': 'Εμφανίζει ή αλλάζει το URL του αποθετηρίου OSCam-Emu.',
+        'core_132': 'Ανοίγει τον φάκελο εργασίας.',
+        'core_136': 'Ανοίγει τον προσωρινό τοπικό κλώνο Git.',
+        'core_140': 'Ανοίγει το αποθετήριο OSCam-Emu.',
+        'core_144': 'Ελέγχει τους μεταγλωττιστές και τις απαιτούμενες εξαρτήσεις.',
+        'core_148': 'Ελέγχει το τρέχον commit Git.',
+        'core_152': 'Επιλέγει τον φάκελο patches του S3/NCam.',
+        'core_156': 'Επιλέγει τον φάκελο patches του S4.',
+        'core_160': 'Αντιγράφει το patch στον ρυθμισμένο φάκελο S3/NCam.',
+        'core_164': 'Αντιγράφει το patch στον ρυθμισμένο φάκελο S4.',
+        'core_168': 'Αριστερό κλικ: άνοιγμα/εκκίνηση S3. Δεξί κλικ: αλλαγή διαδρομής εγκατάστασης.',
+        'core_172': 'Αριστερό κλικ: άνοιγμα/εκκίνηση S4. Δεξί κλικ: αλλαγή διαδρομής εγκατάστασης.',
+        'core_176': 'Αριστερό κλικ: άνοιγμα/εκκίνηση NCam. Δεξί κλικ: αλλαγή διαδρομής εγκατάστασης.',
+        'core_180': 'Εμφανίζει πληροφορίες για το πρόγραμμα.',
+        'core_184': 'Ενεργοποιεί ή απενεργοποιεί τη λειτουργία Matrix.',
+        'core_188': 'Ανοίγει ή αλλάζει το URL του αποθετηρίου πηγαίου κώδικα OSCam.',
+        'core_192': 'Διαχειρίζεται το αποθετήριο Git OSCam-Emu και το patch.',
+        'core_196': 'Μεταφορτώνει το τρέχον patch στο GitHub.',
+        'core_200': 'Καθαρίζει το τοπικό αποθετήριο Git OSCam-Emu.',
+        'core_213': 'Ενέργεια: {label}',
+        'core_215': 'Εκτέλεση ενέργειας',
+        'core_346': 'Φωτεινό θέμα',
+        'core_374': 'Σκούρο θέμα',
+        'core_398': 'MATRIX ΕΝΕΡΓΟ',
+        'core_443': 'Εμφανίζει πληροφορίες για το OSCam Toolkit.',
+        'core_539': 'Κύριος δημιουργός:',
+        'core_545': 'Patch Emu:',
+        'core_550': 'Άδεια χρήσης:',
+        'core_567': 'Αποθετήριο πηγαίου κώδικα OSCam',
+        'core_589': 'Άγνωστο',
+        'core_610': '© 2026 speedy005 - Με επιφύλαξη παντός δικαιώματος.',
+        'core_623': 'Κλείσιμο',
+        'checkout_1022': 'Το STREAMREPO δεν έχει οριστεί.',
+        'checkout_1037': 'Δεν βρέθηκε το Git.',
+        'checkout_1078': 'Ο κατάλογος εργασίας Streamboard περιέχει τοπικές αλλαγές.\n'
+                         '\n'
+                         'Κάνε πρώτα commit ή stash ή καθάρισε το αποθετήριο.\n'
+                         'Αυτός ο διάλογος δεν θα διαγράψει αρχεία.',
+        'checkout_1106': 'Επίλεξε ένα commit ή εισήγαγε ένα πλήρες Git SHA.\n'
+                         'Το επιλεγμένο commit θα γίνει checkout σε κατάσταση detached HEAD και θα '
+                         'χρησιμοποιηθεί ως βάση του patch.',
+        'checkout_1117': 'Αποθετήριο για τη λίστα commits:',
+        'checkout_1182': 'Τρέχουσα επιλογή: {current}',
+        'checkout_1192': 'Εισήγαγε το πλήρες SHA του commit με 40 χαρακτήρες',
+        'checkout_1199': 'Ανανέωση λίστας commits',
+        'checkout_1212': 'OK',
+        'checkout_1216': 'Ακύρωση',
+        'checkout_1300': 'Δεν βρέθηκαν branches στο επιλεγμένο αποθετήριο.',
+        'checkout_1397': 'Επίλεξε ένα commit ή εισήγαγε ένα SHA.',
+        'checkout_1407': 'Απαιτείται πλήρες Git SHA με 40 χαρακτήρες.',
+        'checkout_1434': 'Δεν ήταν δυνατή η ανάκτηση του ζητούμενου commit από το Streamboard.',
+        'checkout_1451': 'Δεν ήταν δυνατό το ακριβές checkout του επιλεγμένου commit.',
+        'checkout_1466': 'Βάση Streamboard: {short_sha}',
+        'checkout_1487': 'Το commit επιλέχθηκε επιτυχώς:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Αυτό το commit θα χρησιμοποιηθεί ως βάση για την επόμενη δημιουργία patch.',
+        'checkout_1582': 'Το PATCH_EMU_GIT_DIR δεν έχει οριστεί.',
+        'checkout_1597': 'Δεν βρέθηκε το Git.',
+        'checkout_1662': 'Ο κατάλογος εργασίας OSCam-Emu περιέχει τοπικές αλλαγές.\n'
+                         '\n'
+                         'Κάνε πρώτα commit ή stash ή καθάρισε το αποθετήριο.\n'
+                         'Αυτός ο διάλογος δεν θα διαγράψει αρχεία.',
+        'checkout_1785': 'Επίλεξε ένα commit OSCam-Emu ή εισήγαγε ένα πλήρες Git SHA με 40 χαρακτήρες.',
+        'checkout_1798': 'Τρέχουσα επιλογή: {current}',
+        'checkout_1816': 'Εισήγαγε το πλήρες SHA του commit με 40 χαρακτήρες',
+        'checkout_1823': 'Ανανέωση λίστας commits',
+        'checkout_1838': 'OK',
+        'checkout_1842': 'Ακύρωση',
+        'checkout_1983': 'Επίλεξε ένα commit ή εισήγαγε ένα SHA.',
+        'checkout_1993': 'Απαιτείται πλήρες Git SHA με 40 χαρακτήρες.',
+        'checkout_2016': 'Δεν ήταν δυνατή η ανάκτηση του ζητούμενου commit OSCam-Emu από το αποθετήριο.',
+        'checkout_2035': 'Δεν ήταν δυνατό το ακριβές checkout του επιλεγμένου commit OSCam-Emu.',
+        'checkout_2051': 'Βάση OSCam-Emu: {short_sha}',
+        'checkout_2067': 'Το commit επιλέχθηκε επιτυχώς:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Αυτό το commit θα χρησιμοποιηθεί ως βάση OSCam-Emu για την επόμενη δημιουργία '
+                         'patch.'},
+ 'pl': {'core_107': 'Wczytuje dostępne patche z repozytorium Git i wyświetla ich wersje.',
+        'core_112': 'Włącz lub wyłącz anonimowe statystyki użytkowania.',
+        'core_117': 'Zapisuje bieżącą zawartość logu do pliku.',
+        'core_122': 'Zmienia nazwę autora patcha.',
+        'core_127': 'Wyświetla lub zmienia adres URL repozytorium OSCam-Emu.',
+        'core_132': 'Otwiera folder roboczy.',
+        'core_136': 'Otwiera tymczasowy lokalny klon Git.',
+        'core_140': 'Otwiera repozytorium OSCam-Emu.',
+        'core_144': 'Sprawdza kompilatory i wymagane zależności.',
+        'core_148': 'Sprawdza bieżący commit Git.',
+        'core_152': 'Wybiera folder patchy S3/NCam.',
+        'core_156': 'Wybiera folder patchy S4.',
+        'core_160': 'Kopiuje patch do skonfigurowanego folderu S3/NCam.',
+        'core_164': 'Kopiuje patch do skonfigurowanego folderu S4.',
+        'core_168': 'Lewy przycisk: otwórz/uruchom S3. Prawy przycisk: zmień ścieżkę instalacji.',
+        'core_172': 'Lewy przycisk: otwórz/uruchom S4. Prawy przycisk: zmień ścieżkę instalacji.',
+        'core_176': 'Lewy przycisk: otwórz/uruchom NCam. Prawy przycisk: zmień ścieżkę instalacji.',
+        'core_180': 'Wyświetla informacje o programie.',
+        'core_184': 'Przełącza tryb Matrix.',
+        'core_188': 'Otwiera lub zmienia adres URL repozytorium źródłowego OSCam.',
+        'core_192': 'Zarządza repozytorium Git OSCam-Emu i patchem.',
+        'core_196': 'Przesyła bieżący patch do GitHub.',
+        'core_200': 'Czyści lokalne repozytorium Git OSCam-Emu.',
+        'core_213': 'Akcja: {label}',
+        'core_215': 'Wykonaj akcję',
+        'core_346': 'Jasny motyw',
+        'core_374': 'Ciemny motyw',
+        'core_398': 'MATRIX AKTYWNY',
+        'core_443': 'Wyświetla informacje o OSCam Toolkit.',
+        'core_539': 'Główny autor:',
+        'core_545': 'Patch Emu:',
+        'core_550': 'Licencja:',
+        'core_567': 'Repozytorium źródłowe OSCam',
+        'core_589': 'Nieznane',
+        'core_610': '© 2026 speedy005 - Wszelkie prawa zastrzeżone.',
+        'core_623': 'Zamknij',
+        'checkout_1022': 'STREAMREPO nie jest zdefiniowane.',
+        'checkout_1037': 'Nie znaleziono Git.',
+        'checkout_1078': 'Katalog roboczy Streamboard zawiera lokalne zmiany.\n'
+                         '\n'
+                         'Najpierw wykonaj commit lub stash albo wyczyść repozytorium.\n'
+                         'To okno nie usunie żadnych plików.',
+        'checkout_1106': 'Wybierz commit lub wpisz pełny Git SHA.\n'
+                         'Wybrany commit zostanie pobrany do drzewa roboczego w trybie detached HEAD i użyty '
+                         'jako baza patcha.',
+        'checkout_1117': 'Repozytorium dla listy commitów:',
+        'checkout_1182': 'Aktualnie wybrano: {current}',
+        'checkout_1192': 'Wpisz pełny 40-znakowy SHA commita',
+        'checkout_1199': 'Odśwież listę commitów',
+        'checkout_1212': 'OK',
+        'checkout_1216': 'Anuluj',
+        'checkout_1300': 'Nie znaleziono gałęzi w wybranym repozytorium.',
+        'checkout_1397': 'Wybierz commit lub wpisz SHA.',
+        'checkout_1407': 'Wymagany jest pełny 40-znakowy Git SHA.',
+        'checkout_1434': 'Nie udało się pobrać żądanego commita ze Streamboard.',
+        'checkout_1451': 'Nie udało się wykonać dokładnego checkoutu wybranego commita.',
+        'checkout_1466': 'Baza Streamboard: {short_sha}',
+        'checkout_1487': 'Pomyślnie wybrano commit:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Ten commit zostanie użyty jako baza podczas następnego tworzenia patcha.',
+        'checkout_1582': 'PATCH_EMU_GIT_DIR nie jest zdefiniowane.',
+        'checkout_1597': 'Nie znaleziono Git.',
+        'checkout_1662': 'Katalog roboczy OSCam-Emu zawiera lokalne zmiany.\n'
+                         '\n'
+                         'Najpierw wykonaj commit lub stash albo wyczyść repozytorium.\n'
+                         'To okno nie usunie żadnych plików.',
+        'checkout_1785': 'Wybierz commit OSCam-Emu lub wpisz pełny 40-znakowy Git SHA.',
+        'checkout_1798': 'Aktualnie wybrano: {current}',
+        'checkout_1816': 'Wpisz pełny 40-znakowy SHA commita',
+        'checkout_1823': 'Odśwież listę commitów',
+        'checkout_1838': 'OK',
+        'checkout_1842': 'Anuluj',
+        'checkout_1983': 'Wybierz commit lub wpisz SHA.',
+        'checkout_1993': 'Wymagany jest pełny 40-znakowy Git SHA.',
+        'checkout_2016': 'Nie udało się pobrać żądanego commita OSCam-Emu z repozytorium.',
+        'checkout_2035': 'Nie udało się wykonać dokładnego checkoutu wybranego commita OSCam-Emu.',
+        'checkout_2051': 'Baza OSCam-Emu: {short_sha}',
+        'checkout_2067': 'Pomyślnie wybrano commit:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Ten commit zostanie użyty jako baza OSCam-Emu podczas następnego tworzenia '
+                         'patcha.'},
+ 'tr': {'core_107': 'Git deposundaki mevcut yamaları yükler ve sürümlerini gösterir.',
+        'core_112': 'Anonim kullanım istatistiklerini etkinleştir veya devre dışı bırak.',
+        'core_117': 'Mevcut günlük içeriğini bir dosyaya kaydeder.',
+        'core_122': 'Yama yazarının adını değiştirir.',
+        'core_127': 'OSCam-Emu deposunun URL adresini gösterir veya değiştirir.',
+        'core_132': 'Çalışma klasörünü açar.',
+        'core_136': 'Geçici yerel Git klonunu açar.',
+        'core_140': 'OSCam-Emu deposunu açar.',
+        'core_144': 'Derleyicileri ve gerekli bağımlılıkları kontrol eder.',
+        'core_148': "Mevcut Git commit'ini kontrol eder.",
+        'core_152': 'S3/NCam yama klasörünü seçer.',
+        'core_156': 'S4 yama klasörünü seçer.',
+        'core_160': 'Yamayı yapılandırılmış S3/NCam klasörüne kopyalar.',
+        'core_164': 'Yamayı yapılandırılmış S4 klasörüne kopyalar.',
+        'core_168': 'Sol tıklama: S3 aç/başlat. Sağ tıklama: kurulum yolunu değiştir.',
+        'core_172': 'Sol tıklama: S4 aç/başlat. Sağ tıklama: kurulum yolunu değiştir.',
+        'core_176': 'Sol tıklama: NCam aç/başlat. Sağ tıklama: kurulum yolunu değiştir.',
+        'core_180': 'Program hakkında bilgi gösterir.',
+        'core_184': 'Matrix modunu açar veya kapatır.',
+        'core_188': 'OSCam kaynak deposunun URL adresini açar veya değiştirir.',
+        'core_192': 'OSCam-Emu Git deposunu ve yamayı yönetir.',
+        'core_196': "Mevcut yamayı GitHub'a yükler.",
+        'core_200': 'Yerel OSCam-Emu Git deposunu temizler.',
+        'core_213': 'İşlem: {label}',
+        'core_215': 'İşlemi gerçekleştir',
+        'core_346': 'Açık tema',
+        'core_374': 'Koyu tema',
+        'core_398': 'MATRIX ETKİN',
+        'core_443': 'OSCam Toolkit hakkında bilgi gösterir.',
+        'core_539': 'Ana yazar:',
+        'core_545': 'Emu yaması:',
+        'core_550': 'Lisans:',
+        'core_567': 'OSCam kaynak deposu',
+        'core_589': 'Bilinmiyor',
+        'core_610': '© 2026 speedy005 - Tüm hakları saklıdır.',
+        'core_623': 'Kapat',
+        'checkout_1022': 'STREAMREPO tanımlanmamış.',
+        'checkout_1037': 'Git bulunamadı.',
+        'checkout_1078': 'Streamboard çalışma dizininde yerel değişiklikler var.\n'
+                         '\n'
+                         'Önce commit veya stash yapın ya da depoyu temizleyin.\n'
+                         'Bu iletişim kutusu hiçbir dosyayı silmez.',
+        'checkout_1106': 'Bir commit seçin veya tam Git SHA değerini girin.\n'
+                         'Seçilen commit detached HEAD durumunda checkout edilecek ve yama temeli olarak '
+                         'kullanılacaktır.',
+        'checkout_1117': 'Commit listesi için depo:',
+        'checkout_1182': 'Şu anda seçili: {current}',
+        'checkout_1192': '40 karakterli tam commit SHA değerini girin',
+        'checkout_1199': 'Commit listesini yenile',
+        'checkout_1212': 'Tamam',
+        'checkout_1216': 'İptal',
+        'checkout_1300': 'Seçilen depoda dal bulunamadı.',
+        'checkout_1397': 'Bir commit seçin veya SHA değerini girin.',
+        'checkout_1407': '40 karakterli tam Git SHA değeri gereklidir.',
+        'checkout_1434': 'İstenen commit Streamboard üzerinden alınamadı.',
+        'checkout_1451': 'Seçilen commit tam olarak checkout edilemedi.',
+        'checkout_1466': 'Streamboard temeli: {short_sha}',
+        'checkout_1487': 'Commit başarıyla seçildi:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Bu commit bir sonraki yama oluşturma işleminde temel olarak kullanılacaktır.',
+        'checkout_1582': 'PATCH_EMU_GIT_DIR tanımlanmamış.',
+        'checkout_1597': 'Git bulunamadı.',
+        'checkout_1662': 'OSCam-Emu çalışma dizininde yerel değişiklikler var.\n'
+                         '\n'
+                         'Önce commit veya stash yapın ya da depoyu temizleyin.\n'
+                         'Bu iletişim kutusu hiçbir dosyayı silmez.',
+        'checkout_1785': "Bir OSCam-Emu commit'i seçin veya 40 karakterli tam Git SHA değerini girin.",
+        'checkout_1798': 'Şu anda seçili: {current}',
+        'checkout_1816': '40 karakterli tam commit SHA değerini girin',
+        'checkout_1823': 'Commit listesini yenile',
+        'checkout_1838': 'Tamam',
+        'checkout_1842': 'İptal',
+        'checkout_1983': 'Bir commit seçin veya SHA değerini girin.',
+        'checkout_1993': '40 karakterli tam Git SHA değeri gereklidir.',
+        'checkout_2016': "İstenen OSCam-Emu commit'i depodan alınamadı.",
+        'checkout_2035': "Seçilen OSCam-Emu commit'i tam olarak checkout edilemedi.",
+        'checkout_2051': 'OSCam-Emu temeli: {short_sha}',
+        'checkout_2067': 'Commit başarıyla seçildi:\n'
+                         '\n'
+                         '{selected}\n'
+                         '\n'
+                         'Bu commit bir sonraki yama oluşturma işleminde OSCam-Emu temeli olarak '
+                         'kullanılacaktır.'}}
+
+
+def _core_rest_text(language, text_key, **kwargs):
+    lang = str(language or "de").strip().lower()[:2]
+    if lang == "el":
+        lang = "gr"
+    if lang not in _CORE_REST_TEXTS:
+        lang = "en"
+    return _CORE_REST_TEXTS[lang][text_key].format(**kwargs)
+
+
+
+_CORE_DIRECT_TEXTS = {'de': {'light_mode': '☀️ Heller Modus', 'dark_mode': '🌓 Dunkler Modus', 'matrix_mode': '📟 Matrix-Modus', 'mit_license': 'MIT-Lizenz', 'checkout_error': 'Fehler:\n{error}', 'emu_branch_missing': 'OSCam-Emu Branch konnte nicht gefunden werden: {branch}', 'statistics_tooltip': 'Anonyme Nutzungsstatistik aktivieren oder deaktivieren.'}, 'en': {'light_mode': '☀️ Light Mode', 'dark_mode': '🌓 Dark Mode', 'matrix_mode': '📟 Matrix Mode', 'mit_license': 'MIT License', 'checkout_error': 'Error:\n{error}', 'emu_branch_missing': 'OSCam-Emu branch could not be found: {branch}', 'statistics_tooltip': 'Enable or disable anonymous usage statistics.'}, 'it': {'light_mode': '☀️ Modalità chiara', 'dark_mode': '🌓 Modalità scura', 'matrix_mode': '📟 Modalità Matrix', 'mit_license': 'Licenza MIT', 'checkout_error': 'Errore:\n{error}', 'emu_branch_missing': 'Impossibile trovare il branch OSCam-Emu: {branch}', 'statistics_tooltip': 'Attiva o disattiva le statistiche di utilizzo anonime.'}, 'gr': {'light_mode': '☀️ Φωτεινή λειτουργία', 'dark_mode': '🌓 Σκοτεινή λειτουργία', 'matrix_mode': '📟 Λειτουργία Matrix', 'mit_license': 'Άδεια MIT', 'checkout_error': 'Σφάλμα:\n{error}', 'emu_branch_missing': 'Δεν βρέθηκε ο κλάδος OSCam-Emu: {branch}', 'statistics_tooltip': 'Ενεργοποίηση ή απενεργοποίηση ανώνυμων στατιστικών χρήσης.'}, 'pl': {'light_mode': '☀️ Tryb jasny', 'dark_mode': '🌓 Tryb ciemny', 'matrix_mode': '📟 Tryb Matrix', 'mit_license': 'Licencja MIT', 'checkout_error': 'Błąd:\n{error}', 'emu_branch_missing': 'Nie znaleziono gałęzi OSCam-Emu: {branch}', 'statistics_tooltip': 'Włącz lub wyłącz anonimowe statystyki użytkowania.'}, 'tr': {'light_mode': '☀️ Açık mod', 'dark_mode': '🌓 Koyu mod', 'matrix_mode': '📟 Matrix modu', 'mit_license': 'MIT Lisansı', 'checkout_error': 'Hata:\n{error}', 'emu_branch_missing': 'OSCam-Emu dalı bulunamadı: {branch}', 'statistics_tooltip': 'Anonim kullanım istatistiklerini etkinleştir veya devre dışı bırak.'}}
+
+def _core_direct_text(owner, text_key, **kwargs):
+    language = str(getattr(owner, "LANG", "de") or "de").strip().lower()[:2]
+    if language == "el":
+        language = "gr"
+    if language not in _CORE_DIRECT_TEXTS:
+        language = "en"
+    return _CORE_DIRECT_TEXTS[language][text_key].format(**kwargs)
+
+
 class PatchManagerCoreMixin:
     """Patch Manager Core"""
 
@@ -104,101 +637,73 @@ class PatchManagerCoreMixin:
 
         tooltip_texts = {
             "btn_patch_online": (
-                "Lädt verfügbare Patches aus dem Git-Repository und zeigt deren Versionen an."
-                if is_de else
-                "Loads available patches from the Git repository and shows their versions."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_107")
             ),
             "telemetry_cb": (
-                "Anonyme Nutzungsstatistik aktivieren oder deaktivieren."
-                if is_de else
-                "Enable or disable anonymous usage statistics."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_112")
             ),
             "log_button": (
-                "Speichert den aktuellen Log-/Protokollinhalt in einer Datei."
-                if is_de else
-                "Saves the current log output to a file."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_117")
             ),
             "btn_modifier": (
-                "Ändert den Namen des Patch-Autors."
-                if is_de else
-                "Changes the patch author name."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_122")
             ),
             "btn_repo_url": (
-                "Zeigt oder ändert die URL des OSCam-Emu-Repositories."
-                if is_de else
-                "Shows or changes the OSCam-Emu repository URL."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_127")
             ),
             "btn_open_work": (
-                "Öffnet den Arbeitsordner."
-                if is_de else "Opens the working folder."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_132")
             ),
             "btn_open_temp": (
-                "Öffnet den lokalen temporären Git-Clone."
-                if is_de else "Opens the local temporary Git clone."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_136")
             ),
             "btn_open_emu": (
-                "Öffnet das OSCam-Emu-Repository."
-                if is_de else "Opens the OSCam-Emu repository."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_140")
             ),
             "btn_check_tools": (
-                "Prüft Compiler und benötigte Abhängigkeiten."
-                if is_de else "Checks compilers and required dependencies."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_144")
             ),
             "btn_check_commit": (
-                "Prüft den aktuellen Git-Commit."
-                if is_de else "Checks the current Git commit."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_148")
             ),
             "header_btn_s3_ncam": (
-                "Wählt den Patch-Ordner für S3/NCam aus."
-                if is_de else "Selects the S3/NCam patch folder."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_152")
             ),
             "header_btn_s4": (
-                "Wählt den S4-Patch-Ordner aus."
-                if is_de else "Selects the S4 patch folder."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_156")
             ),
             "header_btn_patch_ncam": (
-                "Kopiert den Patch in den konfigurierten S3/NCam-Ordner."
-                if is_de else "Copies the patch to the configured S3/NCam folder."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_160")
             ),
             "header_btn_patch_s4": (
-                "Kopiert den Patch in den konfigurierten S4-Ordner."
-                if is_de else "Copies the patch to the configured S4 folder."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_164")
             ),
             "btn_s3": (
-                "Linksklick: S3 öffnen/starten. Rechtsklick: Installationspfad ändern."
-                if is_de else "Left-click: open/start S3. Right-click: change installation path."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_168")
             ),
             "btn_s4": (
-                "Linksklick: S4 öffnen/starten. Rechtsklick: Installationspfad ändern."
-                if is_de else "Left-click: open/start S4. Right-click: change installation path."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_172")
             ),
             "btn_ncam": (
-                "Linksklick: NCam öffnen/starten. Rechtsklick: Installationspfad ändern."
-                if is_de else "Left-click: open/start NCam. Right-click: change installation path."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_176")
             ),
             "info_button": (
-                "Zeigt Informationen zum Programm."
-                if is_de else "Shows information about the application."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_180")
             ),
             "matrix_btn": (
-                "Schaltet den Matrix-Modus um."
-                if is_de else "Toggles Matrix mode."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_184")
             ),
             "oscam_source_button": (
-                "Öffnet oder ändert die OSCam-Quellrepository-URL."
-                if is_de else "Opens or changes the OSCam source repository URL."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_188")
             ),
             "patch_emu_git_button": (
-                "Verwaltet das OSCam-Emu-Git-Repository und den Patch."
-                if is_de else "Manages the OSCam-Emu Git repository and patch."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_192")
             ),
             "github_upload_patch_button": (
-                "Lädt den aktuellen Patch zu GitHub hoch."
-                if is_de else "Uploads the current patch to GitHub."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_196")
             ),
             "clean_emu_button": (
-                "Bereinigt das lokale OSCam-Emu-Git-Repository."
-                if is_de else "Cleans the local OSCam-Emu Git repository."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_200")
             ),
         }
 
@@ -210,9 +715,9 @@ class PatchManagerCoreMixin:
                 if attr_name in tooltip_texts:
                     tooltip = tooltip_texts[attr_name]
                 elif label:
-                    tooltip = (f"Aktion: {label}" if is_de else f"Action: {label}")
+                    tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_213", label=label))
                 else:
-                    tooltip = ("Aktion ausführen" if is_de else "Perform action")
+                    tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_215"))
                 btn.setToolTip(tooltip)
                 btn.setToolTipDuration(10000)
                 btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -336,14 +841,14 @@ class PatchManagerCoreMixin:
             self.btn_theme.setStyleSheet(
                 "background-color: #DDD; color: #222; border: 1px solid #BBB; border-radius: 4px; font-size: 10px;"
             )
-            self.btn_theme.setText("☀️ Light Mode")
+            self.btn_theme.setText(_core_direct_text(self, "light_mode"))
 
             pbar = getattr(self, "progress_bar", None)
             if pbar:
                 pbar.setStyleSheet(
                     "QProgressBar { text-align: center; border: 1px solid #BBB; border-radius: 5px; background-color: #EEE; color: #222; }"
                 )
-                pbar.setFormat("Helles Design" if lang == "de" else "Light Mode")
+                pbar.setFormat(_core_rest_text(lang, "core_346"))
 
         elif new_mode == "dark":
             # --- DARK MODE ---
@@ -358,7 +863,7 @@ class PatchManagerCoreMixin:
             self.btn_theme.setStyleSheet(
                 "background-color: #3D3D3D; color: #EEE; border: 1px solid #555; border-radius: 4px; font-size: 10px;"
             )
-            self.btn_theme.setText("🌓 Dark Mode")
+            self.btn_theme.setText(_core_direct_text(self, "dark_mode"))
 
             pbar = getattr(self, "progress_bar", None)
             if pbar:
@@ -371,7 +876,7 @@ class PatchManagerCoreMixin:
                     f"QProgressBar {{ text-align: center; border: 2px solid #222; border-radius: 6px; background-color: #111; color: black; font-weight: bold; }}"
                     f"QProgressBar::chunk {{ background: {rainbow}; border-radius: 4px; }}"
                 )
-                pbar.setFormat("Dunkles Design" if lang == "de" else "Dark Mode")
+                pbar.setFormat(_core_rest_text(lang, "core_374"))
 
         elif new_mode == "matrix":
             # --- MATRIX MODE ---
@@ -387,7 +892,7 @@ class PatchManagerCoreMixin:
             self.btn_theme.setStyleSheet(
                 "background-color: #000000; color: #00FF00; border: 1px solid #00FF00; border-radius: 4px; font-size: 10px;"
             )
-            self.btn_theme.setText("📟 Matrix Mode")
+            self.btn_theme.setText(_core_direct_text(self, "matrix_mode"))
 
             pbar = getattr(self, "progress_bar", None)
             if pbar:
@@ -395,7 +900,7 @@ class PatchManagerCoreMixin:
                     "QProgressBar { text-align: center; border: 1px solid #00FF00; border-radius: 5px; background-color: #000; color: #00FF00; }"
                     "QProgressBar::chunk { background-color: #008800; }"
                 )
-                pbar.setFormat("SYSTEM MATRIX..." if lang == "de" else "MATRIX ACTIVE")
+                pbar.setFormat(_core_rest_text(lang, "core_398"))
 
         # 4. SPEICHERN IN DATEI (Persistenz)
         try:
@@ -440,9 +945,7 @@ class PatchManagerCoreMixin:
 
         if info_btn is not None:
             info_btn.setToolTip(
-                "Zeigt Informationen über das OSCam Toolkit an."
-                if is_de
-                else "Displays information about the OSCam Toolkit."
+                _core_rest_text(getattr(self, "LANG", "de"), "core_443")
             )
             info_btn.setToolTipDuration(10000)
 
@@ -536,19 +1039,19 @@ class PatchManagerCoreMixin:
         credits_layout = QFormLayout(credits_group)
 
         author_label = QLabel(
-            "Hauptautor:" if is_de else "Main Author:"
+            _core_rest_text(getattr(self, "LANG", "de"), "core_539")
         )
         author_val = QLabel("<b>speedy005</b>")
         author_val.setStyleSheet("color: #008000;")
 
         emu_label = QLabel(
-            "Emu-Patch:" if is_de else "Emu Patch:"
+            _core_rest_text(getattr(self, "LANG", "de"), "core_545")
         )
         emu_val = QLabel("OSCam-Emu Team")
         emu_val.setStyleSheet("color: #0000FF;")
 
-        license_label = QLabel("Lizenz:" if is_de else "License:")
-        lic_val = QLabel("MIT License")
+        license_label = QLabel(_core_rest_text(getattr(self, "LANG", "de"), "core_550"))
+        lic_val = QLabel(_core_direct_text(self, "mit_license"))
         lic_val.setStyleSheet("color: #FF0000;")
 
         for label in (author_label, emu_label, license_label):
@@ -564,9 +1067,7 @@ class PatchManagerCoreMixin:
         # OSCam-Quellrepository
         # --------------------------------------------------
         source_title = (
-            "OSCam-Quellrepository"
-            if is_de
-            else "OSCam source repository"
+            _core_rest_text(getattr(self, "LANG", "de"), "core_567")
         )
 
         source_group = QGroupBox(source_title)
@@ -586,7 +1087,7 @@ class PatchManagerCoreMixin:
         try:
             active_source = get_selected_stream_repo_name()
         except Exception:
-            active_source = "Unbekannt" if is_de else "Unknown"
+            active_source = _core_rest_text(getattr(self, "LANG", "de"), "core_589")
 
         try:
             active_url = get_selected_stream_repo_url()
@@ -607,9 +1108,7 @@ class PatchManagerCoreMixin:
         # Copyright
         # --------------------------------------------------
         copy_label = QLabel(
-            "© 2026 speedy005 - Alle Rechte vorbehalten."
-            if is_de
-            else "© 2026 speedy005 - All rights reserved."
+            _core_rest_text(getattr(self, "LANG", "de"), "core_610")
         )
         copy_label.setFont(QFont("Arial", 8))
         copy_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -620,7 +1119,7 @@ class PatchManagerCoreMixin:
         # --------------------------------------------------
         # Schließen-Button
         # --------------------------------------------------
-        close_btn = QPushButton(t.get("close", "Schließen" if is_de else "Close"))
+        close_btn = QPushButton(t.get("close", _core_rest_text(getattr(self, "LANG", "de"), "core_623")))
         close_btn.setMinimumHeight(40)
 
         button_radius = getattr(self, "BUTTON_RADIUS", 8)
@@ -826,9 +1325,7 @@ class PatchManagerCoreMixin:
             QMessageBox.critical(
                 self,
                 "Streamboard",
-                "STREAMREPO ist nicht definiert."
-                if is_de else
-                "STREAMREPO is not defined."
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1022")
             )
             return False
 
@@ -841,9 +1338,7 @@ class PatchManagerCoreMixin:
             QMessageBox.critical(
                 self,
                 "Git",
-                "Git wurde nicht gefunden."
-                if is_de else
-                "Git was not found."
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1037")
             )
             return False
 
@@ -882,15 +1377,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "Streamboard",
-                    (
-                        "Das Streamboard-Arbeitsverzeichnis enthält lokale Änderungen.\n\n"
-                        "Bitte zuerst committen/stashen oder den Ordner bereinigen.\n"
-                        "Es werden von diesem Dialog keine Dateien gelöscht."
-                    ) if is_de else (
-                        "The Streamboard working tree contains local changes.\n\n"
-                        "Please commit/stash them or clean the repository first.\n"
-                        "This dialog will not delete any files."
-                    )
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1078")
                 )
                 return False
 
@@ -910,19 +1397,12 @@ class PatchManagerCoreMixin:
             layout = QVBoxLayout(dialog)
 
             info = QLabel(
-                (
-                    "Wähle einen Commit aus oder gib einen vollständigen Git-SHA ein.\n"
-                    "Der ausgewählte Commit wird detached ausgecheckt und für die Patch-Erstellung verwendet."
-                ) if is_de else (
-                    "Select a commit or enter a full Git SHA.\n"
-                    "The selected commit will be checked out detached and used as the patch base."
-                )
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1106")
             )
             info.setWordWrap(True)
             layout.addWidget(info)
             repo_label = QLabel(
-                "Repository für Commit-Liste:" if is_de else
-                "Repository for commit list:"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1117")
             )
             layout.addWidget(repo_label)
 
@@ -986,8 +1466,7 @@ class PatchManagerCoreMixin:
             current = getattr(self, "selected_streamboard_commit", "")
             if current:
                 current_label = QLabel(
-                    f"Aktuell ausgewählt: {current}" if is_de else
-                    f"Currently selected: {current}"
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1182", current=current)
                 )
                 layout.addWidget(current_label)
 
@@ -996,14 +1475,12 @@ class PatchManagerCoreMixin:
 
             sha_edit = QLineEdit(dialog)
             sha_edit.setPlaceholderText(
-                "Vollständigen 40-stelligen Commit-SHA eingeben"
-                if is_de else
-                "Enter full 40-character commit SHA"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1192")
             )
             layout.addWidget(sha_edit)
 
             refresh_button = QPushButton(
-                "Commit-Liste aktualisieren" if is_de else "Refresh commit list"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1199")
             )
             layout.addWidget(refresh_button)
 
@@ -1016,11 +1493,11 @@ class PatchManagerCoreMixin:
 
             buttons.button(
                 QDialogButtonBox.StandardButton.Ok
-            ).setText("OK" if is_de else "OK")
+            ).setText(_core_rest_text(getattr(self, "LANG", "de"), "checkout_1212"))
 
             buttons.button(
                 QDialogButtonBox.StandardButton.Cancel
-            ).setText("Abbrechen" if is_de else "Cancel")
+            ).setText(_core_rest_text(getattr(self, "LANG", "de"), "checkout_1216"))
 
             layout.addWidget(buttons)
 
@@ -1104,9 +1581,7 @@ class PatchManagerCoreMixin:
 
                     if not refs_output:
                         raise RuntimeError(
-                            "Keine Branches im ausgewählten Repository gefunden."
-                            if is_de else
-                            "No branches found in the selected repository."
+                            _core_rest_text(getattr(self, "LANG", "de"), "checkout_1300")
                         )
 
                     commits_by_sha = {}
@@ -1201,9 +1676,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "Streamboard",
-                    "Bitte einen Commit auswählen oder eine SHA eingeben."
-                    if is_de else
-                    "Please select a commit or enter a SHA."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1397")
                 )
                 return False
 
@@ -1211,9 +1684,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "Streamboard",
-                    "Es muss eine vollständige 40-stellige Git-SHA eingegeben werden."
-                    if is_de else
-                    "A complete 40-character Git SHA is required."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1407")
                 )
                 return False
 
@@ -1238,9 +1709,7 @@ class PatchManagerCoreMixin:
 
             if local_selected != selected:
                 raise RuntimeError(
-                    "Der gewünschte Commit konnte nicht aus Streamboard geladen werden."
-                    if is_de else
-                    "The requested commit could not be fetched from Streamboard."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1434")
                 )
 
             # Exakt diesen Commit auschecken. Kein Reset --hard und kein git clean.
@@ -1255,9 +1724,7 @@ class PatchManagerCoreMixin:
             )
             if checked_out != selected:
                 raise RuntimeError(
-                    "Der ausgewählte Commit konnte nicht exakt ausgecheckt werden."
-                    if is_de else
-                    "The selected commit could not be checked out exactly."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1451")
                 )
 
             self.selected_streamboard_commit = selected
@@ -1270,9 +1737,7 @@ class PatchManagerCoreMixin:
 
             # Button/Status optisch aktualisieren, falls vorhanden.
             status_text = (
-                f"Streamboard Basis: {selected[:12]}"
-                if is_de else
-                f"Streamboard base: {selected[:12]}"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1466", short_sha=selected[:12])
             )
             try:
                 if hasattr(self, "info_text"):
@@ -1291,13 +1756,7 @@ class PatchManagerCoreMixin:
             QMessageBox.information(
                 self,
                 "Streamboard",
-                (
-                    f"Commit erfolgreich ausgewählt:\n\n{selected}\n\n"
-                    "Dieser Commit wird bei der nächsten Patch-Erstellung als Basis verwendet."
-                ) if is_de else (
-                    f"Commit selected successfully:\n\n{selected}\n\n"
-                    "This commit will be used as the base for the next patch."
-                )
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1487", selected=selected)
             )
             return True
 
@@ -1307,7 +1766,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.critical(
                     self,
                     "Streamboard Git",
-                    f"Fehler:\n{exc}"
+                    _core_direct_text(self, "checkout_error", error=exc)
                 )
             except Exception:
                 pass
@@ -1386,9 +1845,7 @@ class PatchManagerCoreMixin:
             QMessageBox.critical(
                 self,
                 "OSCam-Emu",
-                "PATCH_EMU_GIT_DIR ist nicht definiert."
-                if is_de else
-                "PATCH_EMU_GIT_DIR is not defined."
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1582")
             )
             return False
 
@@ -1401,9 +1858,7 @@ class PatchManagerCoreMixin:
             QMessageBox.critical(
                 self,
                 "Git",
-                "Git wurde nicht gefunden."
-                if is_de else
-                "Git was not found."
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1597")
             )
             return False
 
@@ -1466,15 +1921,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "OSCam-Emu",
-                    (
-                        "Das OSCam-Emu-Arbeitsverzeichnis enthält lokale Änderungen.\n\n"
-                        "Bitte zuerst committen/stashen oder den Ordner bereinigen.\n"
-                        "Es werden von diesem Dialog keine Dateien gelöscht."
-                    ) if is_de else (
-                        "The OSCam-Emu working tree contains local changes.\n\n"
-                        "Please commit/stash them or clean the repository first.\n"
-                        "This dialog will not delete any files."
-                    )
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1662")
                 )
                 return False
 
@@ -1488,7 +1935,7 @@ class PatchManagerCoreMixin:
                 timeout=60,
             ):
                 raise RuntimeError(
-                    f"OSCam-Emu Branch konnte nicht gefunden werden: {emu_branch}"
+                    _core_direct_text(self, "emu_branch_missing", branch=emu_branch)
                 )
 
             commits_raw = git_run(
@@ -1589,12 +2036,7 @@ class PatchManagerCoreMixin:
 
             layout.addWidget(repo_combo)
             info = QLabel(
-                (
-                    "Wähle einen OSCam-Emu-Commit aus oder gib einen vollständigen "
-                    "40-stelligen Git-SHA ein."
-                ) if is_de else (
-                    "Select an OSCam-Emu commit or enter a full 40-character Git SHA."
-                )
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1785")
             )
             info.setWordWrap(True)
             layout.addWidget(info)
@@ -1602,9 +2044,7 @@ class PatchManagerCoreMixin:
             current = getattr(self, "selected_emu_commit", "")
             if current:
                 current_label = QLabel(
-                    f"Aktuell ausgewählt: {current}"
-                    if is_de else
-                    f"Currently selected: {current}"
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1798", current=current)
                 )
                 layout.addWidget(current_label)
 
@@ -1620,16 +2060,12 @@ class PatchManagerCoreMixin:
 
             sha_edit = QLineEdit(dialog)
             sha_edit.setPlaceholderText(
-                "Vollständigen 40-stelligen Commit-SHA eingeben"
-                if is_de else
-                "Enter full 40-character commit SHA"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1816")
             )
             layout.addWidget(sha_edit)
 
             refresh_button = QPushButton(
-                "Commit-Liste aktualisieren"
-                if is_de else
-                "Refresh commit list"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_1823")
             )
             layout.addWidget(refresh_button)
 
@@ -1642,11 +2078,11 @@ class PatchManagerCoreMixin:
 
             buttons.button(
                 QDialogButtonBox.StandardButton.Ok
-            ).setText("OK" if is_de else "OK")
+            ).setText(_core_rest_text(getattr(self, "LANG", "de"), "checkout_1838"))
 
             buttons.button(
                 QDialogButtonBox.StandardButton.Cancel
-            ).setText("Abbrechen" if is_de else "Cancel")
+            ).setText(_core_rest_text(getattr(self, "LANG", "de"), "checkout_1842"))
 
             layout.addWidget(buttons)
 
@@ -1787,9 +2223,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "OSCam-Emu",
-                    "Bitte einen Commit auswählen oder eine SHA eingeben."
-                    if is_de else
-                    "Please select a commit or enter a SHA."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1983")
                 )
                 return False
 
@@ -1797,9 +2231,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.warning(
                     self,
                     "OSCam-Emu",
-                    "Es muss eine vollständige 40-stellige Git-SHA eingegeben werden."
-                    if is_de else
-                    "A complete 40-character Git SHA is required."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1993")
                 )
                 return False
 
@@ -1820,9 +2252,7 @@ class PatchManagerCoreMixin:
 
             if local_selected != selected:
                 raise RuntimeError(
-                    "Der gewünschte OSCam-Emu-Commit konnte nicht aus dem Repository geladen werden."
-                    if is_de else
-                    "The requested OSCam-Emu commit could not be fetched from the repository."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_2016")
                 )
 
             # Exakt diesen Commit auschecken.
@@ -1839,9 +2269,7 @@ class PatchManagerCoreMixin:
 
             if checked_out != selected:
                 raise RuntimeError(
-                    "Der ausgewählte OSCam-Emu-Commit konnte nicht exakt ausgecheckt werden."
-                    if is_de else
-                    "The selected OSCam-Emu commit could not be checked out exactly."
+                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_2035")
                 )
 
             # Commit und das dazugehörige Repository gemeinsam merken.
@@ -1855,9 +2283,7 @@ class PatchManagerCoreMixin:
             self.update_revision_button_labels()
 
             status_text = (
-                f"OSCam-Emu Basis: {selected[:12]}"
-                if is_de else
-                f"OSCam-Emu base: {selected[:12]}"
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_2051", short_sha=selected[:12])
             )
 
             try:
@@ -1871,13 +2297,7 @@ class PatchManagerCoreMixin:
             QMessageBox.information(
                 self,
                 "OSCam-Emu",
-                (
-                    f"Commit erfolgreich ausgewählt:\n\n{selected}\n\n"
-                    "Dieser Commit wird bei der nächsten Patch-Erstellung als OSCam-Emu-Basis verwendet."
-                ) if is_de else (
-                    f"Commit selected successfully:\n\n{selected}\n\n"
-                    "This commit will be used as the OSCam-Emu base for the next patch."
-                )
+                _core_rest_text(getattr(self, "LANG", "de"), "checkout_2067", selected=selected)
             )
             return True
 
@@ -1887,7 +2307,7 @@ class PatchManagerCoreMixin:
                 QMessageBox.critical(
                     self,
                     "OSCam-Emu Git",
-                    f"Fehler:\n{exc}"
+                    _core_direct_text(self, "checkout_error", error=exc)
                 )
             except Exception:
                 pass
@@ -2075,7 +2495,7 @@ class PatchManagerCoreMixin:
         if cb:
             try:
                 if not cb.toolTip().strip():
-                    cb.setToolTip("Anonyme Nutzungsstatistik aktivieren oder deaktivieren.")
+                    cb.setToolTip(_core_direct_text(self, "statistics_tooltip"))
                 cb.setStyleSheet(f"""
                     QPushButton {{ background-color: {bg_color}; color: {text_color};
                                   border-radius: 10px; font-weight: 700; padding: 2px 12px;

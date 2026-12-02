@@ -19,7 +19,11 @@ class UpdateTimeMachineDialog(QDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = str(language).lower()[:2]
+        self.language = str(language).strip().lower()[:2]
+        if self.language == 'el':
+            self.language = 'gr'
+        if self.language not in ('de', 'en', 'it', 'gr', 'pl', 'tr'):
+            self.language = 'en'
         self.is_de = self.language == "de"
         self.colors = colors or {}
         self.project_dir = Path(__file__).resolve().parent
@@ -27,7 +31,7 @@ class UpdateTimeMachineDialog(QDialog):
         self.archives = {}
 
         self.setWindowTitle(
-            "Update-Zeitmaschine" if self.is_de else "Update Time Machine"
+            self.tr('Update-Zeitmaschine', 'Update Time Machine')
         )
         self.resize(1050, 700)
         self.setMinimumSize(760, 500)
@@ -42,7 +46,399 @@ class UpdateTimeMachineDialog(QDialog):
             return de
         if lang == 'en':
             return en
-        translations = {'UPDATE-ZEITMASCHINE – Sicherungen durchsuchen': {'it': 'CRONOLOGIA AGGIORNAMENTI – Sfoglia backup', 'gr': 'ΙΣΤΟΡΙΚΟ ΕΝΗΜΕΡΩΣΕΩΝ – Περιήγηση στα αντίγραφα', 'pl': 'HISTORIA AKTUALIZACJI – Przeglądaj kopie', 'tr': 'GÜNCELLEME GEÇMİŞİ – Yedeklere göz at'}, 'Vorhandene Sicherungen und deren Dateien anzeigen. Die Archive werden dabei nicht verändert.': {'it': 'Visualizza i backup esistenti e i relativi file. Gli archivi non verranno modificati.', 'gr': 'Προβολή υπαρχόντων αντιγράφων και αρχείων. Τα αρχεία δεν θα τροποποιηθούν.', 'pl': 'Przeglądaj istniejące kopie i ich pliki. Archiwa nie zostaną zmienione.', 'tr': 'Mevcut yedekleri ve dosyalarını görüntüleyin. Arşivler değiştirilmeyecek.'}, 'Aktualisieren': {'it': 'Aggiorna', 'gr': 'Ανανέωση', 'pl': 'Odśwież', 'tr': 'Yenile'}, 'Dateien suchen ...': {'it': 'Cerca file ...', 'gr': 'Αναζήτηση αρχείων ...', 'pl': 'Szukaj plików ...', 'tr': 'Dosya ara ...'}, 'Dateiname / Pfad': {'it': 'Nome file / Percorso', 'gr': 'Όνομα αρχείου / Διαδρομή', 'pl': 'Nazwa pliku / Ścieżka', 'tr': 'Dosya adı / Yol'}, 'Größe': {'it': 'Dimensione', 'gr': 'Μέγεθος', 'pl': 'Rozmiar', 'tr': 'Boyut'}, 'Archivdatum': {'it': 'Data archivio', 'gr': 'Ημερομηνία αρχείου', 'pl': 'Data archiwum', 'tr': 'Arşiv tarihi'}, 'Dateivorschau': {'it': 'Anteprima file', 'gr': 'Προεπισκόπηση αρχείου', 'pl': 'Podgląd pliku', 'tr': 'Dosya önizlemesi'}, 'Wähle links eine Datei aus.': {'it': 'Seleziona un file a sinistra.', 'gr': 'Επιλέξτε ένα αρχείο αριστερά.', 'pl': 'Wybierz plik po lewej.', 'tr': 'Soldan bir dosya seçin.'}, 'Auswahl wiederherstellen': {'it': 'Ripristina selezione', 'gr': 'Επαναφορά επιλογής', 'pl': 'Przywróć zaznaczenie', 'tr': 'Seçimi geri yükle'}, 'Schließen': {'it': 'Chiudi', 'gr': 'Κλείσιμο', 'pl': 'Zamknij', 'tr': 'Kapat'}, 'Automatische Update-Sicherung': {'it': 'Backup automatico aggiornamento', 'gr': 'Αυτόματο αντίγραφο ενημέρωσης', 'pl': 'Automatyczna kopia aktualizacji', 'tr': 'Otomatik güncelleme yedeği'}, 'Manuelle Git-Sicherung': {'it': 'Backup Git manuale', 'gr': 'Χειροκίνητο αντίγραφο Git', 'pl': 'Ręczna kopia Git', 'tr': 'Manuel Git yedeği'}, 'Backup-Fehler': {'it': 'Errore backup', 'gr': 'Σφάλμα αντιγράφου ασφαλείας', 'pl': 'Błąd kopii zapasowej', 'tr': 'Yedekleme hatası'}, 'Keine Sicherungen gefunden.': {'it': 'Nessun backup trovato.', 'gr': 'Δεν βρέθηκαν αντίγραφα ασφαλείας.', 'pl': 'Nie znaleziono kopii zapasowych.', 'tr': 'Yedek bulunamadı.'}, 'Dateien': {'it': 'file', 'gr': 'αρχεία', 'pl': 'pliki', 'tr': 'dosyalar'}, 'Hinweis': {'it': 'Informazione', 'gr': 'Πληροφορίες', 'pl': 'Informacja', 'tr': 'Bilgi'}, 'Bitte zuerst Dateien auswählen.': {'it': 'Seleziona prima i file.', 'gr': 'Επιλέξτε πρώτα αρχεία.', 'pl': 'Najpierw wybierz pliki.', 'tr': 'Önce dosyaları seçin.'}, 'Sicherheitsprüfung': {'it': 'Controllo di sicurezza', 'gr': 'Έλεγχος ασφαλείας', 'pl': 'Kontrola bezpieczeństwa', 'tr': 'Güvenlik denetimi'}, 'Die Schutzregeln konnten nicht sicher geladen werden. Wiederherstellung wurde abgebrochen.\n\n': {'it': 'Impossibile verificare le regole di protezione. Ripristino annullato.\n\n', 'gr': 'Δεν ήταν δυνατή η επαλήθευση των κανόνων προστασίας. Η επαναφορά ακυρώθηκε.\n\n', 'pl': 'Nie można zweryfikować reguł ochrony. Przywracanie anulowano.\n\n', 'tr': 'Koruma kuralları doğrulanamadı. Geri yükleme iptal edildi.\n\n'}, 'Folgende Dateien werden wiederhergestellt:\n\n': {'it': 'Verranno ripristinati i seguenti file:\n\n', 'gr': 'Θα επαναφερθούν τα ακόλουθα αρχεία:\n\n', 'pl': 'Zostaną przywrócone następujące pliki:\n\n', 'tr': 'Aşağıdaki dosyalar geri yüklenecek:\n\n'}, '\n\nVorhandene Zieldateien werden vorher in einer separaten Sicherheitskopie gesichert.\nFortfahren?': {'it': '\n\nI file di destinazione esistenti verranno prima salvati in un backup separato.\nContinuare?', 'gr': '\n\nΤα υπάρχοντα αρχεία προορισμού θα αποθηκευτούν πρώτα σε ξεχωριστό αντίγραφο ασφαλείας.\nΣυνέχεια;', 'pl': '\n\nIstniejące pliki docelowe zostaną najpierw zapisane w osobnej kopii bezpieczeństwa.\nKontynuować?', 'tr': '\n\nMevcut hedef dosyalar önce ayrı bir güvenlik yedeğine kaydedilecek.\nDevam edilsin mi?'}, 'Wiederherstellung bestätigen': {'it': 'Conferma ripristino', 'gr': 'Επιβεβαίωση επαναφοράς', 'pl': 'Potwierdź przywracanie', 'tr': 'Geri yüklemeyi onayla'}, 'Ja': {'it': 'Sì', 'gr': 'Ναι', 'pl': 'Tak', 'tr': 'Evet'}, 'Nein': {'it': 'No', 'gr': 'Όχι', 'pl': 'Nie', 'tr': 'Hayır'}, 'Wiederherstellung fehlgeschlagen. ': {'it': 'Ripristino non riuscito. ', 'gr': 'Η επαναφορά απέτυχε. ', 'pl': 'Przywracanie nie powiodło się. ', 'tr': 'Geri yükleme başarısız. '}, 'Wiederherstellung abgeschlossen': {'it': 'Ripristino completato', 'gr': 'Η επαναφορά ολοκληρώθηκε', 'pl': 'Przywracanie zakończone', 'tr': 'Geri yükleme tamamlandı'}, 'Wiederherstellungsfehler': {'it': 'Errore di ripristino', 'gr': 'Σφάλμα επαναφοράς', 'pl': 'Błąd przywracania', 'tr': 'Geri yükleme hatası'}, 'Datei': {'it': 'File', 'gr': 'Αρχείο', 'pl': 'Plik', 'tr': 'Dosya'}, 'Komprimiert': {'it': 'Compresso', 'gr': 'Συμπιεσμένο', 'pl': 'Skompresowany', 'tr': 'Sıkıştırılmış'}, 'Keine Textvorschau für diesen Dateityp.': {'it': 'Nessuna anteprima testuale per questo tipo di file.', 'gr': 'Δεν υπάρχει προεπισκόπηση κειμένου για αυτόν τον τύπο αρχείου.', 'pl': 'Brak podglądu tekstowego dla tego typu pliku.', 'tr': 'Bu dosya türü için metin önizlemesi yok.'}, 'Datei ist größer als 256 KB. Vorschau aus Sicherheits- und Performancegründen ausgelassen.': {'it': 'Il file supera 256 KB. Anteprima omessa per sicurezza e prestazioni.', 'gr': 'Το αρχείο υπερβαίνει τα 256 KB. Η προεπισκόπηση παραλείφθηκε για λόγους ασφαλείας και απόδοσης.', 'pl': 'Plik przekracza 256 KB. Podgląd pominięto ze względów bezpieczeństwa i wydajności.', 'tr': "Dosya 256 KB'den büyük. Güvenlik ve performans nedeniyle önizleme atlandı."}, 'Datei enthält Binärdaten.': {'it': 'Il file contiene dati binari.', 'gr': 'Το αρχείο περιέχει δυαδικά δεδομένα.', 'pl': 'Plik zawiera dane binarne.', 'tr': 'Dosya ikili veri içeriyor.'}, 'Vorschau fehlgeschlagen: ': {'it': 'Anteprima non riuscita: ', 'gr': 'Αποτυχία προεπισκόπησης: ', 'pl': 'Podgląd nie powiódł się: ', 'tr': 'Önizleme başarısız: '}, '{value} Dateien geladen.': {'it': '{value} file caricati.', 'gr': 'Φορτώθηκαν {value} αρχεία.', 'pl': 'Wczytano pliki: {value}.', 'tr': '{value} dosya yüklendi.'}, '{value} Dateien angezeigt.': {'it': '{value} file visualizzati.', 'gr': 'Εμφανίζονται {value} αρχεία.', 'pl': 'Wyświetlono pliki: {value}.', 'tr': '{value} dosya görüntüleniyor.'}, '\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.': {'it': '\n\n{value} file esistenti verranno sovrascritti dopo la conferma.', 'gr': '\n\n{value} υπάρχοντα αρχεία θα αντικατασταθούν μετά την επιβεβαίωση.', 'pl': '\n\nIstniejące pliki ({value}) zostaną nadpisane po potwierdzeniu.', 'tr': '\n\nOnaydan sonra mevcut {value} dosyanın üzerine yazılacak.'}, '{value} Datei(en) wurden wiederhergestellt.': {'it': '{value} file ripristinati.', 'gr': 'Επαναφέρθηκαν {value} αρχεία.', 'pl': 'Przywrócono pliki: {value}.', 'tr': '{value} dosya geri yüklendi.'}}
+        translations = {'UPDATE-ZEITMASCHINE – Sicherungen durchsuchen': {'it': 'CRONOLOGIA AGGIORNAMENTI – Sfoglia backup',
+                                                           'gr': 'ΙΣΤΟΡΙΚΟ ΕΝΗΜΕΡΩΣΕΩΝ – Περιήγηση στα αντίγραφα',
+                                                           'pl': 'HISTORIA AKTUALIZACJI – Przeglądaj kopie',
+                                                           'tr': 'GÜNCELLEME GEÇMİŞİ – Yedeklere göz at'},
+         'Vorhandene Sicherungen und deren Dateien anzeigen. Die Archive werden dabei nicht verändert.': {'it': 'Visualizza '
+                                                                                                                'i '
+                                                                                                                'backup '
+                                                                                                                'esistenti '
+                                                                                                                'e i '
+                                                                                                                'relativi '
+                                                                                                                'file. '
+                                                                                                                'Gli '
+                                                                                                                'archivi '
+                                                                                                                'non '
+                                                                                                                'verranno '
+                                                                                                                'modificati.',
+                                                                                                          'gr': 'Προβολή '
+                                                                                                                'υπαρχόντων '
+                                                                                                                'αντιγράφων '
+                                                                                                                'και '
+                                                                                                                'αρχείων. '
+                                                                                                                'Τα '
+                                                                                                                'αρχεία '
+                                                                                                                'δεν '
+                                                                                                                'θα '
+                                                                                                                'τροποποιηθούν.',
+                                                                                                          'pl': 'Przeglądaj '
+                                                                                                                'istniejące '
+                                                                                                                'kopie '
+                                                                                                                'i '
+                                                                                                                'ich '
+                                                                                                                'pliki. '
+                                                                                                                'Archiwa '
+                                                                                                                'nie '
+                                                                                                                'zostaną '
+                                                                                                                'zmienione.',
+                                                                                                          'tr': 'Mevcut '
+                                                                                                                'yedekleri '
+                                                                                                                've '
+                                                                                                                'dosyalarını '
+                                                                                                                'görüntüleyin. '
+                                                                                                                'Arşivler '
+                                                                                                                'değiştirilmeyecek.'},
+         'Aktualisieren': {'it': 'Aggiorna', 'gr': 'Ανανέωση', 'pl': 'Odśwież', 'tr': 'Yenile'},
+         'Dateien suchen ...': {'it': 'Cerca file ...',
+                                'gr': 'Αναζήτηση αρχείων ...',
+                                'pl': 'Szukaj plików ...',
+                                'tr': 'Dosya ara ...'},
+         'Dateiname / Pfad': {'it': 'Nome file / Percorso',
+                              'gr': 'Όνομα αρχείου / Διαδρομή',
+                              'pl': 'Nazwa pliku / Ścieżka',
+                              'tr': 'Dosya adı / Yol'},
+         'Größe': {'it': 'Dimensione', 'gr': 'Μέγεθος', 'pl': 'Rozmiar', 'tr': 'Boyut'},
+         'Archivdatum': {'it': 'Data archivio',
+                         'gr': 'Ημερομηνία αρχείου',
+                         'pl': 'Data archiwum',
+                         'tr': 'Arşiv tarihi'},
+         'Dateivorschau': {'it': 'Anteprima file',
+                           'gr': 'Προεπισκόπηση αρχείου',
+                           'pl': 'Podgląd pliku',
+                           'tr': 'Dosya önizlemesi'},
+         'Wähle links eine Datei aus.': {'it': 'Seleziona un file a sinistra.',
+                                         'gr': 'Επιλέξτε ένα αρχείο αριστερά.',
+                                         'pl': 'Wybierz plik po lewej.',
+                                         'tr': 'Soldan bir dosya seçin.'},
+         'Auswahl wiederherstellen': {'it': 'Ripristina selezione',
+                                      'gr': 'Επαναφορά επιλογής',
+                                      'pl': 'Przywróć zaznaczenie',
+                                      'tr': 'Seçimi geri yükle'},
+         'Schließen': {'it': 'Chiudi', 'gr': 'Κλείσιμο', 'pl': 'Zamknij', 'tr': 'Kapat'},
+         'Automatische Update-Sicherung': {'it': 'Backup automatico aggiornamento',
+                                           'gr': 'Αυτόματο αντίγραφο ενημέρωσης',
+                                           'pl': 'Automatyczna kopia aktualizacji',
+                                           'tr': 'Otomatik güncelleme yedeği'},
+         'Manuelle Git-Sicherung': {'it': 'Backup Git manuale',
+                                    'gr': 'Χειροκίνητο αντίγραφο Git',
+                                    'pl': 'Ręczna kopia Git',
+                                    'tr': 'Manuel Git yedeği'},
+         'Backup-Fehler': {'it': 'Errore backup',
+                           'gr': 'Σφάλμα αντιγράφου ασφαλείας',
+                           'pl': 'Błąd kopii zapasowej',
+                           'tr': 'Yedekleme hatası'},
+         'Keine Sicherungen gefunden.': {'it': 'Nessun backup trovato.',
+                                         'gr': 'Δεν βρέθηκαν αντίγραφα ασφαλείας.',
+                                         'pl': 'Nie znaleziono kopii zapasowych.',
+                                         'tr': 'Yedek bulunamadı.'},
+         'Dateien': {'it': 'file', 'gr': 'αρχεία', 'pl': 'pliki', 'tr': 'dosyalar'},
+         'Hinweis': {'it': 'Informazione', 'gr': 'Πληροφορίες', 'pl': 'Informacja', 'tr': 'Bilgi'},
+         'Bitte zuerst Dateien auswählen.': {'it': 'Seleziona prima i file.',
+                                             'gr': 'Επιλέξτε πρώτα αρχεία.',
+                                             'pl': 'Najpierw wybierz pliki.',
+                                             'tr': 'Önce dosyaları seçin.'},
+         'Sicherheitsprüfung': {'it': 'Controllo di sicurezza',
+                                'gr': 'Έλεγχος ασφαλείας',
+                                'pl': 'Kontrola bezpieczeństwa',
+                                'tr': 'Güvenlik denetimi'},
+         'Die Schutzregeln konnten nicht sicher geladen werden. Wiederherstellung wurde abgebrochen.\n\n': {'it': 'Impossibile '
+                                                                                                                  'verificare '
+                                                                                                                  'le '
+                                                                                                                  'regole '
+                                                                                                                  'di '
+                                                                                                                  'protezione. '
+                                                                                                                  'Ripristino '
+                                                                                                                  'annullato.\n'
+                                                                                                                  '\n',
+                                                                                                            'gr': 'Δεν '
+                                                                                                                  'ήταν '
+                                                                                                                  'δυνατή '
+                                                                                                                  'η '
+                                                                                                                  'επαλήθευση '
+                                                                                                                  'των '
+                                                                                                                  'κανόνων '
+                                                                                                                  'προστασίας. '
+                                                                                                                  'Η '
+                                                                                                                  'επαναφορά '
+                                                                                                                  'ακυρώθηκε.\n'
+                                                                                                                  '\n',
+                                                                                                            'pl': 'Nie '
+                                                                                                                  'można '
+                                                                                                                  'zweryfikować '
+                                                                                                                  'reguł '
+                                                                                                                  'ochrony. '
+                                                                                                                  'Przywracanie '
+                                                                                                                  'anulowano.\n'
+                                                                                                                  '\n',
+                                                                                                            'tr': 'Koruma '
+                                                                                                                  'kuralları '
+                                                                                                                  'doğrulanamadı. '
+                                                                                                                  'Geri '
+                                                                                                                  'yükleme '
+                                                                                                                  'iptal '
+                                                                                                                  'edildi.\n'
+                                                                                                                  '\n'},
+         'Folgende Dateien werden wiederhergestellt:\n\n': {'it': 'Verranno ripristinati i seguenti file:\n\n',
+                                                            'gr': 'Θα επαναφερθούν τα ακόλουθα αρχεία:\n\n',
+                                                            'pl': 'Zostaną przywrócone następujące pliki:\n\n',
+                                                            'tr': 'Aşağıdaki dosyalar geri yüklenecek:\n\n'},
+         '\n\nVorhandene Zieldateien werden vorher in einer separaten Sicherheitskopie gesichert.\nFortfahren?': {'it': '\n'
+                                                                                                                        '\n'
+                                                                                                                        'I '
+                                                                                                                        'file '
+                                                                                                                        'di '
+                                                                                                                        'destinazione '
+                                                                                                                        'esistenti '
+                                                                                                                        'verranno '
+                                                                                                                        'prima '
+                                                                                                                        'salvati '
+                                                                                                                        'in '
+                                                                                                                        'un '
+                                                                                                                        'backup '
+                                                                                                                        'separato.\n'
+                                                                                                                        'Continuare?',
+                                                                                                                  'gr': '\n'
+                                                                                                                        '\n'
+                                                                                                                        'Τα '
+                                                                                                                        'υπάρχοντα '
+                                                                                                                        'αρχεία '
+                                                                                                                        'προορισμού '
+                                                                                                                        'θα '
+                                                                                                                        'αποθηκευτούν '
+                                                                                                                        'πρώτα '
+                                                                                                                        'σε '
+                                                                                                                        'ξεχωριστό '
+                                                                                                                        'αντίγραφο '
+                                                                                                                        'ασφαλείας.\n'
+                                                                                                                        'Συνέχεια;',
+                                                                                                                  'pl': '\n'
+                                                                                                                        '\n'
+                                                                                                                        'Istniejące '
+                                                                                                                        'pliki '
+                                                                                                                        'docelowe '
+                                                                                                                        'zostaną '
+                                                                                                                        'najpierw '
+                                                                                                                        'zapisane '
+                                                                                                                        'w '
+                                                                                                                        'osobnej '
+                                                                                                                        'kopii '
+                                                                                                                        'bezpieczeństwa.\n'
+                                                                                                                        'Kontynuować?',
+                                                                                                                  'tr': '\n'
+                                                                                                                        '\n'
+                                                                                                                        'Mevcut '
+                                                                                                                        'hedef '
+                                                                                                                        'dosyalar '
+                                                                                                                        'önce '
+                                                                                                                        'ayrı '
+                                                                                                                        'bir '
+                                                                                                                        'güvenlik '
+                                                                                                                        'yedeğine '
+                                                                                                                        'kaydedilecek.\n'
+                                                                                                                        'Devam '
+                                                                                                                        'edilsin '
+                                                                                                                        'mi?'},
+         'Wiederherstellung bestätigen': {'it': 'Conferma ripristino',
+                                          'gr': 'Επιβεβαίωση επαναφοράς',
+                                          'pl': 'Potwierdź przywracanie',
+                                          'tr': 'Geri yüklemeyi onayla'},
+         'Ja': {'it': 'Sì', 'gr': 'Ναι', 'pl': 'Tak', 'tr': 'Evet'},
+         'Nein': {'it': 'No', 'gr': 'Όχι', 'pl': 'Nie', 'tr': 'Hayır'},
+         'Wiederherstellung fehlgeschlagen. ': {'it': 'Ripristino non riuscito. ',
+                                                'gr': 'Η επαναφορά απέτυχε. ',
+                                                'pl': 'Przywracanie nie powiodło się. ',
+                                                'tr': 'Geri yükleme başarısız. '},
+         'Wiederherstellung abgeschlossen': {'it': 'Ripristino completato',
+                                             'gr': 'Η επαναφορά ολοκληρώθηκε',
+                                             'pl': 'Przywracanie zakończone',
+                                             'tr': 'Geri yükleme tamamlandı'},
+         'Wiederherstellungsfehler': {'it': 'Errore di ripristino',
+                                      'gr': 'Σφάλμα επαναφοράς',
+                                      'pl': 'Błąd przywracania',
+                                      'tr': 'Geri yükleme hatası'},
+         'Datei': {'it': 'File', 'gr': 'Αρχείο', 'pl': 'Plik', 'tr': 'Dosya'},
+         'Komprimiert': {'it': 'Compresso', 'gr': 'Συμπιεσμένο', 'pl': 'Skompresowany', 'tr': 'Sıkıştırılmış'},
+         'Keine Textvorschau für diesen Dateityp.': {'it': 'Nessuna anteprima testuale per questo tipo di file.',
+                                                     'gr': 'Δεν υπάρχει προεπισκόπηση κειμένου για αυτόν τον τύπο '
+                                                           'αρχείου.',
+                                                     'pl': 'Brak podglądu tekstowego dla tego typu pliku.',
+                                                     'tr': 'Bu dosya türü için metin önizlemesi yok.'},
+         'Datei ist größer als 256 KB. Vorschau aus Sicherheits- und Performancegründen ausgelassen.': {'it': 'Il '
+                                                                                                              'file '
+                                                                                                              'supera '
+                                                                                                              '256 '
+                                                                                                              'KB. '
+                                                                                                              'Anteprima '
+                                                                                                              'omessa '
+                                                                                                              'per '
+                                                                                                              'sicurezza '
+                                                                                                              'e '
+                                                                                                              'prestazioni.',
+                                                                                                        'gr': 'Το '
+                                                                                                              'αρχείο '
+                                                                                                              'υπερβαίνει '
+                                                                                                              'τα '
+                                                                                                              '256 '
+                                                                                                              'KB. Η '
+                                                                                                              'προεπισκόπηση '
+                                                                                                              'παραλείφθηκε '
+                                                                                                              'για '
+                                                                                                              'λόγους '
+                                                                                                              'ασφαλείας '
+                                                                                                              'και '
+                                                                                                              'απόδοσης.',
+                                                                                                        'pl': 'Plik '
+                                                                                                              'przekracza '
+                                                                                                              '256 '
+                                                                                                              'KB. '
+                                                                                                              'Podgląd '
+                                                                                                              'pominięto '
+                                                                                                              'ze '
+                                                                                                              'względów '
+                                                                                                              'bezpieczeństwa '
+                                                                                                              'i '
+                                                                                                              'wydajności.',
+                                                                                                        'tr': 'Dosya '
+                                                                                                              '256 '
+                                                                                                              "KB'den "
+                                                                                                              'büyük. '
+                                                                                                              'Güvenlik '
+                                                                                                              've '
+                                                                                                              'performans '
+                                                                                                              'nedeniyle '
+                                                                                                              'önizleme '
+                                                                                                              'atlandı.'},
+         'Datei enthält Binärdaten.': {'it': 'Il file contiene dati binari.',
+                                       'gr': 'Το αρχείο περιέχει δυαδικά δεδομένα.',
+                                       'pl': 'Plik zawiera dane binarne.',
+                                       'tr': 'Dosya ikili veri içeriyor.'},
+         'Vorschau fehlgeschlagen: ': {'it': 'Anteprima non riuscita: ',
+                                       'gr': 'Αποτυχία προεπισκόπησης: ',
+                                       'pl': 'Podgląd nie powiódł się: ',
+                                       'tr': 'Önizleme başarısız: '},
+         '{value} Dateien geladen.': {'it': '{value} file caricati.',
+                                      'gr': 'Φορτώθηκαν {value} αρχεία.',
+                                      'pl': 'Wczytano pliki: {value}.',
+                                      'tr': '{value} dosya yüklendi.'},
+         '{value} Dateien angezeigt.': {'it': '{value} file visualizzati.',
+                                        'gr': 'Εμφανίζονται {value} αρχεία.',
+                                        'pl': 'Wyświetlono pliki: {value}.',
+                                        'tr': '{value} dosya görüntüleniyor.'},
+         '\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.': {'it': '\n'
+                                                                                                  '\n'
+                                                                                                  '{value} file '
+                                                                                                  'esistenti '
+                                                                                                  'verranno '
+                                                                                                  'sovrascritti dopo '
+                                                                                                  'la conferma.',
+                                                                                            'gr': '\n'
+                                                                                                  '\n'
+                                                                                                  '{value} υπάρχοντα '
+                                                                                                  'αρχεία θα '
+                                                                                                  'αντικατασταθούν '
+                                                                                                  'μετά την '
+                                                                                                  'επιβεβαίωση.',
+                                                                                            'pl': '\n'
+                                                                                                  '\n'
+                                                                                                  'Istniejące pliki '
+                                                                                                  '({value}) zostaną '
+                                                                                                  'nadpisane po '
+                                                                                                  'potwierdzeniu.',
+                                                                                            'tr': '\n'
+                                                                                                  '\n'
+                                                                                                  'Onaydan sonra '
+                                                                                                  'mevcut {value} '
+                                                                                                  'dosyanın üzerine '
+                                                                                                  'yazılacak.'},
+         '{value} Datei(en) wurden wiederhergestellt.': {'it': '{value} file ripristinati.',
+                                                         'gr': 'Επαναφέρθηκαν {value} αρχεία.',
+                                                         'pl': 'Przywrócono pliki: {value}.',
+                                                         'tr': '{value} dosya geri yüklendi.'},
+         'Update-Zeitmaschine': {'it': 'Cronologia aggiornamenti',
+                                 'gr': 'Ιστορικό ενημερώσεων',
+                                 'pl': 'Historia aktualizacji',
+                                 'tr': 'Güncelleme geçmişi'},
+         'config.json ist kein JSON-Objekt.': {'it': 'config.json non è un oggetto JSON.',
+                                               'gr': 'Το config.json δεν είναι αντικείμενο JSON.',
+                                               'pl': 'config.json nie jest obiektem JSON.',
+                                               'tr': 'config.json bir JSON nesnesi değil.'},
+         'Ungültiger Schutzpfad: {key}': {'it': 'Percorso protetto non valido: {key}',
+                                          'gr': 'Μη έγκυρη προστατευμένη διαδρομή: {key}',
+                                          'pl': 'Nieprawidłowa ścieżka chroniona: {key}',
+                                          'tr': 'Geçersiz koruma yolu: {key}'},
+         'Ungültiger oder doppelter Schutzpfad: {key}': {'it': 'Percorso protetto non valido o duplicato: {key}',
+                                                         'gr': 'Μη έγκυρη ή διπλή προστατευμένη διαδρομή: {key}',
+                                                         'pl': 'Nieprawidłowa lub powielona ścieżka chroniona: {key}',
+                                                         'tr': 'Geçersiz veya yinelenen koruma yolu: {key}'},
+         'Die drei Schutzpfade konnten nicht ermittelt werden.': {'it': 'Impossibile determinare i tre percorsi '
+                                                                        'protetti.',
+                                                                  'gr': 'Δεν ήταν δυνατός ο προσδιορισμός των τριών '
+                                                                        'προστατευμένων διαδρομών.',
+                                                                  'pl': 'Nie można ustalić trzech chronionych '
+                                                                        'ścieżek.',
+                                                                  'tr': 'Üç koruma yolu belirlenemedi.'},
+         'Ungültiger Archiveintrag: {name}': {'it': 'Voce di archivio non valida: {name}',
+                                              'gr': 'Μη έγκυρη καταχώριση αρχείου: {name}',
+                                              'pl': 'Nieprawidłowy wpis archiwum: {name}',
+                                              'tr': 'Geçersiz arşiv girdisi: {name}'},
+         'Ungültiger Pfad: {name}': {'it': 'Percorso non valido: {name}',
+                                     'gr': 'Μη έγκυρη διαδρομή: {name}',
+                                     'pl': 'Nieprawidłowa ścieżka: {name}',
+                                     'tr': 'Geçersiz yol: {name}'},
+         'Unsicherer ZIP-Pfad: {name}': {'it': 'Percorso ZIP non sicuro: {name}',
+                                         'gr': 'Μη ασφαλής διαδρομή ZIP: {name}',
+                                         'pl': 'Niebezpieczna ścieżka ZIP: {name}',
+                                         'tr': 'Güvenli olmayan ZIP yolu: {name}'},
+         'Geschützter Speedy-Pfad: {name}': {'it': 'Percorso Speedy protetto: {name}',
+                                             'gr': 'Προστατευμένη διαδρομή Speedy: {name}',
+                                             'pl': 'Chroniona ścieżka Speedy: {name}',
+                                             'tr': 'Korunan Speedy yolu: {name}'},
+         'Geschützter Ordner: {name}': {'it': 'Cartella protetta: {name}',
+                                        'gr': 'Προστατευμένος φάκελος: {name}',
+                                        'pl': 'Chroniony folder: {name}',
+                                        'tr': 'Korunan klasör: {name}'},
+         'Geschützte Datei: {name}': {'it': 'File protetto: {name}',
+                                      'gr': 'Προστατευμένο αρχείο: {name}',
+                                      'pl': 'Chroniony plik: {name}',
+                                      'tr': 'Korunan dosya: {name}'},
+         'Symbolischer Link nicht erlaubt: {name}': {'it': 'Collegamento simbolico non consentito: {name}',
+                                                     'gr': 'Δεν επιτρέπεται συμβολικός σύνδεσμος: {name}',
+                                                     'pl': 'Niedozwolone dowiązanie symboliczne: {name}',
+                                                     'tr': 'Sembolik bağlantıya izin verilmiyor: {name}'},
+         'Symbolischer Link im Zielpfad: {name}': {'it': 'Collegamento simbolico nel percorso di destinazione: '
+                                                         '{name}',
+                                                   'gr': 'Συμβολικός σύνδεσμος στη διαδρομή προορισμού: {name}',
+                                                   'pl': 'Dowiązanie symboliczne w ścieżce docelowej: {name}',
+                                                   'tr': 'Hedef yolda sembolik bağlantı: {name}'},
+         'Konfigurierter Schutzordner: {name}': {'it': 'Cartella protetta configurata: {name}',
+                                                 'gr': 'Ρυθμισμένος προστατευμένος φάκελος: {name}',
+                                                 'pl': 'Skonfigurowany folder chroniony: {name}',
+                                                 'tr': 'Yapılandırılmış korumalı klasör: {name}'},
+         'Zieldatei ist keine reguläre Datei: {name}': {'it': 'La destinazione non è un file regolare: {name}',
+                                                        'gr': 'Ο προορισμός δεν είναι κανονικό αρχείο: {name}',
+                                                        'pl': 'Plik docelowy nie jest zwykłym plikiem: {name}',
+                                                        'tr': 'Hedef normal bir dosya değil: {name}'},
+         'Sicherheitskopie ist beschädigt.': {'it': 'La copia di sicurezza è danneggiata.',
+                                              'gr': 'Το αντίγραφο ασφαλείας είναι κατεστραμμένο.',
+                                              'pl': 'Kopia bezpieczeństwa jest uszkodzona.',
+                                              'tr': 'Güvenlik yedeği bozuk.'},
+         '\nRollback-Fehler: ': {'it': '\nErrori di rollback: ',
+                                 'gr': '\nΣφάλματα αναίρεσης: ',
+                                 'pl': '\nBłędy wycofywania: ',
+                                 'tr': '\nGeri alma hataları: '},
+         '\nSicherheitskopie: {safety_path}': {'it': '\nCopia di sicurezza: {safety_path}',
+                                               'gr': '\nΑντίγραφο ασφαλείας: {safety_path}',
+                                               'pl': '\nKopia bezpieczeństwa: {safety_path}',
+                                               'tr': '\nGüvenlik yedeği: {safety_path}'},
+         '\n\nSicherheitskopie:\n{safety_path}': {'it': '\n\nCopia di sicurezza:\n{safety_path}',
+                                                  'gr': '\n\nΑντίγραφο ασφαλείας:\n{safety_path}',
+                                                  'pl': '\n\nKopia bezpieczeństwa:\n{safety_path}',
+                                                  'tr': '\n\nGüvenlik yedeği:\n{safety_path}'},
+         '\n… und {count} weitere': {'it': '\n… e altri {count}',
+                                     'gr': '\n… και {count} ακόμη',
+                                     'pl': '\n… i jeszcze {count}',
+                                     'tr': '\n… ve {count} tane daha'}}
         return translations.get(de, {}).get(lang, en)
 
     def _build_ui(self):
@@ -348,13 +744,13 @@ class UpdateTimeMachineDialog(QDialog):
             with (project / "config.json").open("r", encoding="utf-8") as f:
                 config = json.load(f)
             if not isinstance(config, dict):
-                raise ValueError("config.json ist kein JSON-Objekt.")
+                raise ValueError(self.tr('config.json ist kein JSON-Objekt.', 'config.json is not a JSON object.'))
 
             custom_paths = []
             for key in ("s3_custom_path", "ncam_custom_path", "s4_custom_path"):
                 value = config.get(key)
                 if not isinstance(value, str) or not value.strip():
-                    raise ValueError(f"Ungültiger Schutzpfad: {key}")
+                    raise ValueError(self.tr('Ungültiger Schutzpfad: {key}', 'Invalid protected path: {key}').format(key=key))
 
                 custom = Path(value.strip()).expanduser()
                 if not custom.is_absolute():
@@ -363,11 +759,11 @@ class UpdateTimeMachineDialog(QDialog):
                 custom.relative_to(project)
 
                 if custom == project or custom in custom_paths:
-                    raise ValueError(f"Ungültiger oder doppelter Schutzpfad: {key}")
+                    raise ValueError(self.tr('Ungültiger oder doppelter Schutzpfad: {key}', 'Invalid or duplicate protected path: {key}').format(key=key))
                 custom_paths.append(custom)
 
             if len(custom_paths) != 3:
-                raise ValueError("Die drei Schutzpfade konnten nicht ermittelt werden.")
+                raise ValueError(self.tr('Die drei Schutzpfade konnten nicht ermittelt werden.', 'The three protected paths could not be determined.'))
 
         except Exception as exc:
             QMessageBox.critical(
@@ -390,10 +786,10 @@ class UpdateTimeMachineDialog(QDialog):
                     name = item.data(0, Qt.ItemDataRole.UserRole)
                     info = infos.get(name)
                     if info is None or info.is_dir():
-                        raise ValueError(f"Ungültiger Archiveintrag: {name}")
+                        raise ValueError(self.tr('Ungültiger Archiveintrag: {name}', 'Invalid archive entry: {name}').format(name=name))
 
                     if "\\" in name or "\x00" in name:
-                        raise ValueError(f"Ungültiger Pfad: {name}")
+                        raise ValueError(self.tr('Ungültiger Pfad: {name}', 'Invalid path: {name}').format(name=name))
 
                     rel = PurePosixPath(name)
                     if (
@@ -402,13 +798,13 @@ class UpdateTimeMachineDialog(QDialog):
                         or ".." in rel.parts
                         or ":" in rel.parts[0]
                     ):
-                        raise ValueError(f"Unsicherer ZIP-Pfad: {name}")
+                        raise ValueError(self.tr('Unsicherer ZIP-Pfad: {name}', 'Unsafe ZIP path: {name}').format(name=name))
 
                     if any(
                         (part.casefold().rstrip(' .') in {'speedy_oscam_build', 'speedy_bootstrap'} or part.casefold().rstrip(' .').startswith('.speedy-provision-'))
                         for part in rel.parts
                     ):
-                        raise ValueError(f"Geschützter Speedy-Pfad: {name}")
+                        raise ValueError(self.tr('Geschützter Speedy-Pfad: {name}', 'Protected Speedy path: {name}').format(name=name))
 
                     if any(
                         part.casefold() in protected_dirs
@@ -416,17 +812,17 @@ class UpdateTimeMachineDialog(QDialog):
                         or "s4" in part.casefold()
                         for part in rel.parts[:-1]
                     ):
-                        raise ValueError(f"Geschützter Ordner: {name}")
+                        raise ValueError(self.tr('Geschützter Ordner: {name}', 'Protected folder: {name}').format(name=name))
 
                     if (
                         rel.name.casefold() in protected_files
                         or rel.suffix.casefold() == ".ini"
                     ):
-                        raise ValueError(f"Geschützte Datei: {name}")
+                        raise ValueError(self.tr('Geschützte Datei: {name}', 'Protected file: {name}').format(name=name))
 
                     mode = info.external_attr >> 16
                     if stat.S_ISLNK(mode):
-                        raise ValueError(f"Symbolischer Link nicht erlaubt: {name}")
+                        raise ValueError(self.tr('Symbolischer Link nicht erlaubt: {name}', 'Symbolic link not allowed: {name}').format(name=name))
 
                     destination = project.joinpath(*rel.parts)
                     destination_resolved = destination.resolve(strict=False)
@@ -436,17 +832,17 @@ class UpdateTimeMachineDialog(QDialog):
                     for part in rel.parts:
                         cursor = cursor / part
                         if cursor.is_symlink():
-                            raise ValueError(f"Symbolischer Link im Zielpfad: {name}")
+                            raise ValueError(self.tr('Symbolischer Link im Zielpfad: {name}', 'Symbolic link in destination path: {name}').format(name=name))
 
                     if any(
                         destination_resolved == custom
                         or custom in destination_resolved.parents
                         for custom in custom_paths
                     ):
-                        raise ValueError(f"Konfigurierter Schutzordner: {name}")
+                        raise ValueError(self.tr('Konfigurierter Schutzordner: {name}', 'Configured protected folder: {name}').format(name=name))
 
                     if destination.exists() and not destination.is_file():
-                        raise ValueError(f"Zieldatei ist keine reguläre Datei: {name}")
+                        raise ValueError(self.tr('Zieldatei ist keine reguläre Datei: {name}', 'Destination is not a regular file: {name}').format(name=name))
 
                     jobs.append((name, info, destination, destination.exists()))
 
@@ -458,7 +854,7 @@ class UpdateTimeMachineDialog(QDialog):
                     f"• {job[0]}" for job in jobs[:15]
                 )
                 if len(jobs) > 15:
-                    names += f"\n… und {len(jobs) - 15} weitere"
+                    names += self.tr('\n… und {count} weitere', '\n… and {count} more').format(count=len(jobs) - 15)
 
                 question = self.tr(
                     "Folgende Dateien werden wiederhergestellt:\n\n",
@@ -519,7 +915,7 @@ class UpdateTimeMachineDialog(QDialog):
 
                         with zipfile.ZipFile(temp_safety, "r") as check:
                             if check.testzip() is not None:
-                                raise RuntimeError("Sicherheitskopie ist beschädigt.")
+                                raise RuntimeError(self.tr('Sicherheitskopie ist beschädigt.', 'Safety backup is corrupted.'))
 
                         os.replace(temp_safety, safety_path)
                     except Exception:
@@ -574,16 +970,16 @@ class UpdateTimeMachineDialog(QDialog):
                         "Restore failed. "
                     ) + str(__import__("sys").exc_info()[1])
                     if rollback_errors:
-                        detail += "\nRollback-Fehler: " + "; ".join(rollback_errors)
+                        detail += self.tr('\nRollback-Fehler: ', '\nRollback errors: ') + "; ".join(rollback_errors)
                     if safety_path:
-                        detail += f"\nSicherheitskopie: {safety_path}"
+                        detail += self.tr('\nSicherheitskopie: {safety_path}', '\nSafety backup: {safety_path}').format(safety_path=safety_path)
                     raise RuntimeError(detail)
 
                 QMessageBox.information(
                     self,
                     self.tr("Wiederherstellung abgeschlossen", "Restore complete"),
                     self.tr('{value} Datei(en) wurden wiederhergestellt.', '{value} file(s) were restored.').format(value=len(jobs)) + (
-                        f"\n\nSicherheitskopie:\n{safety_path}"
+                        self.tr('\n\nSicherheitskopie:\n{safety_path}', '\n\nSafety backup:\n{safety_path}').format(safety_path=safety_path)
                         if safety_path else ""
                     )
                 )

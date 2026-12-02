@@ -12,12 +12,67 @@ from PyQt6.QtWidgets import (
 )
 
 
+_CYBER_TERMINAL_CATEGORIES = {'de': {'SYSTEM': 'SYSTEM',
+        'CPU': 'CPU',
+        'MEMORY': 'SPEICHER',
+        'NETWORK': 'NETZWERK',
+        'SCAN': 'SCAN',
+        'SECURITY': 'SICHERHEIT',
+        'BOOT': 'START'},
+ 'en': {'SYSTEM': 'SYSTEM',
+        'CPU': 'CPU',
+        'MEMORY': 'MEMORY',
+        'NETWORK': 'NETWORK',
+        'SCAN': 'SCAN',
+        'SECURITY': 'SECURITY',
+        'BOOT': 'BOOT'},
+ 'it': {'SYSTEM': 'SISTEMA',
+        'CPU': 'CPU',
+        'MEMORY': 'MEMORIA',
+        'NETWORK': 'RETE',
+        'SCAN': 'SCANSIONE',
+        'SECURITY': 'SICUREZZA',
+        'BOOT': 'AVVIO'},
+ 'gr': {'SYSTEM': 'ΣΥΣΤΗΜΑ',
+        'CPU': 'CPU',
+        'MEMORY': 'ΜΝΗΜΗ',
+        'NETWORK': 'ΔΙΚΤΥΟ',
+        'SCAN': 'ΣΑΡΩΣΗ',
+        'SECURITY': 'ΑΣΦΑΛΕΙΑ',
+        'BOOT': 'ΕΚΚΙΝΗΣΗ'},
+ 'pl': {'SYSTEM': 'SYSTEM',
+        'CPU': 'CPU',
+        'MEMORY': 'PAMIĘĆ',
+        'NETWORK': 'SIEĆ',
+        'SCAN': 'SKAN',
+        'SECURITY': 'OCHRONA',
+        'BOOT': 'START'},
+ 'tr': {'SYSTEM': 'SİSTEM',
+        'CPU': 'CPU',
+        'MEMORY': 'BELLEK',
+        'NETWORK': 'AĞ',
+        'SCAN': 'TARAMA',
+        'SECURITY': 'GÜVENLİK',
+        'BOOT': 'BAŞLATMA'}}
+
+def _cyber_terminal_language(language):
+    lang = str(language).strip().lower()[:2]
+    if lang == 'el':
+        lang = 'gr'
+    return lang if lang in _CYBER_TERMINAL_CATEGORIES else 'en'
+
+
+def _cyber_terminal_category(language, category):
+    lang = _cyber_terminal_language(language)
+    return _CYBER_TERMINAL_CATEGORIES[lang].get(category, category)
+
+
 class CyberTerminalDialog(QDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        self.language = _cyber_terminal_language(language)
         self.colors = colors if isinstance(colors, dict) else {}
         self.running = True
         self.message_index = 0
@@ -234,7 +289,7 @@ class CyberTerminalDialog(QDialog):
         message_format.setForeground(QColor(self.terminal_fg))
 
         cursor.insertText(f"[{timestamp}] ", message_format)
-        cursor.insertText(f"[{category:<8}] ", category_format)
+        cursor.insertText(f"[{_cyber_terminal_category(self.language, category):<8}] ", category_format)
         cursor.insertText(message + "\n", message_format)
 
         self.output.setTextCursor(cursor)

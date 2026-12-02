@@ -143,6 +143,186 @@ STREAM_REPO_CHOICES = {
 # GIT HELPERS
 # ============================================================
 
+_PATH_TEXTS = {'de': {'missing_path': '{description}: Repository-Pfad fehlt.',
+        'missing_url': '{description}: Repository-URL fehlt.',
+        'git_missing': 'Git wurde nicht gefunden. Bitte Git installieren oder den Git-Pfad zur '
+                       'PATH-Umgebungsvariable hinzufügen.',
+        'existing': '[GIT] {description}-Repository bereits vorhanden:',
+        'not_directory': '{description}: Repository-Pfad ist kein Verzeichnis:\n{repo_dir}',
+        'unreadable': '{description}: Repository-Ordner kann nicht gelesen werden:\n{repo_dir}\n{exc}',
+        'invalid_nonempty': '{description}: Ordner existiert, ist aber kein gültiges Git-Repository und '
+                            'nicht leer:\n'
+                            '{repo_dir}\n'
+                            'Bitte den Ordner prüfen oder manuell sichern und bereinigen. Er wurde nicht '
+                            'gelöscht.',
+        'cloning': '[GIT] {description}: Repository wird geklont.',
+        'destination': '[GIT] Ziel: {repo_dir}',
+        'timeout': '{description}: Git-Clone nach {clone_timeout} Sekunden abgebrochen.\nURL: {repo_url}',
+        'start_error': '{description}: Git konnte nicht gestartet werden.\n{exc}',
+        'unknown_error': 'Unbekannter Git-Fehler',
+        'clone_failed': '{description}: Git-Clone fehlgeschlagen.\n'
+                        'URL: {repo_url}\n'
+                        'Ziel: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: Nach dem Klonen ist das Ziel kein gültiges Git-Repository:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] {description}-Repository erfolgreich geklont:',
+        'backup_error': '[PATH] Backup-Verzeichnis konnte nicht erstellt werden: {OLD_PATCH_DIR}: {exc}'},
+ 'en': {'missing_path': '{description}: Repository path is missing.',
+        'missing_url': '{description}: Repository URL is missing.',
+        'git_missing': 'Git was not found. Please install Git or add its path to the PATH environment '
+                       'variable.',
+        'existing': '[GIT] {description} repository already exists:',
+        'not_directory': '{description}: Repository path is not a directory:\n{repo_dir}',
+        'unreadable': '{description}: Repository directory cannot be read:\n{repo_dir}\n{exc}',
+        'invalid_nonempty': '{description}: The directory exists, is not a valid Git repository and is not '
+                            'empty:\n'
+                            '{repo_dir}\n'
+                            'Please check the directory or back it up and clean it manually. It was not '
+                            'deleted.',
+        'cloning': '[GIT] {description}: Cloning repository.',
+        'destination': '[GIT] Destination: {repo_dir}',
+        'timeout': '{description}: Git clone aborted after {clone_timeout} seconds.\nURL: {repo_url}',
+        'start_error': '{description}: Git could not be started.\n{exc}',
+        'unknown_error': 'Unknown Git error',
+        'clone_failed': '{description}: Git clone failed.\n'
+                        'URL: {repo_url}\n'
+                        'Destination: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: After cloning, the destination is not a valid Git '
+                               'repository:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] {description} repository cloned successfully:',
+        'backup_error': '[PATH] Backup directory could not be created: {OLD_PATCH_DIR}: {exc}'},
+ 'it': {'missing_path': '{description}: manca il percorso del repository.',
+        'missing_url': "{description}: manca l'URL del repository.",
+        'git_missing': 'Git non è stato trovato. Installare Git o aggiungere il suo percorso alla variabile '
+                       "d'ambiente PATH.",
+        'existing': '[GIT] Il repository {description} esiste già:',
+        'not_directory': '{description}: il percorso del repository non è una directory:\n{repo_dir}',
+        'unreadable': '{description}: impossibile leggere la directory del repository:\n{repo_dir}\n{exc}',
+        'invalid_nonempty': '{description}: la directory esiste, non è un repository Git valido e non è '
+                            'vuota:\n'
+                            '{repo_dir}\n'
+                            'Controllare la directory oppure eseguire un backup e pulirla manualmente. Non è '
+                            'stata eliminata.',
+        'cloning': '[GIT] {description}: clonazione del repository in corso.',
+        'destination': '[GIT] Destinazione: {repo_dir}',
+        'timeout': '{description}: clonazione Git interrotta dopo {clone_timeout} secondi.\nURL: {repo_url}',
+        'start_error': '{description}: impossibile avviare Git.\n{exc}',
+        'unknown_error': 'Errore Git sconosciuto',
+        'clone_failed': '{description}: clonazione Git non riuscita.\n'
+                        'URL: {repo_url}\n'
+                        'Destinazione: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: dopo la clonazione, la destinazione non è un repository Git '
+                               'valido:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] Repository {description} clonato correttamente:',
+        'backup_error': '[PATH] Impossibile creare la directory di backup: {OLD_PATCH_DIR}: {exc}'},
+ 'gr': {'missing_path': '{description}: λείπει η διαδρομή του αποθετηρίου.',
+        'missing_url': '{description}: λείπει η διεύθυνση URL του αποθετηρίου.',
+        'git_missing': 'Δεν βρέθηκε το Git. Εγκαταστήστε το Git ή προσθέστε τη διαδρομή του στη μεταβλητή '
+                       'περιβάλλοντος PATH.',
+        'existing': '[GIT] Το αποθετήριο {description} υπάρχει ήδη:',
+        'not_directory': '{description}: η διαδρομή του αποθετηρίου δεν είναι κατάλογος:\n{repo_dir}',
+        'unreadable': '{description}: δεν είναι δυνατή η ανάγνωση του καταλόγου του αποθετηρίου:\n'
+                      '{repo_dir}\n'
+                      '{exc}',
+        'invalid_nonempty': '{description}: ο κατάλογος υπάρχει, δεν είναι έγκυρο αποθετήριο Git και δεν '
+                            'είναι κενός:\n'
+                            '{repo_dir}\n'
+                            'Ελέγξτε τον κατάλογο ή δημιουργήστε αντίγραφο ασφαλείας και καθαρίστε τον '
+                            'χειροκίνητα. Δεν διαγράφηκε.',
+        'cloning': '[GIT] {description}: κλωνοποίηση αποθετηρίου.',
+        'destination': '[GIT] Προορισμός: {repo_dir}',
+        'timeout': '{description}: η κλωνοποίηση Git διακόπηκε μετά από {clone_timeout} δευτερόλεπτα.\n'
+                   'URL: {repo_url}',
+        'start_error': '{description}: δεν ήταν δυνατή η εκκίνηση του Git.\n{exc}',
+        'unknown_error': 'Άγνωστο σφάλμα Git',
+        'clone_failed': '{description}: η κλωνοποίηση Git απέτυχε.\n'
+                        'URL: {repo_url}\n'
+                        'Προορισμός: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: μετά την κλωνοποίηση, ο προορισμός δεν είναι έγκυρο '
+                               'αποθετήριο Git:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] Το αποθετήριο {description} κλωνοποιήθηκε επιτυχώς:',
+        'backup_error': '[PATH] Δεν ήταν δυνατή η δημιουργία του καταλόγου αντιγράφων ασφαλείας: '
+                        '{OLD_PATCH_DIR}: {exc}'},
+ 'pl': {'missing_path': '{description}: brakuje ścieżki repozytorium.',
+        'missing_url': '{description}: brakuje adresu URL repozytorium.',
+        'git_missing': 'Nie znaleziono Git. Zainstaluj Git lub dodaj jego ścieżkę do zmiennej środowiskowej '
+                       'PATH.',
+        'existing': '[GIT] Repozytorium {description} już istnieje:',
+        'not_directory': '{description}: ścieżka repozytorium nie jest katalogiem:\n{repo_dir}',
+        'unreadable': '{description}: nie można odczytać katalogu repozytorium:\n{repo_dir}\n{exc}',
+        'invalid_nonempty': '{description}: katalog istnieje, nie jest prawidłowym repozytorium Git i nie '
+                            'jest pusty:\n'
+                            '{repo_dir}\n'
+                            'Sprawdź katalog lub ręcznie wykonaj kopię zapasową i go uporządkuj. Nie został '
+                            'usunięty.',
+        'cloning': '[GIT] {description}: klonowanie repozytorium.',
+        'destination': '[GIT] Katalog docelowy: {repo_dir}',
+        'timeout': '{description}: klonowanie Git przerwano po {clone_timeout} sekundach.\nURL: {repo_url}',
+        'start_error': '{description}: nie można uruchomić Git.\n{exc}',
+        'unknown_error': 'Nieznany błąd Git',
+        'clone_failed': '{description}: klonowanie Git nie powiodło się.\n'
+                        'URL: {repo_url}\n'
+                        'Katalog docelowy: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: po klonowaniu katalog docelowy nie jest prawidłowym '
+                               'repozytorium Git:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] Repozytorium {description} sklonowano pomyślnie:',
+        'backup_error': '[PATH] Nie można utworzyć katalogu kopii zapasowych: {OLD_PATCH_DIR}: {exc}'},
+ 'tr': {'missing_path': '{description}: depo yolu eksik.',
+        'missing_url': "{description}: depo URL'si eksik.",
+        'git_missing': "Git bulunamadı. Git'i yükleyin veya yolunu PATH ortam değişkenine ekleyin.",
+        'existing': '[GIT] {description} deposu zaten mevcut:',
+        'not_directory': '{description}: depo yolu bir dizin değil:\n{repo_dir}',
+        'unreadable': '{description}: depo dizini okunamıyor:\n{repo_dir}\n{exc}',
+        'invalid_nonempty': '{description}: dizin mevcut, geçerli bir Git deposu değil ve boş değil:\n'
+                            '{repo_dir}\n'
+                            'Dizini kontrol edin veya elle yedekleyip temizleyin. Dizin silinmedi.',
+        'cloning': '[GIT] {description}: depo klonlanıyor.',
+        'destination': '[GIT] Hedef: {repo_dir}',
+        'timeout': '{description}: Git klonlama işlemi {clone_timeout} saniye sonra durduruldu.\n'
+                   'URL: {repo_url}',
+        'start_error': '{description}: Git başlatılamadı.\n{exc}',
+        'unknown_error': 'Bilinmeyen Git hatası',
+        'clone_failed': '{description}: Git klonlama işlemi başarısız oldu.\n'
+                        'URL: {repo_url}\n'
+                        'Hedef: {repo_dir}\n'
+                        '{details}',
+        'invalid_after_clone': '{description}: klonlamadan sonra hedef geçerli bir Git deposu değil:\n'
+                               '{repo_dir}',
+        'cloned': '[GIT] {description} deposu başarıyla klonlandı:',
+        'backup_error': '[PATH] Yedekleme dizini oluşturulamadı: {OLD_PATCH_DIR}: {exc}'}}
+
+def _path_language():
+    try:
+        with open(CONFIG_FILE, "r", encoding="utf-8-sig") as handle:
+            config = json.load(handle)
+
+        if not isinstance(config, dict):
+            return "de"
+
+        lang = str(config.get("language", "de")).strip().lower()[:2]
+
+        if lang == "el":
+            lang = "gr"
+
+        return lang if lang in _PATH_TEXTS else "de"
+
+    except (OSError, ValueError, TypeError, RecursionError):
+        return "de"
+
+
+def _path_text(key, **kwargs):
+    return _PATH_TEXTS[_path_language()][key].format(**kwargs)
+
+
 def find_git_executable():
     """Return the Git executable path, or None if Git is unavailable."""
     return shutil.which("git")
@@ -211,12 +391,12 @@ def ensure_git_repository(
     """
     if not repo_dir:
         raise RuntimeError(
-            f"{description}: Repository-Pfad fehlt."
+            _path_text('missing_path', description=description)
         )
 
     if not repo_url:
         raise RuntimeError(
-            f"{description}: Repository-URL fehlt."
+            _path_text('missing_url', description=description)
         )
 
     repo_dir = os.path.abspath(
@@ -229,8 +409,7 @@ def ensure_git_repository(
 
     if not git_executable:
         raise RuntimeError(
-            "Git wurde nicht gefunden. Bitte Git installieren "
-            "oder den Git-Pfad zur PATH-Umgebungsvariable hinzufügen."
+            _path_text('git_missing')
         )
 
     def git_is_valid(path):
@@ -239,7 +418,7 @@ def ensure_git_repository(
     # Vorhandenes gültiges Repository weiterverwenden.
     if git_is_valid(repo_dir):
         log(
-            f"[GIT] {description}-Repository bereits vorhanden:"
+            _path_text('existing', description=description)
         )
         log(f"      {repo_dir}")
         return repo_dir
@@ -248,8 +427,7 @@ def ensure_git_repository(
     if os.path.exists(repo_dir):
         if not os.path.isdir(repo_dir):
             raise RuntimeError(
-                f"{description}: Repository-Pfad ist kein Verzeichnis:\n"
-                f"{repo_dir}"
+                _path_text('not_directory', description=description, repo_dir=repo_dir)
             )
 
         try:
@@ -257,16 +435,12 @@ def ensure_git_repository(
                 has_entries = next(entries, None) is not None
         except OSError as exc:
             raise RuntimeError(
-                f"{description}: Repository-Ordner kann nicht "
-                f"gelesen werden:\n{repo_dir}\n{exc}"
+                _path_text('unreadable', description=description, exc=exc, repo_dir=repo_dir)
             ) from exc
 
         if has_entries:
             raise RuntimeError(
-                f"{description}: Ordner existiert, ist aber kein "
-                f"gültiges Git-Repository und nicht leer:\n{repo_dir}\n"
-                "Bitte den Ordner prüfen oder manuell sichern und "
-                "bereinigen. Er wurde nicht gelöscht."
+                _path_text('invalid_nonempty', description=description, repo_dir=repo_dir)
             )
 
     parent_dir = os.path.dirname(repo_dir)
@@ -287,9 +461,9 @@ def ensure_git_repository(
 
     command.extend([str(repo_url), repo_dir])
 
-    log(f"[GIT] {description}: Repository wird geklont.")
+    log(_path_text('cloning', description=description))
     log(f"[GIT] URL: {repo_url}")
-    log(f"[GIT] Ziel: {repo_dir}")
+    log(_path_text('destination', repo_dir=repo_dir))
 
     try:
         result = subprocess.run(
@@ -307,38 +481,31 @@ def ensure_git_repository(
 
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(
-            f"{description}: Git-Clone nach "
-            f"{clone_timeout} Sekunden abgebrochen.\n"
-            f"URL: {repo_url}"
+            _path_text('timeout', clone_timeout=clone_timeout, description=description, repo_url=repo_url)
         ) from exc
 
     except OSError as exc:
         raise RuntimeError(
-            f"{description}: Git konnte nicht gestartet werden.\n"
-            f"{exc}"
+            _path_text('start_error', description=description, exc=exc)
         ) from exc
 
     if result.returncode != 0:
         details = (
             result.stderr or result.stdout or
-            "Unbekannter Git-Fehler"
+            _path_text('unknown_error')
         ).strip()
 
         raise RuntimeError(
-            f"{description}: Git-Clone fehlgeschlagen.\n"
-            f"URL: {repo_url}\n"
-            f"Ziel: {repo_dir}\n"
-            f"{details}"
+            _path_text('clone_failed', description=description, details=details, repo_dir=repo_dir, repo_url=repo_url)
         )
 
     if not git_is_valid(repo_dir):
         raise RuntimeError(
-            f"{description}: Nach dem Klonen ist das Ziel "
-            f"kein gültiges Git-Repository:\n{repo_dir}"
+            _path_text('invalid_after_clone', description=description, repo_dir=repo_dir)
         )
 
     log(
-        f"[GIT] {description}-Repository erfolgreich geklont:"
+        _path_text('cloned', description=description)
     )
     log(f"      {repo_dir}")
 
@@ -401,8 +568,7 @@ try:
     os.makedirs(OLD_PATCH_DIR, exist_ok=True)
 except OSError as exc:
     print(
-        f"[PATH] Backup-Verzeichnis konnte nicht erstellt werden: "
-        f"{OLD_PATCH_DIR}: {exc}"
+        _path_text('backup_error', OLD_PATCH_DIR=OLD_PATCH_DIR, exc=exc)
     )
 
 

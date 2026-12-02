@@ -3,6 +3,381 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+_GIT_REST_TEXTS = {'de': {'message_293': 'Git hat keine Fehlerdetails ausgegeben.',
+        'message_313': 'Git wurde nicht gefunden. Bitte Git installieren.',
+        'message_330': 'Bereite Commit-Anzeige vor...',
+        'message_339': 'Lade Commits...',
+        'message_373': 'Prüfe lokales Repository...',
+        'message_403': '📁 Lokales Git-Repository gefunden.',
+        'message_412': 'Lese lokale Commits...',
+        'message_438': '❌ Git-Fehler',
+        'message_459': '⚠ TEMP_REPO existiert, ist aber kein gültiges Git-Repository.',
+        'message_469': '🌐 Verwende Online-Repository.',
+        'message_479': '🌐 Kein lokales Repository gefunden.',
+        'message_500': 'Klone Repository...',
+        'message_528': 'Unbekannter Fehler beim Klonen.',
+        'message_542': '❌ Clone Fehler',
+        'message_557': 'Repository geladen...',
+        'message_564': '✅ Repository erfolgreich geklont.',
+        'message_576': 'Lese Online-Commits...',
+        'message_599': 'Unbekannter Git-Fehler.',
+        'message_613': '❌ Fehler',
+        'message_630': 'Verarbeite Commits...',
+        'message_648': '⚠ Keine Commits gefunden.',
+        'message_657': '⚠ Keine Commits',
+        'message_682': 'Commits erfolgreich geladen',
+        'message_695': '✅ Commits geladen',
+        'message_704': '✅ Fertig!',
+        'message_746': '🧹 Temporäres Repository gelöscht.',
+        'message_871': '✅ Ordner geleert',
+        'message_895': 'Ordner bereits leer.',
+        'message_899': 'ℹ️ Bereits leer',
+        'message_908': '❌ Fehler',
+        'message_1308': 'Patch Autor',
+        'message_1309': 'Name des Autors:',
+        'message_1310': 'Speichere Autor...',
+        'message_1311': 'Autor geändert!',
+        'message_1312': 'Abgebrochen',
+        'message_1359': 'Abbrechen',
+        'message_1776': '🔍 Prüfe Streamboard...',
+        'message_1784': '🌐 Verbinde mit Streamboard...',
+        'message_298': 'Git-Befehl fehlgeschlagen (Exit-Code {code}): {detail}',
+        'unknown_error': 'Unbekannter Fehler',
+        'local_git_error': '❌ Git-Fehler: {detail}',
+        'temporary_directory': '📂 Temporäres Verzeichnis: {directory}',
+        'clone_error': '❌ Fehler beim Klonen: {detail}',
+        'read_commits_error': '❌ Fehler beim Lesen der Commits: {detail}',
+        'general_error': '❌ Fehler: {detail}',
+        'cleanup_error': '⚠ Cleanup-Fehler: {detail}',
+        'revision_save_error': 'Fehler beim Speichern der Revision: {detail}',
+        'commit_count_saved': 'Commit-Anzahl auf {count} gesetzt (gespeichert)',
+        'commit_count_save_error': '❌ Fehler beim Speichern der Commit-Anzahl: {detail}',
+        'git_stderr_error': 'Git Fehler: {detail}',
+        'unexpected_git_error': 'Unerwarteter Fehler: {detail}',
+        'system_current': ' System aktuell',
+        'update_failed_header': ' Update Fehler!',
+        'error_header': ' Fehler!',
+        'config_ready_status': 'Bereit',
+        'config_saved_status': 'Gespeichert!',
+        'repository_update_success': 'OSCam Repo wurde erfolgreich aktualisiert!',
+        'config_loading_status': 'Konfiguration wird geladen...',
+        'revision_updated_direct': 'OSCam-Revision aktualisiert: {revision}',
+        'git_error_direct': '❌ Fehler: {e}'},
+ 'en': {'message_293': 'Git did not provide error details.',
+        'message_313': 'Git was not found. Please install Git.',
+        'message_330': 'Preparing commit display...',
+        'message_339': 'Loading commits...',
+        'message_373': 'Checking local repository...',
+        'message_403': '📁 Local Git repository found.',
+        'message_412': 'Reading local commits...',
+        'message_438': '❌ Git error',
+        'message_459': '⚠ TEMP_REPO exists but is not a valid Git repository.',
+        'message_469': '🌐 Using online repository.',
+        'message_479': '🌐 No local repository found.',
+        'message_500': 'Cloning repository...',
+        'message_528': 'Unknown clone error.',
+        'message_542': '❌ Clone error',
+        'message_557': 'Repository loaded...',
+        'message_564': '✅ Repository cloned successfully.',
+        'message_576': 'Reading online commits...',
+        'message_599': 'Unknown Git error.',
+        'message_613': '❌ Error',
+        'message_630': 'Processing commits...',
+        'message_648': '⚠ No commits found.',
+        'message_657': '⚠ No commits',
+        'message_682': 'Commits loaded successfully',
+        'message_695': '✅ Commits loaded',
+        'message_704': '✅ Done!',
+        'message_746': '🧹 Temporary repository removed.',
+        'message_871': '✅ Folder cleared',
+        'message_895': 'Folder already empty.',
+        'message_899': 'ℹ️ Already empty',
+        'message_908': '❌ Error',
+        'message_1308': 'Patch Author',
+        'message_1309': 'Author Name:',
+        'message_1310': 'Saving Author...',
+        'message_1311': 'Author changed!',
+        'message_1312': 'Cancelled',
+        'message_1359': 'Cancel',
+        'message_1776': 'Checking Streamboard...',
+        'message_1784': '🌐 Connecting to Streamboard...',
+        'message_298': 'Git command failed (exit code {code}): {detail}',
+        'unknown_error': 'Unknown error',
+        'local_git_error': '❌ Git error: {detail}',
+        'temporary_directory': '📂 Temporary directory: {directory}',
+        'clone_error': '❌ Error while cloning: {detail}',
+        'read_commits_error': '❌ Error while reading commits: {detail}',
+        'general_error': '❌ Error: {detail}',
+        'cleanup_error': '⚠ Cleanup error: {detail}',
+        'revision_save_error': 'Error saving revision: {detail}',
+        'commit_count_saved': 'Commit count set to {count} (saved)',
+        'commit_count_save_error': '❌ Error saving commit count: {detail}',
+        'git_stderr_error': 'Git error: {detail}',
+        'unexpected_git_error': 'Unexpected error: {detail}',
+        'system_current': ' System up to date',
+        'update_failed_header': ' Update error!',
+        'error_header': ' Error!',
+        'config_ready_status': 'Ready',
+        'config_saved_status': 'Saved!',
+        'repository_update_success': 'OSCam repository updated successfully!',
+        'config_loading_status': 'Loading configuration...',
+        'revision_updated_direct': 'OSCam revision updated: {revision}',
+        'git_error_direct': '❌ Error: {e}'},
+ 'it': {'message_293': "Git non ha fornito dettagli sull'errore.",
+        'message_313': 'Git non trovato. Installare Git.',
+        'message_330': 'Preparazione della visualizzazione dei commit...',
+        'message_339': 'Caricamento dei commit...',
+        'message_373': 'Verifica del repository locale...',
+        'message_403': '📁 Repository Git locale trovato.',
+        'message_412': 'Lettura dei commit locali...',
+        'message_438': '❌ Errore Git',
+        'message_459': '⚠ TEMP_REPO esiste, ma non è un repository Git valido.',
+        'message_469': '🌐 Utilizzo del repository online.',
+        'message_479': '🌐 Nessun repository locale trovato.',
+        'message_500': 'Clonazione del repository...',
+        'message_528': 'Errore sconosciuto durante la clonazione.',
+        'message_542': '❌ Errore di clonazione',
+        'message_557': 'Repository caricato...',
+        'message_564': '✅ Repository clonato correttamente.',
+        'message_576': 'Lettura dei commit online...',
+        'message_599': 'Errore Git sconosciuto.',
+        'message_613': '❌ Errore',
+        'message_630': 'Elaborazione dei commit...',
+        'message_648': '⚠ Nessun commit trovato.',
+        'message_657': '⚠ Nessun commit',
+        'message_682': 'Commit caricati correttamente',
+        'message_695': '✅ Commit caricati',
+        'message_704': '✅ Completato!',
+        'message_746': '🧹 Repository temporaneo eliminato.',
+        'message_871': '✅ Cartella svuotata',
+        'message_895': 'Cartella già vuota.',
+        'message_899': 'ℹ️ Già vuota',
+        'message_908': '❌ Errore',
+        'message_1308': 'Autore della patch',
+        'message_1309': "Nome dell'autore:",
+        'message_1310': 'Salvataggio autore...',
+        'message_1311': 'Autore modificato!',
+        'message_1312': 'Annullato',
+        'message_1359': 'Annulla',
+        'message_1776': '🔍 Verifica di Streamboard...',
+        'message_1784': '🌐 Connessione a Streamboard...',
+        'message_298': 'Comando Git non riuscito (codice di uscita {code}): {detail}',
+        'unknown_error': 'Errore sconosciuto',
+        'local_git_error': '❌ Errore Git: {detail}',
+        'temporary_directory': '📂 Cartella temporanea: {directory}',
+        'clone_error': '❌ Errore durante la clonazione: {detail}',
+        'read_commits_error': '❌ Errore durante la lettura dei commit: {detail}',
+        'general_error': '❌ Errore: {detail}',
+        'cleanup_error': '⚠ Errore durante la pulizia: {detail}',
+        'revision_save_error': 'Errore durante il salvataggio della revisione: {detail}',
+        'commit_count_saved': 'Numero di commit impostato su {count} (salvato)',
+        'commit_count_save_error': '❌ Errore durante il salvataggio del numero di commit: {detail}',
+        'git_stderr_error': 'Errore Git: {detail}',
+        'unexpected_git_error': 'Errore imprevisto: {detail}',
+        'system_current': ' Sistema aggiornato',
+        'update_failed_header': ' Errore di aggiornamento!',
+        'error_header': ' Errore!',
+        'config_ready_status': 'Pronto',
+        'config_saved_status': 'Salvato!',
+        'repository_update_success': 'Repository OSCam aggiornato correttamente!',
+        'config_loading_status': 'Caricamento della configurazione...',
+        'revision_updated_direct': 'Revisione OSCam aggiornata: {revision}',
+        'git_error_direct': '❌ Errore: {e}'},
+ 'gr': {'message_293': 'Το Git δεν παρείχε λεπτομέρειες σφάλματος.',
+        'message_313': 'Το Git δεν βρέθηκε. Εγκαταστήστε το Git.',
+        'message_330': 'Προετοιμασία προβολής commit...',
+        'message_339': 'Φόρτωση commit...',
+        'message_373': 'Έλεγχος τοπικού αποθετηρίου...',
+        'message_403': '📁 Βρέθηκε τοπικό αποθετήριο Git.',
+        'message_412': 'Ανάγνωση τοπικών commit...',
+        'message_438': '❌ Σφάλμα Git',
+        'message_459': '⚠ Το TEMP_REPO υπάρχει, αλλά δεν είναι έγκυρο αποθετήριο Git.',
+        'message_469': '🌐 Χρήση διαδικτυακού αποθετηρίου.',
+        'message_479': '🌐 Δεν βρέθηκε τοπικό αποθετήριο.',
+        'message_500': 'Κλωνοποίηση αποθετηρίου...',
+        'message_528': 'Άγνωστο σφάλμα κατά την κλωνοποίηση.',
+        'message_542': '❌ Σφάλμα κλωνοποίησης',
+        'message_557': 'Το αποθετήριο φορτώθηκε...',
+        'message_564': '✅ Το αποθετήριο κλωνοποιήθηκε επιτυχώς.',
+        'message_576': 'Ανάγνωση διαδικτυακών commit...',
+        'message_599': 'Άγνωστο σφάλμα Git.',
+        'message_613': '❌ Σφάλμα',
+        'message_630': 'Επεξεργασία commit...',
+        'message_648': '⚠ Δεν βρέθηκαν commit.',
+        'message_657': '⚠ Χωρίς commit',
+        'message_682': 'Τα commit φορτώθηκαν επιτυχώς',
+        'message_695': '✅ Τα commit φορτώθηκαν',
+        'message_704': '✅ Ολοκληρώθηκε!',
+        'message_746': '🧹 Το προσωρινό αποθετήριο διαγράφηκε.',
+        'message_871': '✅ Ο φάκελος αδειάστηκε',
+        'message_895': 'Ο φάκελος είναι ήδη κενός.',
+        'message_899': 'ℹ️ Ήδη κενός',
+        'message_908': '❌ Σφάλμα',
+        'message_1308': 'Συντάκτης patch',
+        'message_1309': 'Όνομα συντάκτη:',
+        'message_1310': 'Αποθήκευση συντάκτη...',
+        'message_1311': 'Ο συντάκτης άλλαξε!',
+        'message_1312': 'Ακυρώθηκε',
+        'message_1359': 'Ακύρωση',
+        'message_1776': '🔍 Έλεγχος Streamboard...',
+        'message_1784': '🌐 Σύνδεση στο Streamboard...',
+        'message_298': 'Η εντολή Git απέτυχε (κωδικός εξόδου {code}): {detail}',
+        'unknown_error': 'Άγνωστο σφάλμα',
+        'local_git_error': '❌ Σφάλμα Git: {detail}',
+        'temporary_directory': '📂 Προσωρινός φάκελος: {directory}',
+        'clone_error': '❌ Σφάλμα κατά την κλωνοποίηση: {detail}',
+        'read_commits_error': '❌ Σφάλμα κατά την ανάγνωση των commit: {detail}',
+        'general_error': '❌ Σφάλμα: {detail}',
+        'cleanup_error': '⚠ Σφάλμα εκκαθάρισης: {detail}',
+        'revision_save_error': 'Σφάλμα κατά την αποθήκευση της αναθεώρησης: {detail}',
+        'commit_count_saved': 'Ο αριθμός commit ορίστηκε σε {count} (αποθηκεύτηκε)',
+        'commit_count_save_error': '❌ Σφάλμα κατά την αποθήκευση του αριθμού commit: {detail}',
+        'git_stderr_error': 'Σφάλμα Git: {detail}',
+        'unexpected_git_error': 'Μη αναμενόμενο σφάλμα: {detail}',
+        'system_current': ' Το σύστημα είναι ενημερωμένο',
+        'update_failed_header': ' Σφάλμα ενημέρωσης!',
+        'error_header': ' Σφάλμα!',
+        'config_ready_status': 'Έτοιμο',
+        'config_saved_status': 'Αποθηκεύτηκε!',
+        'repository_update_success': 'Το αποθετήριο OSCam ενημερώθηκε επιτυχώς!',
+        'config_loading_status': 'Φόρτωση διαμόρφωσης...',
+        'revision_updated_direct': 'Η αναθεώρηση OSCam ενημερώθηκε: {revision}',
+        'git_error_direct': '❌ Σφάλμα: {e}'},
+ 'pl': {'message_293': 'Git nie podał szczegółów błędu.',
+        'message_313': 'Nie znaleziono Git. Zainstaluj Git.',
+        'message_330': 'Przygotowywanie widoku commitów...',
+        'message_339': 'Wczytywanie commitów...',
+        'message_373': 'Sprawdzanie lokalnego repozytorium...',
+        'message_403': '📁 Znaleziono lokalne repozytorium Git.',
+        'message_412': 'Odczytywanie lokalnych commitów...',
+        'message_438': '❌ Błąd Git',
+        'message_459': '⚠ TEMP_REPO istnieje, ale nie jest prawidłowym repozytorium Git.',
+        'message_469': '🌐 Używanie repozytorium online.',
+        'message_479': '🌐 Nie znaleziono lokalnego repozytorium.',
+        'message_500': 'Klonowanie repozytorium...',
+        'message_528': 'Nieznany błąd podczas klonowania.',
+        'message_542': '❌ Błąd klonowania',
+        'message_557': 'Repozytorium wczytane...',
+        'message_564': '✅ Repozytorium sklonowano pomyślnie.',
+        'message_576': 'Odczytywanie commitów online...',
+        'message_599': 'Nieznany błąd Git.',
+        'message_613': '❌ Błąd',
+        'message_630': 'Przetwarzanie commitów...',
+        'message_648': '⚠ Nie znaleziono commitów.',
+        'message_657': '⚠ Brak commitów',
+        'message_682': 'Commity wczytano pomyślnie',
+        'message_695': '✅ Wczytano commity',
+        'message_704': '✅ Gotowe!',
+        'message_746': '🧹 Usunięto tymczasowe repozytorium.',
+        'message_871': '✅ Opróżniono folder',
+        'message_895': 'Folder jest już pusty.',
+        'message_899': 'ℹ️ Już pusty',
+        'message_908': '❌ Błąd',
+        'message_1308': 'Autor poprawki',
+        'message_1309': 'Nazwa autora:',
+        'message_1310': 'Zapisywanie autora...',
+        'message_1311': 'Zmieniono autora!',
+        'message_1312': 'Anulowano',
+        'message_1359': 'Anuluj',
+        'message_1776': '🔍 Sprawdzanie Streamboard...',
+        'message_1784': '🌐 Łączenie ze Streamboard...',
+        'message_298': 'Polecenie Git nie powiodło się (kod wyjścia {code}): {detail}',
+        'unknown_error': 'Nieznany błąd',
+        'local_git_error': '❌ Błąd Git: {detail}',
+        'temporary_directory': '📂 Folder tymczasowy: {directory}',
+        'clone_error': '❌ Błąd podczas klonowania: {detail}',
+        'read_commits_error': '❌ Błąd podczas odczytu commitów: {detail}',
+        'general_error': '❌ Błąd: {detail}',
+        'cleanup_error': '⚠ Błąd podczas czyszczenia: {detail}',
+        'revision_save_error': 'Błąd podczas zapisywania rewizji: {detail}',
+        'commit_count_saved': 'Ustawiono liczbę commitów na {count} (zapisano)',
+        'commit_count_save_error': '❌ Błąd podczas zapisywania liczby commitów: {detail}',
+        'git_stderr_error': 'Błąd Git: {detail}',
+        'unexpected_git_error': 'Nieoczekiwany błąd: {detail}',
+        'system_current': ' System aktualny',
+        'update_failed_header': ' Błąd aktualizacji!',
+        'error_header': ' Błąd!',
+        'config_ready_status': 'Gotowe',
+        'config_saved_status': 'Zapisano!',
+        'repository_update_success': 'Repozytorium OSCam zostało pomyślnie zaktualizowane!',
+        'config_loading_status': 'Wczytywanie konfiguracji...',
+        'revision_updated_direct': 'Zaktualizowano rewizję OSCam: {revision}',
+        'git_error_direct': '❌ Błąd: {e}'},
+ 'tr': {'message_293': 'Git hata ayrıntısı vermedi.',
+        'message_313': 'Git bulunamadı. Lütfen Git yükleyin.',
+        'message_330': 'Commit görünümü hazırlanıyor...',
+        'message_339': 'Commitler yükleniyor...',
+        'message_373': 'Yerel depo kontrol ediliyor...',
+        'message_403': '📁 Yerel Git deposu bulundu.',
+        'message_412': 'Yerel commitler okunuyor...',
+        'message_438': '❌ Git hatası',
+        'message_459': '⚠ TEMP_REPO mevcut ancak geçerli bir Git deposu değil.',
+        'message_469': '🌐 Çevrimiçi depo kullanılıyor.',
+        'message_479': '🌐 Yerel depo bulunamadı.',
+        'message_500': 'Depo klonlanıyor...',
+        'message_528': 'Klonlama sırasında bilinmeyen hata.',
+        'message_542': '❌ Klonlama hatası',
+        'message_557': 'Depo yüklendi...',
+        'message_564': '✅ Depo başarıyla klonlandı.',
+        'message_576': 'Çevrimiçi commitler okunuyor...',
+        'message_599': 'Bilinmeyen Git hatası.',
+        'message_613': '❌ Hata',
+        'message_630': 'Commitler işleniyor...',
+        'message_648': '⚠ Commit bulunamadı.',
+        'message_657': '⚠ Commit yok',
+        'message_682': 'Commitler başarıyla yüklendi',
+        'message_695': '✅ Commitler yüklendi',
+        'message_704': '✅ Tamamlandı!',
+        'message_746': '🧹 Geçici depo silindi.',
+        'message_871': '✅ Klasör boşaltıldı',
+        'message_895': 'Klasör zaten boş.',
+        'message_899': 'ℹ️ Zaten boş',
+        'message_908': '❌ Hata',
+        'message_1308': 'Yama yazarı',
+        'message_1309': 'Yazar adı:',
+        'message_1310': 'Yazar kaydediliyor...',
+        'message_1311': 'Yazar değiştirildi!',
+        'message_1312': 'İptal edildi',
+        'message_1359': 'İptal',
+        'message_1776': '🔍 Streamboard kontrol ediliyor...',
+        'message_1784': '🌐 Streamboard bağlantısı kuruluyor...',
+        'message_298': 'Git komutu başarısız oldu (çıkış kodu {code}): {detail}',
+        'unknown_error': 'Bilinmeyen hata',
+        'local_git_error': '❌ Git hatası: {detail}',
+        'temporary_directory': '📂 Geçici klasör: {directory}',
+        'clone_error': '❌ Klonlama sırasında hata: {detail}',
+        'read_commits_error': '❌ Commitler okunurken hata: {detail}',
+        'general_error': '❌ Hata: {detail}',
+        'cleanup_error': '⚠ Temizleme hatası: {detail}',
+        'revision_save_error': 'Revizyon kaydedilirken hata: {detail}',
+        'commit_count_saved': 'Commit sayısı {count} olarak ayarlandı (kaydedildi)',
+        'commit_count_save_error': '❌ Commit sayısı kaydedilirken hata: {detail}',
+        'git_stderr_error': 'Git hatası: {detail}',
+        'unexpected_git_error': 'Beklenmeyen hata: {detail}',
+        'system_current': ' Sistem güncel',
+        'update_failed_header': ' Güncelleme hatası!',
+        'error_header': ' Hata!',
+        'config_ready_status': 'Hazır',
+        'config_saved_status': 'Kaydedildi!',
+        'repository_update_success': 'OSCam deposu başarıyla güncellendi!',
+        'config_loading_status': 'Yapılandırma yükleniyor...',
+        'revision_updated_direct': 'OSCam revizyonu güncellendi: {revision}',
+        'git_error_direct': '❌ Hata: {e}'}}
+
+def _git_rest_text(owner, text_key, **values):
+    language = str(
+        getattr(owner, "LANG", "de")
+    ).strip().lower()[:2]
+
+    if language == "el":
+        language = "gr"
+
+    if language not in _GIT_REST_TEXTS:
+        language = "en"
+
+    return _GIT_REST_TEXTS[language][text_key].format(**values)
+
+
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -290,14 +665,10 @@ class PatchManagerGitMixin:
                 # damit fehlgeschlagene Git-Schritte leichter erkennbar sind.
                 if result.returncode != 0:
                     detail = stderr or stdout or (
-                        "Git hat keine Fehlerdetails ausgegeben."
-                        if is_de
-                        else "Git did not provide error details."
+                        _git_rest_text(self, "message_293")
                     )
                     stderr = (
-                        f"Git-Befehl fehlgeschlagen (Exit-Code {result.returncode}): {detail}"
-                        if is_de
-                        else f"Git command failed (exit code {result.returncode}): {detail}"
+                        _git_rest_text(self, "message_298", code=result.returncode, detail=detail)
                     )
 
                 return (
@@ -310,9 +681,7 @@ class PatchManagerGitMixin:
                 return (
                     False,
                     "",
-                    "Git wurde nicht gefunden. Bitte Git installieren."
-                    if is_de
-                    else "Git was not found. Please install Git.",
+                    _git_rest_text(self, "message_313"),
                 )
 
             except Exception as e:
@@ -327,19 +696,13 @@ class PatchManagerGitMixin:
         # ------------------------------------------------------------
         set_progress(
             5,
-            "Bereite Commit-Anzeige vor..."
-            if is_de
-            else
-            "Preparing commit display..."
+            _git_rest_text(self, "message_330")
         )
 
         log(
             TEXTS.get(lang, {}).get(
                 "loading_commits",
-                "Lade Commits..."
-                if is_de
-                else
-                "Loading commits..."
+                _git_rest_text(self, "message_339")
             ),
             "warning",
         )
@@ -370,10 +733,7 @@ class PatchManagerGitMixin:
 
             set_progress(
                 15,
-                "Prüfe lokales Repository..."
-                if is_de
-                else
-                "Checking local repository..."
+                _git_rest_text(self, "message_373")
             )
 
             success, stdout, stderr = run_git_command(
@@ -400,19 +760,13 @@ class PatchManagerGitMixin:
             if local_repo_valid:
 
                 log(
-                    "📁 Lokales Git-Repository gefunden."
-                    if is_de
-                    else
-                    "📁 Local Git repository found.",
+                    _git_rest_text(self, "message_403"),
                     "info",
                 )
 
                 set_progress(
                     35,
-                    "Lese lokale Commits..."
-                    if is_de
-                    else
-                    "Reading local commits..."
+                    _git_rest_text(self, "message_412")
                 )
 
                 success, stdout, stderr = run_git_command(
@@ -429,16 +783,13 @@ class PatchManagerGitMixin:
                 if not success:
 
                     log(
-                        f"❌ Git-Fehler: {stderr or 'Unbekannter Fehler'}",
+                        _git_rest_text(self, "local_git_error", detail=stderr or _git_rest_text(self, "unknown_error")),
                         "error",
                     )
 
                     set_progress(
                         100,
-                        "❌ Git-Fehler"
-                        if is_de
-                        else
-                        "❌ Git error",
+                        _git_rest_text(self, "message_438"),
                         is_err=True,
                     )
 
@@ -456,30 +807,19 @@ class PatchManagerGitMixin:
                 if local_repo and os.path.exists(local_repo):
 
                     log(
-                        "⚠ TEMP_REPO existiert, ist aber kein gültiges "
-                        "Git-Repository."
-                        if is_de
-                        else
-                        "⚠ TEMP_REPO exists but is not a valid "
-                        "Git repository.",
+                        _git_rest_text(self, "message_459"),
                         "warning",
                     )
 
                     log(
-                        "🌐 Verwende Online-Repository."
-                        if is_de
-                        else
-                        "🌐 Using online repository.",
+                        _git_rest_text(self, "message_469"),
                         "info",
                     )
 
                 else:
 
                     log(
-                        "🌐 Kein lokales Repository gefunden."
-                        if is_de
-                        else
-                        "🌐 No local repository found.",
+                        _git_rest_text(self, "message_479"),
                         "info",
                     )
 
@@ -491,16 +831,13 @@ class PatchManagerGitMixin:
                 )
 
                 log(
-                    f"📂 Temporäres Verzeichnis: {temp_dir}",
+                    _git_rest_text(self, "temporary_directory", directory=temp_dir),
                     "info",
                 )
 
                 set_progress(
                     35,
-                    "Klone Repository..."
-                    if is_de
-                    else
-                    "Cloning repository..."
+                    _git_rest_text(self, "message_500")
                 )
 
                 # ----------------------------------------------------
@@ -525,24 +862,18 @@ class PatchManagerGitMixin:
                         stderr
                         or stdout
                         or (
-                            "Unbekannter Fehler beim Klonen."
-                            if is_de
-                            else
-                            "Unknown clone error."
+                            _git_rest_text(self, "message_528")
                         )
                     )
 
                     log(
-                        f"❌ Fehler beim Klonen: {error_text}",
+                        _git_rest_text(self, "clone_error", detail=error_text),
                         "error",
                     )
 
                     set_progress(
                         100,
-                        "❌ Clone Fehler"
-                        if is_de
-                        else
-                        "❌ Clone error",
+                        _git_rest_text(self, "message_542"),
                         is_err=True,
                     )
 
@@ -554,17 +885,11 @@ class PatchManagerGitMixin:
                 # ----------------------------------------------------
                 set_progress(
                     65,
-                    "Repository geladen..."
-                    if is_de
-                    else
-                    "Repository loaded..."
+                    _git_rest_text(self, "message_557")
                 )
 
                 log(
-                    "✅ Repository erfolgreich geklont."
-                    if is_de
-                    else
-                    "✅ Repository cloned successfully.",
+                    _git_rest_text(self, "message_564"),
                     "success",
                 )
 
@@ -573,10 +898,7 @@ class PatchManagerGitMixin:
                 # ----------------------------------------------------
                 set_progress(
                     75,
-                    "Lese Online-Commits..."
-                    if is_de
-                    else
-                    "Reading online commits..."
+                    _git_rest_text(self, "message_576")
                 )
 
                 success, stdout, stderr = run_git_command(
@@ -596,24 +918,18 @@ class PatchManagerGitMixin:
                         stderr
                         or stdout
                         or (
-                            "Unbekannter Git-Fehler."
-                            if is_de
-                            else
-                            "Unknown Git error."
+                            _git_rest_text(self, "message_599")
                         )
                     )
 
                     log(
-                        f"❌ Fehler beim Lesen der Commits: {error_text}",
+                        _git_rest_text(self, "read_commits_error", detail=error_text),
                         "error",
                     )
 
                     set_progress(
                         100,
-                        "❌ Fehler"
-                        if is_de
-                        else
-                        "❌ Error",
+                        _git_rest_text(self, "message_613"),
                         is_err=True,
                     )
 
@@ -627,10 +943,7 @@ class PatchManagerGitMixin:
             # ========================================================
             set_progress(
                 90,
-                "Verarbeite Commits..."
-                if is_de
-                else
-                "Processing commits..."
+                _git_rest_text(self, "message_630")
             )
 
             lines = [
@@ -645,19 +958,13 @@ class PatchManagerGitMixin:
             if not lines:
 
                 log(
-                    "⚠ Keine Commits gefunden."
-                    if is_de
-                    else
-                    "⚠ No commits found.",
+                    _git_rest_text(self, "message_648"),
                     "warning",
                 )
 
                 set_progress(
                     100,
-                    "⚠ Keine Commits"
-                    if is_de
-                    else
-                    "⚠ No commits",
+                    _git_rest_text(self, "message_657"),
                     is_err=True,
                 )
 
@@ -679,10 +986,7 @@ class PatchManagerGitMixin:
             # --------------------------------------------------------
             loaded_text = TEXTS.get(lang, {}).get(
                 "commits_loaded",
-                "Commits erfolgreich geladen"
-                if is_de
-                else
-                "Commits loaded successfully"
+                _git_rest_text(self, "message_682")
             )
 
             log(
@@ -692,19 +996,13 @@ class PatchManagerGitMixin:
 
             set_progress(
                 100,
-                "✅ Commits geladen"
-                if is_de
-                else
-                "✅ Commits loaded"
+                _git_rest_text(self, "message_695")
             )
 
             play_commit_sound(True)
 
             finalize_pbar(
-                "✅ Fertig!"
-                if is_de
-                else
-                "✅ Done!",
+                _git_rest_text(self, "message_704"),
                 visible_seconds=3
             )
 
@@ -716,13 +1014,13 @@ class PatchManagerGitMixin:
             error_text = str(e)
 
             log(
-                f"❌ Fehler: {error_text}",
+                _git_rest_text(self, "general_error", detail=error_text),
                 "error"
             )
 
             set_progress(
                 100,
-                f"❌ Fehler: {error_text}",
+                _git_rest_text(self, "general_error", detail=error_text),
                 is_err=True
             )
 
@@ -743,17 +1041,14 @@ class PatchManagerGitMixin:
                     )
 
                     log(
-                        "🧹 Temporäres Repository gelöscht."
-                        if is_de
-                        else
-                        "🧹 Temporary repository removed.",
+                        _git_rest_text(self, "message_746"),
                         "info",
                     )
 
                 except Exception as cleanup_error:
 
                     log(
-                        f"⚠ Cleanup-Fehler: {cleanup_error}",
+                        _git_rest_text(self, "cleanup_error", detail=cleanup_error),
                         "warning",
                     )
 
@@ -767,17 +1062,24 @@ class PatchManagerGitMixin:
         lang_confirm = str(getattr(self, "LANG", "de")).lower()[:2]
         confirm_box = QMessageBox(self)
         confirm_box.setWindowTitle("OSCam-Emu Git")
-        confirm_box.setText(
-            "Möchtest du die lokalen OSCam-Emu-Repositorys (inklusive oscam-emu-source) und die Patch-Dateien wirklich löschen?"
-            if lang_confirm == "de"
-            else "Do you really want to delete the local OSCam-Emu repositories (including oscam-emu-source) and patch files?"
+        confirm_translations = {
+            'de': ('Möchtest du die lokalen OSCam-Emu-Repositorys (inklusive oscam-emu-source) und die Patch-Dateien wirklich löschen?', 'Ja', 'Nein'),
+            'en': ('Do you really want to delete the local OSCam-Emu repositories (including oscam-emu-source) and patch files?', 'Yes', 'No'),
+            'it': ('Vuoi davvero eliminare i repository OSCam-Emu locali (incluso oscam-emu-source) e i file delle patch?', 'Sì', 'No'),
+            'gr': ('Θέλεις πραγματικά να διαγράψεις τα τοπικά αποθετήρια OSCam-Emu (συμπεριλαμβανομένου του oscam-emu-source) και τα αρχεία patch;', 'Ναι', 'Όχι'),
+            'pl': ('Czy na pewno chcesz usunąć lokalne repozytoria OSCam-Emu (w tym oscam-emu-source) oraz pliki patchy?', 'Tak', 'Nie'),
+            'tr': ('Yerel OSCam-Emu depolarını (oscam-emu-source dahil) ve yama dosyalarını gerçekten silmek istiyor musunuz?', 'Evet', 'Hayır'),
+        }
+        confirm_text, yes_text, no_text = confirm_translations.get(
+            lang_confirm, confirm_translations["en"]
         )
+        confirm_box.setText(confirm_text)
         yes_button = confirm_box.addButton(
-            "Ja" if lang_confirm == "de" else "Yes",
+            yes_text,
             QMessageBox.ButtonRole.YesRole,
         )
         no_button = confirm_box.addButton(
-            "Nein" if lang_confirm == "de" else "No",
+            no_text,
             QMessageBox.ButtonRole.NoRole,
         )
         confirm_box.setDefaultButton(no_button)
@@ -861,7 +1163,7 @@ class PatchManagerGitMixin:
                 if hasattr(self, "append_info"):
                     self.append_info(info_widget, msg, "success")
             
-                bar_txt = "✅ Ordner geleert" if lang == "de" else "✅ Folder cleared"
+                bar_txt = _git_rest_text(self, "message_871")
 
                 # Sanfter Grüner Puls am Ende
                 def pulse_green(times=4):
@@ -885,11 +1187,11 @@ class PatchManagerGitMixin:
                 update_p(100)
 
             elif result == "not_found":
-                msg = "ℹ️ " + ("Ordner bereits leer." if lang == "de" else "Folder already empty.")
+                msg = "ℹ️ " + (_git_rest_text(self, "message_895"))
                 if hasattr(self, "append_info"):
                     self.append_info(info_widget, msg, "info")
             
-                bar_txt = "ℹ️ Bereits leer" if lang == "de" else "ℹ️ Already empty"
+                bar_txt = _git_rest_text(self, "message_899")
                 update_p(100, text=bar_txt)
 
             else:
@@ -897,8 +1199,8 @@ class PatchManagerGitMixin:
 
         except Exception as e:
             if hasattr(self, "append_info"):
-                self.append_info(info_widget, f"❌ Fehler: {e}", "error")
-            bar_txt = "❌ Fehler" if lang == "de" else "❌ Error"
+                self.append_info(info_widget, _git_rest_text(self, "git_error_direct", e=e), "error")
+            bar_txt = _git_rest_text(self, "message_908")
             update_p(100, is_err=True, text=bar_txt)
 
         finally:
@@ -1234,7 +1536,7 @@ class PatchManagerGitMixin:
         except Exception as e:
 
             print(
-                f"Fehler beim Speichern der Revision: {e}"
+                _git_rest_text(self, "revision_save_error", detail=e)
             )
 
     def start_oscam_update_check(self):
@@ -1247,7 +1549,7 @@ class PatchManagerGitMixin:
 
         self.current_rev = self.get_local_revision()
 
-        self._oscam_revision_worker = OSCamRevisionCheckWorker()
+        self._oscam_revision_worker = OSCamRevisionCheckWorker(language=getattr(self, "LANG", "en"))
         self._oscam_revision_worker.result_signal.connect(
             self._finish_oscam_update_check
         )
@@ -1298,11 +1600,11 @@ class PatchManagerGitMixin:
         pbar = getattr(self, "progress_bar", None)
 
         # Lokalisierte Texte
-        T_TITLE = "Patch Autor" if is_de else "Patch Author"
-        T_LABEL = "Name des Autors:" if is_de else "Author Name:"
-        T_SAVING = "Speichere Autor..." if is_de else "Saving Author..."
-        T_DONE = "Autor geändert!" if is_de else "Author changed!"
-        T_CANCEL = "Abgebrochen" if is_de else "Cancelled"
+        T_TITLE = _git_rest_text(self, "message_1308")
+        T_LABEL = _git_rest_text(self, "message_1309")
+        T_SAVING = _git_rest_text(self, "message_1310")
+        T_DONE = _git_rest_text(self, "message_1311")
+        T_CANCEL = _git_rest_text(self, "message_1312")
 
         # RESET-FUNKTION (Zurück zu Orange/Gold)
         def restore_style():
@@ -1349,7 +1651,7 @@ class PatchManagerGitMixin:
         dialog.setLabelText(T_LABEL)
         dialog.setTextValue(current_author)
         dialog.setOkButtonText("OK")
-        dialog.setCancelButtonText("Abbrechen" if is_de else "Cancel")
+        dialog.setCancelButtonText(_git_rest_text(self, "message_1359"))
 
         if dialog.exec():
             new_name = dialog.textValue().strip()
@@ -1431,13 +1733,13 @@ class PatchManagerGitMixin:
 
             self.append_info(
                 self.info_text,
-                f"Commit-Anzahl auf {value} gesetzt (gespeichert)",
+                _git_rest_text(self, "commit_count_saved", count=value),
                 "success",
             )
         except Exception as exc:
             self.append_info(
                 self.info_text,
-                f"❌ Fehler beim Speichern der Commit-Anzahl: {exc}",
+                _git_rest_text(self, "commit_count_save_error", detail=exc),
                 "error",
             )
 
@@ -1457,27 +1759,27 @@ class PatchManagerGitMixin:
 
             if revision and str(revision).isdigit():
                 self.append_info(
-                    f"OSCam-Revision aktualisiert: {revision}",
+                    _git_rest_text(self, "revision_updated_direct", revision=revision),
                     "success",
                 )
 
-            self.header_label.setText(" System aktuell")
+            self.header_label.setText(_git_rest_text(self, "system_current"))
 
             # Erfolgsmeldung in den Infoscreen (Level 'success' für Grün)
-            self.append_info("OSCam Repo wurde erfolgreich aktualisiert!", "success")
+            self.append_info(_git_rest_text(self, "repository_update_success"), "success")
 
             # Falls Git Änderungen meldet, diese als 'white' oder 'raw' anzeigen
             if process.stdout and "Already up to date" not in process.stdout:
                 self.append_info(process.stdout.strip(), "white")
 
         except subprocess.CalledProcessError as e:
-            self.header_label.setText(" Update Fehler!")
+            self.header_label.setText(_git_rest_text(self, "update_failed_header"))
             # Fehlermeldung in den Infoscreen (Level 'error' für Rot)
-            self.append_info(f"Git Fehler: {e.stderr.strip()}", "error")
+            self.append_info(_git_rest_text(self, "git_stderr_error", detail=e.stderr.strip()), "error")
 
         except Exception as e:
-            self.header_label.setText(" Fehler!")
-            self.append_info(f"Unerwarteter Fehler: {str(e)}", "error")
+            self.header_label.setText(_git_rest_text(self, "error_header"))
+            self.append_info(_git_rest_text(self, "unexpected_git_error", detail=str(e)), "error")
 
     def log_to_info(self, message, color="white"):
         """Hilfsmethode zum Schreiben in den Infoscreen (QTextEdit)."""
@@ -1766,18 +2068,12 @@ class PatchManagerGitMixin:
             if pbar:
                 set_progress(
                     10,
-                    "🔍 Prüfe Streamboard..."
-                    if is_de
-                    else
-                    "Checking Streamboard..."
+                    _git_rest_text(self, "message_1776")
                 )
 
                 set_progress(
                     30,
-                    "🌐 Verbinde mit Streamboard..."
-                    if is_de
-                    else
-                    "🌐 Connecting to Streamboard..."
+                    _git_rest_text(self, "message_1784")
                 )
 
             # ---------------------------------------------------------
@@ -2248,9 +2544,7 @@ class PatchManagerGitMixin:
             20,
             "⏳ "
             + (
-                get_txt("loading_config", "Konfiguration wird geladen...")
-                if is_de
-                else "Loading configuration..."
+                get_txt("loading_config", "Konfiguration wird geladen...") if is_de else _git_rest_text(self, "config_loading_status")
             ),
         )
         play_sound("open")
@@ -2287,7 +2581,7 @@ class PatchManagerGitMixin:
                 cancel_btn.setText(get_txt("cancel", "Abbrechen"))
 
         set_progress(
-            80, "🔧 " + (get_txt("config_ready", "Bereit") if is_de else "Ready")
+            80, "🔧 " + (get_txt("config_ready", "Bereit") if is_de else _git_rest_text(self, "config_ready_status"))
         )
 
         # --- Dialog ausführen ---
@@ -2296,7 +2590,7 @@ class PatchManagerGitMixin:
             self.append_info(widget, msg, "success")
             play_sound("save")
             finalize_pbar(
-                "✅ " + (get_txt("saved", "Gespeichert!") if is_de else "Saved!")
+                "✅ " + (get_txt("saved", "Gespeichert!") if is_de else _git_rest_text(self, "config_saved_status"))
             )
         else:
             finalize_pbar("%p%")

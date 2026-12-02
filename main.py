@@ -22,10 +22,44 @@ if platform.system() == "Windows":
 
 # PyQt-Fehler aus Signal- und Event-Callbacks sichtbar machen
 import traceback
+import json
+
+
+
+_MAIN_ERROR_TEXTS = {'de': {'header': 'UNBEHANDELTE PYTHON-AUSNAHME IN QT', 'footer': 'ENDE DES FEHLERBERICHTS'},
+ 'en': {'header': 'UNHANDLED PYTHON EXCEPTION IN QT', 'footer': 'END OF ERROR REPORT'},
+ 'it': {'header': 'ECCEZIONE PYTHON NON GESTITA IN QT', 'footer': 'FINE DEL RAPPORTO DI ERRORE'},
+ 'gr': {'header': 'ΜΗ ΔΙΑΧΕΙΡΙΣΜΕΝΗ ΕΞΑΙΡΕΣΗ PYTHON ΣΤΟ QT', 'footer': 'ΤΕΛΟΣ ΑΝΑΦΟΡΑΣ ΣΦΑΛΜΑΤΟΣ'},
+ 'pl': {'header': 'NIEOBSŁUŻONY WYJĄTEK PYTHON W QT', 'footer': 'KONIEC RAPORTU BŁĘDU'},
+ 'tr': {'header': 'QT İÇİNDE İŞLENMEMİŞ PYTHON İSTİSNASI', 'footer': 'HATA RAPORUNUN SONU'}}
+
+def _main_error_language():
+    try:
+        config_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "config.json"
+        )
+        with open(config_path, "r", encoding="utf-8-sig") as handle:
+            config = json.load(handle)
+
+        if not isinstance(config, dict):
+            return "de"
+
+        lang = str(config.get("language", "de")).strip().lower()[:2]
+
+        if lang == "el":
+            lang = "gr"
+
+        return lang if lang in _MAIN_ERROR_TEXTS else "de"
+
+    except (OSError, ValueError, TypeError, RecursionError):
+        return "de"
+
 
 def _qt_exception_hook(exc_type, exc_value, exc_tb):
+    lang = _main_error_language()
     print(
-        "\n========== UNBEHANDELTE PYTHON-AUSNAHME IN QT ==========\n",
+        f"\n========== {_MAIN_ERROR_TEXTS[lang]['header']} ==========\n",
         file=sys.__stderr__,
         flush=True,
     )
@@ -33,7 +67,7 @@ def _qt_exception_hook(exc_type, exc_value, exc_tb):
         exc_type, exc_value, exc_tb, file=sys.__stderr__
     )
     print(
-        "\n========== ENDE DES FEHLERBERICHTS ==========\n",
+        f"\n========== {_MAIN_ERROR_TEXTS[lang]['footer']} ==========\n",
         file=sys.__stderr__,
         flush=True,
     )

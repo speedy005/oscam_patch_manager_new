@@ -7,6 +7,251 @@ from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared nam
 from PyQt6.QtCore import pyqtSlot
 
 
+_BUILD_MENU_TEXTS = {
+    'de': {
+        's3_variant': 'S3-Variante: {tool}',
+        'target': 'Zielordner: {path}',
+        's3_wsl_error': 'WSL2-Einrichtung oder S3-Start fehlgeschlagen:\n{error}',
+        's3_executable': '{variant}: Ausführbare Datei nicht gefunden oder nicht ausführbar:\n{path}',
+        's3_save_error': 'Der S3-Pfad konnte nicht gespeichert werden.',
+        's4_menu': '🚀 S4 Menü: {path}',
+        's4_missing': '❌ Fehler: SimpleBuild 4 Startdatei nicht gefunden!',
+        'ncam_menu': '🚀 NCam Menü: {path}',
+        'ncam_missing': '❌ NCam nicht gefunden in: {path}',
+        'folder_opening': 'Öffne Ordner...',
+        'folder_opened': 'Ordner offen!',
+        'check_start': 'System-Check...',
+        'check_done': 'Check bereit!',
+        'check_error': 'Fehler!',
+        'check_initializing': 'Starte System-Check... [{timestamp}]',
+        'check_tools_ready': '✅ Alle benötigten System-Tools sind bereit.',
+        'check_missing_tools': '⚠️ Fehlende Tools: {tools}',
+        'check_exception': '❌ Check-Fehler: {error}',
+        'system_ready': '✅ System bereit',
+        'admin_information': 'Hinweis',
+        'admin_already': 'Das Tool läuft bereits mit Administratorrechten.',
+        'admin_title': 'Administratorrechte',
+        'admin_question': 'Das Tool mit erhöhten Rechten neu starten?',
+        'admin_yes': 'Ja',
+        'admin_no': 'Nein',
+        'admin_unavailable': 'Nicht verfügbar',
+        'admin_pkexec_missing': 'pkexec ist nicht installiert. Bitte installiere PolicyKit oder starte das Tool über deine Systemverwaltung mit Root-Rechten.',
+        'admin_unsupported': 'Nicht unterstützt',
+        'admin_platform': 'Diese Plattform wird nicht unterstützt.',
+        'restart_failed': 'Neustart fehlgeschlagen',
+        'restarting': '🔄 Neustart...',
+        'folder_path_empty': 'Der Ordnerpfad ist leer.',
+        'folder_explorer_missing': 'Windows Explorer wurde nicht gefunden.',
+        'folder_not_exists': 'Der Ordner existiert nicht: {folder}',
+        'folder_open_error_title': 'Fehler beim Öffnen des Ordners',
+        'folder_open_error': 'Der Ordner konnte nicht geöffnet werden:\n{error}',
+    },
+    'en': {
+        's3_variant': 'S3 variant: {tool}',
+        'target': 'Destination folder: {path}',
+        's3_wsl_error': 'WSL2 setup or S3 startup failed:\n{error}',
+        's3_executable': '{variant}: Executable file not found or not executable:\n{path}',
+        's3_save_error': 'The S3 path could not be saved.',
+        's4_menu': '🚀 S4 menu: {path}',
+        's4_missing': '❌ Error: SimpleBuild 4 executable not found!',
+        'ncam_menu': '🚀 NCam menu: {path}',
+        'ncam_missing': '❌ NCam not found in: {path}',
+        'folder_opening': 'Opening folder...',
+        'folder_opened': 'Folder opened!',
+        'check_start': 'System Check...',
+        'check_done': 'Check ready!',
+        'check_error': 'Error!',
+        'check_initializing': 'Starting system check... [{timestamp}]',
+        'check_tools_ready': '✅ All required tools are ready.',
+        'check_missing_tools': '⚠️ Missing tools: {tools}',
+        'check_exception': '❌ Check error: {error}',
+        'system_ready': '✅ System ready',
+        'admin_information': 'Information',
+        'admin_already': 'The application is already running with administrator privileges.',
+        'admin_title': 'Administrator privileges',
+        'admin_question': 'Restart the application with elevated privileges?',
+        'admin_yes': 'Yes',
+        'admin_no': 'No',
+        'admin_unavailable': 'Unavailable',
+        'admin_pkexec_missing': 'pkexec is unavailable. Install PolicyKit or start the application with root privileges.',
+        'admin_unsupported': 'Unsupported',
+        'admin_platform': 'This platform is not supported.',
+        'restart_failed': 'Restart failed',
+        'restarting': '🔄 Restarting...',
+        'folder_path_empty': 'The folder path is empty.',
+        'folder_explorer_missing': 'Windows Explorer was not found.',
+        'folder_not_exists': 'The folder does not exist: {folder}',
+        'folder_open_error_title': 'Error opening folder',
+        'folder_open_error': 'The folder could not be opened:\n{error}',
+    },
+    'it': {
+        's3_variant': 'Variante S3: {tool}',
+        'target': 'Cartella di destinazione: {path}',
+        's3_wsl_error': 'Configurazione WSL2 o avvio di S3 non riuscito:\n{error}',
+        's3_executable': '{variant}: File eseguibile non trovato o non eseguibile:\n{path}',
+        's3_save_error': 'Impossibile salvare il percorso S3.',
+        's4_menu': '🚀 Menu S4: {path}',
+        's4_missing': '❌ Errore: File di avvio di SimpleBuild 4 non trovato!',
+        'ncam_menu': '🚀 Menu NCam: {path}',
+        'ncam_missing': '❌ NCam non trovato in: {path}',
+        'folder_opening': 'Apertura cartella...',
+        'folder_opened': 'Cartella aperta!',
+        'check_start': 'Controllo del sistema...',
+        'check_done': 'Controllo completato!',
+        'check_error': 'Errore!',
+        'check_initializing': 'Avvio controllo del sistema... [{timestamp}]',
+        'check_tools_ready': '✅ Tutti gli strumenti necessari sono pronti.',
+        'check_missing_tools': '⚠️ Strumenti mancanti: {tools}',
+        'check_exception': '❌ Errore di controllo: {error}',
+        'system_ready': '✅ Sistema pronto',
+        'admin_information': 'Informazione',
+        'admin_already': "L'applicazione è già in esecuzione con privilegi di amministratore.",
+        'admin_title': 'Privilegi di amministratore',
+        'admin_question': "Riavviare l'applicazione con privilegi elevati?",
+        'admin_yes': 'Sì',
+        'admin_no': 'No',
+        'admin_unavailable': 'Non disponibile',
+        'admin_pkexec_missing': "pkexec non è disponibile. Installare PolicyKit o avviare l'applicazione con privilegi di root.",
+        'admin_unsupported': 'Non supportato',
+        'admin_platform': 'Questa piattaforma non è supportata.',
+        'restart_failed': 'Riavvio non riuscito',
+        'restarting': '🔄 Riavvio...',
+        'folder_path_empty': 'Il percorso della cartella è vuoto.',
+        'folder_explorer_missing': 'Esplora file di Windows non trovato.',
+        'folder_not_exists': 'La cartella non esiste: {folder}',
+        'folder_open_error_title': "Errore durante l'apertura della cartella",
+        'folder_open_error': 'Impossibile aprire la cartella:\n{error}',
+    },
+    'gr': {
+        's3_variant': 'Παραλλαγή S3: {tool}',
+        'target': 'Φάκελος προορισμού: {path}',
+        's3_wsl_error': 'Αποτυχία ρύθμισης WSL2 ή εκκίνησης S3:\n{error}',
+        's3_executable': '{variant}: Το εκτελέσιμο αρχείο δεν βρέθηκε ή δεν είναι εκτελέσιμο:\n{path}',
+        's3_save_error': 'Δεν ήταν δυνατή η αποθήκευση της διαδρομής S3.',
+        's4_menu': '🚀 Μενού S4: {path}',
+        's4_missing': '❌ Σφάλμα: Δεν βρέθηκε το αρχείο εκκίνησης του SimpleBuild 4!',
+        'ncam_menu': '🚀 Μενού NCam: {path}',
+        'ncam_missing': '❌ Το NCam δεν βρέθηκε στη διαδρομή: {path}',
+        'folder_opening': 'Άνοιγμα φακέλου...',
+        'folder_opened': 'Ο φάκελος άνοιξε!',
+        'check_start': 'Έλεγχος συστήματος...',
+        'check_done': 'Ο έλεγχος ολοκληρώθηκε!',
+        'check_error': 'Σφάλμα!',
+        'check_initializing': 'Έναρξη ελέγχου συστήματος... [{timestamp}]',
+        'check_tools_ready': '✅ Όλα τα απαραίτητα εργαλεία είναι έτοιμα.',
+        'check_missing_tools': '⚠️ Εργαλεία που λείπουν: {tools}',
+        'check_exception': '❌ Σφάλμα ελέγχου: {error}',
+        'system_ready': '✅ Το σύστημα είναι έτοιμο',
+        'admin_information': 'Πληροφορίες',
+        'admin_already': 'Η εφαρμογή εκτελείται ήδη με δικαιώματα διαχειριστή.',
+        'admin_title': 'Δικαιώματα διαχειριστή',
+        'admin_question': 'Επανεκκίνηση της εφαρμογής με αυξημένα δικαιώματα;',
+        'admin_yes': 'Ναι',
+        'admin_no': 'Όχι',
+        'admin_unavailable': 'Μη διαθέσιμο',
+        'admin_pkexec_missing': 'Το pkexec δεν είναι διαθέσιμο. Εγκαταστήστε το PolicyKit ή εκκινήστε την εφαρμογή με δικαιώματα root.',
+        'admin_unsupported': 'Δεν υποστηρίζεται',
+        'admin_platform': 'Αυτή η πλατφόρμα δεν υποστηρίζεται.',
+        'restart_failed': 'Η επανεκκίνηση απέτυχε',
+        'restarting': '🔄 Επανεκκίνηση...',
+        'folder_path_empty': 'Η διαδρομή του φακέλου είναι κενή.',
+        'folder_explorer_missing': 'Η Εξερεύνηση των Windows δεν βρέθηκε.',
+        'folder_not_exists': 'Ο φάκελος δεν υπάρχει: {folder}',
+        'folder_open_error_title': 'Σφάλμα ανοίγματος φακέλου',
+        'folder_open_error': 'Δεν ήταν δυνατό το άνοιγμα του φακέλου:\n{error}',
+    },
+    'pl': {
+        's3_variant': 'Wariant S3: {tool}',
+        'target': 'Folder docelowy: {path}',
+        's3_wsl_error': 'Konfiguracja WSL2 lub uruchomienie S3 nie powiodło się:\n{error}',
+        's3_executable': '{variant}: Nie znaleziono pliku wykonywalnego lub nie można go uruchomić:\n{path}',
+        's3_save_error': 'Nie udało się zapisać ścieżki S3.',
+        's4_menu': '🚀 Menu S4: {path}',
+        's4_missing': '❌ Błąd: Nie znaleziono pliku startowego SimpleBuild 4!',
+        'ncam_menu': '🚀 Menu NCam: {path}',
+        'ncam_missing': '❌ Nie znaleziono NCam w: {path}',
+        'folder_opening': 'Otwieranie folderu...',
+        'folder_opened': 'Folder otwarty!',
+        'check_start': 'Sprawdzanie systemu...',
+        'check_done': 'Sprawdzanie zakończone!',
+        'check_error': 'Błąd!',
+        'check_initializing': 'Rozpoczynanie sprawdzania systemu... [{timestamp}]',
+        'check_tools_ready': '✅ Wszystkie wymagane narzędzia są gotowe.',
+        'check_missing_tools': '⚠️ Brakujące narzędzia: {tools}',
+        'check_exception': '❌ Błąd sprawdzania: {error}',
+        'system_ready': '✅ System gotowy',
+        'admin_information': 'Informacja',
+        'admin_already': 'Aplikacja działa już z uprawnieniami administratora.',
+        'admin_title': 'Uprawnienia administratora',
+        'admin_question': 'Uruchomić ponownie aplikację z podwyższonymi uprawnieniami?',
+        'admin_yes': 'Tak',
+        'admin_no': 'Nie',
+        'admin_unavailable': 'Niedostępne',
+        'admin_pkexec_missing': 'pkexec jest niedostępny. Zainstaluj PolicyKit lub uruchom aplikację z uprawnieniami root.',
+        'admin_unsupported': 'Nieobsługiwane',
+        'admin_platform': 'Ta platforma nie jest obsługiwana.',
+        'restart_failed': 'Ponowne uruchomienie nie powiodło się',
+        'restarting': '🔄 Ponowne uruchamianie...',
+        'folder_path_empty': 'Ścieżka folderu jest pusta.',
+        'folder_explorer_missing': 'Nie znaleziono Eksploratora Windows.',
+        'folder_not_exists': 'Folder nie istnieje: {folder}',
+        'folder_open_error_title': 'Błąd otwierania folderu',
+        'folder_open_error': 'Nie można otworzyć folderu:\n{error}',
+    },
+    'tr': {
+        's3_variant': 'S3 varyantı: {tool}',
+        'target': 'Hedef klasör: {path}',
+        's3_wsl_error': 'WSL2 kurulumu veya S3 başlatma işlemi başarısız:\n{error}',
+        's3_executable': '{variant}: Çalıştırılabilir dosya bulunamadı veya çalıştırılamıyor:\n{path}',
+        's3_save_error': 'S3 yolu kaydedilemedi.',
+        's4_menu': '🚀 S4 menüsü: {path}',
+        's4_missing': '❌ Hata: SimpleBuild 4 başlatma dosyası bulunamadı!',
+        'ncam_menu': '🚀 NCam menüsü: {path}',
+        'ncam_missing': '❌ NCam şu konumda bulunamadı: {path}',
+        'folder_opening': 'Klasör açılıyor...',
+        'folder_opened': 'Klasör açıldı!',
+        'check_start': 'Sistem denetleniyor...',
+        'check_done': 'Denetim tamamlandı!',
+        'check_error': 'Hata!',
+        'check_initializing': 'Sistem denetimi başlatılıyor... [{timestamp}]',
+        'check_tools_ready': '✅ Gerekli tüm sistem araçları hazır.',
+        'check_missing_tools': '⚠️ Eksik araçlar: {tools}',
+        'check_exception': '❌ Denetim hatası: {error}',
+        'system_ready': '✅ Sistem hazır',
+        'admin_information': 'Bilgi',
+        'admin_already': 'Uygulama zaten yönetici ayrıcalıklarıyla çalışıyor.',
+        'admin_title': 'Yönetici ayrıcalıkları',
+        'admin_question': 'Uygulama yükseltilmiş ayrıcalıklarla yeniden başlatılsın mı?',
+        'admin_yes': 'Evet',
+        'admin_no': 'Hayır',
+        'admin_unavailable': 'Kullanılamıyor',
+        'admin_pkexec_missing': "pkexec kullanılamıyor. PolicyKit'i yükleyin veya uygulamayı root ayrıcalıklarıyla başlatın.",
+        'admin_unsupported': 'Desteklenmiyor',
+        'admin_platform': 'Bu platform desteklenmiyor.',
+        'restart_failed': 'Yeniden başlatma başarısız',
+        'restarting': '🔄 Yeniden başlatılıyor...',
+        'folder_path_empty': 'Klasör yolu boş.',
+        'folder_explorer_missing': 'Windows Gezgini bulunamadı.',
+        'folder_not_exists': 'Klasör mevcut değil: {folder}',
+        'folder_open_error_title': 'Klasör açma hatası',
+        'folder_open_error': 'Klasör açılamadı:\n{error}',
+    },
+}
+
+
+def _build_menu_text(owner, key, **kwargs):
+    language = str(
+        getattr(owner, "LANG", "de")
+    ).strip().lower()[:2]
+
+    if language == "el":
+        language = "gr"
+
+    return _BUILD_MENU_TEXTS.get(
+        language, _BUILD_MENU_TEXTS["en"]
+    )[key].format(**kwargs)
+
+
 class PatchManagerInstallationMixin:
     """Patch Manager Installation"""
 
@@ -604,7 +849,7 @@ class PatchManagerInstallationMixin:
             return
 
         # Worker starten (OSCUpdateWorker plattformunabhängig implementiert)
-        self.ncam_update_worker = OSCamUpdateWorker(ncam_git_url, local_path)
+        self.ncam_update_worker = OSCamUpdateWorker(ncam_git_url, local_path, language=getattr(self, "LANG", "en"))
         self.ncam_update_worker.status_signal.connect(self.on_ncam_update_status)
         self.ncam_update_worker.start()
 
@@ -1387,8 +1632,8 @@ class PatchManagerInstallationMixin:
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         is_de = lang == "de"
 
-        T_OPEN = "Öffne Ordner..." if is_de else "Opening folder..."
-        T_DONE = "Ordner offen!" if is_de else "Folder opened!"
+        T_OPEN = _build_menu_text(self, 'folder_opening')
+        T_DONE = _build_menu_text(self, 'folder_opened')
 
         if pbar:
             # REGENBOGEN-PROGRESS Setup
@@ -1414,106 +1659,49 @@ class PatchManagerInstallationMixin:
         # 2. Ordner-Logik: Windows und WSL unterstützen
         try:
             import shutil
-
-            raw_path = os.path.expanduser(str(path or "").strip())
-
+            raw_path = os.path.expanduser(str(path or '').strip())
             if not raw_path:
-                raise ValueError(folder_texts["folder_path_empty"])
-
-            is_windows_path = (
-                len(raw_path) >= 3
-                and raw_path[1] == ":"
-                and raw_path[2] in ("\\", "/")
-            ) or raw_path.startswith("\\\\")
-
-            is_wsl = (
-                platform.system() == "Linux"
-                and (
-                    "microsoft" in platform.release().lower()
-                    or "WSL_DISTRO_NAME" in os.environ
-                )
-            )
-
-            
-            
+                raise ValueError(_build_menu_text(self, 'folder_path_empty'))
+            is_windows_path = len(raw_path) >= 3 and raw_path[1] == ':' and (raw_path[2] in ('\\', '/')) or raw_path.startswith('\\\\')
+            is_wsl = platform.system() == 'Linux' and ('microsoft' in platform.release().lower() or 'WSL_DISTRO_NAME' in os.environ)
             if is_wsl:
-                explorer = shutil.which("explorer.exe") or "/mnt/c/Windows/explorer.exe"
-
+                explorer = shutil.which('explorer.exe') or '/mnt/c/Windows/explorer.exe'
                 if not os.path.isfile(explorer):
-                    raise FileNotFoundError(
-                        folder_texts["folder_explorer_missing"]
-                    )
-
+                    raise FileNotFoundError(_build_menu_text(self, 'folder_explorer_missing'))
                 if is_windows_path:
-                    result = subprocess.run(
-                        ["wslpath", "-u", raw_path],
-                        capture_output=True,
-                        text=True,
-                        check=True,
-                    )
+                    result = subprocess.run(['wslpath', '-u', raw_path], capture_output=True, text=True, check=True)
                     linux_path = result.stdout.strip()
                 else:
                     linux_path = os.path.abspath(raw_path)
-
                 if not os.path.isdir(linux_path):
-                    raise FileNotFoundError(
-                        folder_texts["folder_not_exists"].format(folder=linux_path)
-                    )
-
-                result = subprocess.run(
-                    ["wslpath", "-w", linux_path],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
+                    raise FileNotFoundError(_build_menu_text(self, 'folder_not_exists', folder=linux_path))
+                result = subprocess.run(['wslpath', '-w', linux_path], capture_output=True, text=True, check=True)
                 windows_path = result.stdout.strip()
-
-                subprocess.Popen(
-                    [explorer, windows_path],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-
+                subprocess.Popen([explorer, windows_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 folder = os.path.abspath(raw_path)
-
                 if not os.path.isdir(folder):
-                    raise FileNotFoundError(
-                        folder_texts["folder_not_exists"].format(folder=folder)
-                    )
-
-                if platform.system() == "Windows":
+                    raise FileNotFoundError(_build_menu_text(self, 'folder_not_exists', folder=folder))
+                if platform.system() == 'Windows':
                     os.startfile(folder)
-                elif platform.system() == "Linux":
-                    subprocess.Popen(["xdg-open", folder])
+                elif platform.system() == 'Linux':
+                    subprocess.Popen(['xdg-open', folder])
                 else:
-                    subprocess.Popen(["open", folder])
-
-
+                    subprocess.Popen(['open', folder])
             if pbar:
                 pbar.setValue(100)
-
         except Exception as exc:
-            QMessageBox.warning(
-                self,
-                folder_texts["folder_open_error_title"],
-                folder_texts["folder_open_error"].format(error=str(exc)),
-            )
-
-            # --- 2. SOUND NACH DEM ÖFFNEN (Abschluss) ---
-            if "safe_play" in globals():
-                # Signalisiert, dass der Befehl durch ist
-                safe_play("complete.oga")
-
-            if pbar:
-                pbar.setValue(100)
-                pbar.setFormat(f"✅ {T_DONE} 100%")
-
-        except Exception:
-            if "safe_play" in globals():
-                safe_play("dialog-error.oga")
+            QMessageBox.warning(self, _build_menu_text(self, 'folder_open_error_title'), _build_menu_text(self, 'folder_open_error', error=str(exc)))
+            if 'safe_play' in globals():
+                safe_play('dialog-error.oga')
             if pbar:
                 pbar.setValue(0)
+        else:
+            if 'safe_play' in globals():
+                safe_play('complete.oga')
+            if pbar:
+                pbar.setValue(100)
+                pbar.setFormat(f'✅ {T_DONE} 100%')
 
         # 3. AUTO-RESET (3 Sekunden) -> Zurück zu Orange/Gold
         if pbar:
@@ -1623,8 +1811,8 @@ class PatchManagerInstallationMixin:
 
                 variant_path = os.path.join(project_dir, folder_name)
 
-                _setup_log(f"S3-Variante: {tool_name}")
-                _setup_log(f"Zielordner: {variant_path}")
+                _setup_log(_build_menu_text(self, 's3_variant', tool=tool_name))
+                _setup_log(_build_menu_text(self, 'target', path=variant_path))
 
                 # Vorhandenes Ziel niemals automatisch umbenennen,
                 # löschen oder auf ein anderes Repository umstellen.
@@ -1633,7 +1821,7 @@ class PatchManagerInstallationMixin:
                         tool_name,
                         variant_path,
                         log=_setup_log,
-                    )
+                     language=getattr(self, 'LANG', 'de'))
                 )
 
                 self.S3_PATH = s3_path
@@ -1656,15 +1844,14 @@ class PatchManagerInstallationMixin:
                     tool_name,
                     s3_path,
                     log=_setup_log,
-                )
+                 language=getattr(self, 'LANG', 'de'))
                 return
 
             except Exception as exc:
                 QMessageBox.critical(
                     self,
                     "S3 / WSL2",
-                    "WSL2-Einrichtung oder S3-Start fehlgeschlagen:\n"
-                    f"{exc}",
+                    _build_menu_text(self, 's3_wsl_error', error=str(exc)),
                 )
                 return
 
@@ -1722,8 +1909,7 @@ class PatchManagerInstallationMixin:
             QMessageBox.warning(
                 self,
                 "S3 Simplebuild",
-                f"{variant_name}: Ausführbare Datei nicht gefunden oder "
-                f"nicht ausführbar:\n{s3_exec}"
+                _build_menu_text(self, 's3_executable', variant=variant_name, path=s3_exec)
             )
             return
 
@@ -1739,7 +1925,7 @@ class PatchManagerInstallationMixin:
             QMessageBox.warning(
                 self,
                 "S3 Simplebuild",
-                "Der S3-Pfad konnte nicht gespeichert werden."
+                _build_menu_text(self, 's3_save_error')
             )
             return
 
@@ -1781,12 +1967,12 @@ class PatchManagerInstallationMixin:
                     if hasattr(self, "info_text") and self.info_text:
                         self.info_text.append(str(line).replace("&", "&amp;").replace("<", "&lt;"))
                     QApplication.processEvents()
-                s4_path = str(prepare_tool("s4", s4_path, log=_setup_log))
+                s4_path = str(prepare_tool("s4", s4_path, log=_setup_log, language=getattr(self, 'LANG', 'de')))
                 self.S4_PATH = s4_path
                 if "save_config" in globals():
                     save_config({"s4_custom_path": self.S4_PATH}, gui_instance=self, silent=True)
                 from windows_msys2_setup import launch_tool_menu
-                launch_tool_menu("s4", s4_path, log=_setup_log)
+                launch_tool_menu("s4", s4_path, log=_setup_log, language=getattr(self, 'LANG', 'de'))
                 return
             except Exception as exc:
                 from translations import TEXTS
@@ -1841,7 +2027,7 @@ class PatchManagerInstallationMixin:
         # 3. Ausführung
         if s4_exec:
             if hasattr(self, "append_info") and hasattr(self, "info_text"):
-                msg = f"🚀 S4 Menü: {s4_exec}"
+                msg = _build_menu_text(self, 's4_menu', path=s4_exec)
                 self.append_info(self.info_text, msg, "info")
 
             # --- BC FIX FÜR DIE GLOBALEN USER-PROFILEDATEIEN ---
@@ -1879,9 +2065,7 @@ class PatchManagerInstallationMixin:
             
         else:
             err_msg = (
-                "❌ Fehler: SimpleBuild 4 Startdatei nicht gefunden!"
-                if is_de
-                else "❌ Error: SimpleBuild 4 executable not found!"
+                _build_menu_text(self, 's4_missing')
             )
             if hasattr(self, "info_text") and self.info_text:
                 self.info_text.append(f'<br><span style="color:red;"><b>{err_msg}</b></span>')
@@ -1913,12 +2097,12 @@ class PatchManagerInstallationMixin:
                     if hasattr(self, "info_text") and self.info_text:
                         self.info_text.append(str(line).replace("&", "&amp;").replace("<", "&lt;"))
                     QApplication.processEvents()
-                ncam_path = str(prepare_tool("ncam", ncam_path, log=_setup_log))
+                ncam_path = str(prepare_tool("ncam", ncam_path, log=_setup_log, language=getattr(self, 'LANG', 'de')))
                 self.NCAM_PATH = ncam_path
                 if "save_config" in globals():
                     save_config({"ncam_custom_path": self.NCAM_PATH}, gui_instance=self, silent=True)
                 from windows_msys2_setup import launch_tool_menu
-                launch_tool_menu("ncam", ncam_path, log=_setup_log)
+                launch_tool_menu("ncam", ncam_path, log=_setup_log, language=getattr(self, 'LANG', 'de'))
                 return
             except Exception as exc:
                 from translations import TEXTS
@@ -1952,14 +2136,14 @@ class PatchManagerInstallationMixin:
         # 2. Ausführung
         if ncam_exec:
             if hasattr(self, "append_info") and hasattr(self, "info_text"):
-                msg = f"🚀 NCam Menü: {ncam_exec}"
+                msg = _build_menu_text(self, 'ncam_menu', path=ncam_exec)
                 self.append_info(self.info_text, msg, "info")
 
             # --- BC FIX ÜBER DIE GLOBALEN USER-PROFILEDATEIEN ---
             # Startet Terminal exakt wie das funktionierende S3-Menü
             self.open_terminal(s3_path=ncam_exec, use_sudo=not is_win)
         else:
-            err_msg = f"❌ NCam nicht gefunden in: {ncam_path}"
+            err_msg = _build_menu_text(self, 'ncam_missing', path=ncam_path)
             if hasattr(self, "info_text") and self.info_text:
                 self.info_text.append(f'<br><span style="color:orange;"><b>{err_msg}</b></span>')
 
@@ -2048,9 +2232,9 @@ class PatchManagerInstallationMixin:
         timestamp = datetime.now().strftime("%H:%M:%S")
 
         # Lokalisierte Texte
-        T_START = "System-Check..." if is_de else "System Check..."
-        T_DONE = "Check bereit!" if is_de else "Check ready!"
-        T_ERR = "Fehler!" if is_de else "Error!"
+        T_START = _build_menu_text(self, 'check_start')
+        T_DONE = _build_menu_text(self, 'check_done')
+        T_ERR = _build_menu_text(self, 'check_error')
 
         # --- SOUND BEIM ÖFFNEN (Start) ---
         if "safe_play" in globals():
@@ -2080,9 +2264,7 @@ class PatchManagerInstallationMixin:
         try:
             self.info_text.clear()
             msg_init = (
-                f"Starte System-Check... [{timestamp}]"
-                if is_de
-                else f"Starting system check... [{timestamp}]"
+                _build_menu_text(self, 'check_initializing', timestamp=timestamp)
             )
             self.append_info(msg_init, "info")
 
@@ -2099,9 +2281,7 @@ class PatchManagerInstallationMixin:
             if not missing:
                 self.append_info(
                     (
-                        "✅ Alle benötigten System-Tools sind bereit."
-                        if is_de
-                        else "✅ All required tools are ready."
+                        _build_menu_text(self, 'check_tools_ready')
                     ),
                     "success",
                 )
@@ -2126,9 +2306,7 @@ class PatchManagerInstallationMixin:
                 missing_str = ", ".join(missing)
                 self.append_info(
                     (
-                        f"⚠️ Fehlende Tools: {missing_str}"
-                        if is_de
-                        else f"⚠️ Missing tools: {missing_str}"
+                        _build_menu_text(self, 'check_missing_tools', tools=missing_str)
                     ),
                     "warning",
                 )
@@ -2138,7 +2316,7 @@ class PatchManagerInstallationMixin:
         except Exception as e:
             if "safe_play" in globals():
                 safe_play("dialog-error.oga")
-            self.append_info(f"❌ Check-Fehler: {str(e)}", "error")
+            self.append_info(_build_menu_text(self, 'check_exception', error=str(e)), "error")
             if pbar:
                 pbar.setStyleSheet("QProgressBar { color: red; font-weight: 700; }")
 
@@ -2169,7 +2347,7 @@ class PatchManagerInstallationMixin:
         if pbar:
             lang = getattr(self, "LANG", "de").lower()
             is_de = lang == "de"
-            ready_txt = "✅ System bereit" if is_de else "✅ System ready"
+            ready_txt = _build_menu_text(self, 'system_ready')
 
             pbar.setValue(100)
             pbar.setFormat(f"{ready_txt}")
@@ -2203,8 +2381,171 @@ class PatchManagerInstallationMixin:
         # 1. PARAMETER RAUSHOLEN & SOFORT RADIKAL BEREINIGEN
         s3_path_raw = kwargs.get("s3_path")
         use_sudo = kwargs.get("use_sudo", False)
-        lang = str(getattr(self, "LANG", "de")).lower()[:2]
+        lang = str(getattr(self, "LANG", "de")).strip().lower()[:2]
         is_de = lang == "de"
+
+        _terminal_texts = {'de': {'menu': '{project} Menü wird gestartet...',
+                'opening': 'Terminal wird geöffnet...',
+                'done': 'Terminal geöffnet – Build läuft extern',
+                'directory': 'Arbeitsverzeichnis nicht gefunden: {path}',
+                'file': 'Startdatei nicht gefunden: {path}',
+                'path_error': 'Pfadfehler',
+                'error': 'Fehler!',
+                'exception': 'Fehler: {error}',
+                'missing': 'Datei fehlt',
+                'permission': 'Keine Ausführungsrechte',
+                'not_executable': 'Startdatei ist nicht ausführbar: {path} (Tipp: chmod +x {quoted})',
+                'no_terminal': 'Kein Terminal-Emulator gefunden oder gestartet.',
+                'no_msys2': 'MSYS2 Bash nicht gefunden. Bitte MSYS2_ROOT oder MSYS2_BASH prüfen.',
+                'log_path': 'Protokoll: {path}. ',
+                'terminal_started': '{project}: Terminal geöffnet. Arbeitsverzeichnis: {directory}. Build-Ausgabe '
+                                    'und Exit-Code erscheinen im externen Terminal. {log}Dieser Status bestätigt nur '
+                                    'den Terminalstart.',
+                'shell_header': '{project} Build-Log',
+                'shell_start': 'Start: {time}',
+                'shell_directory': 'Arbeitsverzeichnis: {path}',
+                'shell_no_recording': 'Hinweis: util-linux script nicht gefunden; kein Log-Mitschnitt.',
+                'shell_missing_msys2': 'FEHLER: MSYS2-Programm script fehlt; Build-Ausgabe wird nicht '
+                                       'mitgeschnitten.',
+                'shell_missing_linux': 'FEHLER: util-linux script fehlt; Build-Ausgabe wird nicht mitgeschnitten.',
+                'shell_finished': 'Simplebuild beendet (Exit-Code: %s)',
+                'shell_log': 'Protokoll: {path}'},
+         'en': {'menu': 'Starting {project} menu...',
+                'opening': 'Opening terminal...',
+                'done': 'Terminal opened – build runs externally',
+                'directory': 'Working directory not found: {path}',
+                'file': 'Startup file not found: {path}',
+                'path_error': 'Path error',
+                'error': 'Error!',
+                'exception': 'Error: {error}',
+                'missing': 'File missing',
+                'permission': 'Not executable',
+                'not_executable': 'Startup file is not executable: {path} (tip: chmod +x {quoted})',
+                'no_terminal': 'No terminal emulator found or started.',
+                'no_msys2': 'MSYS2 Bash not found. Please check MSYS2_ROOT or MSYS2_BASH.',
+                'log_path': 'Log: {path}. ',
+                'terminal_started': '{project}: terminal opened. Working directory: {directory}. Build output and '
+                                    'exit code appear in the external terminal. {log}This status confirms only that '
+                                    'the terminal started.',
+                'shell_header': '{project} build log',
+                'shell_start': 'Start: {time}',
+                'shell_directory': 'Working directory: {path}',
+                'shell_no_recording': 'Note: util-linux script not found; no log recording.',
+                'shell_missing_msys2': 'ERROR: MSYS2 script program is missing; build output will not be recorded.',
+                'shell_missing_linux': 'ERROR: util-linux script is missing; build output will not be recorded.',
+                'shell_finished': 'Simplebuild finished (exit code: %s)',
+                'shell_log': 'Log: {path}'},
+         'it': {'menu': 'Avvio del menu {project}...',
+                'opening': 'Apertura del terminale...',
+                'done': 'Terminale aperto – compilazione in esecuzione esterna',
+                'directory': 'Directory di lavoro non trovata: {path}',
+                'file': 'File di avvio non trovato: {path}',
+                'path_error': 'Errore di percorso',
+                'error': 'Errore!',
+                'exception': 'Errore: {error}',
+                'missing': 'File mancante',
+                'permission': 'Non eseguibile',
+                'not_executable': 'Il file di avvio non è eseguibile: {path} (suggerimento: chmod +x {quoted})',
+                'no_terminal': 'Nessun emulatore di terminale trovato o avviato.',
+                'no_msys2': 'Bash di MSYS2 non trovato. Controllare MSYS2_ROOT o MSYS2_BASH.',
+                'log_path': 'Registro: {path}. ',
+                'terminal_started': "{project}: terminale aperto. Directory di lavoro: {directory}. L'output della "
+                                    'compilazione e il codice di uscita vengono mostrati nel terminale esterno. '
+                                    "{log}Questo stato conferma soltanto l'avvio del terminale.",
+                'shell_header': 'Registro di compilazione {project}',
+                'shell_start': 'Avvio: {time}',
+                'shell_directory': 'Directory di lavoro: {path}',
+                'shell_no_recording': 'Nota: util-linux script non trovato; nessuna registrazione.',
+                'shell_missing_msys2': "ERRORE: manca il programma script di MSYS2; l'output della compilazione non "
+                                       'verrà registrato.',
+                'shell_missing_linux': "ERRORE: manca util-linux script; l'output della compilazione non verrà "
+                                       'registrato.',
+                'shell_finished': 'Simplebuild terminato (codice di uscita: %s)',
+                'shell_log': 'Registro: {path}'},
+         'gr': {'menu': 'Εκκίνηση μενού {project}...',
+                'opening': 'Άνοιγμα τερματικού...',
+                'done': 'Το τερματικό άνοιξε – η μεταγλώττιση εκτελείται εξωτερικά',
+                'directory': 'Ο κατάλογος εργασίας δεν βρέθηκε: {path}',
+                'file': 'Το αρχείο εκκίνησης δεν βρέθηκε: {path}',
+                'path_error': 'Σφάλμα διαδρομής',
+                'error': 'Σφάλμα!',
+                'exception': 'Σφάλμα: {error}',
+                'missing': 'Το αρχείο λείπει',
+                'permission': 'Χωρίς δικαιώματα εκτέλεσης',
+                'not_executable': 'Το αρχείο εκκίνησης δεν είναι εκτελέσιμο: {path} (συμβουλή: chmod +x {quoted})',
+                'no_terminal': 'Δεν βρέθηκε ή δεν ξεκίνησε εξομοιωτής τερματικού.',
+                'no_msys2': 'Δεν βρέθηκε το MSYS2 Bash. Ελέγξτε τα MSYS2_ROOT ή MSYS2_BASH.',
+                'log_path': 'Αρχείο καταγραφής: {path}. ',
+                'terminal_started': '{project}: το τερματικό άνοιξε. Κατάλογος εργασίας: {directory}. Η έξοδος '
+                                    'μεταγλώττισης και ο κωδικός εξόδου εμφανίζονται στο εξωτερικό τερματικό. '
+                                    '{log}Αυτή η κατάσταση επιβεβαιώνει μόνο την εκκίνηση του τερματικού.',
+                'shell_header': 'Αρχείο καταγραφής μεταγλώττισης {project}',
+                'shell_start': 'Έναρξη: {time}',
+                'shell_directory': 'Κατάλογος εργασίας: {path}',
+                'shell_no_recording': 'Σημείωση: δεν βρέθηκε το util-linux script. Δεν γίνεται καταγραφή.',
+                'shell_missing_msys2': 'ΣΦΑΛΜΑ: λείπει το πρόγραμμα script του MSYS2. Η έξοδος μεταγλώττισης δεν '
+                                       'καταγράφεται.',
+                'shell_missing_linux': 'ΣΦΑΛΜΑ: λείπει το util-linux script. Η έξοδος μεταγλώττισης δεν '
+                                       'καταγράφεται.',
+                'shell_finished': 'Το Simplebuild ολοκληρώθηκε (κωδικός εξόδου: %s)',
+                'shell_log': 'Αρχείο καταγραφής: {path}'},
+         'pl': {'menu': 'Uruchamianie menu {project}...',
+                'opening': 'Otwieranie terminala...',
+                'done': 'Terminal otwarty – kompilacja działa zewnętrznie',
+                'directory': 'Nie znaleziono katalogu roboczego: {path}',
+                'file': 'Nie znaleziono pliku startowego: {path}',
+                'path_error': 'Błąd ścieżki',
+                'error': 'Błąd!',
+                'exception': 'Błąd: {error}',
+                'missing': 'Brak pliku',
+                'permission': 'Brak uprawnień do wykonania',
+                'not_executable': 'Plik startowy nie jest wykonywalny: {path} (wskazówka: chmod +x {quoted})',
+                'no_terminal': 'Nie znaleziono lub nie uruchomiono emulatora terminala.',
+                'no_msys2': 'Nie znaleziono MSYS2 Bash. Sprawdź MSYS2_ROOT lub MSYS2_BASH.',
+                'log_path': 'Dziennik: {path}. ',
+                'terminal_started': '{project}: terminal otwarty. Katalog roboczy: {directory}. Wynik kompilacji i '
+                                    'kod wyjścia pojawią się w zewnętrznym terminalu. {log}Ten stan potwierdza '
+                                    'wyłącznie uruchomienie terminala.',
+                'shell_header': 'Dziennik kompilacji {project}',
+                'shell_start': 'Rozpoczęcie: {time}',
+                'shell_directory': 'Katalog roboczy: {path}',
+                'shell_no_recording': 'Uwaga: nie znaleziono util-linux script; brak zapisu dziennika.',
+                'shell_missing_msys2': 'BŁĄD: brak programu script w MSYS2; wynik kompilacji nie będzie zapisywany.',
+                'shell_missing_linux': 'BŁĄD: brak util-linux script; wynik kompilacji nie będzie zapisywany.',
+                'shell_finished': 'Simplebuild zakończony (kod wyjścia: %s)',
+                'shell_log': 'Dziennik: {path}'},
+         'tr': {'menu': '{project} menüsü başlatılıyor...',
+                'opening': 'Terminal açılıyor...',
+                'done': 'Terminal açıldı – derleme harici olarak çalışıyor',
+                'directory': 'Çalışma dizini bulunamadı: {path}',
+                'file': 'Başlatma dosyası bulunamadı: {path}',
+                'path_error': 'Yol hatası',
+                'error': 'Hata!',
+                'exception': 'Hata: {error}',
+                'missing': 'Dosya eksik',
+                'permission': 'Çalıştırma izni yok',
+                'not_executable': 'Başlatma dosyası çalıştırılamıyor: {path} (ipucu: chmod +x {quoted})',
+                'no_terminal': 'Terminal öykünücüsü bulunamadı veya başlatılamadı.',
+                'no_msys2': 'MSYS2 Bash bulunamadı. MSYS2_ROOT veya MSYS2_BASH değerini kontrol edin.',
+                'log_path': 'Günlük: {path}. ',
+                'terminal_started': '{project}: terminal açıldı. Çalışma dizini: {directory}. Derleme çıktısı ve '
+                                    'çıkış kodu harici terminalde görüntülenir. {log}Bu durum yalnızca terminalin '
+                                    'başlatıldığını doğrular.',
+                'shell_header': '{project} derleme günlüğü',
+                'shell_start': 'Başlangıç: {time}',
+                'shell_directory': 'Çalışma dizini: {path}',
+                'shell_no_recording': 'Not: util-linux script bulunamadı; günlük kaydı yapılmayacak.',
+                'shell_missing_msys2': 'HATA: MSYS2 script programı eksik; derleme çıktısı kaydedilmeyecek.',
+                'shell_missing_linux': 'HATA: util-linux script eksik; derleme çıktısı kaydedilmeyecek.',
+                'shell_finished': 'Simplebuild sona erdi (çıkış kodu: %s)',
+                'shell_log': 'Günlük: {path}'}}
+
+        def _terminal_text(key, **kwargs):
+            language = "gr" if lang == "el" else lang
+            return _terminal_texts.get(
+                language, _terminal_texts["en"]
+            )[key].format(**kwargs)
+
         pbar = getattr(self, "progress_bar", None)
 
         # FIX: Alle eventuell mitgelieferten Anführungszeichen sofort entfernen,
@@ -2223,17 +2564,13 @@ class PatchManagerInstallationMixin:
             proj_name = "S3"
 
         T_LOAD = (
-            (
-                f"{proj_name} Menü wird gestartet..."
-                if s3_path
-                else "Terminal wird geöffnet..."
-            )
-            if is_de
-            else (f"Starting {proj_name} menu..." if s3_path else "Opening terminal...")
+            _terminal_text("menu", project=proj_name)
+            if s3_path
+            else _terminal_text("opening")
         )
         # Das Öffnen des Menüs ist kein abgeschlossener Build. Die Anzeige
         # darf daher nicht fälschlich einen erfolgreichen Build suggerieren.
-        T_DONE = "Terminal geöffnet – Build läuft extern" if is_de else "Terminal opened – build runs externally"
+        T_DONE = _terminal_text("done")
 
         # Vorabprüfung: bekannte Startdateien und Arbeitsverzeichnis validieren,
         # bevor ein externes Terminal geöffnet wird. Unter Windows wird der Pfad
@@ -2242,36 +2579,33 @@ class PatchManagerInstallationMixin:
             start_dir = os.path.dirname(s3_path) or os.getcwd()
             if not os.path.isdir(start_dir):
                 raise_msg = (
-                    f"Arbeitsverzeichnis nicht gefunden: {start_dir}"
-                    if is_de else f"Working directory not found: {start_dir}"
+                    _terminal_text("directory", path=start_dir)
                 )
                 if hasattr(self, "append_info") and getattr(self, "info_text", None):
                     self.append_info(self.info_text, f"❌ {raise_msg}", "error")
                 if pbar:
                     pbar.setValue(0)
-                    pbar.setFormat("❌ " + ("Pfadfehler" if is_de else "Path error"))
+                    pbar.setFormat("❌ " + _terminal_text("path_error"))
                 return
             if not os.path.isfile(s3_path):
                 raise_msg = (
-                    f"Startdatei nicht gefunden: {s3_path}"
-                    if is_de else f"Startup file not found: {s3_path}"
+                    _terminal_text("file", path=s3_path)
                 )
                 if hasattr(self, "append_info") and getattr(self, "info_text", None):
                     self.append_info(self.info_text, f"❌ {raise_msg}", "error")
                 if pbar:
                     pbar.setValue(0)
-                    pbar.setFormat("❌ " + ("Datei fehlt" if is_de else "File missing"))
+                    pbar.setFormat("❌ " + (_terminal_text("missing")))
                 return
             if not os.access(s3_path, os.X_OK):
                 raise_msg = (
-                    f"Startdatei ist nicht ausführbar: {s3_path} (Tipp: chmod +x {shlex.quote(s3_path)})"
-                    if is_de else f"Startup file is not executable: {s3_path} (tip: chmod +x {shlex.quote(s3_path)})"
+                    _terminal_text("not_executable", path=s3_path, quoted=shlex.quote(s3_path))
                 )
                 if hasattr(self, "append_info") and getattr(self, "info_text", None):
                     self.append_info(self.info_text, f"❌ {raise_msg}", "error")
                 if pbar:
                     pbar.setValue(0)
-                    pbar.setFormat("❌ " + ("Keine Ausführungsrechte" if is_de else "Not executable"))
+                    pbar.setFormat("❌ " + (_terminal_text("permission")))
                 return
 
         if "safe_play" in globals():
@@ -2328,8 +2662,7 @@ class PatchManagerInstallationMixin:
 
                     if not msys2_bash:
                         raise FileNotFoundError(
-                            "MSYS2 Bash nicht gefunden. Bitte MSYS2_ROOT "
-                            "oder MSYS2_BASH prüfen."
+                            _terminal_text("no_msys2")
                         )
 
                     s3_dir_bash = os.path.normpath(s3_dir).replace("\\", "/")
@@ -2349,10 +2682,10 @@ class PatchManagerInstallationMixin:
                     # existiert, wenn MSYS2 kein `script`-Programm mitbringt.
                     with open(build_log_path, "w", encoding="utf-8", errors="replace") as log_file:
                         log_file.write(
-                            f"{proj_name} Build-Log\n"
-                            f"Start: {QDateTime.currentDateTime().toString('yyyy-MM-dd HH:mm:ss')}\n"
-                            f"Arbeitsverzeichnis: {s3_dir}\n"
-                            "=" * 72 + "\n"
+                            _terminal_text("shell_header", project=proj_name) + "\n"
+                            + _terminal_text("shell_start", time=QDateTime.currentDateTime().toString("yyyy-MM-dd HH:mm:ss")) + "\n"
+                            + _terminal_text("shell_directory", path=s3_dir) + "\n"
+                            + "=" * 72 + "\n"
                         )
                     log_path_bash = build_log_path.replace("\\", "/")
                     log_path_bash_q = "'" + log_path_bash.replace("'", "'\\''") + "'"
@@ -2366,13 +2699,13 @@ class PatchManagerInstallationMixin:
                         "if command -v script >/dev/null 2>&1; then "
                         f"script -q -e -c {quoted_run_cmd} {log_path_bash_q}; result=$?; "
                         "else "
-                        f"echo 'Hinweis: util-linux script nicht gefunden; kein Log-Mitschnitt.'; "
-                        f"echo 'FEHLER: MSYS2-Programm script fehlt; Build-Ausgabe wird nicht mitgeschnitten.' >> {log_path_bash_q}; "
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_no_recording'))}; "
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_missing_msys2'))} >> {log_path_bash_q}; "
                         f"{s3_cmd}; result=$?; "
                         "fi; "
                         f"printf '\\nSIMPLEBUILD_FINISHED:exit=%s\\n' \"$result\" >> {log_path_bash_q}; "
-                        'echo; echo "Simplebuild beendet (Exit-Code: $result)"; '
-                        f'echo "Protokoll: {log_path_bash}"; '
+                        f'echo; printf {shlex.quote(_terminal_text("shell_finished") + chr(10))} "$result"; '
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_log', path=log_path_bash))}; "
                         "exec bash -i"
                     )
 
@@ -2437,10 +2770,10 @@ class PatchManagerInstallationMixin:
                     ))
                     with open(build_log_path, "w", encoding="utf-8", errors="replace") as log_file:
                         log_file.write(
-                            f"{proj_name} Build-Log\n"
-                            f"Start: {QDateTime.currentDateTime().toString('yyyy-MM-dd HH:mm:ss')}\n"
-                            f"Arbeitsverzeichnis: {s3_dir}\n"
-                            "=" * 72 + "\n"
+                            _terminal_text("shell_header", project=proj_name) + "\n"
+                            + _terminal_text("shell_start", time=QDateTime.currentDateTime().toString("yyyy-MM-dd HH:mm:ss")) + "\n"
+                            + _terminal_text("shell_directory", path=s3_dir) + "\n"
+                            + "=" * 72 + "\n"
                         )
                     quoted_log_path = shlex.quote(build_log_path)
                     quoted_exec_cmd = shlex.quote(exec_cmd)
@@ -2450,12 +2783,12 @@ class PatchManagerInstallationMixin:
                         f"script -q -e -c {quoted_exec_cmd} {quoted_log_path}; result=$?; "
                         "else "
                         f"{exec_cmd}; result=$?; "
-                        "echo 'Hinweis: util-linux script nicht gefunden; kein Log-Mitschnitt.'; "
-                        f"echo 'FEHLER: util-linux script fehlt; Build-Ausgabe wird nicht mitgeschnitten.' >> {quoted_log_path}; "
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_no_recording'))}; "
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_missing_linux'))} >> {quoted_log_path}; "
                         "fi; "
                         f"printf '\\nSIMPLEBUILD_FINISHED:exit=%s\\n' \"$result\" >> {quoted_log_path}; "
-                        f"echo; echo \"Simplebuild beendet (Exit-Code: $result)\"; "
-                        f"echo \"Protokoll: {build_log_path}\"; "
+                        f'echo; printf {shlex.quote(_terminal_text("shell_finished") + chr(10))} "$result"; '
+                        f"printf '%s\\n' {shlex.quote(_terminal_text('shell_log', path=build_log_path))}; "
                         "exec bash"
                     )
 
@@ -2519,7 +2852,7 @@ class PatchManagerInstallationMixin:
                 if not terminal_opened:
                     details = "\n".join(terminal_errors)
                     raise RuntimeError(
-                        "Kein Terminal-Emulator gefunden oder gestartet."
+                        _terminal_text("no_terminal")
                         + (f"\n{details}" if details else "")
                     )
 
@@ -2533,23 +2866,7 @@ class PatchManagerInstallationMixin:
             if hasattr(self, "append_info") and hasattr(self, "info_text"):
                 self.append_info(
                     self.info_text,
-                    (
-                        f"🖥️ [{QTime.currentTime().toString('HH:mm:ss')}] "
-                        f"{proj_name}: Terminal geöffnet. Arbeitsverzeichnis: "
-                        f"{os.path.dirname(s3_path) if s3_path else os.getcwd()}. "
-                        f"Build-Ausgabe und Exit-Code erscheinen im externen Terminal. "
-                        + (f"Protokoll: {build_log_path}. " if build_log_path else "")
-                        + "Dieser Status bestätigt nur den Terminalstart."
-                    )
-                    if is_de else
-                    (
-                        f"🖥️ [{QTime.currentTime().toString('HH:mm:ss')}] "
-                        f"{proj_name}: terminal opened. Working directory: "
-                        f"{os.path.dirname(s3_path) if s3_path else os.getcwd()}. "
-                        f"Build output and exit code appear in the external terminal. "
-                        + (f"Log: {build_log_path}. " if build_log_path else "")
-                        + "This status confirms only that the terminal started."
-                    ),
+                    f"🖥️ [{QTime.currentTime().toString('HH:mm:ss')}] " + _terminal_text("terminal_started", project=proj_name, directory=(os.path.dirname(s3_path) if s3_path else os.getcwd()), log=(_terminal_text("log_path", path=build_log_path) if build_log_path else "")),
                     "info",
                 )
 
@@ -2557,11 +2874,11 @@ class PatchManagerInstallationMixin:
             if "safe_play" in globals():
                 safe_play("dialog-error.oga")
             if pbar:
-                pbar.setFormat("❌ Error!")
+                pbar.setFormat("❌ " + _terminal_text("error"))
             if hasattr(self, "append_info"):
                 self.append_info(
                     self.info_text,
-                    f"❌ Fehler: {str(e)}",
+                    "❌ " + _terminal_text("exception", error=str(e)),
                     "error",
                 )
 
@@ -2743,11 +3060,9 @@ class PatchManagerInstallationMixin:
             QMessageBox.information(
 
                 self,
-                "Hinweis" if is_de else "Information",
+                _build_menu_text(self, 'admin_information'),
                 (
-                    "Das Tool läuft bereits mit Administratorrechten."
-                    if is_de
-                    else "The application is already running with administrator privileges."
+                    _build_menu_text(self, 'admin_already')
                 ),
             )
             return True
@@ -2756,20 +3071,18 @@ class PatchManagerInstallationMixin:
         if not perform_update:
             msg_box = QMessageBox(self)
             msg_box.setWindowTitle(
-                "Administratorrechte" if is_de else "Administrator privileges"
+                _build_menu_text(self, 'admin_title')
             )
             msg_box.setText(
-                "Das Tool mit erhöhten Rechten neu starten?"
-                if is_de
-                else "Restart the application with elevated privileges?"
+                _build_menu_text(self, 'admin_question')
             )
 
             yes_button = msg_box.addButton(
-                "Ja" if is_de else "Yes",
+                _build_menu_text(self, 'admin_yes'),
                 QMessageBox.ButtonRole.YesRole,
             )
             no_button = msg_box.addButton(
-                "Nein" if is_de else "No",
+                _build_menu_text(self, 'admin_no'),
                 QMessageBox.ButtonRole.NoRole,
             )
 
@@ -2825,15 +3138,9 @@ class PatchManagerInstallationMixin:
                 if not pkexec:
                     QMessageBox.warning(
                         self,
-                        "Nicht verfügbar" if is_de else "Unavailable",
+                        _build_menu_text(self, 'admin_unavailable'),
                         (
-                            "pkexec ist nicht installiert. Bitte installiere "
-                            "PolicyKit oder starte das Tool über deine "
-                            "Systemverwaltung mit Root-Rechten."
-                            if is_de
-                            else
-                            "pkexec is unavailable. Install PolicyKit or "
-                            "start the application with root privileges."
+                            _build_menu_text(self, 'admin_pkexec_missing')
                         ),
                     )
                     return False
@@ -2872,11 +3179,9 @@ class PatchManagerInstallationMixin:
             else:
                 QMessageBox.warning(
                     self,
-                    "Nicht unterstützt" if is_de else "Unsupported",
+                    _build_menu_text(self, 'admin_unsupported'),
                     (
-                        "Diese Plattform wird nicht unterstützt."
-                        if is_de
-                        else "This platform is not supported."
+                        _build_menu_text(self, 'admin_platform')
                     ),
                 )
                 return False
@@ -2888,7 +3193,7 @@ class PatchManagerInstallationMixin:
         except Exception as exc:
             QMessageBox.critical(
                 self,
-                "Neustart fehlgeschlagen" if is_de else "Restart failed",
+                _build_menu_text(self, 'restart_failed'),
                 str(exc),
             )
             return False
@@ -2910,7 +3215,7 @@ class PatchManagerInstallationMixin:
         # --- Progress-Bar Feedback (Neon-Design) ---
         pbar = getattr(self, "progress_bar", None)
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
-        reboot_txt = "🔄 Neustart..." if lang == "de" else "🔄 Restarting..."
+        reboot_txt = _build_menu_text(self, 'restarting')
 
         if pbar:
             # Dein spezifisches Stylesheet (Dunkel, 20px, Neon-Gradient)

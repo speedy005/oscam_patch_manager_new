@@ -30,7 +30,10 @@ class BackupExplorerDialog(QDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
-        self.language = str(language).lower()[:2] if str(language).lower()[:2] in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        normalized_language = str(language).strip().lower()[:2]
+        if normalized_language == "el":
+            normalized_language = "gr"
+        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors or {}
         self.root = Path(__file__).resolve().parent
         self.records = []
@@ -45,6 +48,18 @@ class BackupExplorerDialog(QDialog):
 
     def tr(self, de, en):
         translations = {
+            "Archive": {
+                "it": "Archivi",
+                "gr": "Αρχεία",
+                "pl": "Archiwa",
+                "tr": "Arşivler",
+            },
+            "Datei": {
+                "it": "File",
+                "gr": "Αρχείο",
+                "pl": "Plik",
+                "tr": "Dosya",
+            },
             "Schreibgeschützte Übersicht. Dateien und Archive werden nicht verändert oder entpackt.": {
                 "it": "Panoramica in sola lettura. I file e gli archivi non vengono modificati né estratti.",
                 "gr": "Επισκόπηση μόνο για ανάγνωση. Τα αρχεία και οι φάκελοι δεν τροποποιούνται ούτε αποσυμπιέζονται.",
@@ -96,6 +111,14 @@ class BackupExplorerDialog(QDialog):
             return de
         if self.language == "en":
             return en
+        if de.startswith("Fehler: "):
+            error = de[len("Fehler: "):]
+            return {
+                "it": f"Errore: {error}",
+                "gr": f"Σφάλμα: {error}",
+                "pl": f"Błąd: {error}",
+                "tr": f"Hata: {error}",
+            }.get(self.language, en)
         if de.startswith("Archiv: "):
             name = de[len("Archiv: "):]
             return {
@@ -110,7 +133,7 @@ class BackupExplorerDialog(QDialog):
                 "pl": f"Plik jest zbyt duży do podglądu tekstu ({size}).",
                 "tr": f"Dosya metin önizlemesi için çok büyük ({size}).",
             }.get(self.language, en)
-        if de.endswith("Einträge angezeigt"):
+        if de.endswith("Einträgen angezeigt"):
             import re
             match = re.match(r"(\d+) von (\d+) Einträgen angezeigt", de)
             if match:
@@ -386,7 +409,7 @@ class BackupExplorerDialog(QDialog):
                 record["modified"].astimezone().strftime("%d.%m.%Y %H:%M"),
                 source_names[record["source"]],
                 self._format_size(record["size"]),
-                record["type"],
+                self.tr("Datei", "File") if record["type"] == "Datei" else record["type"],
                 record["relative"],
             ]
 
@@ -461,7 +484,10 @@ class BackupExplorerDialog(QDialog):
             if archive_type == "ZIP":
                 with zipfile.ZipFile(path, "r") as archive:
                     members = archive.infolist()
-                    lines.append(f"{len(members)} Einträge")
+                    lines.append(self.tr(
+                        f"{len(members)} Einträge",
+                        f"{len(members)} entries"
+                    ))
                     for member in members[:500]:
                         if not member.is_dir():
                             lines.append(
@@ -470,7 +496,10 @@ class BackupExplorerDialog(QDialog):
             else:
                 with tarfile.open(path, "r:*") as archive:
                     members = archive.getmembers()
-                    lines.append(f"{len(members)} Einträge")
+                    lines.append(self.tr(
+                        f"{len(members)} Einträge",
+                        f"{len(members)} entries"
+                    ))
                     for member in members[:500]:
                         if member.isfile():
                             lines.append(

@@ -110,19 +110,190 @@ REQUIRED_TOOLS = [
 # SYSTEM & ENVIRONMENT
 # ============================================================
 
+
+_BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder höher wird zwingend benötigt!',
+        'python_version': 'Aktuelle Version: {major}.{minor}',
+        'windows_tip': '\nTipp für Windows 11: Öffne die Eingabeaufforderung (cmd) als Admin',
+        'python_command': 'und tippe folgenden Befehl ein, um Python zu aktualisieren:',
+        'git_install': '[AUTO-INSTALL] Git für Windows fehlt und wird jetzt installiert...',
+        'git_wait': '[AUTO-INSTALL] Bitte warten, dieser Vorgang dauert ca. 1-2 Minuten...',
+        'git_success': '[✓] Git für Windows erfolgreich installiert!',
+        'environment': '[SYSTEM] Aktualisiere Umgebungsvariablen im RAM...',
+        'git_failed': '[!] Automatische Git-Installation via winget fehlgeschlagen.',
+        'error_details': '[!] Fehler-Details: {error}',
+        'git_manual': '[!] Bitte installiere Git manuell über https://git-scm.com',
+        'git_error': '[!] Unerwarteter Fehler bei der Git-Installation: {error}',
+        'install_packages': 'Installiere fehlende Python-Pakete:',
+        'pip_warning': '[WARNUNG] Konnte pip nicht aktualisieren, fahre mit Paketinstallation fort...',
+        'missing_tools': 'Fehlende Werkzeuge:',
+        'file_limit': '[SYSTEM] File-Limit von {soft} auf {target} erhöht.',
+        'file_limit_error': '[WARNUNG] Konnte File-Limit nicht erhöhen: {error}',
+        'save_error': 'Fehler beim Speichern: {error}',
+        'font_check': '[SYSTEM] Prüfe Emoji-Schriftart...',
+        'font_installed': '[✓] Schriftart installiert ({scope})',
+        'font_error': '[!] Font-Installation Fehler: {error}',
+        'tool_test': '\n[ ] Starte Funktionstest der Tools...',
+        'tool_missing': '[!] {tool} nicht im PATH gefunden.',
+        'tool_error': '[!] {tool} Fehler: Start fehlgeschlagen.',
+        'bootstrap_done': '[SYSTEM] Bootstrap abgeschlossen ✅'},
+ 'en': {'python_required': '⚠️ [ERROR] Python 3.9 or later is required!',
+        'python_version': 'Current version: {major}.{minor}',
+        'windows_tip': '\nWindows 11 tip: Open Command Prompt (cmd) as administrator',
+        'python_command': 'and enter the following command to update Python:',
+        'git_install': '[AUTO-INSTALL] Git for Windows is missing and will now be installed...',
+        'git_wait': '[AUTO-INSTALL] Please wait, this takes about 1–2 minutes...',
+        'git_success': '[✓] Git for Windows installed successfully!',
+        'environment': '[SYSTEM] Updating environment variables in memory...',
+        'git_failed': '[!] Automatic Git installation via winget failed.',
+        'error_details': '[!] Error details: {error}',
+        'git_manual': '[!] Please install Git manually from https://git-scm.com',
+        'git_error': '[!] Unexpected Git installation error: {error}',
+        'install_packages': 'Installing missing Python packages:',
+        'pip_warning': '[WARNING] Could not update pip; continuing package installation...',
+        'missing_tools': 'Missing tools:',
+        'file_limit': '[SYSTEM] File limit increased from {soft} to {target}.',
+        'file_limit_error': '[WARNING] Could not increase file limit: {error}',
+        'save_error': 'Error while saving: {error}',
+        'font_check': '[SYSTEM] Checking emoji font...',
+        'font_installed': '[✓] Font installed ({scope})',
+        'font_error': '[!] Font installation error: {error}',
+        'tool_test': '\n[ ] Starting tool functionality test...',
+        'tool_missing': '[!] {tool} not found in PATH.',
+        'tool_error': '[!] {tool} error: failed to start.',
+        'bootstrap_done': '[SYSTEM] Bootstrap completed ✅'},
+ 'it': {'python_required': '⚠️ [ERRORE] È richiesto Python 3.9 o successivo!',
+        'python_version': 'Versione attuale: {major}.{minor}',
+        'windows_tip': '\nSuggerimento per Windows 11: apri il prompt (cmd) come amministratore',
+        'python_command': 'e inserisci il seguente comando per aggiornare Python:',
+        'git_install': '[AUTO-INSTALL] Git per Windows manca e verrà installato...',
+        'git_wait': "[AUTO-INSTALL] Attendere, l'operazione richiede circa 1–2 minuti...",
+        'git_success': '[✓] Git per Windows installato correttamente!',
+        'environment': "[SYSTEM] Aggiornamento delle variabili d'ambiente in memoria...",
+        'git_failed': '[!] Installazione automatica di Git tramite winget non riuscita.',
+        'error_details': '[!] Dettagli errore: {error}',
+        'git_manual': '[!] Installa Git manualmente da https://git-scm.com',
+        'git_error': "[!] Errore imprevisto durante l'installazione di Git: {error}",
+        'install_packages': 'Installazione dei pacchetti Python mancanti:',
+        'pip_warning': "[AVVISO] Impossibile aggiornare pip; l'installazione continua...",
+        'missing_tools': 'Strumenti mancanti:',
+        'file_limit': '[SYSTEM] Limite dei file aumentato da {soft} a {target}.',
+        'file_limit_error': '[AVVISO] Impossibile aumentare il limite dei file: {error}',
+        'save_error': 'Errore durante il salvataggio: {error}',
+        'font_check': '[SYSTEM] Verifica del carattere emoji...',
+        'font_installed': '[✓] Carattere installato ({scope})',
+        'font_error': '[!] Errore di installazione del carattere: {error}',
+        'tool_test': '\n[ ] Avvio del test degli strumenti...',
+        'tool_missing': '[!] {tool} non trovato nel PATH.',
+        'tool_error': '[!] Errore {tool}: avvio non riuscito.',
+        'bootstrap_done': '[SYSTEM] Inizializzazione completata ✅'},
+ 'gr': {'python_required': '⚠️ [ΣΦΑΛΜΑ] Απαιτείται Python 3.9 ή νεότερη!',
+        'python_version': 'Τρέχουσα έκδοση: {major}.{minor}',
+        'windows_tip': '\nΣυμβουλή Windows 11: ανοίξτε τη γραμμή εντολών (cmd) ως διαχειριστής',
+        'python_command': 'και εισαγάγετε την ακόλουθη εντολή για ενημέρωση της Python:',
+        'git_install': '[AUTO-INSTALL] Το Git για Windows λείπει και θα εγκατασταθεί...',
+        'git_wait': '[AUTO-INSTALL] Περιμένετε περίπου 1–2 λεπτά...',
+        'git_success': '[✓] Το Git για Windows εγκαταστάθηκε επιτυχώς!',
+        'environment': '[SYSTEM] Ενημέρωση μεταβλητών περιβάλλοντος στη μνήμη...',
+        'git_failed': '[!] Η αυτόματη εγκατάσταση Git μέσω winget απέτυχε.',
+        'error_details': '[!] Λεπτομέρειες σφάλματος: {error}',
+        'git_manual': '[!] Εγκαταστήστε το Git χειροκίνητα από https://git-scm.com',
+        'git_error': '[!] Απρόσμενο σφάλμα εγκατάστασης Git: {error}',
+        'install_packages': 'Εγκατάσταση πακέτων Python που λείπουν:',
+        'pip_warning': '[ΠΡΟΕΙΔΟΠΟΙΗΣΗ] Αποτυχία ενημέρωσης pip· η εγκατάσταση συνεχίζεται...',
+        'missing_tools': 'Εργαλεία που λείπουν:',
+        'file_limit': '[SYSTEM] Το όριο αρχείων αυξήθηκε από {soft} σε {target}.',
+        'file_limit_error': '[ΠΡΟΕΙΔΟΠΟΙΗΣΗ] Αδυναμία αύξησης ορίου αρχείων: {error}',
+        'save_error': 'Σφάλμα αποθήκευσης: {error}',
+        'font_check': '[SYSTEM] Έλεγχος γραμματοσειράς emoji...',
+        'font_installed': '[✓] Η γραμματοσειρά εγκαταστάθηκε ({scope})',
+        'font_error': '[!] Σφάλμα εγκατάστασης γραμματοσειράς: {error}',
+        'tool_test': '\n[ ] Έναρξη ελέγχου λειτουργίας εργαλείων...',
+        'tool_missing': '[!] Το {tool} δεν βρέθηκε στο PATH.',
+        'tool_error': '[!] Σφάλμα {tool}: αποτυχία εκκίνησης.',
+        'bootstrap_done': '[SYSTEM] Η αρχικοποίηση ολοκληρώθηκε ✅'},
+ 'pl': {'python_required': '⚠️ [BŁĄD] Wymagany jest Python 3.9 lub nowszy!',
+        'python_version': 'Aktualna wersja: {major}.{minor}',
+        'windows_tip': '\nWindows 11: otwórz wiersz polecenia (cmd) jako administrator',
+        'python_command': 'i wpisz następujące polecenie, aby zaktualizować Python:',
+        'git_install': '[AUTO-INSTALL] Brakuje Git dla Windows. Rozpoczyna się instalacja...',
+        'git_wait': '[AUTO-INSTALL] Proszę czekać, operacja potrwa około 1–2 minut...',
+        'git_success': '[✓] Git dla Windows zainstalowano pomyślnie!',
+        'environment': '[SYSTEM] Aktualizowanie zmiennych środowiskowych w pamięci...',
+        'git_failed': '[!] Automatyczna instalacja Git przez winget nie powiodła się.',
+        'error_details': '[!] Szczegóły błędu: {error}',
+        'git_manual': '[!] Zainstaluj Git ręcznie z https://git-scm.com',
+        'git_error': '[!] Nieoczekiwany błąd instalacji Git: {error}',
+        'install_packages': 'Instalowanie brakujących pakietów Python:',
+        'pip_warning': '[OSTRZEŻENIE] Nie udało się zaktualizować pip; instalacja trwa dalej...',
+        'missing_tools': 'Brakujące narzędzia:',
+        'file_limit': '[SYSTEM] Limit plików zwiększono z {soft} do {target}.',
+        'file_limit_error': '[OSTRZEŻENIE] Nie można zwiększyć limitu plików: {error}',
+        'save_error': 'Błąd zapisu: {error}',
+        'font_check': '[SYSTEM] Sprawdzanie czcionki emoji...',
+        'font_installed': '[✓] Czcionka zainstalowana ({scope})',
+        'font_error': '[!] Błąd instalacji czcionki: {error}',
+        'tool_test': '\n[ ] Rozpoczynanie testu narzędzi...',
+        'tool_missing': '[!] Nie znaleziono {tool} w PATH.',
+        'tool_error': '[!] Błąd {tool}: uruchomienie nie powiodło się.',
+        'bootstrap_done': '[SYSTEM] Inicjalizacja zakończona ✅'},
+ 'tr': {'python_required': '⚠️ [HATA] Python 3.9 veya üzeri gereklidir!',
+        'python_version': 'Mevcut sürüm: {major}.{minor}',
+        'windows_tip': "\nWindows 11 ipucu: Komut İstemi'ni (cmd) yönetici olarak açın",
+        'python_command': "ve Python'u güncellemek için aşağıdaki komutu girin:",
+        'git_install': '[AUTO-INSTALL] Windows için Git eksik, şimdi kurulacak...',
+        'git_wait': '[AUTO-INSTALL] Lütfen bekleyin, işlem yaklaşık 1–2 dakika sürer...',
+        'git_success': '[✓] Windows için Git başarıyla kuruldu!',
+        'environment': '[SYSTEM] Ortam değişkenleri bellekte güncelleniyor...',
+        'git_failed': '[!] winget ile otomatik Git kurulumu başarısız oldu.',
+        'error_details': '[!] Hata ayrıntıları: {error}',
+        'git_manual': "[!] Git'i https://git-scm.com adresinden elle kurun",
+        'git_error': '[!] Beklenmeyen Git kurulum hatası: {error}',
+        'install_packages': 'Eksik Python paketleri kuruluyor:',
+        'pip_warning': '[UYARI] pip güncellenemedi; paket kurulumuna devam ediliyor...',
+        'missing_tools': 'Eksik araçlar:',
+        'file_limit': '[SYSTEM] Dosya sınırı {soft} değerinden {target} değerine yükseltildi.',
+        'file_limit_error': '[UYARI] Dosya sınırı artırılamadı: {error}',
+        'save_error': 'Kaydetme hatası: {error}',
+        'font_check': '[SYSTEM] Emoji yazı tipi denetleniyor...',
+        'font_installed': '[✓] Yazı tipi kuruldu ({scope})',
+        'font_error': '[!] Yazı tipi kurulum hatası: {error}',
+        'tool_test': '\n[ ] Araç işlev testi başlatılıyor...',
+        'tool_missing': '[!] {tool} PATH içinde bulunamadı.',
+        'tool_error': '[!] {tool} hatası: başlatılamadı.',
+        'bootstrap_done': '[SYSTEM] Başlangıç hazırlığı tamamlandı ✅'}}
+
+
+def _bootstrap_language():
+    try:
+        with open(CONFIG_FILE, "r", encoding="utf-8-sig") as handle:
+            config = json.load(handle)
+        if not isinstance(config, dict):
+            return "de"
+        language = str(config.get("language", "de")).strip().lower()[:2]
+        if language == "el":
+            language = "gr"
+        return language if language in _BOOTSTRAP_TEXTS else "de"
+    except (OSError, ValueError, TypeError):
+        return "de"
+
+
+def _bootstrap_text(key, **kwargs):
+    return _BOOTSTRAP_TEXTS[_bootstrap_language()][key].format(**kwargs)
+
+
 def check_python():
     if sys.version_info < (3, 9):
         # Falls Windows, geben wir dem User den passenden winget-Befehl zur Selbsthilfe aus
         if platform.system() == "Windows":
             print("\n" + "="*60)
-            print("⚠️ [FEHLER] Python 3.9 oder höher wird zwingend benötigt!")
-            print(f"Aktuelle Version: {sys.version_info.major}.{sys.version_info.minor}")
-            print("\nTipp für Windows 11: Öffne die Eingabeaufforderung (cmd) als Admin")
-            print("und tippe folgenden Befehl ein, um Python zu aktualisieren:")
+            print(_bootstrap_text("python_required"))
+            print(_bootstrap_text("python_version", major=sys.version_info.major, minor=sys.version_info.minor))
+            print(_bootstrap_text("windows_tip"))
+            print(_bootstrap_text("python_command"))
             print("winget install --id Python.Python.3.11")
             print("="*60 + "\n")
         else:
-            print("Python 3.9+ required")
+            print(_bootstrap_text("python_required"))
         sys.exit(1)
 
 def ensure_pip():
@@ -145,8 +316,8 @@ def check_git_windows():
         return
 
     print("\n" + "="*60)
-    print("[AUTO-INSTALL] Git für Windows fehlt und wird jetzt installiert...")
-    print("[AUTO-INSTALL] Bitte warten, dieser Vorgang dauert ca. 1-2 Minuten...")
+    print(_bootstrap_text("git_install"))
+    print(_bootstrap_text("git_wait"))
     print("="*60 + "\n")
 
     # Winget-Befehl für eine absolut unbemerkte (silent) Hintergrund-Installation
@@ -164,8 +335,8 @@ def check_git_windows():
     try:
         # Führt die Installation im Hintergrund aus (erfordert Adminrechte)
         subprocess.run(winget_cmd, capture_output=True, text=True, check=True)
-        print("[✓] Git für Windows erfolgreich installiert!")
-        print("[SYSTEM] Aktualisiere Umgebungsvariablen im RAM...")
+        print(_bootstrap_text("git_success"))
+        print(_bootstrap_text("environment"))
 
         # Windows-Pfad live in der laufenden Python-Sitzung aktualisieren, 
         # damit Git SOFORT einsatzbereit ist (kein Programm-Neustart nötig).
@@ -180,11 +351,11 @@ def check_git_windows():
         time.sleep(2)  # Kurze Atempause für die Festplatte
 
     except subprocess.CalledProcessError as e:
-        print("[!] Automatische Git-Installation via winget fehlgeschlagen.")
-        print(f"[!] Fehler-Details: {e.stderr}")
-        print("[!] Bitte installiere Git manuell über https://git-scm.com")
+        print(_bootstrap_text("git_failed"))
+        print(_bootstrap_text("error_details", error=e.stderr))
+        print(_bootstrap_text("git_manual"))
     except Exception as e:
-        print(f"[!] Unerwarteter Fehler bei der Git-Installation: {e}")
+        print(_bootstrap_text("git_error", error=e))
 
 def install_python_packages():
     # WICHTIG: Bevor wir Python-Pakete prüfen oder installieren, 
@@ -199,13 +370,13 @@ def install_python_packages():
     if not missing:
         return
 
-    print("Installing missing Python packages:", missing)
+    print(_bootstrap_text("install_packages"), missing)
     
     # Pip aktualisieren
     try:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--upgrade", "pip"])
     except Exception:
-        print("[WARNUNG] Konnte pip nicht aktualisieren, fahre mit Paketinstallation fort...")
+        print(_bootstrap_text("pip_warning"))
 
     # Fehlende Pakete installieren
     for p in missing:
@@ -244,7 +415,7 @@ def check_tools():
         if not shutil.which(t):
             missing.append(t)
     if missing:
-        print("Missing tools:", missing)
+        print(_bootstrap_text("missing_tools"), missing)
 
 def is_admin():
     try:
@@ -260,7 +431,7 @@ def raise_file_limit():
         target = min(4096, hard)
         if soft < target:
             resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
-            print(f"[SYSTEM] File-Limit von {soft} auf {target} erhöht.")
+            print(_bootstrap_text("file_limit", soft=soft, target=target))
     except ImportError:
         # Dummy-Klasse für Windows
         class resource:
@@ -270,7 +441,7 @@ def raise_file_limit():
             @staticmethod
             def setrlimit(*args): pass
     except Exception as e:
-        print(f"[WARNUNG] Konnte File-Limit nicht erhöhen: {e}")
+        print(_bootstrap_text("file_limit_error", error=e))
 
 # ============================================================
 # SETTINGS
@@ -314,7 +485,7 @@ def save_setting(key, value):
         _SETTINGS_CACHE = current
 
     except Exception as e:
-        print(f"Fehler beim Speichern: {e}")
+        print(_bootstrap_text("save_error", error=e))
 
 # ============================================================
 # FONT INSTALLER
@@ -325,7 +496,7 @@ def auto_install_emoji_font():
         url = "https://github.com/speedy005/Oscam-Emu-patch-Manager/raw/master/Noto_Color_Emoji.zip"
         os_type = platform.system()
         try:
-            print("[SYSTEM] Prüfe Emoji-Schriftart...")
+            print(_bootstrap_text("font_check"))
             import requests
 
             response = requests.get(url, timeout=20)
@@ -346,7 +517,7 @@ def auto_install_emoji_font():
                         f.write(font_data)
                     ctypes.windll.gdi32.AddFontResourceW(target_path)
                     ctypes.windll.user32.SendMessageW(0xFFFF, 0x001D, 0, 0)
-                    print("[✓] Font installiert (Windows User-Level)")
+                    print(_bootstrap_text("font_installed", scope="Windows User-Level"))
 
             elif os_type == "Linux":
                 font_dir = os.path.expanduser("~/.local/share/fonts")
@@ -356,10 +527,10 @@ def auto_install_emoji_font():
                     with open(target_path, "wb") as f:
                         f.write(font_data)
                     subprocess.run(["fc-cache", "-f"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    print("[✓] Font installiert (Linux Local-Level)")
+                    print(_bootstrap_text("font_installed", scope="Linux Local-Level"))
 
         except Exception as e:
-            print(f"[!] Font-Installation Fehler: {e}")
+            print(_bootstrap_text("font_error", error=e))
 
     threading.Thread(target=_run_install, daemon=True).start()
 
@@ -383,13 +554,13 @@ def verify_tools(tools_to_check):
         "hashcat": ["hashcat", "--version"] if shutil.which("hashcat") else ["hashcat64", "--version"]
     }
 
-    print("\n[ ] Starte Funktionstest der Tools...")
+    print(_bootstrap_text("tool_test"))
 
     for tool in tools_to_check:
         cmd = check_commands.get(tool, [tool, "--version"])
         if not shutil.which(cmd[0]):
             results[tool] = False
-            print(f"[!] {tool} nicht im PATH gefunden.")
+            print(_bootstrap_text("tool_missing", tool=tool))
             continue
         try:
             process = subprocess.run(
@@ -403,7 +574,7 @@ def verify_tools(tools_to_check):
             print(f"{'[✓]' if results[tool] else '[!]'} {tool}")
         except (subprocess.TimeoutExpired, OSError):
             results[tool] = False
-            print(f"[!] {tool} Fehler: Start fehlgeschlagen.")
+            print(_bootstrap_text("tool_error", tool=tool))
     return results
 
 # ============================================================
@@ -416,7 +587,7 @@ def ensure_dependencies():
 
     missing = [p for p in REQUIRED_PACKAGES if importlib.util.find_spec(p) is None]
     if missing:
-        print("Missing python packages:", missing)
+        print(_bootstrap_text("install_packages"), missing)
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--upgrade", "pip"])
         for p in missing:
             subprocess.check_call([sys.executable, "-m", "pip", "install", p])
@@ -448,7 +619,7 @@ def bootstrap():
     auto_install_emoji_font()
     if platform.system() == "Linux":
         raise_file_limit()
-    print("[SYSTEM] Bootstrap abgeschlossen ✅")
+    print(_bootstrap_text("bootstrap_done"))
     
 from datetime import datetime, timezone
 from PyQt6.QtGui import QFont, QColor, QTextCursor, QIcon

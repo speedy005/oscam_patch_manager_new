@@ -1,5 +1,5 @@
 """NEON BEAST ULTIMATE WEATHER
-Bilingual PyQt6 weather dashboard powered by Open-Meteo.
+Six-language PyQt6 weather dashboard powered by Open-Meteo.
 No API key or additional Python packages required.
 """
 
@@ -22,107 +22,402 @@ from PyQt6.QtWidgets import (
 # LANGUAGE
 # ---------------------------------------------------------
 
-WEATHER_TEXT = {
-    "de": {
-        "title": "NEON BEAST | WEATHER SYSTEM",
-        "subtitle": "LIVE WETTERDATEN  •  OPEN-METEO",
-        "search": "SUCHEN",
-        "location": "Stadt oder Ort eingeben ...",
-        "loading": "WETTERDATEN WERDEN GELADEN ...",
-        "updated": "Letzte Aktualisierung",
-        "temperature": "TEMPERATUR",
-        "feels": "Gefühlt",
-        "humidity": "Luftfeuchtigkeit",
-        "wind": "Wind",
-        "precipitation": "Niederschlag",
-        "uv": "UV-INDEX",
-        "sunrise": "SONNENAUFGANG",
-        "sunset": "SONNENUNTERGANG",
-        "wind_direction": "WINDRICHTUNG",
-        "forecast": "5-TAGE-PROGNOSE",
-        "hourly": "STUNDENPROGNOSE",
-        "today": "HEUTE",
-        "refresh": "AKTUALISIEREN",
-        "close": "SCHLIESSEN",
-        "not_found": "Ort nicht gefunden. Bitte Eingabe prüfen.",
-        "error": "Wetterdaten konnten nicht geladen werden:",
-        "automatic": "Automatische Aktualisierung alle 15 Minuten",
-        "day": "Tag",
-        "night": "Nacht",
-    },
-    "en": {
-        "title": "NEON BEAST | WEATHER SYSTEM",
-        "subtitle": "LIVE WEATHER DATA  •  OPEN-METEO",
-        "search": "SEARCH",
-        "location": "Enter city or location ...",
-        "loading": "LOADING WEATHER DATA ...",
-        "updated": "Last update",
-        "temperature": "TEMPERATURE",
-        "feels": "Feels like",
-        "humidity": "Humidity",
-        "wind": "Wind",
-        "precipitation": "Precipitation",
-        "uv": "UV INDEX",
-        "sunrise": "SUNRISE",
-        "sunset": "SUNSET",
-        "wind_direction": "WIND DIRECTION",
-        "forecast": "5-DAY FORECAST",
-        "hourly": "HOURLY FORECAST",
-        "today": "TODAY",
-        "refresh": "REFRESH",
-        "close": "CLOSE",
-        "not_found": "Location not found. Please check your search.",
-        "error": "Could not load weather data:",
-        "automatic": "Automatic refresh every 15 minutes",
-        "day": "Day",
-        "night": "Night",
-    },
-}
+WEATHER_TEXT = {'de': {'title': 'NEON BEAST | WEATHER SYSTEM',
+        'subtitle': 'LIVE WETTERDATEN  •  OPEN-METEO',
+        'search': 'SUCHEN',
+        'location': 'Stadt oder Ort eingeben ...',
+        'loading': 'WETTERDATEN WERDEN GELADEN ...',
+        'updated': 'Letzte Aktualisierung',
+        'temperature': 'TEMPERATUR',
+        'feels': 'Gefühlt',
+        'humidity': 'Luftfeuchtigkeit',
+        'wind': 'Wind',
+        'precipitation': 'Niederschlag',
+        'uv': 'UV-INDEX',
+        'sunrise': 'SONNENAUFGANG',
+        'sunset': 'SONNENUNTERGANG',
+        'wind_direction': 'WINDRICHTUNG',
+        'forecast': '5-TAGE-PROGNOSE',
+        'hourly': 'STUNDENPROGNOSE',
+        'today': 'HEUTE',
+        'refresh': 'AKTUALISIEREN',
+        'close': 'SCHLIESSEN',
+        'not_found': 'Ort nicht gefunden. Bitte Eingabe prüfen.',
+        'error': 'Wetterdaten konnten nicht geladen werden:',
+        'automatic': 'Automatische Aktualisierung alle 15 Minuten',
+        'day': 'Tag',
+        'night': 'Nacht',
+        'live': 'LIVE',
+        'unknown': 'Unbekannt',
+        'size_error': 'Fenstergröße konnte nicht gespeichert werden:',
+        'invalid_config': 'Ungültige Config. Speichern abgebrochen.',
+        'city_error': 'Stadt konnte nicht gespeichert werden:'},
+ 'en': {'title': 'NEON BEAST | WEATHER SYSTEM',
+        'subtitle': 'LIVE WEATHER DATA  •  OPEN-METEO',
+        'search': 'SEARCH',
+        'location': 'Enter city or location ...',
+        'loading': 'LOADING WEATHER DATA ...',
+        'updated': 'Last update',
+        'temperature': 'TEMPERATURE',
+        'feels': 'Feels like',
+        'humidity': 'Humidity',
+        'wind': 'Wind',
+        'precipitation': 'Precipitation',
+        'uv': 'UV INDEX',
+        'sunrise': 'SUNRISE',
+        'sunset': 'SUNSET',
+        'wind_direction': 'WIND DIRECTION',
+        'forecast': '5-DAY FORECAST',
+        'hourly': 'HOURLY FORECAST',
+        'today': 'TODAY',
+        'refresh': 'REFRESH',
+        'close': 'CLOSE',
+        'not_found': 'Location not found. Please check your search.',
+        'error': 'Could not load weather data:',
+        'automatic': 'Automatic refresh every 15 minutes',
+        'day': 'Day',
+        'night': 'Night',
+        'live': 'LIVE',
+        'unknown': 'Unknown',
+        'size_error': 'Window size could not be saved:',
+        'invalid_config': 'Invalid configuration. Saving cancelled.',
+        'city_error': 'City could not be saved:'},
+ 'it': {'title': 'NEON BEAST | SISTEMA METEO',
+        'subtitle': 'DATI METEO IN TEMPO REALE • OPEN-METEO',
+        'search': 'CERCA',
+        'location': 'Inserisci città o località ...',
+        'loading': 'CARICAMENTO DATI METEO ...',
+        'updated': 'Ultimo aggiornamento',
+        'temperature': 'TEMPERATURA',
+        'feels': 'Percepita',
+        'humidity': 'Umidità',
+        'wind': 'Vento',
+        'precipitation': 'Precipitazioni',
+        'uv': 'INDICE UV',
+        'sunrise': 'ALBA',
+        'sunset': 'TRAMONTO',
+        'wind_direction': 'DIREZIONE DEL VENTO',
+        'forecast': 'PREVISIONI A 5 GIORNI',
+        'hourly': 'PREVISIONI ORARIE',
+        'today': 'OGGI',
+        'refresh': 'AGGIORNA',
+        'close': 'CHIUDI',
+        'not_found': 'Località non trovata. Verifica la ricerca.',
+        'error': 'Impossibile caricare i dati meteo:',
+        'automatic': 'Aggiornamento automatico ogni 15 minuti',
+        'day': 'Giorno',
+        'night': 'Notte',
+        'live': 'IN DIRETTA',
+        'unknown': 'Sconosciuto',
+        'size_error': 'Impossibile salvare le dimensioni della finestra:',
+        'invalid_config': 'Configurazione non valida. Salvataggio annullato.',
+        'city_error': 'Impossibile salvare la città:'},
+ 'gr': {'title': 'NEON BEAST | ΣΥΣΤΗΜΑ ΚΑΙΡΟΥ',
+        'subtitle': 'ΖΩΝΤΑΝΑ ΔΕΔΟΜΕΝΑ ΚΑΙΡΟΥ • OPEN-METEO',
+        'search': 'ΑΝΑΖΗΤΗΣΗ',
+        'location': 'Εισαγάγετε πόλη ή τοποθεσία ...',
+        'loading': 'ΦΟΡΤΩΣΗ ΔΕΔΟΜΕΝΩΝ ΚΑΙΡΟΥ ...',
+        'updated': 'Τελευταία ενημέρωση',
+        'temperature': 'ΘΕΡΜΟΚΡΑΣΙΑ',
+        'feels': 'Αισθητή θερμοκρασία',
+        'humidity': 'Υγρασία',
+        'wind': 'Άνεμος',
+        'precipitation': 'Υετός',
+        'uv': 'ΔΕΙΚΤΗΣ UV',
+        'sunrise': 'ΑΝΑΤΟΛΗ',
+        'sunset': 'ΔΥΣΗ',
+        'wind_direction': 'ΔΙΕΥΘΥΝΣΗ ΑΝΕΜΟΥ',
+        'forecast': 'ΠΡΟΓΝΩΣΗ 5 ΗΜΕΡΩΝ',
+        'hourly': 'ΩΡΙΑΙΑ ΠΡΟΓΝΩΣΗ',
+        'today': 'ΣΗΜΕΡΑ',
+        'refresh': 'ΑΝΑΝΕΩΣΗ',
+        'close': 'ΚΛΕΙΣΙΜΟ',
+        'not_found': 'Η τοποθεσία δεν βρέθηκε. Ελέγξτε την αναζήτηση.',
+        'error': 'Αδυναμία φόρτωσης δεδομένων καιρού:',
+        'automatic': 'Αυτόματη ενημέρωση κάθε 15 λεπτά',
+        'day': 'Ημέρα',
+        'night': 'Νύχτα',
+        'live': 'ΖΩΝΤΑΝΑ',
+        'unknown': 'Άγνωστο',
+        'size_error': 'Αδυναμία αποθήκευσης μεγέθους παραθύρου:',
+        'invalid_config': 'Μη έγκυρη ρύθμιση. Η αποθήκευση ακυρώθηκε.',
+        'city_error': 'Αδυναμία αποθήκευσης πόλης:'},
+ 'pl': {'title': 'NEON BEAST | SYSTEM POGODOWY',
+        'subtitle': 'DANE POGODOWE NA ŻYWO • OPEN-METEO',
+        'search': 'SZUKAJ',
+        'location': 'Wpisz miasto lub miejscowość ...',
+        'loading': 'WCZYTYWANIE DANYCH POGODOWYCH ...',
+        'updated': 'Ostatnia aktualizacja',
+        'temperature': 'TEMPERATURA',
+        'feels': 'Odczuwalna',
+        'humidity': 'Wilgotność',
+        'wind': 'Wiatr',
+        'precipitation': 'Opady',
+        'uv': 'INDEKS UV',
+        'sunrise': 'WSCHÓD SŁOŃCA',
+        'sunset': 'ZACHÓD SŁOŃCA',
+        'wind_direction': 'KIERUNEK WIATRU',
+        'forecast': 'PROGNOZA 5-DNIOWA',
+        'hourly': 'PROGNOZA GODZINOWA',
+        'today': 'DZISIAJ',
+        'refresh': 'ODŚWIEŻ',
+        'close': 'ZAMKNIJ',
+        'not_found': 'Nie znaleziono miejscowości. Sprawdź wyszukiwanie.',
+        'error': 'Nie udało się pobrać danych pogodowych:',
+        'automatic': 'Automatyczna aktualizacja co 15 minut',
+        'day': 'Dzień',
+        'night': 'Noc',
+        'live': 'NA ŻYWO',
+        'unknown': 'Nieznane',
+        'size_error': 'Nie udało się zapisać rozmiaru okna:',
+        'invalid_config': 'Nieprawidłowa konfiguracja. Anulowano zapis.',
+        'city_error': 'Nie udało się zapisać miasta:'},
+ 'tr': {'title': 'NEON BEAST | HAVA DURUMU SİSTEMİ',
+        'subtitle': 'CANLI HAVA DURUMU VERİLERİ • OPEN-METEO',
+        'search': 'ARA',
+        'location': 'Şehir veya konum girin ...',
+        'loading': 'HAVA DURUMU VERİLERİ YÜKLENİYOR ...',
+        'updated': 'Son güncelleme',
+        'temperature': 'SICAKLIK',
+        'feels': 'Hissedilen',
+        'humidity': 'Nem',
+        'wind': 'Rüzgâr',
+        'precipitation': 'Yağış',
+        'uv': 'UV İNDEKSİ',
+        'sunrise': 'GÜN DOĞUMU',
+        'sunset': 'GÜN BATIMI',
+        'wind_direction': 'RÜZGÂR YÖNÜ',
+        'forecast': '5 GÜNLÜK TAHMİN',
+        'hourly': 'SAATLİK TAHMİN',
+        'today': 'BUGÜN',
+        'refresh': 'YENİLE',
+        'close': 'KAPAT',
+        'not_found': 'Konum bulunamadı. Aramanızı kontrol edin.',
+        'error': 'Hava durumu verileri yüklenemedi:',
+        'automatic': 'Her 15 dakikada otomatik güncelleme',
+        'day': 'Gündüz',
+        'night': 'Gece',
+        'live': 'CANLI',
+        'unknown': 'Bilinmiyor',
+        'size_error': 'Pencere boyutu kaydedilemedi:',
+        'invalid_config': 'Geçersiz yapılandırma. Kaydetme iptal edildi.',
+        'city_error': 'Şehir kaydedilemedi:'}}
 
 
-WEATHER_CODES = {
-    0: ("Klarer Himmel", "Clear sky", "☀️"),
-    1: ("Überwiegend sonnig", "Mainly clear", "🌤️"),
-    2: ("Teilweise bewölkt", "Partly cloudy", "⛅"),
-    3: ("Bewölkt", "Overcast", "☁️"),
-    45: ("Neblig", "Foggy", "🌫️"),
-    48: ("Reifnebel", "Rime fog", "🌫️"),
-    51: ("Leichter Nieselregen", "Light drizzle", "🌦️"),
-    53: ("Nieselregen", "Drizzle", "🌦️"),
-    55: ("Starker Nieselregen", "Dense drizzle", "🌧️"),
-    56: ("Gefrierender Nieselregen", "Freezing drizzle", "🌧️"),
-    57: ("Starker gefrierender Nieselregen", "Dense freezing drizzle", "🌧️"),
-    61: ("Leichter Regen", "Light rain", "🌧️"),
-    63: ("Regen", "Rain", "🌧️"),
-    65: ("Starker Regen", "Heavy rain", "🌧️"),
-    66: ("Gefrierender Regen", "Freezing rain", "🌧️"),
-    67: ("Starker gefrierender Regen", "Heavy freezing rain", "🌧️"),
-    71: ("Leichter Schneefall", "Light snowfall", "🌨️"),
-    73: ("Schneefall", "Snowfall", "🌨️"),
-    75: ("Starker Schneefall", "Heavy snowfall", "❄️"),
-    77: ("Schneegriesel", "Snow grains", "❄️"),
-    80: ("Regenschauer", "Rain showers", "🌦️"),
-    81: ("Starke Regenschauer", "Heavy showers", "🌧️"),
-    82: ("Heftige Regenschauer", "Violent showers", "⛈️"),
-    85: ("Schneeschauer", "Snow showers", "🌨️"),
-    86: ("Starke Schneeschauer", "Heavy snow showers", "❄️"),
-    95: ("Gewitter", "Thunderstorm", "⛈️"),
-    96: ("Gewitter mit Hagel", "Thunderstorm with hail", "⛈️"),
-    99: ("Starkes Gewitter mit Hagel", "Heavy thunderstorm with hail", "⛈️"),
-}
+WEATHER_CODES = {0: ({'de': 'Klarer Himmel',
+      'en': 'Clear sky',
+      'it': 'Cielo sereno',
+      'gr': 'Καθαρός ουρανός',
+      'pl': 'Bezchmurnie',
+      'tr': 'Açık gökyüzü'},
+     '☀️'),
+ 1: ({'de': 'Überwiegend sonnig',
+      'en': 'Mainly clear',
+      'it': 'Prevalentemente sereno',
+      'gr': 'Κυρίως αίθριος',
+      'pl': 'Przeważnie pogodnie',
+      'tr': 'Çoğunlukla açık'},
+     '🌤️'),
+ 2: ({'de': 'Teilweise bewölkt',
+      'en': 'Partly cloudy',
+      'it': 'Parzialmente nuvoloso',
+      'gr': 'Μερική συννεφιά',
+      'pl': 'Częściowe zachmurzenie',
+      'tr': 'Parçalı bulutlu'},
+     '⛅'),
+ 3: ({'de': 'Bewölkt',
+      'en': 'Overcast',
+      'it': 'Nuvoloso',
+      'gr': 'Συννεφιά',
+      'pl': 'Pochmurno',
+      'tr': 'Kapalı'},
+     '☁️'),
+ 45: ({'de': 'Neblig', 'en': 'Foggy', 'it': 'Nebbia', 'gr': 'Ομίχλη', 'pl': 'Mgła', 'tr': 'Sisli'},
+      '🌫️'),
+ 48: ({'de': 'Reifnebel',
+       'en': 'Rime fog',
+       'it': 'Nebbia con brina',
+       'gr': 'Παγωμένη ομίχλη',
+       'pl': 'Mgła osadzająca szadź',
+       'tr': 'Kırağılı sis'},
+      '🌫️'),
+ 51: ({'de': 'Leichter Nieselregen',
+       'en': 'Light drizzle',
+       'it': 'Pioviggine leggera',
+       'gr': 'Ασθενές ψιλόβροχο',
+       'pl': 'Lekka mżawka',
+       'tr': 'Hafif çisenti'},
+      '🌦️'),
+ 53: ({'de': 'Nieselregen',
+       'en': 'Drizzle',
+       'it': 'Pioviggine',
+       'gr': 'Ψιλόβροχο',
+       'pl': 'Mżawka',
+       'tr': 'Çisenti'},
+      '🌦️'),
+ 55: ({'de': 'Starker Nieselregen',
+       'en': 'Dense drizzle',
+       'it': 'Pioviggine intensa',
+       'gr': 'Έντονο ψιλόβροχο',
+       'pl': 'Silna mżawka',
+       'tr': 'Yoğun çisenti'},
+      '🌧️'),
+ 56: ({'de': 'Gefrierender Nieselregen',
+       'en': 'Freezing drizzle',
+       'it': 'Pioviggine gelata',
+       'gr': 'Παγωμένο ψιλόβροχο',
+       'pl': 'Marznąca mżawka',
+       'tr': 'Donan çisenti'},
+      '🌧️'),
+ 57: ({'de': 'Starker gefrierender Nieselregen',
+       'en': 'Dense freezing drizzle',
+       'it': 'Pioviggine gelata intensa',
+       'gr': 'Έντονο παγωμένο ψιλόβροχο',
+       'pl': 'Silna marznąca mżawka',
+       'tr': 'Yoğun donan çisenti'},
+      '🌧️'),
+ 61: ({'de': 'Leichter Regen',
+       'en': 'Light rain',
+       'it': 'Pioggia leggera',
+       'gr': 'Ασθενής βροχή',
+       'pl': 'Lekki deszcz',
+       'tr': 'Hafif yağmur'},
+      '🌧️'),
+ 63: ({'de': 'Regen', 'en': 'Rain', 'it': 'Pioggia', 'gr': 'Βροχή', 'pl': 'Deszcz', 'tr': 'Yağmur'},
+      '🌧️'),
+ 65: ({'de': 'Starker Regen',
+       'en': 'Heavy rain',
+       'it': 'Pioggia intensa',
+       'gr': 'Έντονη βροχή',
+       'pl': 'Silny deszcz',
+       'tr': 'Kuvvetli yağmur'},
+      '🌧️'),
+ 66: ({'de': 'Gefrierender Regen',
+       'en': 'Freezing rain',
+       'it': 'Pioggia gelata',
+       'gr': 'Παγωμένη βροχή',
+       'pl': 'Marznący deszcz',
+       'tr': 'Donan yağmur'},
+      '🌧️'),
+ 67: ({'de': 'Starker gefrierender Regen',
+       'en': 'Heavy freezing rain',
+       'it': 'Pioggia gelata intensa',
+       'gr': 'Έντονη παγωμένη βροχή',
+       'pl': 'Silny marznący deszcz',
+       'tr': 'Kuvvetli donan yağmur'},
+      '🌧️'),
+ 71: ({'de': 'Leichter Schneefall',
+       'en': 'Light snowfall',
+       'it': 'Neve leggera',
+       'gr': 'Ασθενής χιονόπτωση',
+       'pl': 'Lekki śnieg',
+       'tr': 'Hafif kar'},
+      '🌨️'),
+ 73: ({'de': 'Schneefall',
+       'en': 'Snowfall',
+       'it': 'Nevicata',
+       'gr': 'Χιονόπτωση',
+       'pl': 'Opady śniegu',
+       'tr': 'Kar yağışı'},
+      '🌨️'),
+ 75: ({'de': 'Starker Schneefall',
+       'en': 'Heavy snowfall',
+       'it': 'Nevicata intensa',
+       'gr': 'Έντονη χιονόπτωση',
+       'pl': 'Silne opady śniegu',
+       'tr': 'Yoğun kar yağışı'},
+      '❄️'),
+ 77: ({'de': 'Schneegriesel',
+       'en': 'Snow grains',
+       'it': 'Neve granulosa',
+       'gr': 'Κόκκοι χιονιού',
+       'pl': 'Śnieg ziarnisty',
+       'tr': 'Kar tanecikleri'},
+      '❄️'),
+ 80: ({'de': 'Regenschauer',
+       'en': 'Rain showers',
+       'it': 'Rovesci di pioggia',
+       'gr': 'Μπόρες βροχής',
+       'pl': 'Przelotny deszcz',
+       'tr': 'Sağanak yağmur'},
+      '🌦️'),
+ 81: ({'de': 'Starke Regenschauer',
+       'en': 'Heavy showers',
+       'it': 'Rovesci intensi',
+       'gr': 'Έντονες μπόρες',
+       'pl': 'Silne przelotne opady',
+       'tr': 'Kuvvetli sağanak'},
+      '🌧️'),
+ 82: ({'de': 'Heftige Regenschauer',
+       'en': 'Violent showers',
+       'it': 'Rovesci violenti',
+       'gr': 'Σφοδρές μπόρες',
+       'pl': 'Gwałtowne ulewy',
+       'tr': 'Şiddetli sağanak'},
+      '⛈️'),
+ 85: ({'de': 'Schneeschauer',
+       'en': 'Snow showers',
+       'it': 'Rovesci di neve',
+       'gr': 'Μπόρες χιονιού',
+       'pl': 'Przelotne opady śniegu',
+       'tr': 'Kar sağanağı'},
+      '🌨️'),
+ 86: ({'de': 'Starke Schneeschauer',
+       'en': 'Heavy snow showers',
+       'it': 'Rovesci di neve intensi',
+       'gr': 'Έντονες μπόρες χιονιού',
+       'pl': 'Silne przelotne opady śniegu',
+       'tr': 'Kuvvetli kar sağanağı'},
+      '❄️'),
+ 95: ({'de': 'Gewitter',
+       'en': 'Thunderstorm',
+       'it': 'Temporale',
+       'gr': 'Καταιγίδα',
+       'pl': 'Burza',
+       'tr': 'Gök gürültülü fırtına'},
+      '⛈️'),
+ 96: ({'de': 'Gewitter mit Hagel',
+       'en': 'Thunderstorm with hail',
+       'it': 'Temporale con grandine',
+       'gr': 'Καταιγίδα με χαλάζι',
+       'pl': 'Burza z gradem',
+       'tr': 'Dolu ile gök gürültülü fırtına'},
+      '⛈️'),
+ 99: ({'de': 'Starkes Gewitter mit Hagel',
+       'en': 'Heavy thunderstorm with hail',
+       'it': 'Forte temporale con grandine',
+       'gr': 'Ισχυρή καταιγίδα με χαλάζι',
+       'pl': 'Silna burza z gradem',
+       'tr': 'Dolulu şiddetli fırtına'},
+      '⛈️')}
 
 
-WEEKDAYS = {
-    "de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
-    "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-}
+WEEKDAYS = {'de': ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+ 'en': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+ 'it': ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+ 'gr': ['Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ', 'Κυρ'],
+ 'pl': ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'],
+ 'tr': ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']}
+
+
+def normalize_weather_language(language):
+    value = str(language).strip().lower().replace("-", "_")
+    value = value.split("_", 1)[0]
+    if value == "el":
+        value = "gr"
+    return value if value in WEATHER_TEXT else "en"
 
 
 def weather_description(code, language):
-    german, english, icon = WEATHER_CODES.get(
-        int(code), ("Unbekannt", "Unknown", "🌡️")
-    )
-    return icon, german if language == "de" else english
+    language = normalize_weather_language(language)
+    try:
+        entry = WEATHER_CODES.get(int(code))
+    except (ValueError, TypeError, OverflowError):
+        entry = None
+    if entry is None:
+        return "🌡️", WEATHER_TEXT[language]["unknown"]
+    descriptions, icon = entry
+    return icon, descriptions[language]
 
 
 def safe_round(value, digits=0):
@@ -132,17 +427,20 @@ def safe_round(value, digits=0):
         return "--"
 
 
+WIND_DIRECTIONS = {'de': ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'],
+ 'en': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+ 'it': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
+ 'gr': ['Β', 'ΒΑ', 'Α', 'ΝΑ', 'Ν', 'ΝΔ', 'Δ', 'ΒΔ'],
+ 'pl': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+ 'tr': ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB']}
+
+
 def wind_direction(degrees, language):
     try:
-        directions_de = [
-            "N", "NO", "O", "SO", "S", "SW", "W", "NW"
-        ]
-        directions_en = [
-            "N", "NE", "E", "SE", "S", "SW", "W", "NW"
-        ]
+        language = normalize_weather_language(language)
         index = int((float(degrees) + 22.5) / 45) % 8
-        return (directions_de if language == "de" else directions_en)[index]
-    except (TypeError, ValueError):
+        return WIND_DIRECTIONS[language][index]
+    except (TypeError, ValueError, OverflowError):
         return "--"
 
 
@@ -156,7 +454,7 @@ def format_hour(value):
 def format_day(value, language):
     try:
         date = datetime.fromisoformat(value)
-        weekday = WEEKDAYS[language][date.weekday()]
+        weekday = WEEKDAYS[normalize_weather_language(language)][date.weekday()]
         return f"{weekday} {date.strftime('%d.%m.')}"
     except (TypeError, ValueError):
         return value
@@ -189,7 +487,7 @@ class WeatherWorker(QThread):
             geo_query = urllib.parse.urlencode({
                 "name": self.location,
                 "count": 1,
-                "language": self.language,
+                "language": "el" if self.language == "gr" else self.language,
                 "format": "json",
             })
 
@@ -251,9 +549,8 @@ class WeatherWindow(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.language = (
-            "de" if str(getattr(parent, "LANG", "de"))
-            .lower().startswith("de") else "en"
+        self.language = normalize_weather_language(
+            getattr(parent, "LANG", "de")
         )
         self.t = WEATHER_TEXT[self.language]
         self._worker = None
@@ -386,7 +683,7 @@ class WeatherWindow(QDialog):
         header.addWidget(title)
         header.addStretch()
 
-        live = QLabel("● LIVE")
+        live = QLabel("● " + self.t["live"])
         live.setStyleSheet(
             "color: #35ff9b; font-size: 12px; font-weight: bold;"
         )
@@ -679,7 +976,7 @@ class WeatherWindow(QDialog):
                 handle.write("\n")
 
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
-            print(f"[WETTER] Fenstergröße konnte nicht gespeichert werden: {exc}")
+            print(f"[WEATHER] {self.t['size_error']} {exc}")
 
     def _save_city_to_config(self, city):
         """Update only weather_city and preserve all other settings."""
@@ -688,7 +985,7 @@ class WeatherWindow(QDialog):
                 config = json.load(handle)
 
             if not isinstance(config, dict):
-                print("[WETTER] Ungültige Config. Speichern abgebrochen.")
+                print("[WEATHER] " + self.t["invalid_config"])
                 return
 
             config["weather_city"] = city
@@ -700,7 +997,7 @@ class WeatherWindow(QDialog):
                 handle.write("\n")
 
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
-            print(f"[WETTER] Stadt konnte nicht gespeichert werden: {exc}")
+            print(f"[WEATHER] {self.t['city_error']} {exc}")
 
     # -----------------------------------------------------
     # LOAD WEATHER
@@ -813,7 +1110,7 @@ class WeatherWindow(QDialog):
 
         now = datetime.now().strftime("%H:%M")
         self.status_label.setText(
-            f"● LIVE  |  {place}  |  {self.t['updated']}: {now}"
+            f"● {self.t['live']}  |  {place}  |  {self.t['updated']}: {now}"
         )
         self.status_label.setStyleSheet(
             "color: #35ff9b; font-size: 11px; font-weight: bold;"
