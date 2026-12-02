@@ -7000,7 +7000,7 @@ def patch_oscam_emu_git(
             cfg.get(
                 "user_email"
             )
-            or "patch@oscam.local"
+            or "67871007+speedy005@users.noreply.github.com"
         )
 
         run_git(

@@ -232,7 +232,7 @@ class GithubConfigDialog(QDialog):
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
 
         self.user_name = QLineEdit("speedy005")
-        self.user_email = QLineEdit("patch@oscam.local")
+        self.user_email = QLineEdit("67871007+speedy005@users.noreply.github.com")
 
         try:
             cfg = load_github_config() or {}
@@ -250,7 +250,7 @@ class GithubConfigDialog(QDialog):
                 cfg.get("user_name", "speedy005")
             )
             self.user_email.setText(
-                cfg.get("user_email", "patch@oscam.local")
+                cfg.get("user_email", "67871007+speedy005@users.noreply.github.com")
             )
 
         except Exception as exc:

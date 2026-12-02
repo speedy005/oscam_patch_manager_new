@@ -406,7 +406,7 @@ def load_github_config():
             cfg.setdefault("username", "")
             cfg.setdefault("token", "")
             cfg.setdefault("user_name", "speedy005")
-            cfg.setdefault("user_email", "patch@oscam.local")
+            cfg.setdefault("user_email", "67871007+speedy005@users.noreply.github.com")
             return cfg
         except:
             return {}
@@ -525,7 +525,7 @@ def _github_upload(
     # Commit
     update_p(75, "Commit..." if is_de else "Commit...")
     run(f'git config user.name "{cfg.get("user_name", "speedy005")}"')
-    run(f'git config user.email "{cfg.get("user_email", "patch@oscam.local")}"')
+    run(f'git config user.email "{cfg.get("user_email", "67871007+speedy005@users.noreply.github.com")}"')
     run("git add -A")
     run(f'git commit -m "{commit_msg}" --allow-empty')
 
