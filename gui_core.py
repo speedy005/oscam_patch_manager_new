@@ -707,6 +707,11 @@ class PatchManagerCoreMixin:
             ),
         }
 
+        install_buttons = (
+            getattr(self, "btn_s3", None),
+            getattr(self, "btn_s4", None),
+            getattr(self, "btn_ncam", None),
+        )
         for btn in self.findChildren(QPushButton):
             try:
                 attr_name = attr_by_id.get(id(btn), "")
@@ -718,7 +723,8 @@ class PatchManagerCoreMixin:
                     tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_213", label=label))
                 else:
                     tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_215"))
-                btn.setToolTip(tooltip)
+                if btn not in install_buttons:
+                    btn.setToolTip(tooltip)
                 btn.setToolTipDuration(10000)
                 btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
@@ -844,7 +850,7 @@ class PatchManagerCoreMixin:
             self.btn_theme.setText(_core_direct_text(self, "light_mode"))
 
             pbar = getattr(self, "progress_bar", None)
-            if pbar:
+            if pbar and pbar.value() <= 0:
                 pbar.setStyleSheet(
                     "QProgressBar { text-align: center; border: 1px solid #BBB; border-radius: 5px; background-color: #EEE; color: #222; }"
                 )
@@ -866,7 +872,7 @@ class PatchManagerCoreMixin:
             self.btn_theme.setText(_core_direct_text(self, "dark_mode"))
 
             pbar = getattr(self, "progress_bar", None)
-            if pbar:
+            if pbar and pbar.value() <= 0:
                 rainbow = (
                     "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
                     "stop:0.0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00, "
@@ -895,7 +901,7 @@ class PatchManagerCoreMixin:
             self.btn_theme.setText(_core_direct_text(self, "matrix_mode"))
 
             pbar = getattr(self, "progress_bar", None)
-            if pbar:
+            if pbar and pbar.value() <= 0:
                 pbar.setStyleSheet(
                     "QProgressBar { text-align: center; border: 1px solid #00FF00; border-radius: 5px; background-color: #000; color: #00FF00; }"
                     "QProgressBar::chunk { background-color: #008800; }"
@@ -2701,24 +2707,6 @@ class PatchManagerCoreMixin:
                         "_idle_anim"
                     ):
                         self._idle_anim.stop()
-
-                    pb.setStyleSheet(
-                        f"""
-                        QProgressBar {{
-                            border: 1px solid {text_color};
-                            border-radius: 7px;
-                            background-color: {bg_color};
-                            text-align: center;
-                            color: {text_color};
-                            font-weight: 700;
-                        }}
-
-                        QProgressBar::chunk {{
-                            background-color: {active_color};
-                            border-radius: 6px;
-                        }}
-                        """
-                    )
 
             except RuntimeError:
                 pass

@@ -107,6 +107,7 @@ from datetime import datetime, timezone
 
 from bootstrap import ONLINE_PATCHES, ensure_dependencies, get_setting, save_setting
 from config_manager import load_config, save_config
+from gui_scaling import InterfaceScale, show_scaling_settings
 from dialogs_splash import GithubConfigDialog, TaskWorker
 from git_manager import find_git_executable, get_oscam_version, git_command, git_commit_id
 from github_patch_upload import github_upload_patch_file
@@ -259,6 +260,48 @@ def _main_gui_text(language, text_key):
     if language not in _MAIN_GUI_TEXTS:
         language = "en"
     return _MAIN_GUI_TEXTS[language][text_key]
+
+
+class RainbowProgressBar(QProgressBar):
+    RAINBOW = (
+        "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
+        "stop:0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00, "
+        "stop:0.6 #00FF00, stop:0.8 #0000FF, stop:1 #8B00FF)"
+    )
+    CHUNK = re.compile(r"(QProgressBar::chunk\s*\{)([^}]*)(\})")
+    FILL = re.compile(r"(\bbackground(?:-color)?\s*:\s*)([^;]+)")
+    COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+
+    @classmethod
+    def _red_fill(cls, value):
+        colors = [QColor(code) for code in cls.COLOR.findall(value)]
+        return bool(colors) and all(
+            color.isValid() and color.red() >= 128
+            and max(color.green(), color.blue()) <= color.red() / 3
+            for color in colors
+        )
+
+    def setStyleSheet(self, style):
+        def replace_chunk(match):
+            def replace_fill(fill):
+                value = fill[2].strip()
+                if value.lower() == "transparent" or self._red_fill(value):
+                    return fill[0]
+                return fill[1] + self.RAINBOW
+
+            fill, count = self.FILL.subn(replace_fill, match[2])
+            if not count:
+                fill += f" background: {self.RAINBOW};"
+            return match[1] + fill + match[3]
+
+        style, count = self.CHUNK.subn(replace_chunk, style)
+        if not count:
+            error_text = re.search(r"(?<![-\w])color\s*:\s*([^;}]+)", style)
+            fill = "#B00020" if error_text and (
+                error_text[1].strip().lower() == "red" or self._red_fill(error_text[1])
+            ) else self.RAINBOW
+            style += f"\nQProgressBar::chunk {{ background: {fill}; }}"
+        super().setStyleSheet(style)
 
 
 class PatchManagerGUI(
@@ -664,10 +707,14 @@ class PatchManagerGUI(
         QTimer.singleShot(4500, self.start_oscam_update_check)
         self.init_button_signals()
 
+        self.interface_scale = InterfaceScale(
+            self, self.main_content, self.current_config.get("ui_scale_percent", 100)
+        )
         self.is_loading = False  # Initialisierung abgeschlossen
 
         # Hauptfenster bei jedem Start im echten Vollbild anzeigen.
         QTimer.singleShot(0, self.showFullScreen)
+        QTimer.singleShot(0, self.interface_scale.refresh)
 
     # =====================================================================
     # ANIMATIONS-LOGIK (Verhindert AttributeError)
@@ -678,8 +725,6 @@ class PatchManagerGUI(
 
     def change_language(self, index=None):
         """Wechselt die Sprache, aktualisiert die UI und führt die Abschlussanimation aus."""
-        import os
-        import platform
         import re
 
         from PyQt6.QtCore import QTimer, QRect, Qt
@@ -951,7 +996,10 @@ class PatchManagerGUI(
                         current_text = current_dict.get(
                             "final_label", "🛠️ What are we building today?"
                         )
-                        final_geom = pbar.geometry() if pbar is not None else QRect(20, 20, 400, 40)
+                        final_geom = (
+                            QRect(pbar.mapTo(self, pbar.rect().topLeft()), pbar.size())
+                            if pbar is not None else QRect(20, 20, 400, 40)
+                        )
                         final_label = getattr(self, "final_label", None)
 
                         if final_label is None:
@@ -1033,19 +1081,9 @@ class PatchManagerGUI(
             # Persist language immediately so it survives a normal restart.
             # Keep both config aliases in sync for older code paths.
             try:
-                config_obj = getattr(self, "cfg", None)
-                if not isinstance(config_obj, dict):
-                    config_obj = getattr(self, "current_config", None)
-                if not isinstance(config_obj, dict):
-                    config_obj = {}
-                config_obj["language"] = self.LANG
-                if hasattr(self, "cfg"):
-                    self.cfg = config_obj
-                if hasattr(self, "current_config"):
-                    self.current_config = config_obj
-                save_config_func = globals().get("save_config")
-                if callable(save_config_func) and not getattr(self, "is_loading", False):
-                    save_config_func(config_obj, gui_instance=self, silent=True)
+                if save_config({"language": self.LANG}, silent=True):
+                    self.current_config["language"] = self.LANG
+                    self.cfg = self.current_config
             except Exception as save_exc:
                 print(f"[change_language] Sprache konnte nicht gespeichert werden: {save_exc}")
 
@@ -1092,7 +1130,7 @@ class PatchManagerGUI(
                 _selection_widget = getattr(self, _selection_attr, None)
                 if _selection_widget is not None:
                     try:
-                        _selection_widget.setToolTip(self.TEXT[_selection_key])
+                        _selection_widget.setToolTip(self.TEXT.get(_selection_key, _selection_widget.toolTip()))
                     except (RuntimeError, AttributeError):
                         pass
             lang_dict = self.TEXT
@@ -1113,58 +1151,6 @@ class PatchManagerGUI(
                 except Exception as exc:
                     log_error("UI-Texte konnten nicht aktualisiert werden", exc)
 
-
-            # Status der Installationsbuttons prüfen und Beschriftung aktualisieren
-            button_config = (
-                ("btn_s3", "S3", "S3_PATH", "/opt/s3", "s3"),
-                ("btn_s4", "S4", "S4_PATH", "/opt/simplebuild4", "s4"),
-                ("btn_ncam", "NCam", "NCAM_PATH", "/opt/ncam", "ncam"),
-            )
-
-            for btn_attr, display_name, path_attr, default_path, executable in button_config:
-                btn = getattr(self, btn_attr, None)
-                if btn is None:
-                    continue
-
-                exe = executable + (".exe" if platform.system() == "Windows" else "")
-                path = getattr(self, path_attr, default_path)
-                exists = os.path.exists(os.path.join(path, exe))
-
-                label = (
-                    f"{display_name} OK"
-                    if exists
-                    else (
-                        lang_dict.get("install_tool", "Install") + f" {display_name}"
-                    )
-                )
-
-                # Grün = vorhanden, Orange = fehlt
-                color = "#2ecc71" if exists else "#f39c12"
-                btn.setText(f"🚀 {label}")
-                btn._original_text = f"🚀 {label}"
-                btn.setStyleSheet(
-                    f"""
-                    QPushButton {{
-                        text-align: left;
-                        padding-left: 8px;
-                        font-weight: bold;
-                        color: {color};
-                        background-color: #3d3d3d;
-                        border: 1px solid {color};
-                        border-radius: 8px;
-                    }}
-                    QPushButton:hover {{
-                        background-color: {color};
-                        color: black;
-                    }}
-                    """
-                )
-
-            try:
-                if hasattr(self, "apply_global_button_style"):
-                    self.apply_global_button_style()
-            except Exception as exc:
-                log_error("Installationsbutton-Theme fehlgeschlagen", exc)
 
             try:
                 if hasattr(self, "_fit_all_button_texts"):
@@ -3267,7 +3253,19 @@ class PatchManagerGUI(
         B_WIDTH = 300
         CONTROL_HEIGHT = self.UI_BUTTON_H
         self.BUTTON_HEIGHT = self.UI_BUTTON_H
-        main_layout = QVBoxLayout(self)
+        from PyQt6.QtWidgets import QScrollArea
+
+        self.main_content = QWidget()
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_area.setWidget(self.main_content)
+
+        window_layout = QVBoxLayout(self)
+        window_layout.setContentsMargins(0, 0, 0, 0)
+        window_layout.addWidget(scroll_area)
+
+        main_layout = QVBoxLayout(self.main_content)
         main_layout.setSpacing(3 if hd_mode else 6 if compact_fhd else 12)
         main_layout.setContentsMargins(
             5 if hd_mode else 8 if compact_fhd else 12,
@@ -3424,7 +3422,8 @@ class PatchManagerGUI(
 
         for _install_btn in (self.btn_s3, self.btn_s4, self.btn_ncam):
             _install_btn.setMinimumSize(105, 45)
-            _install_btn.setMaximumWidth(260)
+            if _install_btn is not self.btn_ncam:
+                _install_btn.setMaximumWidth(260)
             _install_btn.setSizePolicy(
                 QSizePolicy.Policy.Preferred,
                 QSizePolicy.Policy.Fixed,
@@ -3434,10 +3433,7 @@ class PatchManagerGUI(
         s3_s4_h_layout.addWidget(self.btn_s4)
         btn_card_layout.addLayout(s3_s4_h_layout)
 
-        btn_card_layout.addWidget(
-            self.btn_ncam,
-            alignment=Qt.AlignmentFlag.AlignCenter,
-        )
+        btn_card_layout.addWidget(self.btn_ncam)
 
         # ---------------------------------------------------------
         # S3 GIT-REPOSITORY AUSWÄHLEN
@@ -4252,7 +4248,7 @@ class PatchManagerGUI(
 
         main_layout.addSpacing(12)
 
-        self.progress_bar = QProgressBar()
+        self.progress_bar = RainbowProgressBar()
         self.progress_bar.setMinimumHeight(self.UI_PROGRESS_H)
         self.progress_bar.setMaximumHeight(45)
         self.progress_bar.setRange(0, 100)
@@ -5053,6 +5049,9 @@ class PatchManagerGUI(
         # dem typischen Arbeitsablauf: Patch holen/erstellen, prüfen und
         # anwenden, sichern, anschließend Repository-/Systemwerkzeuge.
         
+        self.btn_ui_scale = QPushButton(self.TEXT["ui_scale_button"])
+        self.btn_ui_scale.clicked.connect(lambda: show_scaling_settings(self))
+
         patch_build_order = [
             getattr(self, "btn_patch_online", None),
             getattr(self, "buttons", {}).get("patch_create"),
@@ -5070,7 +5069,8 @@ class PatchManagerGUI(
             # Rechte fixen
             getattr(self, "btn_fix_perms", None),
 
-            # Beenden – immer als letzter Aktionsbutton
+            # Skalierung direkt vor Beenden.
+            self.btn_ui_scale,
             getattr(self, "buttons", {}).get("exit"),
         ]
 
@@ -5087,14 +5087,15 @@ class PatchManagerGUI(
         from PyQt6.QtWidgets import QSizePolicy
         seen_patch_buttons = set()
         ordered_patch_buttons = []
-        exit_button = getattr(self, "buttons", {}).get("exit")
         for button in patch_build_order:
             if button is None or id(button) in seen_patch_buttons:
                 continue
             seen_patch_buttons.add(id(button))
             ordered_patch_buttons.append(button)
             button.setParent(self.grid_container)
-            button.setProperty("pin_right", button is exit_button)
+            button.setProperty("pin_right", button in (
+                self.btn_ui_scale, self.buttons.get("exit"),
+            ))
             # Alle Buttons im PATCH-&-BUILD-Grid bekommen natürliche Textbreite.
             # Alte setFixedSize()-Vorgaben (z.B. 440 px) werden aufgehoben.
             button.setMinimumWidth(0)

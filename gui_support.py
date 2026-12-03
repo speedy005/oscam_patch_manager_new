@@ -67,12 +67,14 @@ class ResponsiveGridReflow(QObject):
         for index, widget in enumerate(widgets):
             self.layout.addWidget(widget, index // columns, index % columns)
 
-        for widget in pinned_widgets:
-            self.layout.addWidget(
-                widget,
-                len(widgets) // columns,
-                columns - 1,
-            )
+        if pinned_widgets:
+            row, used_columns = divmod(len(widgets), columns)
+            first_column = columns - min(columns, len(pinned_widgets))
+            if used_columns > first_column:
+                row += 1
+            for index, widget in enumerate(pinned_widgets):
+                row_offset, column = divmod(first_column + index, columns)
+                self.layout.addWidget(widget, row + row_offset, column)
 
         for col in range(max(columns, self._last_columns)):
             self.layout.setColumnStretch(col, 1 if col < columns else 0)

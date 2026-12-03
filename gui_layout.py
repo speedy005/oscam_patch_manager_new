@@ -618,6 +618,9 @@ class PatchManagerLayoutMixin:
 
     def _fit_all_button_texts(self):
         """Zentriert und skaliert alle Buttons nach jeder Größen-/Textänderung."""
+        scaling = getattr(self, "interface_scale", None)
+        if scaling is not None and scaling.percent != 100:
+            scaling.refresh(baseline=True)
         caption_buttons = []
         from PyQt6.QtWidgets import QPushButton, QToolButton, QSizePolicy
         from PyQt6.QtGui import QFont, QFontMetrics
@@ -709,6 +712,12 @@ class PatchManagerLayoutMixin:
             except Exception as exc:
                 print(f"[_fit_all_button_texts] Button-Anpassung fehlgeschlagen: {exc}")
         self._fit_button_caption_rows(caption_buttons)
+        ncam = getattr(self, "btn_ncam", None)
+        if ncam is not None:
+            ncam.setMinimumWidth(ncam.sizeHint().width() + 12)
+        if scaling is not None and scaling.percent != 100:
+            scaling.refresh()
+
 
     def create_action_button(
         self,
@@ -880,7 +889,8 @@ class PatchManagerLayoutMixin:
                 if name == "oscam_source_button":
                     button.setFixedSize(440, 45)
                 else:
-                    button.setMaximumWidth(280 if name in ("btn_s3", "btn_s4", "btn_ncam") else 340)
+                    if name != "btn_ncam":
+                        button.setMaximumWidth(280 if name in ("btn_s3", "btn_s4") else 340)
                     button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
         # Alle vier Header-Buttons exakt gleich groß halten.

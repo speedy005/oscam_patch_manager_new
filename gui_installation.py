@@ -1521,7 +1521,7 @@ class PatchManagerInstallationMixin:
 
         if not ok or not selected_repo:
             self.btn_s3.setEnabled(True)
-            self.btn_s3.setText("S3")
+            self.update_ui_texts()
             return
 
         # Ausgewählte Repository-URL ermitteln

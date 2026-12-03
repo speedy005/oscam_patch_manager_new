@@ -1801,67 +1801,40 @@ class PatchManagerSettingsMixin:
         # --------------------------------------------------
         # 5. S3 / S4 / NCam: Installation erkennen und Tooltips setzen
         # --------------------------------------------------
-        def apply_tool_button(btn, current_path, name):
-            if btn is None:
-                return
-
-            sub_map = {
-                "S3": "s3",
-                "NCam": "s3_ncam_bonecrew",
-                "S4": "simplebuild4",
-            }
-            sub_folder = sub_map[name]
-
-            if name == "S4":
-                possible_names = (
-                    "simplebuild", "simplebuild.exe", "s4", "s4.exe",
-                    "simplebuild4", "simplebuild4.exe",
-                )
-            elif name == "NCam":
-                possible_names = (
-                    "ncam", "ncam.exe", "oscam", "oscam.exe", "s3", "s3.exe",
-                )
-            else:
-                possible_names = ("s3", "s3.exe")
-
-            base = os.path.normpath(os.path.expanduser(str(current_path)))
-            exists = False
-            for filename in possible_names:
-                direct_path = os.path.join(base, filename)
-                nested_path = ""
-                if os.path.basename(base).lower() != sub_folder.lower():
-                    nested_path = os.path.join(base, sub_folder, filename)
-                if os.path.isfile(direct_path) or (
-                    nested_path and os.path.isfile(nested_path)
-                ):
-                    exists = True
-                    break
-
-            if exists:
-                label = f"🚀 {name} OK"
-                color = "#2ecc71"
-                tip = tr(
-                    f"<b>Linksklick:</b> {name}-Menü öffnen<br><b>Rechtsklick:</b> Pfad ändern",
-                    f"<b>Left-click:</b> Open {name} menu<br><b>Right-click:</b> Change path",
-                )
-            else:
-                label = f"🚀 {name} {tr('Installieren', 'Install')}"
-                color = "#f39c12"
-                tip = tr(
-                    f"<b>Linksklick:</b> {name}-Installation starten<br><b>Rechtsklick:</b> Ordner wählen",
-                    f"<b>Left-click:</b> Start {name} setup<br><b>Right-click:</b> Select folder",
-                )
-
-            btn.setText(label)
-            btn.setToolTip(tip)
-            btn.setToolTipDuration(10000)
-            btn.setMinimumSize(320, 50)
-            btn._original_text = label
-            apply_button_style(btn, color)
-
-        apply_tool_button(getattr(self, "btn_s3", None), self.S3_PATH, "S3")
-        apply_tool_button(getattr(self, "btn_s4", None), self.S4_PATH, "S4")
-        apply_tool_button(getattr(self, "btn_ncam", None), self.NCAM_PATH, "NCam")
+        tools = (
+            (getattr(self, "btn_s3", None), self.S3_PATH, "S3",
+             ("s3",), ("s3", "s3.exe", "simplebuild"), "s3_busy"),
+            (getattr(self, "btn_s4", None), self.S4_PATH, "S4",
+             ("simplebuild4", "s4"),
+             ("simplebuild", "simplebuild.exe", "simplebuild.sh", "s4", "s4.exe",
+              "simplebuild4", "simplebuild4.exe"), "s4_installing"),
+            (getattr(self, "btn_ncam", None), self.NCAM_PATH, "NCamBonecrew",
+             ("s3_ncam_bonecrew", "s3_ncam_bonecrew_test"),
+             ("ncam", "ncam.exe", "oscam", "oscam.exe", "s3", "s3.exe"), "ncam_busy"),
+        )
+        texts = TEXTS.get(lang, TEXTS["en"])
+        for button, path, name, folders, filenames, busy_key in tools:
+            if button is None:
+                continue
+            if not button.isEnabled():
+                if busy_key in texts:
+                    button.setText(texts[busy_key])
+                    button._original_text = button.text()
+                continue
+            candidates = (path, *(os.path.join(path, folder) for folder in folders))
+            installed = (
+                os.path.basename(path).lower() in filenames and os.path.isfile(path)
+            ) or any(
+                os.path.isfile(os.path.join(folder, filename))
+                for folder in candidates
+                for filename in filenames
+            )
+            state = "installed" if installed else "missing"
+            caption = texts[f"tool_button_{state}"].format(name=name)
+            button.setText(f"🚀 {caption}")
+            button._original_text = button.text()
+            button.setToolTip(texts[f"tool_tooltip_{state}"].format(name=name))
+            button.setToolTipDuration(10000)
 
         # --------------------------------------------------
         # 6. Standard-Buttons und Tooltips
@@ -2066,6 +2039,7 @@ class PatchManagerSettingsMixin:
         # --------------------------------------------------
         # 11. Button-Text-Fit und ProgressBar abschließen
         # --------------------------------------------------
+        self.apply_global_button_style()
         fit_buttons = getattr(self, "_fit_all_button_texts", None)
         if callable(fit_buttons):
             QTimer.singleShot(0, fit_buttons)
@@ -2164,11 +2138,10 @@ class PatchManagerSettingsMixin:
         safe_ui("btn_open_temp", "setText", get_t("open_temp_repo_button"))
         safe_ui("btn_open_emu", "setText", get_t("open_emu_git_button"))
 
-        safe_ui("btn_s3", "setText", get_t("install_s3", "🚀 Install S3"))
-        safe_ui("btn_s4", "setText", get_t("install_s4", "🚀 Install S4"))
-        safe_ui("btn_ncam", "setText", get_t("install_ncam", "🚀 Install NCam"))
 
         # --- D) FUNKTIONS-BUTTONS ---
+        safe_ui("btn_ui_scale", "setText", get_t("ui_scale_button"))
+        safe_ui("btn_ui_scale", "setToolTip", get_t("ui_scale_title"))
         safe_ui("btn_check_tools", "setText", get_t("check_tools_button"))
         safe_ui("btn_check_commit", "setText", get_t("check_commit_button"))
         safe_ui(

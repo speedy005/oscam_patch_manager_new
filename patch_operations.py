@@ -2504,6 +2504,28 @@ def create_patch(
         # Vorhandene Hilfsfunktionen nicht doppelt einfügen.
         helper_prefix = "" if helpers_present else helper_block
 
+        # readRequest und check_request müssen dieselbe Schnittstelle verwenden.
+        check_request_pattern = re.compile(
+            r"(?ms)^static int8_t check_request\([^\n]*\)\n\{.*?^\}[ \t]*(?=\n|\Z)"
+        )
+        base_checks = list(check_request_pattern.finditer(base_source))
+        target_checks = list(check_request_pattern.finditer(current_source))
+        if len(base_checks) != 1 or len(target_checks) != 1:
+            raise RuntimeError("check_request wurde in Basis und Ziel nicht eindeutig gefunden.")
+
+        base_check = base_checks[0]
+        target_check = target_checks[0]
+        if "int32_t *frame_len" not in base_check.group(0).splitlines()[0]:
+            raise RuntimeError("Die erwartete Streamboard-Schnittstelle für check_request fehlt.")
+
+        # Den Parser einmal ersetzen, auch wenn er im TLS-Hilfsblock liegt.
+        helper_prefix = check_request_pattern.sub("", helper_prefix)
+        current_source = (
+            current_source[:target_check.start()]
+            + base_check.group(0)
+            + current_source[target_check.end():]
+        )
+
         # ---------------------------------------------------------
         # 2. readRequest aus der Basis übernehmen.
         #    Das größere EMU-Limit von 204800 Bytes bleibt erhalten.
@@ -2523,20 +2545,21 @@ def create_patch(
         request_block = request_match.group(0)
 
         max_size_pattern = re.compile(
-            r"(?m)^([ \t]*)const int32_t max_request_size = "
+            r"(?m)^([ \t]*)(?P<qualifier>const )?int32_t max_request_size = "
             r"cfg\.http_max_request_size > 0 \? "
             r"cfg\.http_max_request_size : 102400;[ \t]*$"
         )
 
         def emu_max_size(match):
             indent = match.group(1)
+            qualifier = match.group("qualifier") or ""
             return (
                 f"{indent}#ifdef WITH_EMU\n"
-                f"{indent}const int32_t max_request_size = "
+                f"{indent}{qualifier}int32_t max_request_size = "
                 f"cfg.http_max_request_size > 0 ? "
                 f"cfg.http_max_request_size : 204800;\n"
                 f"{indent}#else\n"
-                f"{indent}const int32_t max_request_size = "
+                f"{indent}{qualifier}int32_t max_request_size = "
                 f"cfg.http_max_request_size > 0 ? "
                 f"cfg.http_max_request_size : 102400;\n"
                 f"{indent}#endif"
@@ -2653,7 +2676,7 @@ def create_patch(
                 "Unbegrenztes poll() ist weiterhin in module-webif.c vorhanden."
             )
 
-        if "const int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 204800;" not in current_source:
+        if "int32_t max_request_size = cfg.http_max_request_size > 0 ? cfg.http_max_request_size : 204800;" not in current_source:
             raise RuntimeError(
                 "Das EMU-Request-Limit von 204800 Bytes wurde nicht erhalten."
             )

@@ -2739,3 +2739,56 @@ for _display_lang in ("de", "en", "it", "gr", "pl", "tr"):
         TEXTS[_display_lang][_display_target] = TEXTS[_display_lang][_display_reference]
 
 del _display_lang, _display_target, _display_reference
+
+# Settings and installation status shown in the main window.
+_UI_SETTINGS_TEXTS = {
+    "de": (
+        "Skalierung", "Oberfläche skalieren", "Live-Vorschau · {percent} %",
+        "Auf 100 % zurücksetzen", "Die Skalierung konnte nicht gespeichert werden.",
+        "{name} installiert", "{name} installieren",
+        "{name} ist installiert. Rechtsklick zum Ändern des Pfads.",
+        "Klicken, um {name} zu installieren. Rechtsklick zur Ordnerauswahl.",
+    ),
+    "en": (
+        "Scaling", "Interface scaling", "Live preview · {percent}%",
+        "Reset to 100%", "Could not save the scaling setting.",
+        "{name} installed", "Install {name}",
+        "{name} is installed. Right-click to change the path.",
+        "Click to install {name}. Right-click to select a folder.",
+    ),
+    "it": (
+        "Scala", "Scala dell’interfaccia", "Anteprima in tempo reale · {percent}%",
+        "Ripristina al 100%", "Impossibile salvare la scala dell’interfaccia.",
+        "{name} installato", "Installa {name}",
+        "{name} è installato. Fai clic con il tasto destro per cambiare il percorso.",
+        "Fai clic per installare {name}. Usa il tasto destro per scegliere una cartella.",
+    ),
+    "gr": (
+        "Κλίμακα", "Κλίμακα διεπαφής", "Ζωντανή προεπισκόπηση · {percent}%",
+        "Επαναφορά στο 100%", "Δεν ήταν δυνατή η αποθήκευση της κλίμακας.",
+        "{name} εγκατεστημένο", "Εγκατάσταση {name}",
+        "Το {name} είναι εγκατεστημένο. Κάντε δεξί κλικ για αλλαγή διαδρομής.",
+        "Κάντε κλικ για εγκατάσταση του {name}. Δεξί κλικ για επιλογή φακέλου.",
+    ),
+    "pl": (
+        "Skalowanie", "Skalowanie interfejsu", "Podgląd na żywo · {percent}%",
+        "Przywróć 100%", "Nie udało się zapisać ustawienia skalowania.",
+        "{name} zainstalowany", "Zainstaluj {name}",
+        "{name} jest zainstalowany. Kliknij prawym przyciskiem, aby zmienić ścieżkę.",
+        "Kliknij, aby zainstalować {name}. Kliknij prawym przyciskiem, aby wybrać folder.",
+    ),
+    "tr": (
+        "Ölçek", "Arayüz ölçeklendirme", "Canlı önizleme · %{percent}",
+        "%100’e sıfırla", "Ölçek ayarı kaydedilemedi.",
+        "{name} kurulu", "{name} yükle",
+        "{name} kurulu. Yolu değiştirmek için sağ tıklayın.",
+        "{name} yüklemek için tıklayın. Klasör seçmek için sağ tıklayın.",
+    ),
+}
+
+for _lang, _values in _UI_SETTINGS_TEXTS.items():
+    TEXTS[_lang].update(zip((
+        "ui_scale_button", "ui_scale_title", "ui_scale_preview", "ui_scale_reset",
+        "ui_scale_save_error", "tool_button_installed", "tool_button_missing",
+        "tool_tooltip_installed", "tool_tooltip_missing",
+    ), _values))
