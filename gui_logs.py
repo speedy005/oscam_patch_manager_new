@@ -2341,7 +2341,7 @@ class PatchManagerLogsMixin:
                 html_output += f'<div style="display:inline;">{safe_text}</div>'
             elif is_important:
                 html_output += (
-                    f'<div style="color:{current_color}; font-size:14px; '
+                    f'<div style="color:{current_color}; font-size:{widget.font().pointSizeF():g}pt; '
                     f'font-weight:700; display:inline;">{safe_text}</div>'
                 )
             else:
