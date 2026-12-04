@@ -226,6 +226,9 @@ def _git_command(
 from translations import TEXTS
 from workers import safe_play
 
+from patch_gitlinks import filter_gitlinks, indexed_gitlinks, source_patch
+
+
 def get_patch_header(
     streamboard_repo=None,
     emu_repo=None,
@@ -3000,7 +3003,17 @@ def create_patch(
                 tree_a = run_git(["write-tree"], cwd=temp_worktree, check=True, timeout=1200).strip()
                 tree_b = run_git(["write-tree"], cwd=expected_worktree, check=True, timeout=1200).strip()
 
+                remaining = b""
                 if tree_a != tree_b:
+                    comparison = subprocess.run(
+                        [find_git_executable(), "diff", "--binary", "--full-index",
+                         "--no-renames", "--no-ext-diff", "--submodule=short",
+                         "--ignore-submodules=none", tree_a, tree_b, "--"],
+                        cwd=emu_repo_dir, capture_output=True, check=True, timeout=1200,
+                    )
+                    remaining, _ = filter_gitlinks(comparison.stdout)
+
+                if remaining.strip():
                     changed_files = run_git(
                         ["diff", "--no-renames", "--name-status", tree_a, tree_b],
                         cwd=emu_repo_dir, check=True, timeout=1200
@@ -4281,6 +4294,10 @@ def create_patch(
                     "diff",
                     "--binary",
                     "--full-index",
+                    "--no-renames",
+                    "--no-ext-diff",
+                    "--submodule=short",
+                    "--ignore-submodules=none",
                     stream_commit,
                     "--"
                 ],
@@ -4292,6 +4309,10 @@ def create_patch(
             )
 
             patch_bytes = result.stdout or b""
+            if result.returncode == 0:
+                patch_bytes, skipped = source_patch(patch_bytes)
+                if skipped:
+                    log(f"[PATCH] Git submodule changes skipped: {skipped}")
 
             # Binär-Patches niemals über Text-Encoding schreiben.
             with open(patch_file, "wb") as binary_patch_output:
@@ -4469,37 +4490,13 @@ def create_patch(
                 "geklont und die Patch-Erzeugung abgeschlossen wurden."
             )
 
-        with open(
-            patch_file,
-            "r",
-            encoding="utf-8",
-            errors="replace",
-            newline="",
-        ) as patch_input:
+        with open(patch_file, "rb") as patch_input:
             patch_body = patch_input.read()
-
         if not patch_body.strip():
-            raise RuntimeError(
-                "Der erzeugte Patch-Body ist leer."
-            )
+            raise RuntimeError("Der erzeugte Patch-Body ist leer.")
 
-        # ========================================================
-        # Finalen Patch schreiben
-        # ========================================================
-
-        final_patch = (
-            patch_header
-            + "\n\n"
-            + patch_body.lstrip("\r\n")
-        )
-
-        with open(
-            patch_file,
-            "w",
-            encoding="utf-8",
-            newline="",
-        ) as patch_output:
-            patch_output.write(final_patch)
+        with open(patch_file, "wb") as patch_output:
+            patch_output.write(patch_header.encode("utf-8") + b"\n\n" + patch_body.lstrip(b"\r\n"))
 
         log(tr(
             "log_patch_header_inserted",
@@ -6626,6 +6623,7 @@ def patch_oscam_emu_git(
 
     temp_dir = None
     backup_dir = None
+    replacement_started = False
 
     try:
 
@@ -6993,85 +6991,95 @@ def patch_oscam_emu_git(
             "success"
         )
 
-        # ========================================================
-        # PATCH PRÜFEN
-        # ========================================================
-
-        update_progress(
-            45,
-            tr(
-                "patch_emu_git_check_patch",
-                "🔍 Patch wird geprüft...",
-                "🔍 Checking patch..."
+        with open(patch_file, "rb") as stream:
+            payload, skipped = source_patch(
+                stream.read(), gitlinks=indexed_gitlinks(temp_dir, find_git_executable())
             )
-        )
+        if skipped:
+            log(f"[PATCH] Git submodule changes skipped: {skipped}")
+        with tempfile.TemporaryDirectory(prefix="oscam-emu-source-patch-") as directory:
+            normalized_patch = os.path.join(directory, "source.patch")
+            with open(normalized_patch, "wb") as stream:
+                stream.write(payload)
+            # ========================================================
+            # PATCH PRÜFEN
+            # ========================================================
 
-        try:
-
-            run_git(
-                [
-                    "apply",
-                    "--check",
-                    "--binary",
-                    patch_file
-                ],
-                cwd=temp_dir
+            update_progress(
+                45,
+                tr(
+                    "patch_emu_git_check_patch",
+                    "🔍 Patch wird geprüft...",
+                    "🔍 Checking patch..."
+                )
             )
 
-        except Exception as exc:
+            try:
 
-            raise RuntimeError(
-                "Der Patch passt NICHT auf den "
-                "aktuellen Streamboard-Stand.\n\n"
-                f"Streamboard HEAD:\n"
-                f"{stream_head}\n\n"
-                f"Patch:\n"
-                f"{patch_file}\n\n"
-                f"Git-Fehler:\n{exc}"
-            ) from exc
+                run_git(
+                    [
+                        "apply",
+                        "--check",
+                        "--binary",
+                        normalized_patch
+                    ],
+                    cwd=temp_dir
+                )
 
-        log(
-            "✓ Patch-Prüfung erfolgreich.",
-            "success"
-        )
+            except Exception as exc:
 
-        # ========================================================
-        # PATCH ANWENDEN
-        # ========================================================
+                raise RuntimeError(
+                    "Der Patch passt NICHT auf den "
+                    "aktuellen Streamboard-Stand.\n\n"
+                    f"Streamboard HEAD:\n"
+                    f"{stream_head}\n\n"
+                    f"Patch:\n"
+                    f"{patch_file}\n\n"
+                    f"Git-Fehler:\n{exc}"
+                ) from exc
 
-        update_progress(
-            58,
-            tr(
-                "patch_emu_git_apply",
-                "🔧 OSCam-Emu-Patch wird angewendet...",
-                "🔧 Applying OSCam-Emu patch..."
-            )
-        )
-
-        try:
-
-            run_git(
-                [
-                    "apply",
-                    "--binary",
-                    "--whitespace=fix",
-                    patch_file
-                ],
-                cwd=temp_dir
+            log(
+                "✓ Patch-Prüfung erfolgreich.",
+                "success"
             )
 
-        except Exception as exc:
+            # ========================================================
+            # PATCH ANWENDEN
+            # ========================================================
 
-            raise RuntimeError(
-                "OSCam-Emu Patch konnte nicht "
-                "angewendet werden.\n\n"
-                f"{exc}"
-            ) from exc
+            update_progress(
+                58,
+                tr(
+                    "patch_emu_git_apply",
+                    "🔧 OSCam-Emu-Patch wird angewendet...",
+                    "🔧 Applying OSCam-Emu patch..."
+                )
+            )
 
-        log(
-            "✓ OSCam-Emu Patch erfolgreich angewendet.",
-            "success"
-        )
+            try:
+
+                run_git(
+                    [
+                        "apply",
+                        "--binary",
+                        "--whitespace=fix",
+                        normalized_patch
+                    ],
+                    cwd=temp_dir
+                )
+
+            except Exception as exc:
+
+                raise RuntimeError(
+                    "OSCam-Emu Patch konnte nicht "
+                    "angewendet werden.\n\n"
+                    f"{exc}"
+                ) from exc
+
+            log(
+                "✓ OSCam-Emu Patch erfolgreich angewendet.",
+                "success"
+            )
 
         # ========================================================
         # STATUS
@@ -7305,6 +7313,8 @@ def patch_oscam_emu_git(
         # TEMP -> ZIEL
         # ========================================================
 
+        replacement_started = True
+
         try:
 
             os.replace(
@@ -7346,31 +7356,6 @@ def patch_oscam_emu_git(
                     f"Ziel:\n{patch_dir}\n\n"
                     f"Fehler:\n{copy_exc}"
                 ) from copy_exc
-
-        # ========================================================
-        # ALTES BACKUP LÖSCHEN
-        # ========================================================
-
-        if backup_dir and os.path.exists(
-            backup_dir
-        ):
-
-            try:
-
-                safe_remove_directory(
-                    backup_dir
-                )
-
-                backup_dir = None
-
-            except Exception as exc:
-
-                log(
-                    "⚠️ Altes Repository konnte noch "
-                    "nicht entfernt werden:\n"
-                    f"{exc}",
-                    "warning"
-                )
 
         # ========================================================
         # ZIEL VALIDIEREN
@@ -7432,6 +7417,33 @@ def patch_oscam_emu_git(
             patch_dir,
             PATCH_EMU_GIT_DIR
         )
+
+        replacement_started = False
+
+        # ========================================================
+        # ALTES BACKUP LÖSCHEN
+        # ========================================================
+
+        if backup_dir and os.path.exists(
+            backup_dir
+        ):
+
+            try:
+
+                safe_remove_directory(
+                    backup_dir
+                )
+
+                backup_dir = None
+
+            except Exception as exc:
+
+                log(
+                    "⚠️ Altes Repository konnte noch "
+                    "nicht entfernt werden:\n"
+                    f"{exc}",
+                    "warning"
+                )
 
         log(
             f"✓ Upload-Ordner synchronisiert: {PATCH_EMU_GIT_DIR}",
@@ -7537,6 +7549,18 @@ def patch_oscam_emu_git(
     # ============================================================
 
     except Exception as exc:
+
+        if replacement_started:
+            try:
+                if os.path.lexists(patch_dir):
+                    failed_dir = tempfile.mkdtemp(prefix=".oscam-emu-rollback-", dir=os.path.dirname(patch_dir))
+                    failed_repo = os.path.join(failed_dir, "repository")
+                    os.replace(patch_dir, failed_repo)
+                    log(f"Failed patch repository preserved at: {failed_repo}", "warning")
+                if backup_dir and os.path.exists(backup_dir):
+                    os.replace(backup_dir, patch_dir)
+            except Exception as rollback_error:
+                log(f"Rollback failed. Recovery repository: {backup_dir}: {rollback_error}", "error")
 
         error_text = str(
             exc

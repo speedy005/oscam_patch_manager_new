@@ -1436,11 +1436,23 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             # BUTTON ERSTELLEN
             # -----------------------------------------------------
+            speedy_operation = None
+            if key == "speedy_oscam_build":
+                from pathlib import Path
+                from oscam_build_station.updater.wsl_button_operation import button_operation
+
+                config = self.current_config or {}
+                speedy_operation = button_operation(
+                    Path(__file__).resolve().parent / "oscam_build_station",
+                    config.get("speedy_wsl_distribution"),
+                    config.get("speedy_wsl_user"),
+                )
+
             btn = self.create_action_button(
                 parent=self,
                 text=raw_text,
                 color=color,
-                callback=create_cb(callback),
+                callback=None if speedy_operation is not None else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
                 icon_name=icon,
@@ -1524,6 +1536,22 @@ class PatchManagerLayoutMixin:
                 btn.setProperty(
                     "full_text", "Speedy OSCam Build Tool"
                 )
+                if speedy_operation is not None:
+                    from PyQt6.QtWidgets import QMessageBox
+                    from oscam_build_station.updater.speedy_button import SpeedyUpdateButton
+
+                    def confirm_speedy():
+                        answer = QMessageBox.question(
+                            self, "SpeedyNitro", "SpeedyNitro starten oder auf 0.1.3 aktualisieren?",
+                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                            QMessageBox.StandardButton.No,
+                        )
+                        return answer == QMessageBox.StandardButton.Yes
+
+                    self._speedy_update_button = SpeedyUpdateButton(
+                        btn, speedy_operation, confirm=confirm_speedy,
+                        expected_user=(self.current_config or {}).get("speedy_wsl_user"),
+                    )
 
         # ---------------------------------------------------------
         # Die konfigurierten Spalten gleichmäßig verteilen.

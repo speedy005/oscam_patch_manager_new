@@ -2239,34 +2239,18 @@ class PatchManagerActionsMixin:
 
     def ask_for_update(self, latest_version):
         """Fragt nach Update mit Sound und bereitet die Regenbogen-Bar vor."""
-        from PyQt6.QtWidgets import QMessageBox, QApplication
+        from PyQt6.QtWidgets import QApplication
         from PyQt6.QtCore import QTimer
+        from update_changelog import confirm_update
 
-        lang = str(getattr(self, "LANG", "de")).lower()[:2]
-        is_de = lang == "de"
         pbar = getattr(self, "progress_bar", None)
-
-        # SOUND abspielen, bevor die Box blockiert
         if "safe_play" in globals():
             safe_play("dialog-information.oga")
 
-        msg_box = QMessageBox(self)
-        msg_box.setIcon(QMessageBox.Icon.Question)
-        msg_box.setWindowTitle(_gui_action_text(self, "offer_update_title"))
-        message = (
-            _gui_action_text(self, "offer_update_question", latest_version=latest_version)
-        )
-        msg_box.setText(message)
-
-        yes_btn = msg_box.addButton(
-            _gui_action_text(self, "admin_yes"), QMessageBox.ButtonRole.YesRole
-        )
-        no_btn = msg_box.addButton(
-            _gui_action_text(self, "admin_no"), QMessageBox.ButtonRole.NoRole
-        )
-        msg_box.setDefaultButton(yes_btn)
-
-        if msg_box.exec() == 0 or msg_box.clickedButton() == yes_btn:
+        if confirm_update(
+            self, latest_version, _gui_action_text(self, "offer_update_title"),
+            _gui_action_text(self, "offer_update_question", latest_version=latest_version),
+        ):
             # Regenbogen-Style sofort anwenden
             if pbar:
                 rainbow = (
@@ -2618,7 +2602,7 @@ class PatchManagerActionsMixin:
             self.hide_final_label()
         elif hasattr(self, "final_label") and self.final_label:
             self.final_label.hide()
-        from PyQt6.QtWidgets import QTextEdit, QApplication, QMessageBox
+        from PyQt6.QtWidgets import QTextEdit, QApplication
         from PyQt6.QtGui import QTextCursor
         import requests, time, re
 
@@ -2744,21 +2728,9 @@ class PatchManagerActionsMixin:
                     latest=latest_str, current=current_str
                 )
 
-                msg_box = QMessageBox(self)
-                msg_box.setWindowTitle(msg_title)
-                msg_box.setText(msg_body)
+                from update_changelog import confirm_update
 
-                # Buttons manuell setzen um "Yes/No" (Systemsprache) zu umgehen
-                yes_text, no_text = (_gui_action_text(self, "admin_yes"), _gui_action_text(self, "admin_no"))
-                yes_button = msg_box.addButton(yes_text, QMessageBox.ButtonRole.YesRole)
-                no_button = msg_box.addButton(no_text, QMessageBox.ButtonRole.NoRole)
-
-                msg_box.setDefaultButton(yes_button)
-                msg_box.setEscapeButton(no_button)
-
-                msg_box.exec()
-
-                if msg_box.clickedButton() == yes_button:
+                if confirm_update(self, latest_str, msg_title, msg_body):
                     if hasattr(self, "plugin_update_action"):
                         self.plugin_update_action(latest_version=latest_str)
                 else:

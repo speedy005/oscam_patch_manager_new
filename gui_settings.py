@@ -1620,40 +1620,19 @@ class PatchManagerSettingsMixin:
             self.hide_final_label()
         elif hasattr(self, "final_label") and self.final_label:
             self.final_label.hide()
-        from PyQt6.QtWidgets import QMessageBox
+        from update_changelog import confirm_update
 
         txt = getattr(self, "TEXT", {})
-        lang = getattr(self, "LANG", "de").lower()
-
-        msg_box = QMessageBox(self)
-        msg_box.setIcon(QMessageBox.Icon.Information)
-        msg_box.setWindowTitle(txt.get("update_title", "Update"))
-
-        # Text-Inhalt
-        msg_text = (
+        summary = (
             f"{txt.get('update_msg', 'Update verfügbar')}\n\n"
             f"{txt.get('new_version_label', 'Neu')}: v{latest_version}\n"
             f"{txt.get('old_version_label', 'Installiert')}: v{current_version}"
         )
-        msg_box.setText(msg_text)
-
-        # Buttons übersetzen
-        msg_box.setStandardButtons(
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        )
-        btn_yes = msg_box.button(QMessageBox.StandardButton.Yes)
-        if btn_yes:
-            btn_yes.setText(txt.get("yes", "Ja"))
-        btn_no = msg_box.button(QMessageBox.StandardButton.No)
-        if btn_no:
-            btn_no.setText(txt.get("no", "Nein"))
-
-        # Sound beim Öffnen des Update-Fensters
         sound_manager = getattr(self, "sound_manager", None)
         if sound_manager and sound_manager.enabled:
             sound_manager.success_sound.play()
 
-        if msg_box.exec() == QMessageBox.StandardButton.Yes:
+        if confirm_update(self, latest_version, txt.get("update_title", "Update"), summary):
             if hasattr(self, "plugin_update_action"):
                 self.plugin_update_action(latest_version=latest_version)
 

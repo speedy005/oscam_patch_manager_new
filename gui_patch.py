@@ -253,6 +253,9 @@ _PATCH_REST_TEXTS = {'de': {'message_400_12': 'Abbrechen',
         'message_3422_16': 'Yama kopyalandı',
         'message_3435_16': 'Hata'}}
 
+from patch_gitlinks import import_source_patch, indexed_gitlinks, source_patch, temporary_source_patch
+
+
 def _patch_rest_text(owner, text_key):
     language = str(
         getattr(owner, "LANG", "de")
@@ -1495,6 +1498,7 @@ class PatchManagerPatchMixin:
         # Download
         # ---------------------------------------------------------
 
+        downloaded_patch = None
         try:
 
             with requests.get(
@@ -1517,7 +1521,9 @@ class PatchManagerPatchMixin:
                 # Datei binär schreiben.
                 # Dadurch funktioniert es auch mit ungewöhnlichen
                 # Patch-Dateien.
-                with open(file_name, "wb") as file:
+                with tempfile.NamedTemporaryFile(dir=os.getcwd(), suffix=".patch",
+                                                 delete=False) as file:
+                    downloaded_patch = file.name
 
                     for chunk in response.iter_content(
                         chunk_size=64 * 1024
@@ -1583,18 +1589,10 @@ class PatchManagerPatchMixin:
 
             QApplication.processEvents()
 
-            # Prüfen, ob Datei wirklich existiert
-            if not os.path.isfile(file_name):
-                raise IOError(
-                    "Die Patch-Datei konnte nicht erstellt werden."
-                )
-
+            skipped = import_source_patch(downloaded_patch, file_name, backup=True)
             file_size = os.path.getsize(file_name)
-
-            if file_size == 0:
-                raise IOError(
-                    "Der Server hat eine leere Patch-Datei geliefert."
-                )
+            if skipped:
+                self.log(f"Git submodule changes skipped: {skipped}", "info")
 
             # -----------------------------------------------------
             # Erfolg
@@ -1739,6 +1737,13 @@ class PatchManagerPatchMixin:
                 restore_style
             )
 
+        finally:
+            if downloaded_patch is not None:
+                try:
+                    os.unlink(downloaded_patch)
+                except FileNotFoundError:
+                    pass
+
     def run_patch_process(self, patch_data, is_dry_run=True):
         """Führt einen Patch-Test oder die echte Anwendung mit Diagnose aus."""
 
@@ -1776,6 +1781,11 @@ class PatchManagerPatchMixin:
         self.log(_patch_execution_text(self, "started", action=action, target_dir=target_dir), "info")
 
         try:
+            payload, skipped = source_patch(
+                patch_data.encode("utf-8"), gitlinks=indexed_gitlinks(target_dir, find_git_executable())
+            )
+            if skipped:
+                self.log(f"Git submodule changes skipped: {skipped}", "info")
             process = subprocess.Popen(
                 cmd,
                 cwd=target_dir,
@@ -1786,7 +1796,7 @@ class PatchManagerPatchMixin:
                 encoding="utf-8",
                 errors="replace",
             )
-            stdout, stderr = process.communicate(input=patch_data, timeout=120)
+            stdout, stderr = process.communicate(input=payload.decode("utf-8"), timeout=120)
             output = "\n".join(part.strip() for part in (stdout, stderr) if part and part.strip())
 
             if process.returncode == 0:
@@ -3098,14 +3108,12 @@ class PatchManagerPatchMixin:
                 "info"
             )
 
-            with open(
-                patch_file,
-                "r",
-                encoding="utf-8",
-                errors="replace"
-            ) as handle:
-
-                content = handle.read()
+            with open(patch_file, "rb") as handle:
+                content, skipped = source_patch(
+                    handle.read(), gitlinks=indexed_gitlinks(streamboard_repo, find_git_executable())
+                )
+            if skipped:
+                write_log(f"Git submodule changes skipped: {skipped}", "info")
 
         except Exception as exc:
 
@@ -3124,11 +3132,8 @@ class PatchManagerPatchMixin:
         # HEADER ENTFERNEN
         # =========================================================
 
-        marker = "diff --git "
-
-        position = content.find(
-            marker
-        )
+        marker = re.search(rb"(?m)^diff --git ", content)
+        position = marker.start() if marker else -1
 
         if position < 0:
 
@@ -3176,9 +3181,7 @@ class PatchManagerPatchMixin:
         try:
 
             temp_handle = tempfile.NamedTemporaryFile(
-                mode="w",
-                encoding="utf-8",
-                newline="",
+                mode="wb",
                 suffix=".patch",
                 prefix="oscam_patch_check_",
                 delete=False
@@ -4023,12 +4026,21 @@ class PatchManagerPatchMixin:
                 "info"
             )
 
-            code = run_bash(
-                f'git apply {patch_file}',
-                cwd=source_dir,
-                logger=logger,
-                lang=lang
-            )
+            from git_manager import git_command
+
+            with temporary_source_patch(
+                patch_file, gitlinks=indexed_gitlinks(source_dir, find_git_executable())
+            ) as (normalized_patch, skipped):
+                if skipped:
+                    logger(f"Git submodule changes skipped: {skipped}")
+                result = git_command(
+                    ["apply", "--binary", normalized_patch],
+                    cwd=source_dir,
+                    allowed_returncodes=(0, 1),
+                )
+            code = result.returncode
+            if result.stderr:
+                logger(result.stderr.strip(), "error" if code else "warning")
 
             # -----------------------------------------------------
             # ERFOLG
@@ -4299,11 +4311,13 @@ class PatchManagerPatchMixin:
                 destination_dir, "oscam-emu.patch"
             )
 
-            # Backup der vorhandenen Datei anlegen
-            if os.path.isfile(destination):
-                shutil.copy2(destination, destination + ".bak")
-
-            shutil.copy2(source, destination)
+            skipped = import_source_patch(source, destination, backup=True)
+            if skipped:
+                self.append_info(
+                    getattr(self, "info_text", None),
+                    f"Git submodule changes skipped: {skipped}",
+                    "info",
+                )
 
             message = (
                 _patch_apply_text(self, "copy_log_success", destination=destination, label=label)

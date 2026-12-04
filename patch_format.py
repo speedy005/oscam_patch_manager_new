@@ -36,12 +36,14 @@ def get_streamboard_version(*args, **kwargs):
 def _extract_patch_diff(patch_path):
     """Entfernt den UI-Metadaten-Header und liefert ausschließlich den Unified Diff."""
     from pathlib import Path
-    text = Path(patch_path).read_text(encoding="utf-8", errors="replace")
-    lines = text.splitlines(keepends=True)
-    for i, line in enumerate(lines):
-        if line.startswith("diff --git "):
-            return "".join(lines[i:])
+    from patch_gitlinks import source_patch
+
+    raw, _ = source_patch(Path(patch_path).read_bytes())
+    for i, line in enumerate(lines := raw.splitlines(keepends=True)):
+        if line.startswith(b"diff --git "):
+            return b"".join(lines[i:]).decode("utf-8", errors="surrogateescape")
     return ""
+
 
 def _write_patch_file(path, header, diff):
     from pathlib import Path
