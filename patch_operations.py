@@ -3008,7 +3008,8 @@ def create_patch(
                     comparison = subprocess.run(
                         [find_git_executable(), "diff", "--binary", "--full-index",
                          "--no-renames", "--no-ext-diff", "--submodule=short",
-                         "--ignore-submodules=none", tree_a, tree_b, "--"],
+                         "--ignore-submodules=none", tree_a, tree_b, "--", ".",
+                         ":(top,exclude)oscam-emu-banner.png"],
                         cwd=emu_repo_dir, capture_output=True, check=True, timeout=1200,
                     )
                     remaining, _ = filter_gitlinks(comparison.stdout)
@@ -3050,6 +3051,8 @@ def create_patch(
                     "[PATCH] Target state after patch: OK"
                 )
             )
+
+            return tree_a
 
         finally:
 
@@ -3807,7 +3810,7 @@ def create_patch(
         # Ordner sicher, ohne Nutzerdaten automatisch zu löschen.
         ensure_git_repository(
             emu_dir,
-            EMU_SOURCE_URL,
+            emu_repo_url,
             description="OSCam-Emu-Originalquelle",
             clone_timeout=120
         )
@@ -3823,7 +3826,7 @@ def create_patch(
 
         sync_emu_origin(
             emu_dir,
-            EMU_SOURCE_URL
+            emu_repo_url
         )
 
         set_progress(
@@ -4168,6 +4171,120 @@ def create_patch(
         # Kein Merge!
         # ========================================================
 
+        # Ausgewaehlte Quellen vor der Patch-Erstellung integrieren.
+        import json
+        from pathlib import Path
+        from oscam_source_integration import (
+            integrate_source,
+            integrate_with_reference,
+            IntegrationError
+        )
+
+        selected_emu_source_commit = emu_commit
+        git_exe = find_git_executable()
+
+        def integration_git(*args):
+            result = subprocess.run(
+                [git_exe, *args],
+                cwd=emu_dir,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=1200
+            )
+            if result.returncode:
+                raise RuntimeError(result.stdout + result.stderr)
+            return result.stdout.strip()
+
+        def canonical_repo(url):
+            url = url.strip().rstrip("/")
+            if url.endswith(".git"):
+                url = url[:-4]
+            return url
+
+        try:
+            integration = integrate_source(
+                emu_dir, stream_commit, emu_commit,
+                git=git_exe
+            )
+        except IntegrationError as exc:
+            if "No verified common history" not in str(exc):
+                raise
+
+            reference_file = (
+                Path(__file__).resolve().parent
+                / "oscam_source_references.json"
+            )
+
+            references = json.loads(
+                reference_file.read_text(encoding="utf-8")
+            )
+
+            if references.get("schema_version") != 1:
+                raise RuntimeError("Unknown source reference schema.")
+
+            matches = [
+                entry for entry in references["references"]
+                if canonical_repo(entry["emu_repository"])
+                == canonical_repo(emu_repo_url)
+                and entry["emu_commit"] == emu_commit
+            ]
+
+            if len(matches) != 1:
+                raise RuntimeError(
+                    "Keine eindeutige gepruefte EMU-Referenz vorhanden."
+                )
+
+            reference = matches[0]
+
+            integration_git(
+                "fetch", "--no-tags",
+                reference["reference_repository"],
+                reference["reference_commit"]
+            )
+
+            actual_base = integration_git(
+                "merge-base", "--all",
+                reference["reference_commit"],
+                stream_commit
+            )
+
+            if actual_base != reference["verified_stream_base"]:
+                raise RuntimeError(
+                    "Die gepruefte Referenzbasis stimmt nicht ueberein."
+                )
+
+            integration = integrate_with_reference(
+                emu_dir,
+                stream_commit,
+                emu_commit,
+                reference["reference_commit"],
+                reference["emu_commit"],
+                git=git_exe
+            )
+
+        log("[INTEGRATION] Modus: " + integration["mode"])
+        log("[INTEGRATION] Basis: " + integration["base"])
+        log("[INTEGRATION] Tree: " + integration["tree"])
+
+        if integration["mode"] != "already-integrated":
+            emu_commit = integration_git(
+                "-c", "user.name=OSCam Patch Manager",
+                "-c", "user.email=integration@example.invalid",
+                "commit-tree", integration["tree"],
+                "-p", selected_emu_source_commit,
+                "-p", stream_commit,
+                "-m", "Integrate selected OSCam upstream source"
+            )
+
+            if integration_git(
+                "rev-parse", emu_commit + "^{tree}"
+            ) != integration["tree"]:
+                raise RuntimeError("Integration tree mismatch.")
+
+        log("[INTEGRATION] Zielcommit: " + emu_commit)
+
         log(
             tr(
                 "log_create_raw_patch",
@@ -4299,7 +4416,8 @@ def create_patch(
                     "--submodule=short",
                     "--ignore-submodules=none",
                     stream_commit,
-                    "--"
+                    "--", ".",
+                    ":(top,exclude)oscam-emu-banner.png"
                 ],
                 cwd=target_worktree_for_patch,
                 stdout=subprocess.PIPE,
@@ -4461,7 +4579,10 @@ def create_patch(
         # Vorhandene Einträge werden nicht doppelt hinzugefügt.
         extra_header = [
             ("patch base commit:", stream_commit),
-            ("patch target commit:", emu_commit),
+            ("patch target commit:", selected_emu_source_commit),
+            ("patch integration commit:", emu_commit),
+            ("patch integration base:", integration["base"]),
+            ("patch integration tree:", integration["tree"]),
             ("patch streamboard url:", stream_url),
             ("patch emu repository url:", emu_repo_url),
             ("patch emu branch:", emu_repo_branch),
@@ -4546,7 +4667,7 @@ def create_patch(
             )
         )
 
-        validate_applied_patch(
+        validated_patch_tree = validate_applied_patch(
             stream_dir,
             stream_commit,
             emu_dir,
@@ -4554,6 +4675,53 @@ def create_patch(
             patch_file,
             emu_repo_url,
         )
+
+        if not re.fullmatch(r"[0-9a-f]{40}", validated_patch_tree):
+            raise RuntimeError("Invalid validated patch tree.")
+
+        with open(patch_file, "rb") as handle:
+            final_patch_data = handle.read()
+
+        header_end = final_patch_data.find(b"diff --git ")
+
+        if header_end < 0:
+            raise RuntimeError("Patch body not found.")
+
+        header = final_patch_data[:header_end]
+        body = final_patch_data[header_end:]
+
+        if b"patch validated tree:" in header:
+            raise RuntimeError("Duplicate validated tree header.")
+
+        header_nl = b"\r\n" if b"\r\n" in header else b"\n"
+
+        final_patch_data = (
+            header.rstrip(b"\r\n")
+            + header_nl
+            + b"patch validated tree: "
+            + validated_patch_tree.encode("ascii")
+            + header_nl * 2
+            + body
+        )
+
+        verified_lines = [
+            line for line in final_patch_data.split(b"diff --git ", 1)[0].splitlines()
+            if line.startswith(b"patch validated tree: ")
+        ]
+
+        if verified_lines != [
+            b"patch validated tree: " + validated_patch_tree.encode("ascii")
+        ]:
+            raise RuntimeError("Validated tree header serialization failed.")
+
+        final_patch_tmp = str(patch_file) + ".validated.tmp"
+
+        with open(final_patch_tmp, "wb") as handle:
+            handle.write(final_patch_data)
+
+        os.replace(final_patch_tmp, patch_file)
+
+        log("[PATCH] Validierter Ziel-Tree: " + validated_patch_tree)
 
         set_progress(
             90,
@@ -6753,6 +6921,21 @@ def patch_oscam_emu_git(
                 "Streamboard-Basis-Commit oder keine Repository-URL."
             )
 
+        patch_header = patch_text.split("diff --git ", 1)[0]
+
+        validated_trees = re.findall(
+            r"(?m)^patch validated tree: ([0-9a-f]{40})$",
+            patch_header
+        )
+
+        if len(validated_trees) != 1:
+            raise RuntimeError(
+                "Patch besitzt keinen eindeutigen validierten Ziel-Tree. "
+                "Bitte Patch neu erstellen."
+            )
+
+        expected_patch_tree = validated_trees[0]
+
         patch_base_commit = base_match.group(1)
         patch_streamboard_url = url_match.group(1)
 
@@ -6841,7 +7024,9 @@ def patch_oscam_emu_git(
                     [
                         "clone",
                         "-c",
-                        "http.sslVerify=false",
+                        "http.sslVerify=true",
+                        "-c", "core.autocrlf=false",
+                        "-c", "core.eol=lf",
                         candidate_url,
                         "."
                     ],
@@ -6948,13 +7133,13 @@ def patch_oscam_emu_git(
             [
                 "config",
                 "core.autocrlf",
-                "true"
+                "false"
             ],
             cwd=temp_dir
         )
 
         log(
-            "✓ Git-Zeilenenden: core.autocrlf=true",
+            "✓ Git-Zeilenenden: core.autocrlf=false",
             "success"
         )
 
@@ -7203,6 +7388,26 @@ def patch_oscam_emu_git(
             ],
             cwd=temp_dir
         )
+
+        actual_patch_tree = git_output(
+            ["write-tree"], cwd=temp_dir
+        ).strip()
+
+        if actual_patch_tree != expected_patch_tree:
+            raise RuntimeError(
+                "Patch-Ziel-Tree stimmt nicht ueberein. "
+                f"Erwartet: {expected_patch_tree}; "
+                f"Erhalten: {actual_patch_tree}"
+            )
+
+        actual_patch_base = git_output(
+            ["rev-parse", "HEAD"], cwd=temp_dir
+        ).strip()
+
+        if actual_patch_base != patch_base_commit:
+            raise RuntimeError("Patch-Basiscommit stimmt nicht ueberein.")
+
+        log("[PATCH] Validierter Ziel-Tree bestaetigt: " + actual_patch_tree)
 
         commit_message = (
             "Sync OSCam-Emu patch"
