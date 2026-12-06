@@ -1,4 +1,11 @@
-# OSCam Patch-Manager 2.3.6
+# OSCam Patch-Manager 2.3.7
+
+## OSCam r12033 – Quellcodeintegration und GitHub-Upload
+
+- Automatische Drei-Wege-Integration erhält Upstream-Quellcodeänderungen und EMU-Anpassungen. Verifizierte Referenzen unterstützen den getesteten Fall getrennter Git-Historien; Merge-Konflikte führen zum sicheren Abbruch.
+- Patch-Anwendung und Upload prüfen den exakten Quell-Tree und Basiscommit. GitHub-Uploads erhalten die OSCam-Abstammung, README, Banner und Workflows; bei identischen Trees werden unnötige Uploads vermieden oder fehlende Abstammungen ergänzt.
+- Git-Zeilenenden sowie WebIF-TLS-Handshake und Request-Verarbeitung mit begrenzten Wartezeiten korrigiert; EMU-Request-Limit: 204800 Bytes.
+- Windows-GUI, Standard- und CacheEX-AIO-Builds, fünf Uploader-Sicherheitstests und produktiver Upload mit unabhängiger Verifizierung erfolgreich geprüft. Revision `2.26.12-12033-802`; Patch-Größe von rund 456 KB auf 364,76 KB reduziert.
 
 ## Update-Dialog
 
@@ -18,5 +25,5 @@
 
 ## Update-Kompatibilität
 
-- Das ZIP behält `oscam_patch_manager_new-master/` als gemeinsamen Stammordner. Die Versionsdatei für den GitHub-Updatecheck lautet `2.3.6`.
+- Das ZIP behält `oscam_patch_manager_new-master/` als gemeinsamen Stammordner. Die Versionsdatei für den GitHub-Updatecheck lautet `2.3.7`.
 - Bestehende Speedy-Verzeichnisse und Einstellungen bleiben durch den Desktop-Updater geschützt. Der neue Button lädt sein SHA256-gepinntes PYZ aus dem aktualisierbaren Programmteil `oscam_build_station/release_bootstrap/`.

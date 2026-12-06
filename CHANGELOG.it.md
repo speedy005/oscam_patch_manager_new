@@ -1,4 +1,11 @@
-# OSCam Patch-Manager 2.3.6
+# OSCam Patch-Manager 2.3.7
+
+## OSCam r12033 – Integrazione dei sorgenti e caricamento su GitHub
+
+- Il merge automatico a tre vie conserva le modifiche upstream e le personalizzazioni EMU. Riferimenti verificati supportano il caso testato di cronologie Git indipendenti; i conflitti interrompono l'integrazione in sicurezza.
+- L'applicazione della patch e il caricamento verificano l'albero dei sorgenti e il commit di base esatti. Il caricamento conserva la cronologia OSCam, README, banner e workflow GitHub; con alberi identici evita caricamenti inutili o ripristina l'ascendenza mancante.
+- Corretti i fine riga Git, l'handshake TLS e la gestione delle richieste WebIF con tempi di attesa limitati; limite richieste EMU: 204800 byte.
+- Verificati GUI Windows, compilazioni standard e CacheEX-AIO, cinque test di sicurezza del caricamento e caricamento in produzione con verifica indipendente. Revisione `2.26.12-12033-802`; dimensione della patch ridotta da circa 456 KB a 364,76 KB.
 
 ## Finestra di aggiornamento
 
@@ -18,5 +25,5 @@
 
 ## Compatibilità degli aggiornamenti
 
-- Lo ZIP mantiene la directory radice `oscam_patch_manager_new-master/`. Il controllo su GitHub legge la versione `2.3.6` dal file di versione.
+- Lo ZIP mantiene la directory radice `oscam_patch_manager_new-master/`. Il controllo su GitHub legge la versione `2.3.7` dal file di versione.
 - L'aggiornamento protegge le directory e le impostazioni Speedy esistenti. Il pulsante carica il PYZ verificato tramite SHA256 da `oscam_build_station/release_bootstrap/`.

@@ -1,4 +1,11 @@
-# OSCam Patch-Manager 2.3.6
+# OSCam Patch-Manager 2.3.7
+
+## OSCam r12033 – Kaynak kodu entegrasyonu ve GitHub'a yükleme
+
+- Otomatik üç yönlü birleştirme, ana kaynak kodundaki değişiklikleri ve EMU özelleştirmelerini korur. Doğrulanmış referanslar, test edilen bağımsız Git geçmişleri durumunu destekler; birleştirme çakışmaları entegrasyonu güvenli biçimde durdurur.
+- Yama uygulama ve yükleme işlemleri kaynak ağacını ve temel commit'i doğrular. GitHub yüklemeleri OSCam geçmişini, README dosyasını, banner'ı ve iş akışlarını korur; aynı ağaçlarda gereksiz yüklemeler önlenir veya eksik geçmiş bağlantısı tamamlanır.
+- Git satır sonları, WebIF TLS el sıkışması ve istek işleme sınırlı bekleme süreleriyle düzeltildi. EMU istek sınırı: 204800 bayt.
+- Windows GUI, standart ve CacheEX-AIO derlemeleri, beş yükleme güvenlik testi ve bağımsız doğrulamalı üretim yüklemesi başarıyla test edildi. Revizyon `2.26.12-12033-802`; yama boyutu yaklaşık 456 KB'den 364,76 KB'ye düşürüldü.
 
 ## Güncelleme penceresi
 
@@ -18,5 +25,5 @@
 
 ## Güncelleme uyumluluğu
 
-- ZIP, `oscam_patch_manager_new-master/` kök dizinini korur. GitHub güncelleme denetimi sürüm dosyasından `2.3.6` değerini okur.
+- ZIP, `oscam_patch_manager_new-master/` kök dizinini korur. GitHub güncelleme denetimi sürüm dosyasından `2.3.7` değerini okur.
 - Masaüstü güncelleyicisi mevcut Speedy dizinlerini ve ayarlarını korur. Yeni düğme PYZ dosyasını `oscam_build_station/release_bootstrap/` dizininden yükler ve SHA256 ile doğrular.
