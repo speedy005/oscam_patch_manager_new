@@ -1,3 +1,17 @@
+# Unreleased
+
+- The Files menu shows CCcam.cfg whenever import support is compiled in. Opening and saving the file in the OSCam configuration directory require WebIF credentials. Read-only mode still blocks saving.
+
+---
+
+# OSCam Patch-Manager 2.4.3 (2026-12-06)
+
+- Changes to the startup screen (`dialogs_splash.py`).
+- Changes to patch generation and application (`oscam-emu.patch`, `oscam_patch_addons/README.md`, `oscam_patch_addons/preimages.pack`, `oscam_source_integration.py`).
+- Added files for patch generation and application (`oscam_patch_addons/oscam-cccam-webif.patch`).
+
+---
+
 # OSCam Patch-Manager 2.4.2 (2026-12-06)
 
 - Changes to documentation (`README.md`).

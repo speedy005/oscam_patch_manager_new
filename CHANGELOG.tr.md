@@ -1,3 +1,17 @@
+# Yayımlanmamış
+
+- İçe aktarma desteği derlendiğinde Dosyalar menüsünde CCcam.cfg görünür. OSCam yapılandırma dizinindeki dosyayı açmak ve kaydetmek için WebIF oturum bilgileri gerekir. Salt okunur mod kaydetmeyi engeller.
+
+---
+
+# OSCam Patch-Manager 2.4.3 (2026-12-06)
+
+- başlangıç ekranı güncellendi (`dialogs_splash.py`).
+- yama oluşturma ve uygulama güncellendi (`oscam-emu.patch`, `oscam_patch_addons/README.md`, `oscam_patch_addons/preimages.pack`, `oscam_source_integration.py`).
+- yama oluşturma ve uygulama için dosyalar eklendi (`oscam_patch_addons/oscam-cccam-webif.patch`).
+
+---
+
 # OSCam Patch-Manager 2.4.2 (2026-12-06)
 
 - belgeler güncellendi (`README.md`).

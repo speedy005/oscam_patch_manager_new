@@ -1,3 +1,17 @@
+# Nieopublikowane
+
+- Menu plików pokazuje CCcam.cfg, jeśli obsługa importu została wkompilowana. Otwieranie i zapisywanie pliku w katalogu konfiguracji OSCam wymaga danych logowania do WebIF. Tryb tylko do odczytu blokuje zapis.
+
+---
+
+# OSCam Patch-Manager 2.4.3 (2026-12-06)
+
+- Zmiany w obszarze ekran startowy (`dialogs_splash.py`).
+- Zmiany w obszarze tworzenie i stosowanie łatek (`oscam-emu.patch`, `oscam_patch_addons/README.md`, `oscam_patch_addons/preimages.pack`, `oscam_source_integration.py`).
+- Dodano pliki dla obszaru tworzenie i stosowanie łatek (`oscam_patch_addons/oscam-cccam-webif.patch`).
+
+---
+
 # OSCam Patch-Manager 2.4.2 (2026-12-06)
 
 - Zmiany w obszarze dokumentacja (`README.md`).

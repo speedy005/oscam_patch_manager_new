@@ -1,0 +1,52 @@
+diff --git a/module-webif.c b/module-webif.c
+index 4159f473451a42250cbb96c45bcd0f52b2679a01..eadd263cf7f3725c46a36e90ff1178638f1ec1a3 100644
+--- a/module-webif.c
++++ b/module-webif.c
+@@ -8074,7 +8074,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ #ifdef WITH_CCCAM_CFG
+ 	struct s_cccam_cfg cccam_cfg;
+ 	cccam_cfg_get(&cccam_cfg);
+-	bool cccam_cfg_in_webif = !cccam_cfg.path[0] && cfg.http_user && cfg.http_pwd;
++	bool cccam_cfg_authenticated = cs_strlen(cfg.http_user) && cs_strlen(cfg.http_pwd);
+ #endif
+ 	const struct files *entry;
+ 	static struct files config_files[] =
+@@ -8200,11 +8200,17 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 			{
+ 			case FTYPE_CCCAMCFG:
+ #ifdef WITH_CCCAM_CFG
+-				if(cccam_cfg_in_webif)
++				if(cccam_cfg_authenticated && !cccam_cfg.path[0])
+ 				{
+ 					writable = !cfg.http_readonly;
+ 					get_config_filename(targetfile, sizeof(targetfile), entry->file);
+ 				}
++				else if(!apicall)
++				{
++					tpl_addMsg(vars, !cccam_cfg_authenticated
++						? "Set a WebIF username and password to open CCcam.cfg."
++						: "The WebIF editor only opens CCcam.cfg in the OSCam configuration directory.");
++				}
+ #endif
+ 				break;
+ 			case FTYPE_CONFIG:
+@@ -8245,8 +8251,7 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 	}
+ 
+ #ifdef WITH_CCCAM_CFG
+-	if(cccam_cfg_in_webif)
+-		{ tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCCCAMCFG", tpl_getTpl(vars, "FILEMENUCCCAMCFG")); }
++	tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCCCAMCFG", tpl_getTpl(vars, "FILEMENUCCCAMCFG"));
+ #endif
+ 
+ 	if(cfg.http_css)
+@@ -8374,7 +8379,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+ 						truncated = true;
+ 						break;
+ 					}
+-					tpl_addVar(vars, TPLAPPEND, "FILECONTENT", buffer);
++					tpl_addVar(vars, TPLAPPEND, "FILECONTENT",
++						!apicall && menu_id == MNU_CFG_FCCCAMCFG ? xml_encode(vars, buffer) : buffer);
+ 					total_read += strlen(buffer);
+ 				}
+ 			}

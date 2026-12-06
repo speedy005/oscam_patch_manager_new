@@ -1527,15 +1527,6 @@ class CinematicMatrixSplash(QWidget):
             font.setBold(True)
             font.setPixelSize(42 if self.variant == 'premium' else 48)
             label.setFont(font)
-            if self.variant == "nebula" and hasattr(self, "_nebula_fly_logo"):
-                version_label = self.logo_color_labels[1]
-                version_label.adjustSize()
-                bottom = int(
-                    self.height() * self.NEBULA_LOGO_CENTER
-                    + self._nebula_fly_logo.height() / 2
-                    + self.NEBULA_LOGO_SWAY
-                )
-                version_label.move((self.width() - version_label.width()) // 2, bottom + 4)
             return
 
         font = QFont("DejaVu Sans Mono")
@@ -1899,17 +1890,20 @@ class CinematicMatrixSplash(QWidget):
         version_label = self.logo_color_labels[1]
         version_font = QFont("DejaVu Sans Mono")
         version_font.setBold(True)
-        version_font.setPixelSize(13)
+        version_font.setPixelSize(24 if self.variant == "nebula" else 13)
         version_label.setFont(version_font)
         version_label.setTextFormat(Qt.TextFormat.PlainText)
         version_label.setText(self.VERSION_TITLE)
         version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        version_label.setStyleSheet(
-            f"color:{self.VERSION_COLOR};border:none;background:transparent;"
-        )
+        version_style = f"color:{self.VERSION_COLOR};border:none;"
+        if self.variant == "nebula":
+            version_style += "background:#020311;border-radius:6px;padding:3px 8px;"
+        else:
+            version_style += "background:transparent;"
+        version_label.setStyleSheet(version_style)
         version_label.show()
         if self.variant == "nebula":
-            self._fit_logo_font()
+            version_label.raise_()
 
         if getattr(self, "subtitle", None) is not None:
             self.subtitle.setText(subtitle_text)
@@ -2017,10 +2011,7 @@ class CinematicMatrixSplash(QWidget):
         center_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         center_layout.addWidget(self.lbl_logo, 0, Qt.AlignmentFlag.AlignHCenter)
         for index, color_label in enumerate(self.logo_color_labels):
-            if self.variant == "nebula" and index == 1:
-                # The moving logo crosses the normal version row.
-                color_label.setParent(self.ui)
-            else:
+            if self.variant != "nebula" or index != 1:
                 center_layout.addWidget(color_label, 0, Qt.AlignmentFlag.AlignHCenter)
         center_layout.addWidget(self.lbl_logo_bottom, 0, Qt.AlignmentFlag.AlignHCenter)
         center_layout.addWidget(self.subtitle, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -2038,7 +2029,14 @@ class CinematicMatrixSplash(QWidget):
         self.status.setStyleSheet(
             "color:#7CFF9A;border:none;background:transparent;"
         )
-        layout.addWidget(self.status)
+        if self.variant == "nebula":
+            status_layout = QVBoxLayout()
+            status_layout.setSpacing(15)
+            status_layout.addWidget(self.logo_color_labels[1], 0, Qt.AlignmentFlag.AlignHCenter)
+            status_layout.addWidget(self.status)
+            layout.addLayout(status_layout)
+        else:
+            layout.addWidget(self.status)
 
         self.pbar = QProgressBar()
         self.pbar.setRange(0, 100)
@@ -2299,8 +2297,8 @@ class CinematicMatrixSplash(QWidget):
                 area_height * self.NEBULA_LOGO_CENTER - logo_height / 2
                 + self.NEBULA_LOGO_SWAY * math.sin(self.pulse * 0.11)
             )
-            self._nebula_fly_logo.move(x, y)
-            self._nebula_fly_logo.raise_()
+            version_top = self.logo_color_labels[1].y()
+            self._nebula_fly_logo.move(x, min(y, version_top - logo_height - 16))
 
         elif self.variant == "reactor360":
             colors = (
