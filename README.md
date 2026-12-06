@@ -1,3 +1,5 @@
+![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](assets/oscam-emu-patch-manager-banner.png)
+
 # ⚡ OSCam Emu Patch Manager
 
 **Build it. Check it. Ship it.**  
@@ -22,7 +24,9 @@ The application provides a graphical interface for supported patch, backup, conf
 ## ✨ Features
 
 - 🧩 Create, validate, and apply patches
+- 🔧 Automatically integrate the EMU 803 add-ons for OSCam r12034, including TVCAS/Conax support and CCcam.cfg import
 - 📦 Create backups and export them as ZIP archives
+- 🔐 Install verified desktop updates from signed full or delta ZIPs
 - ✏️ Edit patch headers and metadata
 - 🖥️ PyQt6 graphical interface
 - 🌐 Git and GitHub features where configured and available
@@ -71,7 +75,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- PyQt6 and the Python dependencies actually required by the project
+- Python dependencies from `requirements.txt`, including PyQt6 and `cryptography` for signed updates
 - System libraries for the graphical interface
 - Git and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -98,9 +102,9 @@ py -3 --version
 
 If the command is not recognized, install Python from the official website and check your PATH configuration.
 
-### 2. Download the installer
+### 2. Choose the installation source
 
-If the installer is available in the repository version you are using, it can be downloaded as follows:
+For a signed release, use the verified full ZIP described in [Updating](#-updating). The source installer below downloads files from the repository's `master` branch. Use it only when you trust and intend to install that source.
 
 ```bat
 curl -fL "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/master/installer.py" -o "%TEMP%\oscam_installer.py"
@@ -112,11 +116,9 @@ Verify the source and then run it:
 py -3 "%TEMP%\oscam_installer.py"
 ```
 
-Use this download path only if the installer actually exists at that address and is intended for your version.
-
 ### 3. Complete setup
 
-- Follow the installer's instructions.
+- For the source installer, follow its setup instructions. For a verified full ZIP, extract it into a separate directory and install its dependencies.
 - Choose the desired installation directory.
 - Review overwrite prompts carefully.
 - Back up existing configuration and local changes.
@@ -209,15 +211,11 @@ Upgrade `pip`:
 python -m pip install --upgrade pip
 ```
 
-Install dependencies using the files actually provided by the project.
-
-If `requirements.txt` exists:
+Install the project's Python dependencies.
 
 ```bash
 python -m pip install -r requirements.txt
 ```
-
-If it does not exist, check the project installation instructions and Python imports. Do not guess undocumented dependencies.
 
 ### 4. Launch the application
 
@@ -333,13 +331,11 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-If the application contains `requirements.txt`:
+Install the project's Python dependencies.
 
 ```bash
 python -m pip install -r requirements.txt
 ```
-
-If no dependency file exists, check the documentation and actual project code.
 
 ### 6. Launch the graphical interface
 
@@ -529,15 +525,20 @@ apt-cache policy libusb-1.0-0-dev
 
 # 🔄 Updating
 
-Before every update:
+## Signed desktop updates
 
-- Back up configuration and local changes.
-- Back up important patches and archives.
-- Check whether files may be overwritten.
-- Verify that the installer updates all required files.
-- Recheck Python dependencies after updating.
+The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 
-Reinstalling does not guarantee that old files are removed or all existing files are updated.
+The updater uses a delta ZIP built for the installed version when it is compatible and available. Otherwise it uses the signed full ZIP. An integrity or signature failure stops the update. Signed deletion lists apply to the specified base version and remove only eligible files that still match their recorded checksums. If installation fails, rollback restores the replaced and removed files.
+
+## First upgrade from 2.3.7 or earlier
+
+The older updater downloads the source archive from `master` without verifying a release signature. For the first upgrade to the signed updater, use the published full ZIP when the signed assets are available on [GitHub Releases](https://github.com/speedy005/oscam_patch_manager_new/releases).
+
+1. Back up your existing installation, configuration and patches.
+2. Obtain the release public key through a trusted channel and verify its fingerprint independently of the ZIP download.
+3. Verify the signature of `SHA256SUMS`, compare the full ZIP with its listed SHA256 checksum, and verify the full ZIP's Ed25519 signature. Stop if any check fails.
+4. Extract the verified full ZIP into a separate directory. Install the dependencies from `requirements.txt` and keep the previous installation until the new one starts successfully.
 
 ---
 
