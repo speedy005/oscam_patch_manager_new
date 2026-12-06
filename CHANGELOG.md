@@ -1,3 +1,19 @@
+# OSCam Patch-Manager 2.3.8
+
+## OSCam r12034 and EMU 803
+
+- Automatic patch generation integrates TVCAS/Conax support and CCcam.cfg import into the selected source revision using Git's three-way merge.
+- The EMU version increases after both add-ons apply successfully. The generator detects changes already present in the source. Conflicts preserve the last validated patch.
+- CCcam.cfg import can be enabled in the global configuration. Reload readers to apply the configured reconnect limits to imported C readers.
+- The generator compares the applied patch against the expected Git tree and backs up the previous patch when the replacement succeeds.
+
+## Update
+
+- The desktop updater validates the signed SHA256 manifest and each ZIP signature with the pinned Ed25519 release key before any file is replaced. It selects a delta for the installed version and uses the signed full ZIP if no compatible delta is available.
+- The application, splash screen, and update check report 2.3.8. The full ZIP uses the `oscam_patch_manager_new-master/` root. The delta contains the changes for 2.3.7.
+
+---
+
 # OSCam Patch-Manager 2.3.7
 
 ## OSCam r12033 – source integration and GitHub upload

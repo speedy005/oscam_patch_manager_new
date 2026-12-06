@@ -236,6 +236,7 @@ def get_patch_header(
     modifier=None,
     streamboard_commit=None,
     log=print,
+    emu_commit=None,
 ):
     """
     Erstellt den OSCam-Emu-Patch-Header.
@@ -519,7 +520,19 @@ def get_patch_header(
         "module-emulator-osemu.h",
     )
 
-    if os.path.isfile(emu_header):
+    if emu_commit:
+        emu_content = git(
+            ["show", f"{emu_commit}:module-emulator-osemu.h"],
+            emu_repo,
+        ).stdout
+        emu_match = re.search(
+            r"(?m)^\s*#\s*define[ \t]+EMU_VERSION[ \t]+(\d+)[ \t]*$",
+            emu_content,
+        )
+        if not emu_match:
+            raise RuntimeError("EMU_VERSION fehlt im integrierten Zielcommit.")
+        emu_rev = emu_match.group(1)
+    elif os.path.isfile(emu_header):
         try:
             with open(
                 emu_header,
@@ -1612,6 +1625,7 @@ def create_patch(
     import shutil
     import subprocess
     import tempfile
+    patch_staging = None
 
     
     
@@ -4009,59 +4023,6 @@ def create_patch(
         )
 
         # ========================================================
-        # Alten Patch sichern
-        # ========================================================
-
-        backup_patch = (
-            patch_file
-            + ".alt"
-        )
-
-        if os.path.isfile(
-            patch_file
-        ):
-
-            log(
-                "[PATCH] Alter Patch gefunden."
-            )
-
-            log(
-                "[PATCH] Sichere als:"
-            )
-
-            log(
-                f"        {backup_patch}"
-            )
-
-            try:
-
-                shutil.copy2(
-                    patch_file,
-                    backup_patch
-                )
-
-            except Exception as exc:
-
-                raise RuntimeError(
-                    "Alter Patch konnte nicht als "
-                    f"{backup_patch} gesichert werden:\n"
-                    + str(exc)
-                )
-
-            try:
-
-                os.remove(
-                    patch_file
-                )
-
-            except Exception as exc:
-
-                raise RuntimeError(
-                    "Alter Patch konnte nicht entfernt werden:\n"
-                    + str(exc)
-                )
-
-        # ========================================================
         # Exakten Streamboard Commit im EMU-Repo verfügbar machen
         # ========================================================
 
@@ -4175,6 +4136,7 @@ def create_patch(
         import json
         from pathlib import Path
         from oscam_source_integration import (
+            integrate_addons,
             integrate_source,
             integrate_with_reference,
             IntegrationError
@@ -4264,11 +4226,14 @@ def create_patch(
                 git=git_exe
             )
 
+        upstream_tree = integration["tree"]
+        integration["tree"] = integrate_addons(emu_dir, upstream_tree, git=git_exe)
+        log("[INTEGRATION] EMU- und CCcam-Zusatzpatches integriert.")
         log("[INTEGRATION] Modus: " + integration["mode"])
         log("[INTEGRATION] Basis: " + integration["base"])
         log("[INTEGRATION] Tree: " + integration["tree"])
 
-        if integration["mode"] != "already-integrated":
+        if integration["mode"] != "already-integrated" or integration["tree"] != upstream_tree:
             emu_commit = integration_git(
                 "-c", "user.name=OSCam Patch Manager",
                 "-c", "user.email=integration@example.invalid",
@@ -4284,6 +4249,12 @@ def create_patch(
                 raise RuntimeError("Integration tree mismatch.")
 
         log("[INTEGRATION] Zielcommit: " + emu_commit)
+
+        published_patch_file = patch_file
+        patch_staging = tempfile.TemporaryDirectory(
+            prefix=".oscam-patch-", dir=os.path.dirname(published_patch_file)
+        )
+        patch_file = os.path.join(patch_staging.name, os.path.basename(published_patch_file))
 
         log(
             tr(
@@ -4557,6 +4528,7 @@ def create_patch(
             ),
             modifier=PATCH_MODIFIER,
             streamboard_commit=stream_commit,
+            emu_commit=emu_commit,
         )
 
         if not patch_header or not str(patch_header).strip():
@@ -4719,7 +4691,14 @@ def create_patch(
         with open(final_patch_tmp, "wb") as handle:
             handle.write(final_patch_data)
 
-        os.replace(final_patch_tmp, patch_file)
+        if os.path.isfile(published_patch_file):
+            backup_patch = published_patch_file + ".alt"
+            staged_backup = patch_file + ".alt"
+            shutil.copy2(published_patch_file, staged_backup)
+            os.replace(staged_backup, backup_patch)
+            log("[PATCH] Alter Patch gesichert: " + backup_patch)
+
+        os.replace(final_patch_tmp, published_patch_file)
 
         log("[PATCH] Validierter Ziel-Tree: " + validated_patch_tree)
 
@@ -4736,7 +4715,7 @@ def create_patch(
         # Endgröße
         # ========================================================
 
-        final_size = os.path.getsize(patch_file)
+        final_size = len(final_patch_data)
 
         # ========================================================
         # Erfolg
@@ -4865,6 +4844,9 @@ def create_patch(
             pass
 
         return False
+    finally:
+        if patch_staging is not None:
+            patch_staging.cleanup()
 
 def play_cross_platform_sound(sound_type="success"):
     """Play a notification sound on Windows or Linux, best-effort."""

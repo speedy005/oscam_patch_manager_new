@@ -3,3 +3,4 @@ requests
 packaging
 psutil
 urllib3
+cryptography

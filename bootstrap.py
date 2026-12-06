@@ -97,6 +97,7 @@ REQUIRED_PACKAGES = [
     "packaging",
     "psutil",
     "urllib3",
+    "cryptography",
 ]
 
 REQUIRED_TOOLS = [

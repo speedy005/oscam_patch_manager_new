@@ -1438,8 +1438,6 @@ class PatchManagerActionsMixin:
         from pathlib import Path, PurePosixPath
         from io import BytesIO
 
-        import requests
-
         from PyQt6.QtCore import QTime
         from PyQt6.QtWidgets import QMessageBox, QApplication
 
@@ -1473,6 +1471,7 @@ class PatchManagerActionsMixin:
             "config.json",
             "settings.json",
             "github_config.json",
+            "github_upload_config.json",
             "install_counter.txt",
             "oscam_rev.txt",
         }
@@ -1685,6 +1684,34 @@ class PatchManagerActionsMixin:
             if restart_result != "already_elevated":
                 return False
 
+        try:
+            from signed_updates import (
+                DELETION_MEMBER, download_verified_update, matching_deletion, read_deletions,
+            )
+
+            update_progress(5, _gui_action_text(self, "progress_download"))
+            update_archive = download_verified_update(
+                APP_VERSION, latest_version,
+                allow_delta=(project_dir / "speedy_oscam_build").is_dir()
+                or (project_dir / "speedy_bootstrap").is_dir(),
+            )
+            with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
+                deletions = read_deletions(archive, installed_version=APP_VERSION)
+            pending_deletions = []
+            for name, digest in deletions.items():
+                target = matching_deletion(project_dir, name, digest, is_protected)
+                if target is not None:
+                    pending_deletions.append((name, digest, target))
+
+            update_progress(8, _gui_action_text(self, "progress_zip_check"))
+        except Exception as error:
+            QMessageBox.critical(
+                self,
+                _gui_action_text(self, "update_error_title"),
+                _gui_action_text(self, "update_failed_detail", error=error),
+            )
+            return False
+
         # --------------------------------------------------
         # 5. Dauerhaftes Backup sicher erstellen
         # --------------------------------------------------
@@ -1819,13 +1846,9 @@ class PatchManagerActionsMixin:
         # --------------------------------------------------
         backup_dir = Path(tempfile.mkdtemp(prefix="oscam_backup_"))
 
-        download_url = (
-            "https://github.com/speedy005/oscam_patch_manager_new/"
-            "archive/refs/heads/master.zip"
-        )
-
         backup_files = []
         new_files = []
+        deleted_files = []
         rollback_errors = []
         update_committed = False
 
@@ -1837,31 +1860,14 @@ class PatchManagerActionsMixin:
         }
 
         try:
-            # --------------------------------------------------
-            # 7. GitHub-Archiv herunterladen
-            # --------------------------------------------------
             from speedy_provision import provision_speedy_components
 
-            update_progress(10, _gui_action_text(self, "progress_download"))
-
-            response = requests.get(
-                download_url,
-                timeout=(15, 120),
-                headers={"Accept": "application/vnd.github+json"},
-            )
-            response.raise_for_status()
-
-            update_progress(20, _gui_action_text(self, "progress_zip_check"))
-
-            # --------------------------------------------------
-            # 8. Archiv prüfen und Update-Dateien ermitteln
-            # --------------------------------------------------
-            with zipfile.ZipFile(BytesIO(response.content), "r") as archive:
+            with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
                 members = archive.namelist()
 
                 file_members = [
                     member for member in members
-                    if not member.endswith("/")
+                    if member != DELETION_MEMBER and not member.endswith("/")
                 ]
 
                 if not file_members:
@@ -1960,6 +1966,15 @@ class PatchManagerActionsMixin:
                     else:
                         new_files.append(target)
 
+                deletion_backups = []
+                for name, digest, target in pending_deletions:
+                    if matching_deletion(project_dir, name, digest, is_protected) is None:
+                        continue
+                    backup_file = backup_dir / target.relative_to(project_dir)
+                    backup_file.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(target, backup_file)
+                    deletion_backups.append((name, digest, target, backup_file))
+
                 update_progress(35, _gui_action_text(self, "progress_backup_done"))
 
                 # --------------------------------------------------
@@ -2034,6 +2049,11 @@ class PatchManagerActionsMixin:
                         progress,
                         _gui_action_text(self, "progress_install_file", current=index + 1, total=len(updates)),
                     )
+
+                for name, digest, target, backup_file in deletion_backups:
+                    if matching_deletion(project_dir, name, digest, is_protected) is not None:
+                        target.unlink()
+                        deleted_files.append((target, backup_file))
 
                 speedy_result = provision_speedy_components(
                     project_dir,
@@ -2191,7 +2211,7 @@ class PatchManagerActionsMixin:
                     )
 
             # Vorhandene Dateien wiederherstellen.
-            for target, backup_file in reversed(backup_files):
+            for target, backup_file in reversed(backup_files + deleted_files):
                 try:
                     if backup_file.exists():
                         target.parent.mkdir(parents=True, exist_ok=True)
@@ -2668,7 +2688,7 @@ class PatchManagerActionsMixin:
 
             try:
                 safe_kwargs = {
-                    "current": globals().get("APP_VERSION", "3.3.7"),
+                    "current": APP_VERSION,
                     "latest": getattr(self, "latest_version", "???"),
                 }
                 safe_kwargs.update(kwargs)
@@ -2698,8 +2718,7 @@ class PatchManagerActionsMixin:
 
             latest_str = resp.text.strip().lower().replace("v", "").strip()
             current_str = (
-                globals()
-                .get("APP_VERSION", "3.3.7")
+                APP_VERSION
                 .strip()
                 .lower()
                 .replace("v", "")

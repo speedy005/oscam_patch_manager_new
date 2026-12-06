@@ -30,6 +30,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+from paths import APP_VERSION
 from PyQt6.QtCore import QSize
 from PyQt6.QtCore import (
     Qt,
@@ -96,6 +98,7 @@ REQUIRED_PACKAGES = {
     "packaging": "packaging",
     "psutil": "psutil",
     "urllib3": "urllib3",
+    "cryptography": "cryptography",
 }
 
 
@@ -1327,7 +1330,7 @@ class CinematicMatrixSplash(QWidget):
         " █    |_|   |_||__| |__||_|  |__||__| |__||_______||_______||___|  |_|        █ ",
         " █                                                                            █ ",
         " █  ──────────────────[ SYSTEM: NEURAL_LINK OPERATIONAL ]───────────────────  █ ",
-        " █                     >> OSCAM EMU PATCH MANAGER v2.3.7  <<                  █ ",
+        f" █                     >> OSCAM EMU PATCH MANAGER v{APP_VERSION}  <<                  █ ",
         " █               >> CODENAME: Speedy_Oscam-_Patch_Manager 2026 <<             █ ",
         " ◥◣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━◢◤ ",
     ]
@@ -1558,7 +1561,7 @@ class CinematicMatrixSplash(QWidget):
         colors = ("#0000FF", "#FFA500", "#FF0000")
         markers = (
             "SYSTEM: NEURAL_LINK OPERATIONAL",
-            "OSCAM EMU PATCH MANAGER v2.3.7",
+            f"OSCAM EMU PATCH MANAGER v{APP_VERSION}",
             "CODENAME: Speedy Oscam Patch Manager 2026",
         )
         import html

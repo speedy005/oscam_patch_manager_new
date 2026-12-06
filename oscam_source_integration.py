@@ -1,11 +1,58 @@
 """Verified OSCam upstream source integration."""
 
+import os
+from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 
 class IntegrationError(RuntimeError):
     pass
+
+
+def integrate_addons(repo_dir, tree, git="git"):
+    """Apply the local source additions without touching a checkout or its index."""
+    addons = Path(__file__).resolve().with_name("oscam_patch_addons")
+    header = "module-emulator-osemu.h"
+
+    with tempfile.TemporaryDirectory(prefix="oscam-addon-index-") as directory:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
+
+        def run(*args, data=None, check=True):
+            result = subprocess.run(
+                [git, *args], cwd=repo_dir, env=env, input=data,
+                capture_output=True, timeout=1200
+            )
+            if check and result.returncode:
+                details = (result.stdout + result.stderr).decode("utf-8", "replace")
+                raise IntegrationError(f"{' '.join(args)}\n{details}")
+            return result
+
+        # Full-index patches can be merged even after the upstream history
+        # that contained their preimages has been replaced or pruned.
+        run("unpack-objects", "-q", data=(addons / "preimages.pack").read_bytes())
+        run("read-tree", tree)
+        for name in ("oscam-emu-803.patch", "oscam-cccam-emu.patch"):
+            patch = addons / name
+            # A source that already contains the complete change is valid.
+            if run("apply", "--cached", "--reverse", "--check", str(patch),
+                   check=False).returncode == 0:
+                continue
+            run("apply", "--cached", "--3way", "--whitespace=nowarn", str(patch))
+
+        content = run("show", ":" + header).stdout
+        pattern = rb"(?m)^(\s*#\s*define[ \t]+EMU_VERSION[ \t]+)(\d+)(?=[ \t\r]*$)"
+        versions = list(re.finditer(pattern, content))
+        if len(versions) != 1 or int(versions[0][2]) < 802:
+            raise IntegrationError("Unsupported or ambiguous EMU_VERSION.")
+        if int(versions[0][2]) == 802:
+            content = re.sub(pattern, rb"\g<1>803", content)
+            blob = run("hash-object", "-w", "--stdin", data=content).stdout.decode().strip()
+            mode = run("ls-files", "--stage", "--", header).stdout.split()[0].decode()
+            run("update-index", "--cacheinfo", f"{mode},{blob},{header}")
+
+        return run("write-tree").stdout.decode().strip()
 
 
 def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
@@ -42,7 +89,9 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
         parent_list = parents.stdout.strip().split()
         verified_base = None
 
-        if len(parent_list) == 2:
+        if parent_list == [stream_commit]:
+            verified_base = stream_commit
+        elif len(parent_list) == 2:
             patch_parent = run(
                 "show", "-s", "--format=%P", parent_list[1]
             )
