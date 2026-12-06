@@ -1300,6 +1300,10 @@ class CinematicMatrixSplash(QWidget):
     finished = pyqtSignal()
 
     MIN_DURATION_MS = 5000
+    VERSION_TITLE = f"OSCAM EMU PATCH MANAGER v{APP_VERSION}"
+    VERSION_COLOR = "#FFA500"
+    NEBULA_LOGO_CENTER = 0.52
+    NEBULA_LOGO_SWAY = 16
 
     
   
@@ -1330,7 +1334,7 @@ class CinematicMatrixSplash(QWidget):
         " █    |_|   |_||__| |__||_|  |__||__| |__||_______||_______||___|  |_|        █ ",
         " █                                                                            █ ",
         " █  ──────────────────[ SYSTEM: NEURAL_LINK OPERATIONAL ]───────────────────  █ ",
-        f" █                     >> OSCAM EMU PATCH MANAGER v{APP_VERSION}  <<                  █ ",
+        f" █                     >> {VERSION_TITLE}  <<                  █ ",
         " █               >> CODENAME: Speedy_Oscam-_Patch_Manager 2026 <<             █ ",
         " ◥◣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━◢◤ ",
     ]
@@ -1523,6 +1527,15 @@ class CinematicMatrixSplash(QWidget):
             font.setBold(True)
             font.setPixelSize(42 if self.variant == 'premium' else 48)
             label.setFont(font)
+            if self.variant == "nebula" and hasattr(self, "_nebula_fly_logo"):
+                version_label = self.logo_color_labels[1]
+                version_label.adjustSize()
+                bottom = int(
+                    self.height() * self.NEBULA_LOGO_CENTER
+                    + self._nebula_fly_logo.height() / 2
+                    + self.NEBULA_LOGO_SWAY
+                )
+                version_label.move((self.width() - version_label.width()) // 2, bottom + 4)
             return
 
         font = QFont("DejaVu Sans Mono")
@@ -1558,10 +1571,10 @@ class CinematicMatrixSplash(QWidget):
         # Die drei hervorgehobenen Zeilen verwenden dieselbe Monospace-Schrift
         # und dieselbe Größe. Nur der eigentliche Text ist farbig; die beiden
         # seitlichen Rahmenzeichen bleiben im normalen Matrix-Grün.
-        colors = ("#0000FF", "#FFA500", "#FF0000")
+        colors = ("#0000FF", self.VERSION_COLOR, "#FF0000")
         markers = (
             "SYSTEM: NEURAL_LINK OPERATIONAL",
-            f"OSCAM EMU PATCH MANAGER v{APP_VERSION}",
+            self.VERSION_TITLE,
             "CODENAME: Speedy Oscam Patch Manager 2026",
         )
         import html
@@ -1883,6 +1896,21 @@ class CinematicMatrixSplash(QWidget):
             label.hide()
         self.lbl_logo_bottom.hide()
 
+        version_label = self.logo_color_labels[1]
+        version_font = QFont("DejaVu Sans Mono")
+        version_font.setBold(True)
+        version_font.setPixelSize(13)
+        version_label.setFont(version_font)
+        version_label.setTextFormat(Qt.TextFormat.PlainText)
+        version_label.setText(self.VERSION_TITLE)
+        version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        version_label.setStyleSheet(
+            f"color:{self.VERSION_COLOR};border:none;background:transparent;"
+        )
+        version_label.show()
+        if self.variant == "nebula":
+            self._fit_logo_font()
+
         if getattr(self, "subtitle", None) is not None:
             self.subtitle.setText(subtitle_text)
 
@@ -1988,8 +2016,12 @@ class CinematicMatrixSplash(QWidget):
         center_layout.setSpacing(0)
         center_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         center_layout.addWidget(self.lbl_logo, 0, Qt.AlignmentFlag.AlignHCenter)
-        for color_label in self.logo_color_labels:
-            center_layout.addWidget(color_label, 0, Qt.AlignmentFlag.AlignHCenter)
+        for index, color_label in enumerate(self.logo_color_labels):
+            if self.variant == "nebula" and index == 1:
+                # The moving logo crosses the normal version row.
+                color_label.setParent(self.ui)
+            else:
+                center_layout.addWidget(color_label, 0, Qt.AlignmentFlag.AlignHCenter)
         center_layout.addWidget(self.lbl_logo_bottom, 0, Qt.AlignmentFlag.AlignHCenter)
         center_layout.addWidget(self.subtitle, 0, Qt.AlignmentFlag.AlignHCenter)
 
@@ -2264,8 +2296,8 @@ class CinematicMatrixSplash(QWidget):
             wave = 0.5 + 0.5 * math.sin(self.pulse * 0.075)
             x = 16 + int(travel * wave)
             y = int(
-                area_height * 0.52 - logo_height / 2
-                + 16 * math.sin(self.pulse * 0.11)
+                area_height * self.NEBULA_LOGO_CENTER - logo_height / 2
+                + self.NEBULA_LOGO_SWAY * math.sin(self.pulse * 0.11)
             )
             self._nebula_fly_logo.move(x, y)
             self._nebula_fly_logo.raise_()
