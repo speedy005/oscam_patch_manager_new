@@ -1,4 +1,4 @@
-![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](assets/oscam-emu-patch-manager-banner.png)
+![OSCam Emu Patch Manager](oscam-emu-patch-manager-banner.png)
 
 # ⚡ OSCam Emu Patch Manager
 
