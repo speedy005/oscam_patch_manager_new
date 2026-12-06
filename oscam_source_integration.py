@@ -33,12 +33,14 @@ def integrate_addons(repo_dir, tree, git="git"):
         # that contained their preimages has been replaced or pruned.
         run("unpack-objects", "-q", data=(addons / "preimages.pack").read_bytes())
         run("read-tree", tree)
-        webif_fix = str(addons / "oscam-cccam-webif.patch")
-        # Restore the original CCcam hunks in the temporary index so their
-        # reverse check also works on a tree that already includes this fix.
-        if run("apply", "--cached", "--reverse", "--check", webif_fix,
-               check=False).returncode == 0:
-            run("apply", "--cached", "--reverse", webif_fix)
+        followups = ("oscam-cccam-webif.patch", "oscam-cccam-ecm-logging.patch")
+        # Peel off follow-ups in reverse order so the original CCcam hunks
+        # can still be recognized on a tree that already includes the fixes.
+        for name in reversed(followups):
+            patch = str(addons / name)
+            if run("apply", "--cached", "--reverse", "--check", patch,
+                   check=False).returncode == 0:
+                run("apply", "--cached", "--reverse", patch)
         for name in ("oscam-emu-803.patch", "oscam-cccam-emu.patch"):
             patch = addons / name
             # A source that already contains the complete change is valid.
@@ -46,7 +48,8 @@ def integrate_addons(repo_dir, tree, git="git"):
                    check=False).returncode == 0:
                 continue
             run("apply", "--cached", "--3way", "--whitespace=nowarn", str(patch))
-        run("apply", "--cached", "--3way", "--whitespace=nowarn", webif_fix)
+        for name in followups:
+            run("apply", "--cached", "--3way", "--whitespace=nowarn", str(addons / name))
 
         content = run("show", ":" + header).stdout
         pattern = rb"(?m)^(\s*#\s*define[ \t]+EMU_VERSION[ \t]+)(\d+)(?=[ \t\r]*$)"

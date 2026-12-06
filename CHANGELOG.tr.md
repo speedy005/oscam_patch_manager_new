@@ -1,5 +1,10 @@
-# Yayımlanmamış
+# OSCam Patch-Manager 2.4.4 (2026-12-06)
 
+- r12034 WebIF arayüzünde **Config → Global → Logging** altında altı yeni genel ayar bulunur. OSCam bu ayarları `oscam.conf` dosyasının `[global]` bölümüne kaydeder.
+- **ECM/CW kaydı.** `Ecmcw log dir`, `Record ecm start byte` ve `Record ecm end byte` metin kayıtlarının hedef klasörünü ve ECM bayt aralığını belirler.
+- **ECMBIN okuyucusu.** `Bin folder`, `Ecmbin start byte` ve `Ecmbin end byte` ikili dosyaların bulunduğu klasörü ve bayt aralığını belirler. Değişiklikler okuyucular yeniden yüklendiğinde uygulanır.
+- EMM günlük kaydı mevcut `emmlogdir` ayarını ve aynı çıktı yolunu kullanmaya devam eder.
+- CCcam-WebIF yamasının otomatik entegrasyonu, değişiklikler yinelenmeden Qt oluşturma ve yeniden oluşturma testlerini geçti. Standard, EMU ve AIO sürümleri canlı HTTP testlerini, SSL sürümü ise canlı HTTPS testini geçti.
 - İçe aktarma desteği derlendiğinde Dosyalar menüsünde CCcam.cfg görünür. OSCam yapılandırma dizinindeki dosyayı açmak ve kaydetmek için WebIF oturum bilgileri gerekir. Salt okunur mod kaydetmeyi engeller.
 
 ---

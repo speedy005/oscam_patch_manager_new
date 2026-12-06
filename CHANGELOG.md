@@ -1,5 +1,10 @@
-# Unreleased
+# OSCam Patch-Manager 2.4.4 (2026-12-06)
 
+- Six new global options under **Config → Global → Logging** in the r12034 WebIF. OSCam saves them in the `[global]` section of `oscam.conf`.
+- **ECM/CW recording.** `Ecmcw log dir`, `Record ecm start byte`, and `Record ecm end byte` select the output directory and ECM byte range for text recordings.
+- **ECMBIN reader.** `Bin folder`, `Ecmbin start byte`, and `Ecmbin end byte` select the binary input directory and byte range. Reload the readers to apply changes.
+- EMM logging continues to use the existing `emmlogdir` setting and output path.
+- The automatic CCcam-WebIF patch integration passed Qt Create and Renew tests without duplicate changes. Standard, EMU, and AIO passed live HTTP tests, and SSL passed the live HTTPS test.
 - The Files menu shows CCcam.cfg whenever import support is compiled in. Opening and saving the file in the OSCam configuration directory require WebIF credentials. Read-only mode still blocks saving.
 
 ---
