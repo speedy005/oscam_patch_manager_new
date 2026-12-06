@@ -1,3 +1,30 @@
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- Zmiany w obszarze dokumentacja (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- Ekran startowy pokazuje bieżącą wersję z `APP_VERSION` we wszystkich sześciu motywach. W Matrix wiersz z wersją zachowuje położenie i kolory. W Nebuli ruchome logo go nie zasłania.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
+
+## OSCam r12034 i EMU 803
+
+- Generator automatycznie integruje obsługę TVCAS/Conax oraz import CCcam.cfg z wybranym kodem OSCam dzięki scalaniu trójstronnemu Git. Rozpoznaje już obecne zmiany i w razie konfliktu zachowuje ostatnią zweryfikowaną łatkę.
+- EMU przechodzi z wersji 802 na 803 po poprawnym zastosowaniu obu łatek. Generator porównuje wynik zastosowania łatki z oczekiwanym drzewem Git przed zastąpieniem pliku wynikowego.
+- Import CCcam.cfg można włączyć w konfiguracji globalnej. Po ponownym wczytaniu czytników skonfigurowane limity ponownych połączeń obejmują zaimportowane czytniki C.
+
+## Podpisane aktualizacje aplikacji
+
+- Przed instalacją aktualizator sprawdza podpis manifestu SHA256, sumę SHA256 archiwum ZIP i jego podpis przy użyciu wbudowanego klucza publicznego Ed25519. Używa zgodnego pakietu różnicowego albo pełnego podpisanego archiwum ZIP.
+- Podpisane listy usuwania dotyczą określonej wersji wyjściowej i usuwają tylko dozwolone pliki, których treść się nie zmieniła. Po błędzie instalacji wycofanie aktualizacji przywraca usunięte i zastąpione pliki.
+
+---
+
 # OSCam Patch-Manager 2.3.7
 
 ## OSCam r12033 – Integracja kodu źródłowego i przesyłanie do GitHuba

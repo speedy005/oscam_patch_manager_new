@@ -1,3 +1,30 @@
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- belgeler güncellendi (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- Başlangıç ekranı, altı tasarımın tamamında geçerli sürümü `APP_VERSION` üzerinden gösterir. Matrix tasarımında sürüm satırının konumu ve renkleri korunur. Nebula’da hareketli logo sürüm yazısını kapatmaz.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
+
+## OSCam r12034 ve EMU 803
+
+- Yama oluşturma işlemi TVCAS/Conax desteğini ve CCcam.cfg içe aktarmayı Git’in üç yönlü birleştirmesiyle seçilen OSCam kaynak koduna otomatik olarak ekler. Zaten mevcut olan değişiklikleri tanır ve çakışma durumunda doğrulanmış son yamayı korur.
+- Her iki ek yama başarıyla uygulandıktan sonra EMU sürümü 802’den 803’e yükselir. Çıktı değiştirilmeden önce yamanın uygulandığı kaynak ağacı beklenen Git ağacıyla karşılaştırılır.
+- CCcam.cfg içe aktarma genel ayarlardan etkinleştirilir. Okuyucular yeniden yüklendiğinde yapılandırılan yeniden bağlanma sınırları içe aktarılan C okuyucularına uygulanır.
+
+## İmzalı masaüstü güncellemeleri
+
+- Güncelleyici kurulumdan önce SHA256 bildirim dosyasının imzasını, ZIP’in SHA256 sağlama toplamını ve ZIP imzasını uygulamada sabitlenmiş Ed25519 açık anahtarıyla doğrular. Uyumlu bir delta varsa onu, yoksa imzalı tam ZIP’i kullanır.
+- İmzalı silme listeleri belirtilen başlangıç sürümü için geçerlidir ve yalnızca içeriği değişmemiş, silinmesine izin verilen dosyaları kaldırır. Kurulum başarısız olursa geri alma işlemi silinen ve değiştirilen dosyaları geri yükler.
+
+---
+
 # OSCam Patch-Manager 2.3.7
 
 ## OSCam r12033 – Kaynak kodu entegrasyonu ve GitHub'a yükleme

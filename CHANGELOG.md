@@ -1,16 +1,27 @@
-# OSCam Patch-Manager 2.3.8
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- Changes to documentation (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- The splash screen displays the current app version from `APP_VERSION` in all six designs. The Matrix version line keeps its position and colors. In Nebula the version stays clear of the moving logo.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
 
 ## OSCam r12034 and EMU 803
 
-- Automatic patch generation integrates TVCAS/Conax support and CCcam.cfg import into the selected source revision using Git's three-way merge.
-- The EMU version increases after both add-ons apply successfully. The generator detects changes already present in the source. Conflicts preserve the last validated patch.
-- CCcam.cfg import can be enabled in the global configuration. Reload readers to apply the configured reconnect limits to imported C readers.
-- The generator compares the applied patch against the expected Git tree and backs up the previous patch when the replacement succeeds.
+- Patch generation automatically integrates TVCAS/Conax support and CCcam.cfg import into the selected OSCam source using Git's three-way merge. The generator detects changes already present and keeps the last validated patch if it encounters a conflict.
+- The generator sets EMU 803 after both add-ons apply successfully to EMU 802. It verifies the applied patch against the expected Git tree before replacing the output.
+- CCcam.cfg import can be enabled in the global configuration. Reload readers to apply the reconnect limits to imported C readers.
 
-## Update
+## Signed desktop updates
 
-- The desktop updater validates the signed SHA256 manifest and each ZIP signature with the pinned Ed25519 release key before any file is replaced. It selects a delta for the installed version and uses the signed full ZIP if no compatible delta is available.
-- The application, splash screen, and update check report 2.3.8. The full ZIP uses the `oscam_patch_manager_new-master/` root. The delta contains the changes for 2.3.7.
+- Before installing an update, the updater verifies the SHA256 manifest signature, the ZIP's SHA256 checksum, and the ZIP signature against the pinned Ed25519 public key. It uses a delta for the installed version or falls back to the signed full ZIP when a compatible delta is unavailable.
+- Signed deletion lists apply to the specified base version and remove only eligible files whose contents still match. Rollback restores removed and replaced files if installation fails.
 
 ---
 

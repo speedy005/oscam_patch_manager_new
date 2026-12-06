@@ -1,16 +1,27 @@
-# OSCam Patch-Manager 2.3.8
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- Dokumentation überarbeitet (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- Der Startbildschirm übernimmt die aktuelle App-Version in allen sechs Designs aus `APP_VERSION`. Im Matrix-Design behält die Versionszeile ihre Position und Farben. In Nebula bleibt sie außerhalb des bewegten Logos sichtbar.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
 
 ## OSCam r12034 und EMU 803
 
-- Die automatische Patch-Erstellung integriert TVCAS-/Conax-Unterstützung und den CCcam.cfg-Import per Git-Drei-Wege-Abgleich auf dem gewählten Quellstand.
-- Die EMU-Version steigt nach erfolgreicher Anwendung beider Zusatzpatches. Bereits enthaltene Änderungen werden erkannt. Bei Konflikten bleibt der zuletzt validierte Patch verfügbar.
-- Der CCcam.cfg-Import lässt sich in der globalen Konfiguration aktivieren. Für importierte C-Reader gelten die konfigurierten Reconnect-Grenzen nach dem Neuladen.
-- Der Generator vergleicht den angewendeten Patch mit dem erwarteten Git-Tree und sichert die vorherige Fassung beim erfolgreichen Ersetzen.
+- Die Patch-Erstellung integriert TVCAS-/Conax-Unterstützung und den CCcam.cfg-Import automatisch per Git-Drei-Wege-Abgleich auf dem gewählten Quellstand. Sie erkennt bereits vorhandene Änderungen und behält bei einem Konflikt den zuletzt validierten Patch.
+- Nach erfolgreicher Anwendung beider Zusatzpatches hebt der Generator EMU 802 auf EMU 803 an. Er vergleicht den angewendeten Patch mit dem erwarteten Git-Tree, bevor er die Ausgabedatei ersetzt.
+- Der CCcam.cfg-Import lässt sich in der globalen Konfiguration aktivieren. Nach dem Neuladen gelten die eingestellten Reconnect-Grenzen für importierte C-Reader.
 
-## Update
+## Signierte Desktop-Updates
 
-- Der Desktop-Updater prüft das signierte SHA256-Manifest und die ZIP-Signatur mit dem fest hinterlegten öffentlichen Ed25519-Release-Schlüssel vor dem Dateiaustausch. Er wählt ein Delta für die installierte Version oder verwendet das signierte Voll-ZIP, falls kein kompatibles Delta verfügbar ist.
-- Anwendung, Startbildschirm und Update-Prüfung zeigen 2.3.8 an. Das vollständige ZIP verwendet den Stammordner `oscam_patch_manager_new-master/`. Das Delta enthält die Änderungen für 2.3.7.
+- Vor der Installation prüft der Updater mit dem fest hinterlegten öffentlichen Ed25519-Schlüssel die Signatur des SHA256-Manifests, die SHA256-Prüfsumme des ZIPs und dessen Signatur. Er wählt ein Delta für die installierte Version oder verwendet das signierte Voll-ZIP, falls kein kompatibles Delta verfügbar ist.
+- Signierte Löschlisten gelten für die angegebene Ausgangsversion und entfernen nur dafür zugelassene Dateien mit unverändertem Inhalt. Bei einem Installationsfehler stellt der Rollback entfernte und ersetzte Dateien wieder her.
 
 ---
 
