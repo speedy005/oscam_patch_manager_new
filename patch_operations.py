@@ -2791,7 +2791,9 @@ def create_patch(
                 [
                     "apply",
                     "--check",
+                    "--index",
                     "--binary",
+                    "--whitespace=nowarn",
                     patch_file
                 ],
                 cwd=validation_cwd,
@@ -2903,21 +2905,8 @@ def create_patch(
                     "apply",
                     "--index",
                     "--binary",
+                    "--whitespace=nowarn",
                     patch_file
-                ],
-                cwd=temp_worktree,
-                check=True,
-                timeout=1200
-            )
-
-            # ----------------------------------------------------
-            # Alle Änderungen zum Index hinzufügen
-            # ----------------------------------------------------
-
-            run_git(
-                [
-                    "add",
-                    "-A"
                 ],
                 cwd=temp_worktree,
                 check=True,
@@ -2988,7 +2977,6 @@ def create_patch(
                 with open(expected_globals, "wb") as f:
                     f.write(expected_data)
 
-                run_git(["add", "-A"], cwd=temp_worktree, check=True, timeout=1200)
                 run_git(["add", "-A"], cwd=expected_worktree, check=True, timeout=1200)
 
                 differences = run_git(
@@ -7186,7 +7174,9 @@ def patch_oscam_emu_git(
                     [
                         "apply",
                         "--check",
+                        "--index",
                         "--binary",
+                        "--whitespace=nowarn",
                         normalized_patch
                     ],
                     cwd=temp_dir
@@ -7223,12 +7213,13 @@ def patch_oscam_emu_git(
             )
 
             try:
-
+                # The patch defines the indexed bytes and modes, including new files.
                 run_git(
                     [
                         "apply",
+                        "--index",
                         "--binary",
-                        "--whitespace=fix",
+                        "--whitespace=nowarn",
                         normalized_patch
                     ],
                     cwd=temp_dir
@@ -7360,14 +7351,6 @@ def patch_oscam_emu_git(
                 "💾 Patch wird committed...",
                 "💾 Committing patch..."
             )
-        )
-
-        run_git(
-            [
-                "add",
-                "-A"
-            ],
-            cwd=temp_dir
         )
 
         actual_patch_tree = git_output(

@@ -2,10 +2,10 @@ patch version: 2.26.12-12034-803 (029e8818)
 patch date: 2026-12-06
 patch modified by speedy005 (06/12/2026)
 patch base commit: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch target commit: c7420adcea38ac225498890061ad218cf262b975
-patch integration commit: 8933c77689d262a92827558f57ce499ad31d7d66
+patch target commit: 82249954d38e408ce2584b45deca7e37eaa1b2cd
+patch integration commit: 78ebcef484587c108026c77db8b0c1f6eec0d628
 patch integration base: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch integration tree: 11324c90d2d2a242d498247e569e45050f539f73
+patch integration tree: 0deb3e4701e09cfa210d0584566b1b6ed2a5a0e9
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu
 patch emu branch: master

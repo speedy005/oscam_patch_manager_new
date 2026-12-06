@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Die Abweichung beim Ziel-Tree beim Anwenden eines Patches unter Windows behoben. Der Git-Index übernimmt die Dateimodi, auch bei neuen Dateien, direkt aus dem Patch. Die exakte Ziel-Tree-Prüfung bleibt aktiv.
+- Standard- und EMU-Patches wurden unter Windows und Linux erfolgreich erstellt und angewendet. Der tatsächliche Git-Tree stimmte jeweils mit dem erwarteten Ziel-Tree überein.
+
+---
+
 # OSCam Patch-Manager 2.4.5 (2026-12-06)
 
 - Den JSON-Konfigurations-Fallback bei der Patch-Erstellung korrigiert. Ein lokaler `json`-Import konnte den Vorgang abbrechen, bevor `oscam-emu.patch` geschrieben wurde.

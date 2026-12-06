@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Windows’ta yama uygulanırken oluşan hedef ağaç uyuşmazlığı düzeltildi. Git dizini, yeni dosyalar dahil tüm dosya kiplerini doğrudan yamadan alıyor. Hedef ağacın birebir doğrulaması etkin kalıyor.
+- Standart ve EMU yamaları Windows ve Linux’ta başarıyla oluşturulup uygulandı. Her iki durumda da elde edilen Git ağacı beklenen hedef ağaçla eşleşti.
+
+---
+
 # OSCam Patch-Manager 2.4.5 (2026-12-06)
 
 - Yama oluşturulurken JSON yapılandırmasına başvuran yedek akış düzeltildi. Yerel bir `json` içe aktarımı, `oscam-emu.patch` yazılmadan önce işlemi durdurabiliyordu.

@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Naprawiono rozbieżność drzewa docelowego podczas stosowania łatki w systemie Windows. Indeks Git przejmuje tryby plików, także nowych, bezpośrednio z łatki. Dokładna weryfikacja drzewa docelowego pozostaje włączona.
+- Łatki Standard i EMU pomyślnie utworzono i zastosowano w systemach Windows i Linux. W każdym przypadku uzyskane drzewo Git było zgodne z oczekiwanym drzewem docelowym.
+
+---
+
 # OSCam Patch-Manager 2.4.5 (2026-12-06)
 
 - Naprawiono awaryjny odczyt konfiguracji JSON podczas tworzenia łatki. Lokalny import `json` mógł przerwać operację przed zapisaniem pliku `oscam-emu.patch`.

@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Corretta la mancata corrispondenza dell’albero di destinazione durante l’applicazione delle patch su Windows. L’indice Git acquisisce direttamente dalla patch i permessi dei file, anche per i nuovi file. La verifica esatta dell’albero di destinazione resta attiva.
+- Le patch Standard ed EMU sono state create e applicate con successo su Windows e Linux. In ogni caso l’albero Git ottenuto coincideva con quello atteso.
+
+---
+
 # OSCam Patch-Manager 2.4.5 (2026-12-06)
 
 - Corretto il ripiego sulla configurazione JSON durante la creazione della patch. Un’importazione locale di `json` poteva interrompere l’operazione prima della scrittura di `oscam-emu.patch`.

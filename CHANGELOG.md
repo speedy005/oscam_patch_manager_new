@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Fixed the target-tree mismatch when applying a patch on Windows. The Git index now takes file modes, including those of newly added files, directly from the patch. Exact target-tree validation remains enabled.
+- Standard and EMU patches were created and applied successfully on Windows and Linux. In each case, the actual Git tree matched the expected target tree.
+
+---
+
 # OSCam Patch-Manager 2.4.5 (2026-12-06)
 
 - Fixed the JSON configuration fallback during patch creation. A local `json` import could abort the operation before `oscam-emu.patch` was written.
