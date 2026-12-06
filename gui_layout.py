@@ -1869,6 +1869,9 @@ class PatchManagerLayoutMixin:
                     )
                 )
                 def _patch_create_done(_result):
+                    if _result is not True:
+                        return
+
                     print(
                         f"[PATCH-PROGRESS] done callback: result={_result!r}",
                         flush=True

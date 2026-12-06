@@ -4133,7 +4133,6 @@ def create_patch(
         # ========================================================
 
         # Ausgewaehlte Quellen vor der Patch-Erstellung integrieren.
-        import json
         from pathlib import Path
         from oscam_source_integration import (
             integrate_addons,

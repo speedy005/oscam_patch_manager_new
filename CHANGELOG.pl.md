@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.5 (2026-12-06)
+
+- Naprawiono awaryjny odczyt konfiguracji JSON podczas tworzenia łatki. Lokalny import `json` mógł przerwać operację przed zapisaniem pliku `oscam-emu.patch`.
+- Poprawiono komunikat końcowy interfejsu. Po niepowodzeniu interfejs nie zgłasza sukcesu, nie ustawia postępu na 100% ani nie próbuje otworzyć brakującej łatki.
+
+---
+
 # OSCam Patch-Manager 2.4.4 (2026-12-06)
 
 - Sześć nowych ustawień globalnych w sekcji **Config → Global → Logging** interfejsu WebIF w r12034. OSCam zapisuje je w sekcji `[global]` pliku `oscam.conf`.

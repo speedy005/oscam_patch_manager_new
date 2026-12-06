@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.5 (2026-12-06)
+
+- Den JSON-Konfigurations-Fallback bei der Patch-Erstellung korrigiert. Ein lokaler `json`-Import konnte den Vorgang abbrechen, bevor `oscam-emu.patch` geschrieben wurde.
+- Die Abschlussmeldung der GUI korrigiert. Nach einem Abbruch gibt es keine Erfolgsmeldung, keinen Sprung auf 100 % und keinen Versuch, den fehlenden Patch zu öffnen.
+
+---
+
 # OSCam Patch-Manager 2.4.4 (2026-12-06)
 
 - Sechs neue globale Optionen unter **Config → Global → Logging** im WebIF von r12034. OSCam speichert sie im Abschnitt `[global]` der `oscam.conf`.

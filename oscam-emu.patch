@@ -2,14 +2,14 @@ patch version: 2.26.12-12034-803 (029e8818)
 patch date: 2026-12-06
 patch modified by speedy005 (06/12/2026)
 patch base commit: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch target commit: f956122cb36bcf5e5323aad9c276659e9921f0e1
-patch integration commit: 069b7d1cfe098807410028471765a9c32a7bf9a4
+patch target commit: c7420adcea38ac225498890061ad218cf262b975
+patch integration commit: 8933c77689d262a92827558f57ce499ad31d7d66
 patch integration base: 029e881867d08d07c19886f6502ec4fb7ebc7f25
-patch integration tree: 5417bda9cbb11ff9efd40d807c529cc84f490450
+patch integration tree: 11324c90d2d2a242d498247e569e45050f539f73
 patch streamboard url: https://github.com/speedy005/oscam-git.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu
 patch emu branch: master
-patch validated tree: 5417bda9cbb11ff9efd40d807c529cc84f490450
+patch validated tree: 11324c90d2d2a242d498247e569e45050f539f73
 
 diff --git a/.github/workflows/create-patch.yml b/.github/workflows/create-patch.yml
 new file mode 100644
@@ -12845,7 +12845,7 @@ index e54bd2cbcd2afd773e850f202cb4b0ff0b31e3af..fe4f5213a7f14e1e929a7cad1c39f36c
  										if(ok == 0)
  										{
 diff --git a/module-webif.c b/module-webif.c
-index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b755e32b3 100644
+index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..0161ad3376fa62033cad90d283a177f08fdbaa99 100644
 --- a/module-webif.c
 +++ b/module-webif.c
 @@ -1,6 +1,7 @@
@@ -12961,7 +12961,30 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  
  	tpl_printf(vars, TPLADD, "TMP", "STREAMCONFIGCLIENTSELECTED%d", cfg.stream_display_client);
  	tpl_addVar(vars, TPLADD, tpl_getVar(vars, "TMP"), "selected");
-@@ -2572,7 +2620,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -1953,10 +2001,19 @@ static bool picon_exists(char *name)
+ 	char picon_name[255], path[255];
+ 	char *tpl_path;
+ 	tpl_path = cfg.http_piconpath ? cfg.http_piconpath : cfg.http_tpl;
+-	if(!tpl_path)
+-		{ return false; }
+ 	snprintf(picon_name, sizeof(picon_name) - 1, "IC_%s", name);
+-	return cs_strlen(tpl_getTplPath(picon_name, tpl_path, path, sizeof(path) - 1)) && file_exists(path);
++	if(tpl_path && cs_strlen(tpl_getTplPath(picon_name, tpl_path, path, sizeof(path) - 1)) && file_exists(path))
++		{ return true; }
++#ifdef WITH_CARDREADER
++	if(streq(name, "ecmbin_local"))
++	{
++		char *icon = tpl_getUnparsedTpl("IC_ecmbin_local", 1, "");
++		bool available = cs_strlen(icon) > 0;
++		free(icon);
++		return available;
++	}
++#endif
++	return false;
+ }
+ 
+ static void clear_rdr_stats(struct s_reader *rdr)
+@@ -2572,7 +2629,7 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  			chk_reader("services", servicelabels, rdr);
  			chk_reader("lb_whitelist_services", servicelabelslb, rdr);
  
@@ -12970,7 +12993,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  			{
  				if(rdr)
  					{
-@@ -3377,6 +3425,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3377,6 +3434,8 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_printf(vars, TPLADD, "RESHARE",      "%d", cfg.cc_reshare);
  	tpl_printf(vars, TPLADD, "CCCRECONNECT", "%d", rdr->cc_reconnect);
  
@@ -12979,7 +13002,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  	if(rdr->cc_keepalive)
  		{ tpl_addVar(vars, TPLADD, "KEEPALIVECHECKED", "checked"); }
  #endif
-@@ -3414,6 +3464,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3414,6 +3473,23 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	tpl_addVar(vars, TPLADD, "USERSCRIPT", rdr->userscript);
  #endif
  
@@ -13003,7 +13026,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  	tpl_addVar(vars, TPLADD, "PROTOCOL", reader_get_type_desc(rdr, 0));
  
  	// Show only parameters which needed for the reader
-@@ -3435,6 +3502,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
+@@ -3435,6 +3511,9 @@ static char *send_oscam_reader_config(struct templatevars *vars, struct uriparam
  	case R_CAMD35 :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCAMD35BIT"));
  		break;
@@ -13013,7 +13036,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  	case R_CS378X :
  		tpl_addVar(vars, TPLAPPEND, "READERDEPENDINGCONFIG", tpl_getTpl(vars, "READERCONFIGCS378XBIT"));
  		break;
-@@ -5517,9 +5587,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
+@@ -5517,9 +5596,34 @@ static char *send_oscam_entitlement(struct templatevars *vars, struct uriparams
  
  					tpl_addVar(vars, TPLAPPEND, "LOGHISTORY", "<BR><BR>New Structure:<BR>");
  					char tbuffer[83];
@@ -13048,7 +13071,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  						localtime_r(&item->start, &start_t);
  						localtime_r(&item->end, &end_t);
  
-@@ -6016,6 +6111,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
+@@ -6016,6 +6120,9 @@ static char *send_oscam_status(struct templatevars * vars, struct uriparams * pa
  						filtered = (type == cl->typ) || (type == 'x' && (cl->typ == 'p' || cl->typ == 'r') && (cl->reader && cl->reader->cacheex.mode));
  #else
  						filtered = (type == cl->typ);
@@ -13058,7 +13081,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  #endif
  					}
  				}
-@@ -7991,7 +8089,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
+@@ -7991,7 +8098,7 @@ static void webif_process_userfile(struct templatevars * vars, struct uriparams
  	tpl_addVar(vars, TPLADD, "FILTERFORM", tpl_getTpl(vars, "FILTERFORM"));
  }
  
@@ -13067,7 +13090,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  
  struct files
  {
-@@ -8003,6 +8101,11 @@ struct files
+@@ -8003,6 +8110,11 @@ struct files
  static char *send_oscam_files(struct templatevars * vars, struct uriparams * params, int8_t apicall)
  {
  	bool writable = false;
@@ -13079,7 +13102,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  	const struct files *entry;
  	static struct files config_files[] =
  	{
-@@ -8050,6 +8153,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8050,6 +8162,12 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		{ "stats.info",      MNU_GBX_FSTAINF,   FTYPE_GBOX },     // id 27
  		{ "expired.info",    MNU_GBX_FEXPINF,   FTYPE_GBOX },     // id 28
  		{ "info.log",        MNU_GBX_INFOLOG,   FTYPE_GBOX },     // id 29
@@ -13092,7 +13115,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  #endif
  		{ NULL, 0, 0 },
  	};
-@@ -8119,6 +8228,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8119,6 +8237,21 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			menu_id = entry->menu_id;
  			switch(entry->type)
  			{
@@ -13114,7 +13137,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  			case FTYPE_CONFIG:
  				writable = 1;
  				get_config_filename(targetfile, sizeof(targetfile), entry->file);
-@@ -8156,6 +8280,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8156,6 +8289,10 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  		}
  	}
  
@@ -13125,7 +13148,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  	if(cfg.http_css)
  	{
  		tpl_addVar(vars, TPLADD, "VIEW_FILEMENUCSS", tpl_getTpl(vars, "FILEMENUCSS"));
-@@ -8169,7 +8297,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8169,7 +8306,23 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  			{
  				FILE *fpsave;
  				char *fcontent = getParam(params, "filecontent");
@@ -13150,7 +13173,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  				{
  					int32_t i, lastpos = 0, len = cs_strlen(fcontent) + 1;
  					//write submitted file line by line to disk and remove windows linebreaks
-@@ -8184,8 +8328,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8184,8 +8337,16 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  							lastpos = i + 1;
  						}
  					}
@@ -13169,7 +13192,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  					// Reinit on save
  					switch(menu_id)
  					{
-@@ -8212,6 +8364,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8212,6 +8373,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  						break;
  					}
  				}
@@ -13178,7 +13201,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  			}
  		}
  
-@@ -8255,7 +8409,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
+@@ -8255,7 +8418,8 @@ static char *send_oscam_files(struct templatevars * vars, struct uriparams * par
  						truncated = true;
  						break;
  					}
@@ -13188,7 +13211,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  					total_read += strlen(buffer);
  				}
  			}
-@@ -8597,7 +8752,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
+@@ -8597,7 +8761,11 @@ static char *send_oscam_EMM_running(struct templatevars * vars, struct uriparams
  		else if(!proxy && rdr->csystem_active)     // local active reader
  		{
  			csystem = rdr->csystem;
@@ -13201,7 +13224,7 @@ index 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd..1e96d8b34a8ccd5b6e80b57014bb981b
  		}
  
  		if(csystem)
-@@ -9974,7 +10133,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
+@@ -9974,7 +10142,11 @@ static int32_t readRequest(FILE * f, IN_ADDR_T in, char **result, int8_t forcePl
  	int32_t fd;
  	int8_t allocation_failed = 0;
  	struct timespec deadline;
@@ -14729,8 +14752,16 @@ index 0000000000000000000000000000000000000000..cf718779f520b28570ce587e5bf091f3
 +++ b/webif/files/menu_softcamkey.html
 @@ -0,0 +1 @@
 +			<LI CLASS="##CMENUACTIVE30##"><A HREF="files.html?file=SoftCam.Key">SoftCam.Key</A></LI>
+diff --git a/webif/images/IC_ecmbin_local.tpl b/webif/images/IC_ecmbin_local.tpl
+new file mode 100755
+index 0000000000000000000000000000000000000000..182c48038284871723021d0eed062d8272cf23d6
+--- /dev/null
++++ b/webif/images/IC_ecmbin_local.tpl
+@@ -0,0 +1 @@
++data:image/png;base64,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
+\ No newline at end of file
 diff --git a/webif/pages_index.txt b/webif/pages_index.txt
-index e84a06a03fcf50b572dcc991d63cf5dd7407780c..3b9b4005a6c0cf99a0a72c3b64aa1dcff7c339f7 100644
+index e84a06a03fcf50b572dcc991d63cf5dd7407780c..b036c441939547e464484c01e7a81c5ad684c74a 100644
 --- a/webif/pages_index.txt
 +++ b/webif/pages_index.txt
 @@ -1,10 +1,10 @@
@@ -14781,7 +14812,15 @@ index e84a06a03fcf50b572dcc991d63cf5dd7407780c..3b9b4005a6c0cf99a0a72c3b64aa1dcf
  
  AUTOCONF                      ghttp/autoconf.html                                         MODULE_GHTTP
  PREAUTOCONF                   ghttp/pre_autoconf.html                                     MODULE_GHTTP
-@@ -200,6 +204,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
+@@ -138,6 +142,7 @@ PREAUTOCONF                   ghttp/pre_autoconf.html
+ GRAPH                         graph/graph.svg
+ 
+ ICMAI                         images/favicon.ico
++IC_ecmbin_local               images/IC_ecmbin_local.tpl                                    WITH_CARDREADER
+ ICARRL                        images/ICARRL.svg                                           CS_CACHEEX
+ ICARRR                        images/ICARRR.svg                                           CS_CACHEEX
+ ICDEL                         images/ICDEL.svg
+@@ -200,6 +205,7 @@ READEREDITCACHEEXBIT          readerconfig/readerconfig_cacheexbit.html
  READEREDITCACHEEXAIOBIT       readerconfig/readerconfig_cacheexaiobit.html                CS_CACHEEX_AIO
  READERCONFIGCAMD35BIT         readerconfig/readerconfig_camd35bit.html                    MODULE_CAMD35
  READERCONFIGCCCAMBIT          readerconfig/readerconfig_cccambit.html                     MODULE_CCCAM

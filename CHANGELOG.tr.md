@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.4.5 (2026-12-06)
+
+- Yama oluşturulurken JSON yapılandırmasına başvuran yedek akış düzeltildi. Yerel bir `json` içe aktarımı, `oscam-emu.patch` yazılmadan önce işlemi durdurabiliyordu.
+- Arayüzdeki tamamlanma bildirimi düzeltildi. İşlem başarısız olduğunda artık başarı bildirimi gösterilmiyor, ilerleme %100’e çıkarılmıyor ve eksik yama açılmaya çalışılmıyor.
+
+---
+
 # OSCam Patch-Manager 2.4.4 (2026-12-06)
 
 - r12034 WebIF arayüzünde **Config → Global → Logging** altında altı yeni genel ayar bulunur. OSCam bu ayarları `oscam.conf` dosyasının `[global]` bölümüne kaydeder.

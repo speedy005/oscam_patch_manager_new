@@ -33,7 +33,11 @@ def integrate_addons(repo_dir, tree, git="git"):
         # that contained their preimages has been replaced or pruned.
         run("unpack-objects", "-q", data=(addons / "preimages.pack").read_bytes())
         run("read-tree", tree)
-        followups = ("oscam-cccam-webif.patch", "oscam-cccam-ecm-logging.patch")
+        followups = (
+            "oscam-cccam-webif.patch",
+            "oscam-cccam-ecm-logging.patch",
+            "oscam-cccam-webif-icon.patch",
+        )
         # Peel off follow-ups in reverse order so the original CCcam hunks
         # can still be recognized on a tree that already includes the fixes.
         for name in reversed(followups):
