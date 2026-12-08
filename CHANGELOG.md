@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- A new button before Scaling shows the active EMU version. The saved 802 or 803 selection applies to Create Patch and Renew Patch. EMU 803 is still the default. Both variants include the local OSCam extensions.
+- Copy patch to S3 backs up the existing S3 patch and copies the last generated patch. Version changes across restarts, patch actions and target trees, and S3 backup and copy were verified on Windows and Linux.
+- GitHub patch files for EMU 802 and 803 are managed separately. Only an 803 upload also updates the existing default link. Online patch download offers both variants and checks the version, completeness, and diff format.
+- The GitHub source upload verifies EMU 802 and 803 against the same OSCam base. After confirmation it updates both source branches atomically. The workflow generates all three patch files, while the upload preserves master and the default download links.
+- Source provenance verification recognises the integrated OSCam revision after GitHub workflow-only commits. Older revisions and unverified source changes are still rejected.
+- Patch generation, source upload, and the GitHub workflow compare Streamboard and the GitHub mirror and use the same verified current OSCam base for both EMU variants. An outdated, diverged, or unverifiable base blocks upload. An upstream change before the workflow pushes preserves the existing patch files.
+- Patch generation for OSCam r12049 automatically resolves the verified WebIF conflict while preserving upstream escaping and all six ECM logging fields. Unrecognised file states are still rejected. EMU 802 and 803 were applied and compiled with and without SSL.
+
+---
+
 # OSCam Patch-Manager 2.4.6 (2026-12-06)
 
 - Fixed the target-tree mismatch when applying a patch on Windows. The Git index now takes file modes, including those of newly added files, directly from the patch. Exact target-tree validation remains enabled.

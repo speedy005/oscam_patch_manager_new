@@ -723,7 +723,11 @@ class PatchManagerCoreMixin:
                     tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_213", label=label))
                 else:
                     tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_215"))
-                if btn not in install_buttons:
+                if btn is getattr(self, "buttons", {}).get("backup_old"):
+                    btn.setToolTip(self.get_t("backup_old_tooltip"))
+                elif getattr(btn, "_layout_action_tooltip_data", ())[0:1] == ("github_upload_emu",):
+                    btn.setToolTip(self.get_t("github_upload_emu_tooltip"))
+                elif btn not in install_buttons and btn is not getattr(self, "btn_emu_version", None):
                     btn.setToolTip(tooltip)
                 btn.setToolTipDuration(10000)
                 btn.setCursor(Qt.CursorShape.PointingHandCursor)

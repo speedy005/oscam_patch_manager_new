@@ -254,6 +254,7 @@ _PATCH_REST_TEXTS = {'de': {'message_400_12': 'Abbrechen',
         'message_3435_16': 'Hata'}}
 
 from patch_gitlinks import import_source_patch, indexed_gitlinks, source_patch, temporary_source_patch
+from patch_format import published_patch_version
 
 
 def _patch_rest_text(owner, text_key):
@@ -1467,6 +1468,7 @@ class PatchManagerPatchMixin:
             return
 
         url, version, original_name = display_items[item]
+        variant = re.search(r"/oscam-emu-(802|803)\.patch$", url)
 
         # ---------------------------------------------------------
         # Download vorbereiten
@@ -1503,6 +1505,7 @@ class PatchManagerPatchMixin:
 
             with requests.get(
                 url,
+                headers={"Accept-Encoding": "identity"},
                 timeout=30,
                 stream=True
             ) as response:
@@ -1588,6 +1591,21 @@ class PatchManagerPatchMixin:
             )
 
             QApplication.processEvents()
+
+            try:
+                encoding = response.headers.get("Content-Encoding", "identity").lower()
+                if total_size and encoding == "identity" and downloaded != total_size:
+                    raise ValueError("Incomplete download")
+                if variant:
+                    with open(downloaded_patch, "rb") as file:
+                        actual_version, emu_version = published_patch_version(file.readline(512))
+                    if emu_version != int(variant[1]) or (
+                        version != "unknown" and actual_version != version
+                    ):
+                        raise ValueError("Unexpected patch version")
+                git_command(["apply", "--numstat", "--", downloaded_patch])
+            except (ValueError, RuntimeError) as exc:
+                raise ValueError(_("patch_download_integrity_error", "Patch integrity check failed.")) from exc
 
             skipped = import_source_patch(downloaded_patch, file_name, backup=True)
             file_size = os.path.getsize(file_name)

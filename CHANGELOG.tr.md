@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- Ölçek düğmesinden önceki yeni düğme etkin EMU sürümünü gösterir. Kaydedilen 802 veya 803 seçimi patch oluşturma ve yenileme için geçerlidir. Varsayılan sürüm 803’tür. Her iki sürüm de yerel OSCam eklentilerini içerir.
+- Patch’i S3’e kopyala, mevcut S3 patch’ini yedekler ve son oluşturulan patch’i kopyalar. Yeniden başlatma sonrası sürüm değişikliği, patch işlemleri, hedef ağaçlar ve S3 yedekleme ve kopyalama işlemleri Windows ve Linux’ta doğrulandı.
+- EMU 802 ve 803 için GitHub patch dosyaları ayrı yönetilir. Mevcut varsayılan bağlantı yalnızca 803 yüklenirken güncellenir. Çevrimiçi indirme her iki sürümü sunar ve sürümü, dosyanın eksiksizliğini ve diff biçimini denetler.
+- GitHub kaynak yüklemesi, EMU 802 ve 803 sürümlerini aynı OSCam tabanına göre doğrular. Onaydan sonra her iki kaynak dalını atomik olarak günceller. İş akışı üç patch dosyasını oluşturur ve yükleme master dalını ve varsayılan indirme bağlantılarını korur.
+- Kaynak doğrulaması, yalnızca GitHub iş akışlarını değiştiren commit’lerden sonra da entegre OSCam revizyonunu tanır. Eski revizyonlar ve doğrulanmamış kaynak kodu değişiklikleri reddedilmeye devam eder.
+- Patch oluşturma, kaynak yükleme ve GitHub iş akışı Streamboard ile GitHub aynasını karşılaştırır ve iki EMU sürümü için doğrulanmış aynı güncel OSCam tabanını kullanır. Eski, ayrışmış veya doğrulanamayan taban yüklemeyi engeller. İş akışı göndermeden önce kaynak değişirse mevcut patch dosyaları korunur.
+- OSCam r12049 için patch oluşturma, doğrulanan WebIF çakışmasını otomatik çözer. Kaynak projenin karakter kaçışları ve altı ECM günlük alanı korunur. Tanınmayan dosya durumları reddedilmeye devam eder. EMU 802 ve 803 uygulandı ve SSL ile ve SSL olmadan derlendi.
+
+---
+
 # OSCam Patch-Manager 2.4.6 (2026-12-06)
 
 - Windows’ta yama uygulanırken oluşan hedef ağaç uyuşmazlığı düzeltildi. Git dizini, yeni dosyalar dahil tüm dosya kiplerini doğrudan yamadan alıyor. Hedef ağacın birebir doğrulaması etkin kalıyor.

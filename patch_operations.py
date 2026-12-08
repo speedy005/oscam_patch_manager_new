@@ -2081,61 +2081,6 @@ def create_patch(
     # des Streamboard-Servers und NICHT vom lokalen HEAD.
     # ============================================================
 
-    def get_remote_head(
-        repo_url,
-        description
-    ):
-        """Resolve master HEAD with short timeout and automatic mirror fallback."""
-        nonlocal stream_url
-        log("[GIT] " + tr(
-            "stream_master_head",
-            "Ermittle exakten {description} master-HEAD (Timeout je Quelle: 35 s)...",
-            "Resolving exact {description} master HEAD (timeout per source: 35 s)..."
-        ).format(description=description))
-        git_executable = find_git_executable()
-        if not git_executable:
-            raise RuntimeError(tr("git_missing", "Git wurde nicht gefunden.", "Git was not found."))
-
-        candidates = [str(repo_url).strip()]
-        try:
-            from paths import STREAM_REPO_CHOICES
-            candidates.extend(
-                str(url).strip() for url in STREAM_REPO_CHOICES.values()
-                if str(url).strip() and str(url).strip() not in candidates
-            )
-        except Exception:
-            pass
-        errors = []
-        for candidate in candidates:
-            try:
-                result = subprocess.run(
-                    [git_executable, "ls-remote", "--exit-code", candidate, "refs/heads/master"],
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                    encoding="utf-8", errors="replace", timeout=15, shell=False
-                )
-                stdout = (result.stdout or "").strip()
-                stderr = (result.stderr or "").strip()
-                if result.returncode != 0:
-                    raise RuntimeError(stderr or stdout or f"git ls-remote Exitcode {result.returncode}")
-                for line in stdout.splitlines():
-                    parts = line.strip().split()
-                    if len(parts) >= 2 and parts[1] == "refs/heads/master" and parts[0]:
-                        if candidate != stream_url:
-                            stream_url = candidate
-                            log(f"[GIT] Automatischer Wechsel zur alternativen Streamboard-Quelle: {candidate}")
-                        return parts[0]
-                raise RuntimeError("Kein refs/heads/master zurückgegeben")
-            except Exception as exc:
-                errors.append(f"{candidate}: {exc}")
-                log("[GIT] " + tr(
-                    "stream_source_retry",
-                    "Quelle nicht erreichbar, nächste Quelle wird versucht: {candidate} ({error})",
-                    "Source unreachable, trying next source: {candidate} ({error})"
-                ).format(candidate=candidate, error=exc))
-        raise RuntimeError(
-            f"Keine Streamboard-Quelle lieferte einen master-HEAD. " + " | ".join(errors)
-        )
-
     # ============================================================
     # Remote URL synchronisieren
     # ============================================================
@@ -2338,6 +2283,7 @@ def create_patch(
         run_git(
             [
                 "fetch",
+                "--no-recurse-submodules",
                 remote_name,
                 stream_commit
             ],
@@ -2463,11 +2409,19 @@ def create_patch(
         """
         import re
         import subprocess
+        from oscam_source_integration import R12049_BASE, R12049_WEBIF
 
         if not stream_commit:
             raise RuntimeError(
                 "Streamboard-Basis-Commit fehlt für die WebIF-TLS-Korrektur."
             )
+
+        if stream_commit == R12049_BASE and run_git(
+            ["rev-parse", "HEAD:module-webif.c"], cwd=target_dir, check=True, timeout=60
+        ).strip() == R12049_WEBIF:
+            # The reviewed merge already includes the upstream TLS changes.
+            log("[EMU] WebIF-TLS: geprüfte r12049-Integration beibehalten.")
+            return
 
         result = subprocess.run(
             [
@@ -3617,157 +3571,11 @@ def create_patch(
             )
 
         else:
+            from oscam_source_integration import resolve_current_oscam_base
 
-            # Keine manuelle Auswahl: den echten Streamboard Remote-HEAD
-            # direkt vom Server ermitteln.
-            # Avoid an unbounded full fetch before testing mirrors. Resolve the
-            # exact remote SHA first; the code below fetches that exact commit.
-            stream_commit = get_remote_head(
-                stream_url,
-                "Streamboard"
+            stream_commit, stream_url = resolve_current_oscam_base(
+                stream_dir, git=find_git_executable(), log=log
             )
-
-            log(
-                tr(
-                "log_streamboard_remote_head",
-                "[STREAMBOARD] Exakter Remote-HEAD:",
-                "[STREAMBOARD] Exact remote HEAD:"
-            )
-            )
-
-            log(
-                f"             {stream_commit}"
-            )
-
-            local_stream_commit = run_git(
-                [
-                    "rev-parse",
-                    "--verify",
-                    stream_commit + "^{commit}"
-                ],
-                cwd=stream_dir,
-                check=False,
-                timeout=60
-            ).strip()
-
-            if local_stream_commit != stream_commit:
-
-                log(
-                    "[GIT] " + tr(
-                        "stream_head_missing",
-                        "Exakter Streamboard Remote-HEAD ist lokal noch nicht vorhanden.",
-                        "Exact Streamboard remote HEAD is not available locally yet."
-                    )
-                )
-
-                run_git(
-                    [
-                        "fetch",
-                        stream_url,
-                        stream_commit
-                    ],
-                    cwd=stream_dir,
-                    check=True,
-                    timeout=120
-                )
-
-                local_stream_commit = run_git(
-                    [
-                        "rev-parse",
-                        "--verify",
-                        stream_commit + "^{commit}"
-                    ],
-                    cwd=stream_dir,
-                    check=False,
-                    timeout=60
-                ).strip()
-
-            if local_stream_commit != stream_commit:
-
-                raise RuntimeError(
-                    "Der exakte Streamboard Remote-HEAD "
-                    "konnte nicht lokal bereitgestellt werden.\n"
-                    f"Remote-HEAD: {stream_commit}\n"
-                    f"Lokal:       {local_stream_commit or '<nicht gefunden>'}"
-                )
-
-        # Automatischen Streamboard-HEAD auf echten Quellcode pruefen.
-        # Manche Mirrors enthalten kuenstliche Commits, deren Baum
-        # nur oscam-emu.patch enthaelt. Diese werden uebersprungen.
-        if not selected_stream_commit:
-            log("[STREAMBOARD] Pruefe Commit-Historie auf echten Quellcode...")
-
-            history_result = subprocess.run(
-                [
-                    find_git_executable(),
-                    "-C", stream_dir,
-                    "rev-list",
-                    "--first-parent",
-                    stream_commit,
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-                timeout=120,
-            )
-
-            if history_result.returncode != 0:
-                raise RuntimeError(
-                    "Streamboard-Commit-Historie konnte nicht gelesen werden: "
-                    + (history_result.stderr or "")
-                )
-
-            source_commit = None
-            skipped_commits = 0
-
-            for candidate in history_result.stdout.splitlines():
-                candidate = candidate.strip()
-                if not candidate:
-                    continue
-
-                has_required_files = True
-                for required_file in ("module-webif.c", "globals.h"):
-                    check_result = subprocess.run(
-                        [
-                            find_git_executable(),
-                            "-C", stream_dir,
-                            "cat-file",
-                            "-e",
-                            f"{candidate}:{required_file}",
-                        ],
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                        check=False,
-                        timeout=30,
-                    )
-                    if check_result.returncode != 0:
-                        has_required_files = False
-                        break
-
-                if has_required_files:
-                    source_commit = candidate
-                    break
-
-                skipped_commits += 1
-
-            if not source_commit:
-                raise RuntimeError(
-                    "Kein echter Streamboard-Quellcode-Commit gefunden. "
-                    "Die Historie enthaelt keinen Commit mit "
-                    "module-webif.c und globals.h."
-                )
-
-            if source_commit != stream_commit:
-                log("[STREAMBOARD] Ueberspringe kuenstliche Patch-Commits: "
-                    + str(skipped_commits))
-                log("[STREAMBOARD] Verwende letzten echten Quellcode-Commit: "
-                    + source_commit)
-                stream_commit = source_commit
-            else:
-                log("[STREAMBOARD] Remote-HEAD enthaelt bereits echten Quellcode.")
 
         set_progress(
             25,
@@ -4123,6 +3931,8 @@ def create_patch(
         # Ausgewaehlte Quellen vor der Patch-Erstellung integrieren.
         from pathlib import Path
         from oscam_source_integration import (
+            EmuVersionError,
+            configured_emu_version,
             integrate_addons,
             integrate_source,
             integrate_with_reference,
@@ -4214,7 +4024,17 @@ def create_patch(
             )
 
         upstream_tree = integration["tree"]
-        integration["tree"] = integrate_addons(emu_dir, upstream_tree, git=git_exe)
+        selected_version = configured_emu_version(getattr(gui_instance, "emu_version", None))
+        messages = TEXTS.get(current_lang, TEXTS["en"])
+        try:
+            integration["tree"] = integrate_addons(
+                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version
+            )
+        except EmuVersionError as exc:
+            raise IntegrationError(messages["emu_version_source_error"].format(
+                source=exc.source_version, version=exc.target_version
+            )) from exc
+        log(messages["emu_version_integrated"].format(version=selected_version))
         log("[INTEGRATION] EMU- und CCcam-Zusatzpatches integriert.")
         log("[INTEGRATION] Modus: " + integration["mode"])
         log("[INTEGRATION] Basis: " + integration["base"])

@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- Ein neuer Button vor „Skalierung“ zeigt die aktive EMU-Version. Die gespeicherte Auswahl 802 oder 803 gilt für „Patch erstellen“ und „Patch erneuern“. Standard bleibt 803. Beide Varianten enthalten die lokalen OSCam-Erweiterungen.
+- „Patch nach S3 Patches“ sichert den bisherigen S3-Patch und übernimmt den zuletzt erzeugten Patch. Der Versionswechsel mit Neustarts, die Patch-Aktionen und Ziel-Trees sowie S3-Kopie und Sicherung wurden unter Windows und Linux geprüft.
+- GitHub-Patchdateien für EMU 802 und 803 werden getrennt verwaltet. Nur ein 803-Upload aktualisiert auch den bisherigen Standardlink. „Patch Online laden“ bietet beide Varianten an und prüft Version, Vollständigkeit und Diff-Format.
+- Der bestehende GitHub-Quellupload prüft EMU 802 und 803 gegen dieselbe OSCam-Basis und aktualisiert nach Bestätigung atomar beide Quellbranches. Der Workflow erzeugt daraus alle drei Patchdateien. Der Upload lässt master und die Standard-Downloadlinks unverändert.
+- Die Herkunftsprüfung erkennt die integrierte OSCam-Revision auch nach reinen GitHub-Workflow-Commits. Ältere Revisionen und unverifizierte Quellcodeänderungen werden weiterhin abgelehnt.
+- Patch-Erstellung, Quellupload und GitHub-Workflow vergleichen Streamboard und GitHub-Mirror und verwenden für beide EMU-Varianten dieselbe nachweislich aktuelle OSCam-Basis. Veraltete, abweichende oder nicht prüfbare Basisstände brechen den Upload ab. Bei einem Upstream-Wechsel vor dem Workflow-Push bleiben die bisherigen Patchdateien erhalten.
+- Der Patchbau für OSCam r12049 löst den geprüften WebIF-Konflikt automatisch. Die Upstream-Maskierung und alle sechs ECM-Logging-Felder bleiben erhalten. Unbekannte Dateistände werden weiterhin abgelehnt. EMU 802 und 803 wurden angewendet und jeweils mit und ohne SSL kompiliert.
+
+---
+
 # OSCam Patch-Manager 2.4.6 (2026-12-06)
 
 - Die Abweichung beim Ziel-Tree beim Anwenden eines Patches unter Windows behoben. Der Git-Index übernimmt die Dateimodi, auch bei neuen Dateien, direkt aus dem Patch. Die exakte Ziel-Tree-Prüfung bleibt aktiv.

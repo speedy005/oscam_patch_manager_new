@@ -1,5 +1,6 @@
 """Verified OSCam upstream source integration."""
 
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -11,10 +12,120 @@ class IntegrationError(RuntimeError):
     pass
 
 
-def integrate_addons(repo_dir, tree, git="git"):
+EMU_VERSIONS = (802, 803)
+DEFAULT_EMU_VERSION = 803
+ADDON_DIR = Path(__file__).resolve().with_name("oscam_patch_addons")
+CORE_ADDONS = ("oscam-emu-803.patch", "oscam-cccam-emu.patch")
+FOLLOWUP_ADDONS = (
+    "oscam-cccam-webif.patch",
+    "oscam-cccam-ecm-logging.patch",
+    "oscam-cccam-webif-icon.patch",
+)
+R12049_BASE = "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3"
+R12049_WEBIF = "c463a04abe693dfd1712bf52b6409ed59d1f80fd"
+R12049_WEBIF_STAGES = (
+    "100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c",
+    "100644 bbdbfff2228a263ea3ca51b01e3092fb64f80013 2\tmodule-webif.c",
+    "100644 a400a5ee8dc9da832eb8f05f9c89db4251bc96d3 3\tmodule-webif.c",
+)
+# SHA256 of the Git index entries for every path modified by the five add-ons.
+R12049_ADDON_STATE = {
+    802: "86135c279dbf1f1633cd2e1c363aedbb1212c5d567fa41e84235a22dd13288ea",
+    803: "670be09d0d516d905e6fda19e5ae43830e68c5516904c2c768428a7141aacae2",
+}
+OSCAM_UPSTREAMS = (
+    "https://git.streamboard.tv/common/oscam.git",
+    "https://github.com/speedy005/oscam-git.git",
+)
+
+
+def resolve_current_oscam_base(repo_dir, git="git", log=None):
+    """Compare both live HEADs before selecting the newest real OSCam source."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+
+    def run(*args, timeout=60, check=True):
+        try:
+            result = subprocess.run(
+                [git, *args], cwd=repo_dir, env=env, capture_output=True,
+                encoding="utf-8", errors="replace", timeout=timeout,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise IntegrationError(f"Cannot verify OSCam upstream: {exc}") from exc
+        if check and result.returncode:
+            raise IntegrationError(f"Cannot verify OSCam upstream: {result.stderr.strip()}")
+        return result
+
+    heads = []
+    for url in OSCAM_UPSTREAMS:
+        advertised = run("ls-remote", "--exit-code", url, "HEAD", timeout=20).stdout.strip()
+        heads_for_url = re.findall(r"(?m)^([0-9a-f]{40})\tHEAD$", advertised)
+        if len(heads_for_url) != 1:
+            raise IntegrationError(f"No unique OSCam HEAD from {url}.")
+        sha = heads_for_url[0]
+        if run("cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode:
+            run("fetch", "--no-tags", "--no-recurse-submodules", url, sha)
+        if run("rev-parse", "--verify", f"{sha}^{{commit}}").stdout.strip() != sha:
+            raise IntegrationError(f"Invalid OSCam commit from {url}: {sha}.")
+        heads.append(sha)
+        if log:
+            log(f"[OSCam] {url} HEAD: {sha}")
+
+    def is_ancestor(older, newer):
+        result = run("merge-base", "--is-ancestor", older, newer, check=False)
+        if result.returncode not in (0, 1):
+            raise IntegrationError(f"Cannot verify OSCam ancestry: {result.stderr.strip()}")
+        return result.returncode == 0
+
+    if heads[0] == heads[1] or is_ancestor(heads[1], heads[0]):
+        index = 0
+    elif is_ancestor(heads[0], heads[1]):
+        index = 1
+    else:
+        raise IntegrationError(f"OSCam upstream histories diverged: {heads[0]} / {heads[1]}.")
+
+    history = run("rev-list", "--first-parent", heads[index]).stdout.splitlines()
+    for candidate in history:
+        if all(run("cat-file", "-e", f"{candidate}:{filename}", check=False).returncode == 0
+               for filename in ("module-webif.c", "globals.h")):
+            if log:
+                log(f"[OSCam] Verified source base: {candidate}")
+            return candidate, OSCAM_UPSTREAMS[index]
+    raise IntegrationError("No verifiable OSCam source commit upstream.")
+
+
+def configured_emu_version(value):
+    return 802 if str(value) == "802" else DEFAULT_EMU_VERSION
+
+
+class EmuVersionError(IntegrationError):
+    def __init__(self, source_version, target_version):
+        self.source_version = source_version
+        self.target_version = target_version
+        super().__init__(f"Cannot verify EMU {source_version} as a source for EMU {target_version}.")
+
+
+def _read_verified_r12049_addons(run, version):
+    if version not in R12049_ADDON_STATE:
+        return False
+    names = set()
+    for name in (*CORE_ADDONS, *FOLLOWUP_ADDONS):
+        diff = (ADDON_DIR / name).read_bytes()
+        paths = re.findall(rb"(?m)^diff --git a/(\S+) b/\1\r?$", diff)
+        if len(paths) != diff.count(b"diff --git "):
+            return False
+        names.update(path.decode("utf-8") for path in paths)
+    entries = run("ls-files", "--stage", "-z", "--", *sorted(names)).stdout
+    return sha256(entries).hexdigest() == R12049_ADDON_STATE[version]
+
+
+def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
     """Apply the local source additions without touching a checkout or its index."""
-    addons = Path(__file__).resolve().with_name("oscam_patch_addons")
+    addons = ADDON_DIR
     header = "module-emulator-osemu.h"
+    emu_patch = str(addons / "oscam-emu-803.patch")
+    pattern = rb"(?m)^([ \t]*#[ \t]*define[ \t]+EMU_VERSION[ \t]+)(\d+)(?=[ \t\r]*$)"
+    if emu_version is not None and emu_version not in EMU_VERSIONS:
+        raise ValueError(f"Unsupported EMU selection: {emu_version}")
 
     with tempfile.TemporaryDirectory(prefix="oscam-addon-index-") as directory:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
@@ -33,40 +144,87 @@ def integrate_addons(repo_dir, tree, git="git"):
         # that contained their preimages has been replaced or pruned.
         run("unpack-objects", "-q", data=(addons / "preimages.pack").read_bytes())
         run("read-tree", tree)
-        followups = (
-            "oscam-cccam-webif.patch",
-            "oscam-cccam-ecm-logging.patch",
-            "oscam-cccam-webif-icon.patch",
-        )
-        # Peel off follow-ups in reverse order so the original CCcam hunks
-        # can still be recognized on a tree that already includes the fixes.
-        for name in reversed(followups):
-            patch = str(addons / name)
-            if run("apply", "--cached", "--reverse", "--check", patch,
-                   check=False).returncode == 0:
-                run("apply", "--cached", "--reverse", patch)
-        for name in ("oscam-emu-803.patch", "oscam-cccam-emu.patch"):
-            patch = addons / name
-            # A source that already contains the complete change is valid.
-            if run("apply", "--cached", "--reverse", "--check", str(patch),
-                   check=False).returncode == 0:
-                continue
-            run("apply", "--cached", "--3way", "--whitespace=nowarn", str(patch))
-        for name in followups:
-            run("apply", "--cached", "--3way", "--whitespace=nowarn", str(addons / name))
-
         content = run("show", ":" + header).stdout
-        pattern = rb"(?m)^(\s*#\s*define[ \t]+EMU_VERSION[ \t]+)(\d+)(?=[ \t\r]*$)"
         versions = list(re.finditer(pattern, content))
         if len(versions) != 1 or int(versions[0][2]) < 802:
             raise IntegrationError("Unsupported or ambiguous EMU_VERSION.")
-        if int(versions[0][2]) == 802:
-            content = re.sub(pattern, rb"\g<1>803", content)
+        source_version = int(versions[0][2])
+        target_version = emu_version or max(source_version, DEFAULT_EMU_VERSION)
+        if emu_version is not None and source_version not in EMU_VERSIONS:
+            raise EmuVersionError(source_version, target_version)
+        # A reviewed post-merge state contains all five add-ons, with upstream
+        # changes overlapping their older diffs. Verify every affected blob.
+        verified_port = _read_verified_r12049_addons(run, source_version)
+        if source_version == 803 and target_version == 802 and not verified_port:
+            # The bundled port is based on 802. Check its complete emulator
+            # change before switching an already integrated source to 802.
+            if run("apply", "--cached", "--reverse", "--check",
+                   "--include=module-emulator*", emu_patch, check=False).returncode:
+                raise EmuVersionError(source_version, target_version)
+        if not verified_port:
+            # Peel off follow-ups so already integrated CCcam hunks can be recognized.
+            for name in reversed(FOLLOWUP_ADDONS):
+                patch = str(addons / name)
+                if run("apply", "--cached", "--reverse", "--check", patch,
+                       check=False).returncode == 0:
+                    run("apply", "--cached", "--reverse", patch)
+            for name in CORE_ADDONS:
+                patch = str(addons / name)
+                if run("apply", "--cached", "--reverse", "--check", patch,
+                       check=False).returncode == 0:
+                    continue
+                run("apply", "--cached", "--3way", "--whitespace=nowarn", patch)
+            for name in FOLLOWUP_ADDONS:
+                run("apply", "--cached", "--3way", "--whitespace=nowarn", str(addons / name))
+
+        content = run("show", ":" + header).stdout
+        versions = list(re.finditer(pattern, content))
+        if len(versions) != 1 or int(versions[0][2]) != source_version:
+            raise IntegrationError("Unexpected EMU_VERSION after integration.")
+        if source_version != target_version:
+            start, end = versions[0].span(2)
+            content = content[:start] + str(target_version).encode("ascii") + content[end:]
             blob = run("hash-object", "-w", "--stdin", data=content).stdout.decode().strip()
             mode = run("ls-files", "--stage", "--", header).stdout.split()[0].decode()
             run("update-index", "--cacheinfo", f"{mode},{blob},{header}")
 
         return run("write-tree").stdout.decode().strip()
+
+
+def _resolve_r12049_webif(repo_dir, git, merge, stream_commit, emu_commit):
+    lines = merge.stdout.splitlines()
+    if merge.returncode != 1 or stream_commit != R12049_BASE or not lines:
+        return None
+    if tuple(lines[1:4]) != R12049_WEBIF_STAGES or lines[4:5] != [""]:
+        return None
+    if not re.fullmatch(r"[a-f0-9]{40}", lines[0]):
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="oscam-r12049-index-") as directory:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
+
+        def run(*args, data=None):
+            result = subprocess.run(
+                [git, *args], cwd=repo_dir, env=env, input=data, capture_output=True, timeout=60
+            )
+            if result.returncode:
+                raise IntegrationError(result.stderr.decode("utf-8", "replace"))
+            return result.stdout
+
+        name = "module-webif.c"
+        unmerged = run("show", f"{lines[0]}:{name}")
+        for marker, label in ((b"<<<<<<< " + emu_commit.encode(), b"<<<<<<< EMU"),
+                              (b">>>>>>> " + stream_commit.encode(), b">>>>>>> OSCam")):
+            if unmerged.count(b"\n" + marker + b"\n") != 2:
+                raise IntegrationError("Unexpected markers in the reviewed r12049 conflict.")
+            unmerged = unmerged.replace(b"\n" + marker + b"\n", b"\n" + label + b"\n")
+        blob = run("hash-object", "-w", "--stdin", data=unmerged).decode().strip()
+        run("read-tree", lines[0])
+        run("update-index", "--cacheinfo", f"100644,{blob},{name}")
+        run("apply", "--cached", "--", str(ADDON_DIR / "oscam-r12049-webif-resolution.patch"))
+        if run("rev-parse", ":" + name).decode().strip() != R12049_WEBIF:
+            raise IntegrationError("The reviewed r12049 WebIF resolution did not match the expected blob.")
+        return run("write-tree").decode().strip()
 
 
 def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
@@ -95,12 +253,31 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
     )
 
     if ancestry.returncode == 0:
-        parents = run("show", "-s", "--format=%P", emu_commit)
+        integration_commit = emu_commit
+        while True:
+            parents = run("show", "-s", "--format=%P", integration_commit)
+            if parents.returncode:
+                raise IntegrationError("Cannot verify EMU ancestry.")
+            parent_list = parents.stdout.strip().split()
+            if len(parent_list) != 1 or parent_list[0] == stream_commit:
+                break
 
-        if parents.returncode:
-            raise IntegrationError("Cannot verify EMU ancestry.")
+            parent = parent_list[0]
+            changes = run(
+                "diff-tree", "--no-commit-id", "--name-only", "--no-renames",
+                "--ignore-submodules=none", "-r", "-z", parent, integration_commit
+            )
+            if changes.returncode:
+                raise IntegrationError("Cannot verify changes after EMU integration.")
+            paths = changes.stdout.rstrip("\0").split("\0") if changes.stdout else []
+            if not paths or any(
+                not re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", path) for path in paths
+            ):
+                break
+            # Only workflow-only single-parent commits may follow the proof.
+            # The resulting target tree is still the exact selected EMU commit.
+            integration_commit = parent
 
-        parent_list = parents.stdout.strip().split()
         verified_base = None
 
         if parent_list == [stream_commit]:
@@ -148,16 +325,18 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
         raise IntegrationError("Ambiguous common source base.")
 
     merged = run(
-        "merge-tree", "--write-tree", emu_commit, stream_commit
+        "-c", "merge.conflictStyle=merge", "merge-tree", "--write-tree", emu_commit, stream_commit
     )
 
     if merged.returncode != 0:
-        raise IntegrationError(
-            "Source integration failed:\\n"
-            + merged.stdout + merged.stderr
-        )
-
-    tree = merged.stdout.splitlines()[0].strip()
+        tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
+        if tree is None:
+            raise IntegrationError(
+                "Source integration failed:\n"
+                + merged.stdout + merged.stderr
+            )
+    else:
+        tree = merged.stdout.splitlines()[0].strip()
 
     if not re.fullmatch(r"[0-9a-f]{40}", tree):
         raise IntegrationError("Invalid integrated tree.")

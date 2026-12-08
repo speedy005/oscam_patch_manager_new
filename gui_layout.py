@@ -283,12 +283,6 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
                          'pl': '⬆️ <b>Przesyłanie:</b> Przesyła bieżący plik patcha do Twojego repozytorium '
                                'GitHub.',
                          'tr': '⬆️ <b>Yükleme:</b> Mevcut patch dosyasını GitHub deponuza yükler.'},
- 'github_upload_emu': {'de': '📂 <b>Upload:</b> Lädt den gesamten Emu-Ordner auf GitHub hoch.',
-                       'en': '📂 <b>Upload:</b> Uploads the entire Emu folder to GitHub.',
-                       'it': "📂 <b>Caricamento:</b> Carica l'intera cartella Emu su GitHub.",
-                       'gr': '📂 <b>Μεταφόρτωση:</b> Μεταφορτώνει ολόκληρο τον φάκελο Emu στο GitHub.',
-                       'pl': '📂 <b>Przesyłanie:</b> Przesyła cały folder Emu do GitHub.',
-                       'tr': "📂 <b>Yükleme:</b> Emu klasörünün tamamını GitHub'a yükler."},
  'oscam_emu_git_patch': {'de': '🛠️ <b>Patch Emu:</b> Wendet Änderungen auf das Emu-Git Repository an.',
                          'en': '🛠️ <b>Patch Emu:</b> Applies changes to the Emu-Git repository.',
                          'it': '🛠️ <b>Patch Emu:</b> Applica le modifiche al repository Git Emu.',
@@ -381,12 +375,6 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
                'gr': 'Συμπιέζει όλα τα αρχεία patch σε αρχείο ZIP',
                'pl': 'Pakuje wszystkie pliki patchy do archiwum ZIP',
                'tr': 'Tüm patch dosyalarını bir ZIP arşivinde sıkıştırır'},
- 'backup_old': {'de': 'Sichert den aktuellen Stand in den Backup-Ordner',
-                'en': 'Backs up the current state to backup folder',
-                'it': 'Salva lo stato corrente nella cartella di backup',
-                'gr': 'Αποθηκεύει την τρέχουσα κατάσταση στον φάκελο αντιγράφων ασφαλείας',
-                'pl': 'Zapisuje bieżący stan w folderze kopii zapasowych',
-                'tr': 'Mevcut durumu yedekleme klasörüne kaydeder'},
  'clean_folder': {'de': 'Löscht temporäre Dateien im Patch-Verzeichnis',
                   'en': 'Deletes temporary files in patch directory',
                   'it': 'Elimina i file temporanei nella directory delle patch',
@@ -408,6 +396,11 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
+    if key == "backup_old":
+        return owner.get_t("backup_old_tooltip")
+    if key == "github_upload_emu":
+        return owner.get_t("github_upload_emu_tooltip")
+
     language = str(
         getattr(owner, "LANG", "de") or "de"
     ).strip().lower()[:2]
@@ -1190,8 +1183,8 @@ class PatchManagerLayoutMixin:
                 github_upload_oscam_emu_folder,
                 "white",
                 "SP_ArrowUp",
-                "📂 <b>Upload:</b> Lädt den gesamten Emu-Ordner auf GitHub hoch.",
-                "📂 <b>Upload:</b> Uploads the entire Emu folder to GitHub.",
+                "",
+                "",
             ),
             (
                 "oscam_emu_git_patch",
@@ -1391,11 +1384,14 @@ class PatchManagerLayoutMixin:
                                 pbar.setValue if pbar else None,
                             )
 
-                            c(
+                            result = c(
                                 gui_instance=self,
                                 info_widget=self.info_text,
                                 progress_callback=callback_func,
                             )
+
+                            if k == "github_upload_emu" and result is False:
+                                return
 
                         if "safe_play" in globals():
                             safe_play("complete.oga")
@@ -2369,8 +2365,8 @@ class PatchManagerLayoutMixin:
                 (
                     "backup_old",
                     callback_backup_old,
-                    "Sichert den aktuellen Stand in den Backup-Ordner",
-                    "Backs up the current state to backup folder",
+                    "",
+                    "",
                 ),
 
                 (

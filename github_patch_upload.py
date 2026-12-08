@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, 
 from datetime import datetime, timezone
 
 from git_manager import git_command
-from patch_format import load_github_config
+from patch_format import load_github_config, published_patch_version
 from paths import PATCH_FILE
 from translations import TEXTS
 from workers import safe_play
@@ -67,8 +67,8 @@ def github_upload_patch_file(
     progress_callback=None
 ):
     """
-    Lädt ausschließlich PATCH_FILE als oscam-emu.patch
-    in das konfigurierte GitHub-Repository.
+    Lädt PATCH_FILE unter dem Dateinamen der geprüften EMU-Version hoch.
+    EMU 803 aktualisiert zusätzlich den bisherigen Standardpatch.
 
     Sicherheit:
     - GitHub-Token wird NICHT in die Repository-URL geschrieben.
@@ -82,7 +82,7 @@ def github_upload_patch_file(
     - Repository wird mit --no-checkout geklont.
     - Problematische Linux-/Unix-Pfade werden unter Windows
       nicht ausgecheckt.
-    - Nur oscam-emu.patch wird in den Arbeitsbaum geschrieben.
+    - Der Index wird aus HEAD übernommen, ohne das Repository auszuchecken.
     - Kein run_bash().
     - Git wird über git_command() ausgeführt.
     """
@@ -733,6 +733,15 @@ sys.stdout.write(value)
             play_sound(False)
             return False
 
+        with open(patch_file, "rb") as source:
+            patch_data = source.read()
+        _, emu_version = published_patch_version(patch_data)
+        if emu_version is None:
+            raise RuntimeError(TEXTS.get(lang, TEXTS["en"])["patch_variant_invalid"])
+        patch_version = patch_data.split(b"\n", 1)[0].decode("utf-8-sig").strip()
+        variant_name = f"oscam-emu-{emu_version}.patch"
+        patch_names = (variant_name, "oscam-emu.patch") if emu_version == 803 else (variant_name,)
+
         # ========================================================
         # Temporären Parent erzeugen
         # ========================================================
@@ -910,63 +919,25 @@ sys.stdout.write(value)
             text=progress_text["copy"]
         )
 
-        destination_patch = os.path.join(
-            temp_repo,
-            "oscam-emu.patch"
-        )
-
-        # Patch-Datei systemunabhaengig auf LF normalisieren.
-        # Funktioniert sowohl unter Windows als auch unter Linux.
-        with open(patch_file, "rb") as source:
-            patch_data = source.read()
-
-        patch_data = (
-            patch_data
-            .replace(b"\r\n", b"\n")
-            .replace(b"\r", b"\n")
-        )
-
+        destination_patch = os.path.join(temp_repo, variant_name)
         with open(destination_patch, "wb") as destination:
             destination.write(patch_data)
 
-        # ========================================================
-        # Version aus Patch Header
-        # ========================================================
-        try:
-
-            with open(
-                patch_file,
-                "r",
-                encoding="utf-8",
-                errors="replace"
-            ) as f:
-
-                patch_version = (
-                    f.readline().strip()
-                    or "Patch Update"
-                )
-
-        except Exception:
-
-            patch_version = "Patch Update"
-
-        # ========================================================
-        # Nur oscam-emu.patch hinzufügen
-        # ========================================================
+        git_command(["apply", "--numstat", "--", destination_patch], cwd=temp_parent, env=git_env)
+        git_command(["read-tree", "HEAD"], cwd=temp_repo, env=git_env)
+        blob = git_command(
+            ["hash-object", "-w", "--no-filters", "--", destination_patch], cwd=temp_repo, env=git_env
+        ).stdout.strip()
         set_progress(
             70,
             text=progress_text["prepare"]
         )
 
-        git_command(
-            [
-                "add",
-                "--",
-                "oscam-emu.patch"
-            ],
-            cwd=temp_repo,
-            env=git_env
-        )
+        for name in patch_names:
+            git_command(
+                ["update-index", "--add", "--cacheinfo", f"100644,{blob},{name}"],
+                cwd=temp_repo, env=git_env
+            )
 
         # ========================================================
         # Commit
@@ -984,7 +955,6 @@ sys.stdout.write(value)
                 "--allow-empty"
             ],
             cwd=temp_repo,
-            allowed_returncodes=(0, 1),
             env=git_env
         )
 
@@ -998,7 +968,8 @@ sys.stdout.write(value)
 
         log(
             "github_upload_status",
-            "warning"
+            "warning",
+            files=", ".join(patch_names)
         )
 
         # --------------------------------------------------------
@@ -1048,7 +1019,8 @@ sys.stdout.write(value)
         )
         log(
             "github_file_label",
-            "success"
+            "success",
+            files=", ".join(patch_names)
         )
         log(
             "github_version_label",
@@ -1058,7 +1030,7 @@ sys.stdout.write(value)
         log(
             "github_url_label",
             "success",
-            url=f"{repo_url.rstrip('/')}/blob/{branch}/oscam-emu.patch"
+            url=f"{repo_url.rstrip('/')}/blob/{branch}/{variant_name}"
         )
         log(
             "==========================================",

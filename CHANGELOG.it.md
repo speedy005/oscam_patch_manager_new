@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- Un nuovo pulsante prima di Scala mostra la versione EMU attiva. La scelta salvata tra 802 e 803 vale per Crea patch e Rinnova patch. EMU 803 resta la versione predefinita. Entrambe le varianti includono le estensioni locali di OSCam.
+- Copia patch in S3 salva la patch S3 esistente e copia l’ultima patch generata. Il cambio di versione con riavvio, le operazioni sulle patch e gli alberi di destinazione, nonché il backup e la copia in S3 sono stati verificati su Windows e Linux.
+- I file patch di GitHub per EMU 802 e 803 sono gestiti separatamente. Solo il caricamento della 803 aggiorna anche il collegamento predefinito esistente. Il download online offre entrambe le varianti e verifica versione, completezza e formato diff.
+- Il caricamento dei sorgenti su GitHub verifica EMU 802 e 803 sulla stessa base OSCam. Dopo la conferma aggiorna entrambi i rami in modo atomico. Il flusso genera i tre file patch e il caricamento mantiene master e i collegamenti di download predefiniti.
+- La verifica della provenienza riconosce la revisione OSCam integrata anche dopo commit che modificano solo i flussi GitHub. Le revisioni precedenti e le modifiche non verificate al sorgente vengono ancora rifiutate.
+- Creazione delle patch, caricamento dei sorgenti e flusso GitHub confrontano Streamboard con il mirror GitHub e usano la stessa base OSCam attuale verificata per entrambe le versioni EMU. Una base obsoleta, divergente o non verificabile blocca il caricamento. Un cambio a monte prima del push conserva i file patch esistenti.
+- La creazione delle patch per OSCam r12049 risolve automaticamente il conflitto WebIF verificato, mantenendo l’escape dell’upstream e tutti e sei i campi di registrazione ECM. Gli stati dei file non riconosciuti vengono ancora rifiutati. EMU 802 e 803 sono state applicate e compilate con e senza SSL.
+
+---
+
 # OSCam Patch-Manager 2.4.6 (2026-12-06)
 
 - Corretta la mancata corrispondenza dell’albero di destinazione durante l’applicazione delle patch su Windows. L’indice Git acquisisce direttamente dalla patch i permessi dei file, anche per i nuovi file. La verifica esatta dell’albero di destinazione resta attiva.

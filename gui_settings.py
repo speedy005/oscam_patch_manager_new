@@ -2083,6 +2083,8 @@ class PatchManagerSettingsMixin:
             for key, btn in self.buttons.items():
                 try:
                     btn.setText(get_t(key))
+                    if key == "backup_old":
+                        btn.setToolTip(get_t("backup_old_tooltip"))
                 except RuntimeError:
                     pass
 
@@ -2121,6 +2123,8 @@ class PatchManagerSettingsMixin:
         # --- D) FUNKTIONS-BUTTONS ---
         safe_ui("btn_ui_scale", "setText", get_t("ui_scale_button"))
         safe_ui("btn_ui_scale", "setToolTip", get_t("ui_scale_title"))
+        if hasattr(self, "btn_emu_version"):
+            self.update_emu_version_button()
         safe_ui("btn_check_tools", "setText", get_t("check_tools_button"))
         safe_ui("btn_check_commit", "setText", get_t("check_commit_button"))
         safe_ui(

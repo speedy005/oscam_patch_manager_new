@@ -2792,3 +2792,201 @@ for _lang, _values in _UI_SETTINGS_TEXTS.items():
         "ui_scale_save_error", "tool_button_installed", "tool_button_missing",
         "tool_tooltip_installed", "tool_tooltip_missing",
     ), _values))
+
+
+_EMU_VERSION_TEXTS = {
+    "de": (
+        "EMU-Version: {version}", "EMU-Version auswählen",
+        "Aktiv: EMU {version}. Version für „Patch erstellen“ und „Patch erneuern“ auswählen.",
+        "Die EMU-Version konnte nicht gespeichert werden.",
+        "EMU {version} wurde als Standard für beide Patch-Aktionen gespeichert.",
+        "EMU {source} ist als Quelle für EMU {version} nicht verifiziert. Der bisherige Patch bleibt erhalten.",
+        "[INTEGRATION] EMU {version} mit den lokalen Erweiterungen integriert.",
+    ),
+    "en": (
+        "EMU version: {version}", "Select EMU version",
+        "Active: EMU {version}. Select the version for Create Patch and Renew Patch.",
+        "Could not save the EMU version.",
+        "EMU {version} was saved for both patch actions.",
+        "EMU {source} is not a verified source for EMU {version}. The existing patch is retained.",
+        "[INTEGRATION] EMU {version} integrated with the local extensions.",
+    ),
+    "it": (
+        "Versione EMU: {version}", "Seleziona la versione EMU",
+        "Attiva: EMU {version}. Seleziona la versione per Crea patch e Rinnova patch.",
+        "Impossibile salvare la versione EMU.",
+        "EMU {version} è stata salvata per entrambe le operazioni.",
+        "EMU {source} non è una sorgente verificata per EMU {version}. La patch esistente viene conservata.",
+        "[INTEGRAZIONE] EMU {version} integrata con le estensioni locali.",
+    ),
+    "pl": (
+        "Wersja EMU: {version}", "Wybierz wersję EMU",
+        "Aktywna: EMU {version}. Wybierz wersję do tworzenia i odnawiania poprawki.",
+        "Nie udało się zapisać wersji EMU.",
+        "Zapisano EMU {version} dla obu operacji.",
+        "EMU {source} nie jest zweryfikowanym źródłem dla EMU {version}. Dotychczasowa poprawka zostaje zachowana.",
+        "[INTEGRACJA] Zintegrowano EMU {version} z lokalnymi rozszerzeniami.",
+    ),
+    "tr": (
+        "EMU sürümü: {version}", "EMU sürümünü seç",
+        "Etkin: EMU {version}. Patch oluşturma ve yenileme için sürüm seçin.",
+        "EMU sürümü kaydedilemedi.",
+        "Her iki patch işlemi için EMU {version} kaydedildi.",
+        "EMU {source}, EMU {version} için doğrulanmış bir kaynak değil. Mevcut patch korunur.",
+        "[ENTEGRASYON] EMU {version} yerel eklentilerle birleştirildi.",
+    ),
+    "gr": (
+        "Έκδοση EMU: {version}", "Επιλογή έκδοσης EMU",
+        "Ενεργή: EMU {version}. Επιλέξτε έκδοση για τη δημιουργία και την ανανέωση του patch.",
+        "Δεν ήταν δυνατή η αποθήκευση της έκδοσης EMU.",
+        "Η έκδοση EMU {version} αποθηκεύτηκε και για τις δύο ενέργειες.",
+        "Το EMU {source} δεν είναι επαληθευμένη πηγή για το EMU {version}. Το υπάρχον patch διατηρείται.",
+        "[ΕΝΣΩΜΑΤΩΣΗ] Το EMU {version} ενσωματώθηκε με τις τοπικές επεκτάσεις.",
+    ),
+}
+
+for _lang, _values in _EMU_VERSION_TEXTS.items():
+    TEXTS[_lang].update(zip((
+        "emu_version_button", "emu_version_title", "emu_version_tooltip",
+        "emu_version_save_error", "emu_version_saved", "emu_version_source_error",
+        "emu_version_integrated",
+    ), _values))
+
+
+_S3_PATCH_BUTTON_TEXTS = {
+    "de": (
+        "Patch nach S3 Patches",
+        "Sichert den vorhandenen S3-Patch und kopiert den zuletzt erstellten EMU-Patch in den S3-Patchordner.",
+    ),
+    "en": (
+        "Copy patch to S3",
+        "Back up the existing S3 patch and copy the last generated EMU patch to the S3 patches folder.",
+    ),
+    "it": (
+        "Copia patch in S3",
+        "Crea una copia di sicurezza della patch S3 esistente e copia l’ultima patch EMU generata nella cartella delle patch S3.",
+    ),
+    "pl": (
+        "Kopiuj patch do S3",
+        "Tworzy kopię zapasową patcha S3 i kopiuje ostatni utworzony patch EMU do folderu patchy S3.",
+    ),
+    "tr": (
+        "Patch’i S3’e kopyala",
+        "Mevcut S3 patch’ini yedekler ve son oluşturulan EMU patch’ini S3 patch klasörüne kopyalar.",
+    ),
+    "gr": (
+        "Αντιγραφή patch στο S3",
+        "Δημιουργεί αντίγραφο ασφαλείας του υπάρχοντος patch S3 και αντιγράφει το τελευταίο patch EMU στον φάκελο patch του S3.",
+    ),
+}
+
+for _lang, (_label, _tooltip) in _S3_PATCH_BUTTON_TEXTS.items():
+    TEXTS[_lang].update(backup_old=_label, backup_old_tooltip=_tooltip)
+
+
+_PATCH_VARIANT_TEXTS = {
+    "de": ("Dateien: {files}", "Im Patch-Header fehlt eine gültige EMU-Version (802 oder 803).",
+           "Der Patch ist unvollständig, ungültig oder gehört zu einer anderen Version."),
+    "en": ("Files: {files}", "The patch header lacks a valid EMU version (802 or 803).",
+           "The patch is incomplete, invalid, or belongs to a different version."),
+    "it": ("File: {files}", "Nell’intestazione della patch manca una versione EMU valida (802 o 803).",
+           "La patch è incompleta, non valida o appartiene a un’altra versione."),
+    "pl": ("Pliki: {files}", "Nagłówek patcha nie zawiera prawidłowej wersji EMU (802 lub 803).",
+           "Patch jest niekompletny, nieprawidłowy lub należy do innej wersji."),
+    "tr": ("Dosyalar: {files}", "Patch başlığında geçerli bir EMU sürümü (802 veya 803) yok.",
+           "Patch eksik, geçersiz veya farklı bir sürüme ait."),
+    "gr": ("Αρχεία: {files}", "Η κεφαλίδα του patch δεν περιέχει έγκυρη έκδοση EMU (802 ή 803).",
+           "Το patch είναι ελλιπές, μη έγκυρο ή ανήκει σε άλλη έκδοση."),
+}
+
+for _lang, _values in _PATCH_VARIANT_TEXTS.items():
+    TEXTS[_lang].update(zip((
+        "github_file_label", "patch_variant_invalid", "patch_download_integrity_error"
+    ), _values))
+
+for _lang, _message in {
+    "de": "GitHub-Upload wird gestartet: {files}",
+    "en": "Starting GitHub upload: {files}",
+    "it": "Avvio del caricamento su GitHub: {files}",
+    "pl": "Rozpoczynanie przesyłania do GitHub: {files}",
+    "tr": "GitHub yüklemesi başlatılıyor: {files}",
+    "gr": "Έναρξη μεταφόρτωσης στο GitHub: {files}",
+}.items():
+    TEXTS[_lang]["github_upload_status"] = _message
+
+
+_EMU_SOURCE_UPLOAD_TEXTS = {
+    "de": (
+        "EMU 802/803 hochladen",
+        "Prüft beide EMU-Quellstände und aktualisiert nach Bestätigung gemeinsam emu-802 und emu-803 auf GitHub.",
+        "Die geprüften Quellstände für EMU 802 und 803 jetzt gemeinsam auf GitHub übertragen? Der Patch-Workflow startet anschließend automatisch.",
+        "Der gemeinsame create-patch-Workflow fehlt auf master. Lade die neue YAML dort vor dem Quellupload hoch.",
+        "Das Git-Ziel für den EMU-Quellupload stimmt nicht.",
+        "Die EMU-Dateibäume oder ihre gemeinsame OSCam-Basis konnten nicht bestätigt werden.",
+        "Beide EMU-Quellbranches sind bereits aktuell.",
+        "EMU-Quellupload abgebrochen.",
+        "EMU 802 und 803 wurden gemeinsam übertragen.",
+    ),
+    "en": (
+        "Upload EMU 802/803",
+        "Verifies both EMU sources and, after confirmation, updates emu-802 and emu-803 together on GitHub.",
+        "Upload both verified EMU sources to GitHub now? The patch workflow will start automatically.",
+        "The dual create-patch workflow is missing on master. Upload the new YAML there before uploading sources.",
+        "The Git destination for the EMU source upload does not match.",
+        "The EMU trees or their common OSCam base could not be verified.",
+        "Both EMU source branches are already up to date.",
+        "EMU source upload cancelled.",
+        "EMU 802 and 803 were uploaded together.",
+    ),
+    "it": (
+        "Carica EMU 802/803",
+        "Verifica entrambi i sorgenti EMU e, dopo conferma, aggiorna insieme emu-802 ed emu-803 su GitHub.",
+        "Caricare ora su GitHub entrambi i sorgenti EMU verificati? Il flusso di creazione delle patch partirà automaticamente.",
+        "Il flusso create-patch per entrambe le versioni manca su master. Carica lì il nuovo YAML prima dei sorgenti.",
+        "La destinazione Git per il caricamento dei sorgenti EMU non corrisponde.",
+        "Impossibile verificare gli alberi EMU o la loro base OSCam comune.",
+        "Entrambi i rami dei sorgenti EMU sono già aggiornati.",
+        "Caricamento dei sorgenti EMU annullato.",
+        "EMU 802 e 803 sono state caricate insieme.",
+    ),
+    "pl": (
+        "Prześlij EMU 802/803",
+        "Sprawdza oba źródła EMU i po potwierdzeniu aktualizuje razem emu-802 i emu-803 na GitHubie.",
+        "Przesłać teraz oba sprawdzone źródła EMU na GitHub? Przepływ tworzenia patchy uruchomi się automatycznie.",
+        "Na gałęzi master brakuje wspólnego przepływu create-patch. Najpierw prześlij tam nowy plik YAML.",
+        "Cel Git przesyłania źródeł EMU jest nieprawidłowy.",
+        "Nie udało się potwierdzić drzew EMU lub ich wspólnej bazy OSCam.",
+        "Obie gałęzie źródłowe EMU są już aktualne.",
+        "Anulowano przesyłanie źródeł EMU.",
+        "EMU 802 i 803 zostały przesłane razem.",
+    ),
+    "tr": (
+        "EMU 802/803 yükle",
+        "Her iki EMU kaynağını doğrular ve onaydan sonra emu-802 ile emu-803 dallarını GitHub’da birlikte günceller.",
+        "Doğrulanan iki EMU kaynağı şimdi GitHub’a yüklensin mi? Patch iş akışı otomatik olarak başlayacak.",
+        "Ortak create-patch iş akışı master dalında yok. Kaynakları yüklemeden önce yeni YAML dosyasını oraya yükleyin.",
+        "EMU kaynak yüklemesinin Git hedefi eşleşmiyor.",
+        "EMU dosya ağaçları veya ortak OSCam tabanı doğrulanamadı.",
+        "Her iki EMU kaynak dalı zaten güncel.",
+        "EMU kaynak yüklemesi iptal edildi.",
+        "EMU 802 ve 803 birlikte yüklendi.",
+    ),
+    "gr": (
+        "Μεταφόρτωση EMU 802/803",
+        "Επαληθεύει και τους δύο πηγαίους κώδικες EMU και, μετά την επιβεβαίωση, ενημερώνει μαζί τα emu-802 και emu-803 στο GitHub.",
+        "Να μεταφορτωθούν τώρα και οι δύο επαληθευμένοι πηγαίοι κώδικες EMU στο GitHub; Η ροή δημιουργίας patch θα ξεκινήσει αυτόματα.",
+        "Η κοινή ροή create-patch λείπει από το master. Μεταφορτώστε εκεί το νέο YAML πριν από τον πηγαίο κώδικα.",
+        "Ο προορισμός Git για τη μεταφόρτωση πηγαίου κώδικα EMU δεν ταιριάζει.",
+        "Δεν ήταν δυνατή η επαλήθευση των δέντρων EMU ή της κοινής βάσης OSCam.",
+        "Και οι δύο κλάδοι πηγαίου κώδικα EMU είναι ήδη ενημερωμένοι.",
+        "Η μεταφόρτωση του πηγαίου κώδικα EMU ακυρώθηκε.",
+        "Το EMU 802 και το EMU 803 μεταφορτώθηκαν μαζί.",
+    ),
+}
+
+for _lang, _values in _EMU_SOURCE_UPLOAD_TEXTS.items():
+    TEXTS[_lang].update(zip((
+        "github_upload_emu", "github_upload_emu_tooltip", "emu_sources_confirm",
+        "emu_sources_workflow_missing", "emu_sources_wrong_remote", "emu_sources_tree_mismatch",
+        "emu_sources_current", "emu_sources_cancelled", "emu_sources_uploaded",
+    ), _values))

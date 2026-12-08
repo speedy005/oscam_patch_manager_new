@@ -28,6 +28,17 @@ from paths import GITHUB_CONF_FILE, EMU_SOURCE_DIR, PATCH_EMU_GIT_DIR, PATCH_MOD
 from translations import TEXTS
 from workers import safe_play
 
+
+def published_patch_version(data):
+    """Return the release and EMU versions from the official patch header."""
+    header = data.split(b"\n", 1)[0].removeprefix(b"\xef\xbb\xbf").rstrip(b"\r")
+    match = re.fullmatch(
+        rb"patch version:[ \t]+([0-9]+\.[0-9]+\.[0-9]+-[0-9]+-(802|803))"
+        rb"(?:[ \t]+\([0-9a-f]{7,40}\))?[ \t]*", header, re.IGNORECASE
+    )
+    return (match[1].decode("ascii"), int(match[2])) if match else (None, None)
+
+
 def get_streamboard_version(*args, **kwargs):
     """Lazy bridge to patch_operations to avoid an import cycle."""
     from patch_operations import get_streamboard_version as _impl

@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- Nowy przycisk przed opcją Skalowanie pokazuje aktywną wersję EMU. Zapisany wybór 802 lub 803 obowiązuje podczas tworzenia i odnawiania patcha. Domyślna pozostaje wersja 803. Obie wersje zawierają lokalne rozszerzenia OSCam.
+- Kopiuj patch do S3 tworzy kopię zapasową istniejącego patcha S3 i kopiuje ostatni utworzony patch. Zmianę wersji z ponownym uruchomieniem, operacje na patchach, drzewa docelowe oraz kopię zapasową i kopiowanie do S3 sprawdzono w Windows i Linuksie.
+- Pliki patchy GitHub dla EMU 802 i 803 są zarządzane oddzielnie. Tylko przesłanie wersji 803 aktualizuje również dotychczasowe łącze domyślne. Pobieranie online oferuje obie wersje i sprawdza wersję, kompletność oraz format diff.
+- Przesyłanie źródeł do GitHuba sprawdza EMU 802 i 803 względem tej samej bazy OSCam. Po potwierdzeniu aktualizuje atomowo obie gałęzie źródłowe. Przepływ tworzy trzy pliki patchy, a przesyłanie zachowuje master i domyślne łącza pobierania.
+- Weryfikacja pochodzenia rozpoznaje zintegrowaną rewizję OSCam także po commitach zmieniających wyłącznie przepływy GitHub. Starsze rewizje i niezweryfikowane zmiany kodu nadal są odrzucane.
+- Tworzenie patchy, przesyłanie źródeł i przepływ GitHub porównują Streamboard z kopią GitHub i używają tej samej zweryfikowanej aktualnej bazy OSCam dla obu wersji EMU. Nieaktualna, rozbieżna lub niemożliwa do zweryfikowania baza blokuje przesyłanie. Zmiana źródła przed wysłaniem z przepływu pozostawia dotychczasowe pliki patchy.
+- Tworzenie patchy dla OSCam r12049 automatycznie rozwiązuje zweryfikowany konflikt WebIF, zachowując mechanizm kodowania znaków ze źródła i wszystkie sześć pól logowania ECM. Nieznane stany plików nadal są odrzucane. Obie wersje EMU zastosowano i skompilowano z SSL oraz bez SSL.
+
+---
+
 # OSCam Patch-Manager 2.4.6 (2026-12-06)
 
 - Naprawiono rozbieżność drzewa docelowego podczas stosowania łatki w systemie Windows. Indeks Git przejmuje tryby plików, także nowych, bezpośrednio z łatki. Dokładna weryfikacja drzewa docelowego pozostaje włączona.

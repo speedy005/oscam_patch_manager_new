@@ -108,6 +108,7 @@ from datetime import datetime, timezone
 from bootstrap import ONLINE_PATCHES, ensure_dependencies, get_setting, save_setting
 from config_manager import load_config, save_config
 from gui_scaling import InterfaceScale, show_scaling_settings
+from oscam_source_integration import EMU_VERSIONS, configured_emu_version
 from dialogs_splash import GithubConfigDialog, TaskWorker
 from git_manager import find_git_executable, get_oscam_version, git_command, git_commit_id
 from github_patch_upload import github_upload_patch_file
@@ -316,6 +317,39 @@ class PatchManagerGUI(
     MusicPlayerMixin,
     QWidget,
 ):
+    def update_emu_version_button(self):
+        version = configured_emu_version(self.current_config.get("emu_version"))
+        self.btn_emu_version.setText(self.TEXT["emu_version_button"].format(version=version))
+        self.btn_emu_version.setToolTip(self.TEXT["emu_version_tooltip"].format(version=version))
+
+    def show_emu_version_settings(self):
+        from PyQt6.QtWidgets import QInputDialog
+
+        texts = self.TEXT
+        current = configured_emu_version(self.current_config.get("emu_version"))
+        dialog = QInputDialog(self)
+        dialog.setWindowTitle(texts["emu_version_title"])
+        dialog.setLabelText(texts["emu_version_tooltip"].format(version=current))
+        dialog.setComboBoxItems([f"EMU {version}" for version in EMU_VERSIONS])
+        dialog.setTextValue(f"EMU {current}")
+        dialog.setOkButtonText(texts["ok_button"])
+        dialog.setCancelButtonText(texts["cancel_button"])
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+
+        selected = int(dialog.textValue().split()[-1])
+        if selected == current:
+            return
+        if not save_config({"emu_version": selected}, silent=True):
+            QMessageBox.warning(self, texts["emu_version_title"], texts["emu_version_save_error"])
+            return
+        self.current_config["emu_version"] = selected
+        self.cfg["emu_version"] = selected
+        self.update_emu_version_button()
+        self.append_info(
+            self.info_text, texts["emu_version_saved"].format(version=selected), "info"
+        )
+
     def __init__(self):
         # 1. IMPORTS & INITIALER SCHUTZ
         from PyQt6.QtGui import QFont, QFontMetrics
@@ -5049,6 +5083,9 @@ class PatchManagerGUI(
         # dem typischen Arbeitsablauf: Patch holen/erstellen, prüfen und
         # anwenden, sichern, anschließend Repository-/Systemwerkzeuge.
         
+        self.btn_emu_version = QPushButton()
+        self.btn_emu_version.clicked.connect(self.show_emu_version_settings)
+        self.update_emu_version_button()
         self.btn_ui_scale = QPushButton(self.TEXT["ui_scale_button"])
         self.btn_ui_scale.clicked.connect(lambda: show_scaling_settings(self))
 
@@ -5069,7 +5106,7 @@ class PatchManagerGUI(
             # Rechte fixen
             getattr(self, "btn_fix_perms", None),
 
-            # Skalierung direkt vor Beenden.
+            self.btn_emu_version,
             self.btn_ui_scale,
             getattr(self, "buttons", {}).get("exit"),
         ]
@@ -5094,7 +5131,7 @@ class PatchManagerGUI(
             ordered_patch_buttons.append(button)
             button.setParent(self.grid_container)
             button.setProperty("pin_right", button in (
-                self.btn_ui_scale, self.buttons.get("exit"),
+                self.btn_emu_version, self.btn_ui_scale, self.buttons.get("exit"),
             ))
             # Alle Buttons im PATCH-&-BUILD-Grid bekommen natürliche Textbreite.
             # Alte setFixedSize()-Vorgaben (z.B. 440 px) werden aufgehoben.

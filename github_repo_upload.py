@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from translations import TEXTS
 from workers import safe_play
 from patch_format import load_github_config
+from oscam_source_integration import EMU_VERSIONS, integrate_addons, resolve_current_oscam_base
 from paths import PATCH_EMU_GIT_DIR, PATCH_FILE
 
 # ===================== GITHUB UPLOAD OSCAM-EMU FOLDER =====================
@@ -282,25 +283,26 @@ def github_upload_oscam_emu_folder(
     progress_callback=None
 ):
     """
-    Sicherer Upload aus PATCH_EMU_GIT_DIR über einen temporären Klon.
-    Das Quellrepository wird niemals verändert.
+    Prepare both branches from the applied and validated OSCam patch.
     """
 
-    import io
     import os
     import shutil
     import subprocess
-    import tarfile
     import tempfile
 
-    from PyQt6.QtWidgets import QApplication, QTextEdit
+    from PyQt6.QtWidgets import QApplication, QMessageBox, QTextEdit, QWidget
 
     target_url = "https://github.com/speedy005/Oscam-emu.git"
+    branches = ("master", *(f"emu-{version}" for version in EMU_VERSIONS))
+    workflow_path = b".github/workflows/create-patch.yml"
+    emu_header = "module-emulator-osemu.h"
+    lang = str(getattr(gui_instance, "LANG", "de")).lower()[:2]
+    texts = TEXTS.get("gr" if lang == "el" else lang, TEXTS["en"])
     source_dir = os.path.abspath(os.path.expanduser(str(PATCH_EMU_GIT_DIR or "")))
 
     widget = info_widget or getattr(gui_instance, "info_text", None)
     pbar = getattr(gui_instance, "progress_bar", None)
-    lang = str(getattr(gui_instance, "LANG", "de")).lower()[:2]
     is_de = lang == "de"
 
     temp_root = None
@@ -379,23 +381,38 @@ def github_upload_oscam_emu_folder(
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
-            errors="replace"
+            errors="replace", timeout=600,
         )
         if check and result.returncode != 0:
             message = (result.stderr or result.stdout or _github_repo_text(getattr(gui_instance, "LANG", "de"), 'unknown_git_error')).strip()
             raise RuntimeError(message)
         return result
 
-    def remote_sha(cwd, branch):
-        result = run_git(
-            ["ls-remote", target_url, f"refs/heads/{branch}"],
-            cwd
-        )
-        for line in result.stdout.splitlines():
-            fields = line.split()
-            if len(fields) >= 2 and fields[1] == f"refs/heads/{branch}":
-                return fields[0]
-        return None
+    def remote_refs(cwd):
+        refs = {f"refs/heads/{branch}": branch for branch in branches}
+        result = run_git(["ls-remote", "--refs", target_url, *refs], cwd)
+        return {
+            refs[ref]: sha for sha, ref in
+            (line.split() for line in result.stdout.splitlines())
+        }
+
+    def verify_remote(cwd):
+        for args in (["remote", "get-url", "origin"],
+                     ["remote", "get-url", "--push", "--all", "origin"]):
+            url = run_git(args, cwd).stdout.strip().removesuffix("/").removesuffix(".git")
+            if url.casefold() != target_url.removesuffix(".git").casefold():
+                raise RuntimeError(texts["emu_sources_wrong_remote"])
+
+    def confirm_upload():
+        parent = gui_instance if isinstance(gui_instance, QWidget) else None
+        dialog = QMessageBox(QMessageBox.Icon.Question, texts["github_upload_emu"],
+                             texts["emu_sources_confirm"], parent=parent)
+        buttons = QMessageBox.StandardButton
+        dialog.setStandardButtons(buttons.Yes | buttons.No)
+        dialog.setDefaultButton(buttons.No)
+        dialog.button(buttons.Yes).setText(texts["yes"])
+        dialog.button(buttons.No).setText(texts["no"])
+        return dialog.exec() == buttons.Yes
 
     def cleanup():
         nonlocal temp_root, askpass_dir, env
@@ -442,7 +459,6 @@ def github_upload_oscam_emu_folder(
         token = str(cfg.get("token") or "").strip()
         user_name = str(cfg.get("user_name") or "").strip()
         user_email = str(cfg.get("user_email") or "").strip()
-        branch = str(cfg.get("emu_branch") or "master").strip()
 
         if not username or not token:
             raise RuntimeError(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'credentials_missing'))
@@ -452,19 +468,6 @@ def github_upload_oscam_emu_folder(
 
         if not source_dir or not os.path.isdir(source_dir):
             raise RuntimeError(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'source_missing', source_dir=source_dir))
-
-        if any(c.isspace() for c in branch):
-            raise RuntimeError(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'invalid_branch'))
-
-        check_branch = subprocess.run(
-            ["git", "check-ref-format", "--branch", branch],
-            cwd=source_dir,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
-        if check_branch.returncode != 0:
-            raise RuntimeError(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'configured_branch_invalid'))
 
         # Sicherstellen, dass die Quelle tatsächlich ein Git-Repository ist.
         source_top = subprocess.run(
@@ -558,23 +561,6 @@ def github_upload_oscam_emu_folder(
 
         log("Validierter Quell-Tree und OSCam-Basis bestaetigt.", "success")
 
-        # Submodul-Gitlink aus dem Quell-HEAD lesen.
-        wiki_result = subprocess.run(
-            ["git", "ls-tree", "HEAD", "wiki"],
-            cwd=source_dir,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
-        if wiki_result.returncode != 0:
-            raise RuntimeError(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'wiki_check_failed'))
-
-        wiki_sha = None
-        for line in wiki_result.stdout.splitlines():
-            if "\twiki" in line and line.startswith("160000 commit "):
-                wiki_sha = line.split()[2]
-                break
-
         # ASKPASS ausschließlich im temporären Verzeichnis.
         temp_root = tempfile.mkdtemp(prefix="oscam_emu_upload_")
         askpass_dir = os.path.join(temp_root, "askpass")
@@ -620,235 +606,173 @@ def github_upload_oscam_emu_folder(
         progress(15, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'check_target'))
         log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'source_label', source_dir=source_dir))
         log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'target_label', target_url=target_url))
-        log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'branch_label', branch=branch))
+        initial = remote_refs(temp_root)
+        if "master" not in initial:
+            raise RuntimeError(_github_repo_text(lang, "branch_missing", branch="master"))
 
-        initial_sha = remote_sha(temp_root, branch)
-        if not initial_sha:
-            raise RuntimeError(
-                _github_repo_text(getattr(gui_instance, "LANG", "de"), 'branch_missing', branch=branch)
-            )
-
-        # Separate Arbeitskopie – niemals im Quellrepository arbeiten.
         repo_dir = os.path.join(temp_root, "github_worktree")
+        progress(25, _github_repo_text(lang, "clone_progress"))
+        run_git(["clone", "--no-checkout", "--branch", "master", target_url, repo_dir], temp_root)
+        verify_remote(repo_dir)
+        for branch in branches:
+            head = run_git(["rev-parse", "--verify", f"refs/remotes/origin/{branch}"],
+                           repo_dir, check=False)
+            cloned = head.stdout.strip() if head.returncode == 0 else None
+            if cloned != initial.get(branch):
+                raise RuntimeError(_github_repo_text(lang, "remote_changed_clone"))
 
-        progress(25, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'clone_progress'))
-        run_git(
-            [
-                "clone",
-                "-c", "core.autocrlf=false",
-                "-c", "core.eol=lf",
-                "--branch", branch,
-                "--single-branch",
-                target_url,
-                repo_dir
-            ],
-            temp_root
-        )
+        master = initial["master"]
+        workflow = run_git(["show", f"{master}:{workflow_path.decode()}"], repo_dir, check=False)
+        if workflow.returncode or not all(
+            marker in workflow.stdout
+            for marker in ("refs/heads/emu-802", "refs/heads/emu-803", "OSCam-Base", "verify_upstream_heads")
+        ):
+            raise RuntimeError(texts["emu_sources_workflow_missing"])
 
-        cloned_head = run_git(["rev-parse", "HEAD"], repo_dir).stdout.strip()
-        if cloned_head != initial_sha:
-            raise RuntimeError(
-                _github_repo_text(getattr(gui_instance, "LANG", "de"), 'remote_changed_clone')
+        def verify_patch_base():
+            active_base, _ = resolve_current_oscam_base(repo_dir, log=log)
+            if active_base != expected_source_base:
+                raise RuntimeError(tr(
+                    "emu_sources_stale_base",
+                    "Der Patch basiert auf {built}, aktuell bestätigt ist {current}. "
+                    "Bitte den Patch mit automatischer Basiswahl neu erstellen und anwenden.",
+                    "The patch was built on {built}, but the verified current base is {current}. "
+                    "Create and apply a new patch using automatic base selection.",
+                ).format(built=expected_source_base, current=active_base))
+
+        verify_patch_base()
+        progress(40, _github_repo_text(lang, "prepare_source"))
+        run_git(["fetch", "--no-tags", "--no-recurse-submodules", source_dir, source_head], repo_dir)
+        variant_trees = {
+            version: integrate_addons(repo_dir, expected_source_tree, emu_version=version)
+            for version in EMU_VERSIONS
+        }
+        pair_difference = run_git(
+            ["diff", "--name-only", variant_trees[802], variant_trees[803]], repo_dir
+        ).stdout.splitlines()
+        if expected_source_tree not in variant_trees.values() or pair_difference != [emu_header]:
+            raise RuntimeError(texts["emu_sources_tree_mismatch"])
+
+        versions = []
+        for ref in (expected_source_base, expected_source_tree):
+            globals_header = run_git(["show", f"{ref}:globals.h"], repo_dir).stdout
+            definitions = re.findall(r"(?m)^[ \t]*#[ \t]*define[ \t]+CS_VERSION\b([^\r\n]*)",
+                                     globals_header)
+            if len(definitions) != 1 or not re.fullmatch(r'"[0-9]+\.[0-9]+\.[0-9]+-[0-9]+"',
+                                                          definitions[0].strip()):
+                raise RuntimeError(texts["emu_sources_tree_mismatch"])
+            versions.append(definitions[0].strip())
+        if versions[0] != versions[1]:
+            raise RuntimeError(texts["emu_sources_tree_mismatch"])
+
+        def tree_entries(tree):
+            raw = subprocess.check_output(
+                ["git", "ls-tree", "-r", "-z", tree], cwd=repo_dir, env=env, timeout=60
             )
-
-        # Git-Objekte direkt uebernehmen, ohne Dateikonvertierung.
-        progress(40, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'prepare_source'))
-
-        run_git(["fetch", "--no-tags", source_dir, source_head], repo_dir)
-
-        def tree_entries(commit):
-            result = subprocess.run(
-                ["git", "ls-tree", "-r", "-z", commit],
-                cwd=repo_dir, env=env,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=True
-            )
-            entries = {}
-            for entry in result.stdout.split(b"\0"):
-                if entry:
-                    metadata, path = entry.split(b"\t", 1)
-                    entries[path] = metadata
-            return entries
-
-        source_entries = tree_entries(source_head)
-        target_entries = tree_entries(initial_sha)
+            return {path: metadata for metadata, path in
+                    (entry.split(b"\t", 1) for entry in raw.split(b"\0") if entry)}
 
         def protected(path):
             return path in (b"README.md", b"oscam-emu-banner.png") or path.startswith(b".github/")
 
-        expected = dict(source_entries)
-
-        for path, metadata in target_entries.items():
-            if protected(path):
-                expected[path] = metadata
-
-        if any(path.startswith(b".github/") for path in target_entries):
-            for path in list(expected):
-                if path.startswith(b".github/") and path not in target_entries:
-                    del expected[path]
-
-        run_git(["read-tree", "--empty"], repo_dir)
-
-        index_data = b"".join(
-            metadata + b"\t" + path + b"\0"
-            for path, metadata in sorted(expected.items())
-        )
-
-        subprocess.run(
-            ["git", "update-index", "-z", "--index-info"],
-            cwd=repo_dir, env=env,
-            input=index_data,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=True
-        )
-
-        expected_tree = run_git(["write-tree"], repo_dir).stdout.strip()
-
-        if tree_entries(expected_tree) != expected:
-            raise RuntimeError("Upload-Dateibaum stimmt nicht mit der Quelle ueberein.")
-
-        log("Git-Dateibaum und Blob-Hashes erfolgreich geprueft.", "success")
-
-        staged = run_git(
-            ["diff", "--cached", "--quiet"],
-            repo_dir,
-            check=False
-        )
-
-        if staged.returncode not in (0, 1):
-            raise RuntimeError(
-                "Upload index verification failed."
+        progress(65, _github_repo_text(lang, "create_commit"))
+        master_entries = tree_entries(master)
+        prepared = {}
+        needs_push = False
+        for version, tree in variant_trees.items():
+            branch = f"emu-{version}"
+            old = initial.get(branch)
+            parent = old or master
+            entries = tree_entries(parent)
+            expected = tree_entries(tree)
+            if any(path.startswith(b".github/") for path in entries):
+                expected = {path: meta for path, meta in expected.items() if not path.startswith(b".github/")}
+            expected.update({path: meta for path, meta in entries.items() if protected(path)})
+            # Push workflows are loaded from the updated branch. Copy only
+            # this workflow from master so both refs run the dual workflow.
+            expected[workflow_path] = master_entries[workflow_path]
+            run_git(["read-tree", "--empty"], repo_dir)
+            index_data = b"".join(meta + b"\t" + path + b"\0"
+                                  for path, meta in sorted(expected.items()))
+            subprocess.run(
+                ["git", "update-index", "-z", "--index-info"], cwd=repo_dir, env=env,
+                input=index_data, capture_output=True, check=True, timeout=60
             )
-
-        existing_ancestry = run_git(
-            [
-                "merge-base", "--is-ancestor",
-                expected_source_base, initial_sha
-            ],
-            repo_dir,
-            check=False
-        )
-
-        if existing_ancestry.returncode not in (0, 1):
-            raise RuntimeError(
-                "Existing OSCam ancestry verification failed."
+            upload_tree = run_git(["write-tree"], repo_dir).stdout.strip()
+            if tree_entries(upload_tree) != expected:
+                raise RuntimeError(texts["emu_sources_tree_mismatch"])
+            # Use the same exclusions and LF normalization as create-patch.yml.
+            diff = subprocess.check_output(
+                ["git", "diff", "--ignore-cr-at-eol", "--binary", expected_source_base, upload_tree,
+                 "--", ".", ":(exclude).github/**", ":(exclude).gitlab/**"],
+                cwd=repo_dir, env=env, timeout=60,
             )
+            if not diff:
+                raise RuntimeError(texts["emu_sources_tree_mismatch"])
+            validation_patch = os.path.join(temp_root, f"emu-{version}.patch")
+            with open(validation_patch, "wb") as handle:
+                handle.write(diff.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+            run_git(["read-tree", expected_source_base], repo_dir)
+            run_git(["apply", "--cached", "--check", "--", validation_patch], repo_dir)
 
-        if staged.returncode == 0:
-            if existing_ancestry.returncode == 0:
-                progress(100, "Repository already current")
-                log(
-                    "Dateibaum und OSCam-Abstammung bereits aktuell.",
-                    "success"
-                )
-                play_sound(True)
-                return
+            ancestor = run_git(["merge-base", "--is-ancestor", expected_source_base, parent],
+                               repo_dir, check=False)
+            if ancestor.returncode not in (0, 1):
+                raise RuntimeError(texts["emu_sources_tree_mismatch"])
+            parent_tree = run_git(["rev-parse", f"{parent}^{{tree}}"], repo_dir).stdout.strip()
+            parents = ["-p", parent]
+            if ancestor.returncode:
+                parents.extend(("-p", expected_source_base))
+            prepared[branch] = (upload_tree, parents)
+            recorded_base = run_git(
+                ["show", "-s", "--format=%(trailers:key=OSCam-Base,valueonly,unfold)", parent], repo_dir
+            ).stdout.strip()
+            if not old or upload_tree != parent_tree or ancestor.returncode or recorded_base != expected_source_base:
+                needs_push = True
 
-            log(
-                "Dateibaum identisch, OSCam-Abstammung wird ergaenzt."
-            )
+        if not needs_push:
+            progress(100, texts["emu_sources_current"])
+            log(texts["emu_sources_current"], "success")
+            play_sound(True)
+            return True
 
-        progress(65, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'create_commit'))
-        # Preserve the validated OSCam source ancestry.
-        source_parents = run_git(
-            ["show", "-s", "--format=%P", source_head],
-            repo_dir
-        ).stdout.strip().split()
+        if not confirm_upload():
+            progress(0, texts["emu_sources_cancelled"])
+            log(texts["emu_sources_cancelled"])
+            return False
 
-        if len(source_parents) != 1:
-            raise RuntimeError(
-                "Upload source must have exactly one OSCam base parent."
-            )
+        # If either tree changed, both heads must participate in the atomic push.
+        pending = {}
+        for branch, (tree, parents) in prepared.items():
+            commit = run_git(
+                ["-c", f"user.name={user_name}", "-c", f"user.email={user_email}",
+                 "commit-tree", tree, *parents, "-m", f"Update {branch} source",
+                 "-m", f"OSCam-Base: {expected_source_base}"],
+                repo_dir,
+            ).stdout.strip()
+            run_git(["merge-base", "--is-ancestor", expected_source_base, commit], repo_dir)
+            pending[branch] = commit
 
-        source_base = source_parents[0]
+        progress(80, _github_repo_text(lang, "check_before_push"))
+        verify_remote(repo_dir)
+        if remote_refs(temp_root) != initial:
+            raise RuntimeError(_github_repo_text(lang, "remote_changed_push"))
 
-        current_head = run_git(
-            ["rev-parse", "HEAD"], repo_dir
-        ).stdout.strip()
+        progress(90, _github_repo_text(lang, "push_progress"))
+        verify_patch_base()
+        run_git(["push", "--atomic", "origin",
+                 *(f"{commit}:refs/heads/{branch}" for branch, commit in pending.items())], repo_dir)
 
-        if current_head != initial_sha:
-            raise RuntimeError("Unexpected local upload HEAD.")
+        progress(96, _github_repo_text(lang, "verify_upload"))
+        if remote_refs(temp_root) != {**initial, **pending}:
+            raise RuntimeError(_github_repo_text(lang, "verification_failed"))
 
-        local_commit = run_git(
-            [
-                "-c", f"user.name={user_name}",
-                "-c", f"user.email={user_email}",
-                "commit-tree", expected_tree,
-                "-p", initial_sha,
-                "-p", source_head,
-                "-m", "Update OSCam-Emu source"
-            ],
-            repo_dir
-        ).stdout.strip()
-
-        actual_parents = run_git(
-            ["show", "-s", "--format=%P", local_commit],
-            repo_dir
-        ).stdout.strip().split()
-
-        if actual_parents != [initial_sha, source_head]:
-            raise RuntimeError("Upload commit ancestry mismatch.")
-
-        ancestry_check = run_git(
-            ["merge-base", "--is-ancestor", source_base, local_commit],
-            repo_dir,
-            check=False
-        )
-
-        if ancestry_check.returncode != 0:
-            raise RuntimeError("OSCam source ancestry verification failed.")
-
-        run_git(
-            ["update-ref", "HEAD", local_commit, initial_sha],
-            repo_dir
-        )
-
-        log("OSCam-Quellhistorie erfolgreich erhalten.", "success")
-        log(f"OSCam-Basiscommit: {source_base}", "success")
-
-        actual_tree = run_git(
-            ["rev-parse", "HEAD^{tree}"], repo_dir
-        ).stdout.strip()
-
-        if actual_tree != expected_tree:
-            raise RuntimeError("Commit-Dateibaum weicht vom geprueften Dateibaum ab.")
-
-
-        # Unmittelbar vor dem Push prüfen, ob das Ziel noch unverändert ist.
-        progress(80, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'check_before_push'))
-        current_sha = remote_sha(temp_root, branch)
-        if current_sha != initial_sha:
-            raise RuntimeError(
-                _github_repo_text(getattr(gui_instance, "LANG", "de"), 'remote_changed_push')
-            )
-
-        progress(90, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'push_progress'))
-        run_git(
-            ["push", "origin", f"HEAD:refs/heads/{branch}"],
-            repo_dir
-        )
-
-        # Remote-Ergebnis verifizieren.
-        progress(96, _github_repo_text(getattr(gui_instance, "LANG", "de"), 'verify_upload'))
-        final_sha = remote_sha(temp_root, branch)
-        if final_sha != local_commit:
-            raise RuntimeError(
-                _github_repo_text(getattr(gui_instance, "LANG", "de"), 'verification_failed')
-            )
-
-        progress(
-            100,
-            tr(
-                "github_upload_success",
-                "✅ OSCam-Emu erfolgreich zu GitHub hochgeladen!",
-                "✅ OSCam-Emu successfully uploaded to GitHub!"
-            )
-        )
-        log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'commit_label', final_sha=final_sha), "success")
-        log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'source_unchanged'), "success")
+        progress(100, texts["emu_sources_uploaded"])
+        log(texts["emu_sources_uploaded"], "success")
+        for branch, commit in pending.items():
+            log(f"{branch}: {commit}", "success")
         play_sound(True)
+        return True
 
     except Exception as exc:
         message = str(exc)
@@ -874,6 +798,7 @@ def github_upload_oscam_emu_folder(
         )
         log(_github_repo_text(getattr(gui_instance, "LANG", "de"), 'upload_error', message=message), "error")
         play_sound(False)
+        return False
 
     finally:
         cleanup()

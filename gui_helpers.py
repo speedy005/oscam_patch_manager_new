@@ -11,6 +11,7 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWidgets import QAbstractButton
 from PyQt6.QtMultimedia import QSoundEffect
+from oscam_source_integration import configured_emu_version
 
 class _PatchCreateBridge(QObject):
     """Thread-safe bridge for create_patch logging/progress callbacks."""
@@ -21,6 +22,9 @@ class _PatchCreateBridge(QObject):
     def __init__(self, gui):
         super().__init__(gui)
         self._gui = gui
+        self.emu_version = configured_emu_version(
+            (getattr(gui, "current_config", None) or {}).get("emu_version")
+        )
         # Repository-Auswahl und Commits immer aktuell aus dem GUI lesen.
         # create_patch erhält die Bridge statt des QWidget-Objekts.
         self.info_text = None

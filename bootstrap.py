@@ -89,6 +89,8 @@ _SETTINGS_CACHE = {}  # Speicher-Cache für bessere Performance
 ONLINE_PATCHES = {
     "speedy005 (Master)": "https://raw.githubusercontent.com/speedy005/oscam-emu-patch/refs/heads/master/oscam-emu.patch",
     "OSCam-Mirror (Master)": "https://raw.githubusercontent.com/oscam-mirror/oscam-emu-patch/refs/heads/master/oscam-emu.patch",
+    "speedy005 (EMU 802)": "https://raw.githubusercontent.com/speedy005/oscam-emu-patch/refs/heads/master/oscam-emu-802.patch",
+    "speedy005 (EMU 803)": "https://raw.githubusercontent.com/speedy005/oscam-emu-patch/refs/heads/master/oscam-emu-803.patch",
 }
 
 REQUIRED_PACKAGES = [
