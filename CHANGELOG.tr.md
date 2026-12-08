@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 2.5.1 (2026-12-08)
+
+- yama oluşturma ve uygulama için dosyalar eklendi (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).
+- yama oluşturma ve uygulama güncellendi (`oscam_source_integration.py`, `patch_operations.py`).
+
+---
+
+# OSCam Patch-Manager 2.5.0 (2026-12-08)
+
+- Otomatik yama oluşturma, EMU 802 ve 803 için OSCam r12064’ü destekler. Doğrulanan WebIF çakışma çözümü kaynak projedeki okuyucu kaydetme, karakter kaçışlama ve API çıktısının yanı sıra CCcam içe aktarma, ECM günlükleme ve ECMBIN’i korur.
+- Tam Streamboard klonlaması için süre sınırı artık 120 saniyedir.
+
+---
+
 # OSCam Patch-Manager 2.4.9 (2026-12-08)
 
 - Varsayılan olarak kapalı olan “WebIF tasarımını yamaya ekle” seçeneği, normal EMU 802/803 yamasını oluştururken veya yenilerken seçilen GitHub ya da yerel CSS’yi ekler. Ayar config.json dosyasında saklanır.

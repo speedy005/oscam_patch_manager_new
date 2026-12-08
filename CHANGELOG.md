@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 2.5.1 (2026-12-08)
+
+- Added files for patch generation and application (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).
+- Changes to patch generation and application (`oscam_source_integration.py`, `patch_operations.py`).
+
+---
+
+# OSCam Patch-Manager 2.5.0 (2026-12-08)
+
+- Automatic patch creation supports OSCam r12064 for EMU 802 and 803. The reviewed WebIF resolution preserves upstream reader saving, escaping and API output, along with CCcam import, ECM logging and ECMBIN.
+- A full Streamboard clone now has up to 120 seconds.
+
+---
+
 # OSCam Patch-Manager 2.4.9 (2026-12-08)
 
 - The optional Include WebIF design in patch setting adds selected GitHub or local CSS to the regular EMU 802/803 patch when creating or renewing it. It is off by default and stored in config.json.

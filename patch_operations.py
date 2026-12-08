@@ -2415,18 +2415,18 @@ def create_patch(
         """
         import re
         import subprocess
-        from oscam_source_integration import R12049_BASE, R12049_WEBIF
+        from oscam_source_integration import REVIEWED_WEBIF
 
         if not stream_commit:
             raise RuntimeError(
                 "Streamboard-Basis-Commit fehlt für die WebIF-TLS-Korrektur."
             )
 
-        if stream_commit == R12049_BASE and run_git(
+        if stream_commit in REVIEWED_WEBIF and run_git(
             ["rev-parse", "HEAD:module-webif.c"], cwd=target_dir, check=True, timeout=60
-        ).strip() == R12049_WEBIF:
+        ).strip() == REVIEWED_WEBIF[stream_commit]:
             # The reviewed merge already includes the upstream TLS changes.
-            log("[EMU] WebIF-TLS: geprüfte r12049-Integration beibehalten.")
+            log("[EMU] WebIF-TLS: geprüfte Integration beibehalten.")
             return
 
         result = subprocess.run(
@@ -3336,7 +3336,7 @@ def create_patch(
                     stream_dir,
                     candidate_url,
                     description="Streamboard",
-                    clone_timeout=15,
+                    clone_timeout=120,
                     log=log,
                     branch=candidate_branch,
                 )

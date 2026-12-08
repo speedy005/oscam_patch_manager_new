@@ -33,6 +33,19 @@ R12049_ADDON_STATE = {
     802: "86135c279dbf1f1633cd2e1c363aedbb1212c5d567fa41e84235a22dd13288ea",
     803: "670be09d0d516d905e6fda19e5ae43830e68c5516904c2c768428a7141aacae2",
 }
+R12064_BASE = "eaf3e7a42c6b8a0910eae74e0d0302410dcba647"
+R12064_EMU = "905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e"
+R12064_WEBIF_PREIMAGE = "cac9bac4dacbaab844069b0c4d299ad9c8146b89"
+R12064_WEBIF = "cb2978ce8237f854471e263444140744ce794101"
+R12064_WEBIF_STAGES = (
+    *R12049_WEBIF_STAGES[:2],
+    f"100644 {R12064_WEBIF_PREIMAGE} 3\tmodule-webif.c",
+)
+R12064_ADDON_STATE = {
+    802: "33dcfbca180a75799419e5cd0913962da9dfba2fc1fdea252a026dbe9f0aa92e",
+    803: "5d8a248128466942ef453a4d06571d3263e39925622f63c9f200ca8504d2b579",
+}
+REVIEWED_WEBIF = {R12049_BASE: R12049_WEBIF, R12064_BASE: R12064_WEBIF}
 OSCAM_UPSTREAMS = (
     "https://git.streamboard.tv/common/oscam.git",
     "https://github.com/speedy005/oscam-git.git",
@@ -104,8 +117,9 @@ class EmuVersionError(IntegrationError):
         super().__init__(f"Cannot verify EMU {source_version} as a source for EMU {target_version}.")
 
 
-def _read_verified_r12049_addons(run, version):
-    if version not in R12049_ADDON_STATE:
+def _read_verified_addons(run, version):
+    accepted = {state[version] for state in (R12049_ADDON_STATE, R12064_ADDON_STATE) if version in state}
+    if not accepted:
         return False
     names = set()
     for name in (*CORE_ADDONS, *FOLLOWUP_ADDONS):
@@ -115,7 +129,7 @@ def _read_verified_r12049_addons(run, version):
             return False
         names.update(path.decode("utf-8") for path in paths)
     entries = run("ls-files", "--stage", "-z", "--", *sorted(names)).stdout
-    return sha256(entries).hexdigest() == R12049_ADDON_STATE[version]
+    return sha256(entries).hexdigest() in accepted
 
 
 def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
@@ -154,7 +168,7 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
             raise EmuVersionError(source_version, target_version)
         # A reviewed post-merge state contains all five add-ons, with upstream
         # changes overlapping their older diffs. Verify every affected blob.
-        verified_port = _read_verified_r12049_addons(run, source_version)
+        verified_port = _read_verified_addons(run, source_version)
         if source_version == 803 and target_version == 802 and not verified_port:
             # The bundled port is based on 802. Check its complete emulator
             # change before switching an already integrated source to 802.
@@ -225,6 +239,36 @@ def _resolve_r12049_webif(repo_dir, git, merge, stream_commit, emu_commit):
         if run("rev-parse", ":" + name).decode().strip() != R12049_WEBIF:
             raise IntegrationError("The reviewed r12049 WebIF resolution did not match the expected blob.")
         return run("write-tree").decode().strip()
+
+
+def _resolve_r12064_webif(repo_dir, git, merge, stream_commit, emu_commit):
+    lines = merge.stdout.splitlines()
+    if (merge.returncode != 1 or stream_commit != R12064_BASE or emu_commit != R12064_EMU
+            or not lines or not re.fullmatch(r"[a-f0-9]{40}", lines[0])
+            or tuple(lines[1:4]) != R12064_WEBIF_STAGES or lines[4:5] != [""]):
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="oscam-r12064-index-") as directory:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
+
+        def run(*args):
+            result = subprocess.run(
+                [git, *args], cwd=repo_dir, env=env, capture_output=True, timeout=60
+            )
+            if result.returncode:
+                raise IntegrationError(result.stderr.decode("utf-8", "replace"))
+            return result.stdout.decode("ascii").strip()
+
+        # Keep every other merged path. Apply the reviewed EMU additions to
+        # the verified new upstream blob for this one conflicted file.
+        name = "module-webif.c"
+        run("read-tree", lines[0])
+        run("update-index", "--cacheinfo", f"100644,{R12064_WEBIF_PREIMAGE},{name}")
+        run("apply", "--cached", f"--include={name}", "--",
+            str(ADDON_DIR / "oscam-r12064-webif-resolution.patch"))
+        if run("rev-parse", ":" + name) != R12064_WEBIF:
+            raise IntegrationError("The reviewed r12064 WebIF resolution did not match the expected blob.")
+        return run("write-tree")
 
 
 def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
@@ -330,6 +374,8 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
 
     if merged.returncode != 0:
         tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
+        if tree is None:
+            tree = _resolve_r12064_webif(repo_dir, git, merged, stream_commit, emu_commit)
         if tree is None:
             raise IntegrationError(
                 "Source integration failed:\n"
