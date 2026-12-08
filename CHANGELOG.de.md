@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.2 (2026-12-08)
+
+- Der Online-Updater verarbeitet Download, Signaturprüfung, Backup, Installation und Rollback im Hintergrund. Die GUI bleibt reaktionsfähig und zeigt den Download-Fortschritt an. Der Windows-Online-Test bestätigte den Neustart und einen kontrollierten Abbruch bei Zeitüberschreitung.
+
+---
+
 # OSCam Patch-Manager 2.5.1 (2026-12-08)
 
 - Neue Dateien für Patch-Erstellung und -Anwendung (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).

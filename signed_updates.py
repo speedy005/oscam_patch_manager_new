@@ -6,6 +6,7 @@ from io import BytesIO
 import json
 import re
 import stat
+from time import monotonic
 from zipfile import ZipFile
 
 import requests
@@ -39,16 +40,39 @@ def _version(value):
     return ".".join(parts), tuple(map(int, parts))
 
 
-def _download(url, limit, *, optional=False):
-    with requests.get(url, timeout=(15, 120), stream=True) as response:
+def _download(url, limit, *, optional=False, progress=None, checkpoint=None):
+    deadline = monotonic() + (20 if limit <= 65536 else 180)
+
+    def check_deadline():
+        if checkpoint is not None:
+            checkpoint()
+        if monotonic() >= deadline:
+            raise UpdateVerificationError("Update download exceeded its time limit.")
+
+    check_deadline()
+    with requests.get(url, timeout=(5, 10), stream=True) as response:
+        check_deadline()
         if optional and response.status_code == 404:
             return None
         response.raise_for_status()
         content = bytearray()
-        for chunk in response.iter_content(chunk_size=65536):
+        length = response.headers.get("Content-Length", "")
+        total = int(length) if length.isascii() and len(length) <= 10 and length.isdecimal() else 0
+        # A partial read allows the deadline and interruption to be checked
+        # without waiting for a full block from a slow sender.
+        read_partial = getattr(response.raw, "read1", None)
+        chunks = (
+            iter(lambda: read_partial(65536, decode_content=True), b"")
+            if callable(read_partial) else response.iter_content(chunk_size=65536)
+        )
+        for chunk in chunks:
+            check_deadline()
             if len(chunk) > limit - len(content):
                 raise UpdateVerificationError("Update asset exceeds its size limit.")
             content.extend(chunk)
+            if progress is not None:
+                progress(len(content), total)
+        check_deadline()
         return bytes(content)
 
 
@@ -209,21 +233,21 @@ def _check_archive(content, version):
         read_deletions(archive, target_version=version)
 
 
-def download_verified_update(current_version, latest_version, *, allow_delta):
+def download_verified_update(current_version, latest_version, *, allow_delta, progress=None, checkpoint=None):
     """Return a version-bound ZIP only after checking both signatures and SHA256."""
     if RELEASE_PUBLIC_KEY is None:
         raise UpdateVerificationError("No trusted OSCam Patch Manager release key installed.")
     key = Ed25519PublicKey.from_public_bytes(RELEASE_PUBLIC_KEY)
     if latest_version is None:
-        latest_version = _download(VERSION_URL, 128).decode("ascii")
+        latest_version = _download(VERSION_URL, 128, checkpoint=checkpoint).decode("ascii")
     current, installed = _version(current_version)
     latest, target = _version(latest_version)
     if target <= installed:
         raise UpdateVerificationError("The update must be newer than the installed version.")
 
     release = f"{RELEASE_URL}/v{latest}"
-    manifest = _download(f"{release}/SHA256SUMS", 65536)
-    manifest_signature = _download(f"{release}/SHA256SUMS.sig", 64)
+    manifest = _download(f"{release}/SHA256SUMS", 65536, checkpoint=checkpoint)
+    manifest_signature = _download(f"{release}/SHA256SUMS.sig", 64, checkpoint=checkpoint)
     _verify(key, manifest_signature, manifest, "SHA256SUMS")
     entries = _checksums(manifest)
 
@@ -233,14 +257,17 @@ def download_verified_update(current_version, latest_version, *, allow_delta):
         raise UpdateVerificationError("The signed manifest does not describe this release.")
 
     name = delta if allow_delta and delta in entries else full
-    content = _download(f"{release}/{name}", PACKAGE_LIMIT, optional=name == delta)
+    content = _download(f"{release}/{name}", PACKAGE_LIMIT, optional=name == delta,
+                        progress=progress, checkpoint=checkpoint)
     if content is None:
         name = full
-        content = _download(f"{release}/{name}", PACKAGE_LIMIT)
+        content = _download(f"{release}/{name}", PACKAGE_LIMIT, progress=progress, checkpoint=checkpoint)
 
     if sha256(content).hexdigest() != entries[name]:
         raise UpdateVerificationError(f"SHA256 mismatch for {name}.")
-    signature = _download(f"{release}/{name}.sig", 64)
+    signature = _download(f"{release}/{name}.sig", 64, checkpoint=checkpoint)
     _verify(key, signature, content, name)
     _check_archive(content, latest)
+    if checkpoint is not None:
+        checkpoint()
     return content

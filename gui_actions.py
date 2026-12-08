@@ -3,6 +3,8 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+from PyQt6.QtCore import QThread, Qt, pyqtSignal
+
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -664,12 +666,47 @@ _GUI_ACTION_TEXTS = {'de': {'enabled': 'aktiviert',
 
 
 def _gui_action_text(owner, key, **kwargs):
-    lang = str(getattr(owner, "LANG", "de")).strip().lower()[:2]
+    lang = str(owner if isinstance(owner, str) else getattr(owner, "LANG", "de")).strip().lower()[:2]
     if lang == "el":
         lang = "gr"
     return _GUI_ACTION_TEXTS.get(
         lang, _GUI_ACTION_TEXTS["en"]
     )[key].format(**kwargs)
+
+
+def _read_update_version():
+    import time
+    from signed_updates import VERSION_URL, _download, _version
+
+    return _version(_download(f"{VERSION_URL}?t={int(time.time())}", 128).decode("ascii"))[0]
+
+
+class _UpdateTask(QThread):
+    progress = pyqtSignal(int, str)
+    log = pyqtSignal(str, str)
+
+    def __init__(self, owner, action):
+        super().__init__(owner)
+        self.setObjectName("oscam-update-worker")
+        self.action = action
+        self.result = None
+        self.error = None
+        self.failure_detail = None
+
+    def report_failure(self, title, detail):
+        self.failure_detail = (title, detail)
+
+    def checkpoint(self):
+        if self.isInterruptionRequested():
+            from signed_updates import UpdateVerificationError
+
+            raise UpdateVerificationError("Update interrupted.")
+
+    def run(self):
+        try:
+            self.result = self.action(self)
+        except Exception as error:
+            self.error = error
 
 
 class PatchManagerActionsMixin:
@@ -1423,30 +1460,91 @@ class PatchManagerActionsMixin:
                 self.append_info(self.info_text, speed_text, "info")
                 self._last_printed_second = int(elapsed)
 
+    def update_in_progress(self):
+        return getattr(self, "_update_task", None) is not None or getattr(self, "_update_restarting", False)
+
+    def cancel_update(self):
+        worker = getattr(self, "_update_task", None)
+        if worker is not None:
+            worker.requestInterruption()
+
+    def _start_update_task(self, action, completed, *, progress=None):
+        if self.update_in_progress():
+            return False
+        worker = _UpdateTask(self, action)
+        self._update_task = worker
+        queued = Qt.ConnectionType.QueuedConnection
+        if progress is not None:
+            worker.progress.connect(progress, queued)
+        worker.log.connect(self._update_log, queued)
+
+        def finish():
+            self._update_task = None
+            try:
+                if worker.failure_detail is not None:
+                    self._update_failure(*worker.failure_detail)
+                completed(worker.result, worker.error)
+            finally:
+                worker.action = None
+                worker.deleteLater()
+
+        worker.finished.connect(finish, queued)
+        worker.start()
+        return True
+
+    def _update_log(self, message, level):
+        info = getattr(self, "info_text", None)
+        if info is not None:
+            self.append_info(info, message, level)
+
+    def _update_failure(self, title, detail):
+        QMessageBox.critical(self, title, detail)
+
     def plugin_update_action(self, latest_version=None, progress_callback=None):
-        """Aktualisiert das Projekt aus GitHub und schützt lokale Daten."""
+        """Start the existing signed update transaction off the GUI thread."""
+        from pathlib import Path
 
-        import json
-        import os
-        import sys
-        import time
-        import shutil
-        import stat
-        import tempfile
-        import zipfile
-        import subprocess
+        if self.update_in_progress() or getattr(self, "_update_authorizing", False):
+            return False
+        project_dir = Path(__file__).resolve().parent
+        self._update_authorizing = True
+        try:
+            if not self._has_project_write_access(project_dir):
+                msg_box = QMessageBox(self)
+                msg_box.setWindowTitle(
+                    _gui_action_text(self, "admin_title")
+                )
+                msg_box.setText(
+                    _gui_action_text(self, "admin_question")
+                )
 
-        from pathlib import Path, PurePosixPath
-        from io import BytesIO
+                yes_button = msg_box.addButton(
+                    _gui_action_text(self, "admin_yes"),
+                    QMessageBox.ButtonRole.YesRole,
+                )
+                no_button = msg_box.addButton(
+                    _gui_action_text(self, "admin_no"),
+                    QMessageBox.ButtonRole.NoRole,
+                )
 
-        from PyQt6.QtCore import QTime
-        from PyQt6.QtWidgets import QMessageBox, QApplication
+                msg_box.setDefaultButton(yes_button)
+                msg_box.setEscapeButton(no_button)
+                msg_box.exec()
 
-        project_dir = Path(__file__).resolve().parent.resolve()
+                if msg_box.clickedButton() != yes_button:
+                    return False
 
-        # --------------------------------------------------
-        # 1. Grundeinstellungen und geschützte Ordner
-        # --------------------------------------------------
+                restart_result = self.restart_application_elevated(
+                    perform_update=True
+                )
+
+                if restart_result != "already_elevated":
+                    return False
+
+        finally:
+            self._update_authorizing = False
+
+        # The release builder reads these literal path policies from this method.
         protected_dirs = {
             "speedy_oscam_build",
             "speedy_bootstrap",
@@ -1477,12 +1575,140 @@ class PatchManagerActionsMixin:
             "oscam_rev.txt",
         }
 
-        config_file = project_dir / "config.json"
         custom_keys = (
             "s3_custom_path",
             "ncam_custom_path",
             "s4_custom_path",
         )
+
+        language = str(getattr(self, "LANG", "de"))
+
+        def present_progress(value, message):
+            if progress_callback:
+                progress_callback(value, message)
+            pbar = getattr(self, "progress_bar", None)
+            if pbar is not None:
+                pbar.setValue(value)
+                pbar.setFormat(message)
+            timestamp = QTime.currentTime().toString("HH:mm:ss")
+            self._update_log(f"🔄 [{timestamp}] Update {value}% – {message}", "info")
+
+        def complete(success, error):
+            if error is not None:
+                self._update_failure(
+                    _gui_action_text(language, "update_error_title"),
+                    _gui_action_text(language, "update_failed_detail", error=error),
+                )
+            elif success:
+                self._offer_update_restart()
+
+        return self._start_update_task(
+            lambda worker: self._perform_plugin_update(
+                project_dir, latest_version, APP_VERSION, language,
+                protected_dirs, protected_files, custom_keys, worker.progress.emit,
+                worker.report_failure, worker.log.emit, worker.checkpoint,
+            ),
+            complete, progress=present_progress,
+        )
+
+    def _offer_update_restart(self):
+        from PyQt6.QtCore import QTimer
+        from PyQt6.QtWidgets import QApplication, QMessageBox
+        import os
+        import subprocess
+        import sys
+
+        self._update_log(_gui_action_text(self, "update_completed"), "success")
+        msg_box = QMessageBox(self)
+        msg_box.setIcon(QMessageBox.Icon.Question)
+        msg_box.setWindowTitle(
+            _gui_action_text(self, "update_success_title")
+        )
+        msg_box.setText(
+            _gui_action_text(self, "update_restart_question")
+        )
+
+        yes_btn = msg_box.addButton(
+            _gui_action_text(self, "restart_yes"),
+            QMessageBox.ButtonRole.YesRole,
+        )
+        msg_box.addButton(
+            _gui_action_text(self, "restart_no"),
+            QMessageBox.ButtonRole.NoRole,
+        )
+
+        msg_box.setDefaultButton(yes_btn)
+        msg_box.exec()
+
+        should_restart = msg_box.clickedButton() == yes_btn
+
+        if should_restart:
+            if getattr(sys, "frozen", False):
+                command = [sys.executable, *sys.argv[1:]]
+                app_path = sys.executable
+            else:
+                script_path = os.path.abspath(sys.argv[0])
+                command = [
+                    sys.executable,
+                    script_path,
+                    *sys.argv[1:],
+                ]
+                app_path = script_path
+
+            popen_kwargs = {
+                "cwd": os.path.dirname(app_path) or None,
+                "close_fds": True,
+            }
+
+            if os.name == "nt":
+                popen_kwargs["creationflags"] = getattr(
+                    subprocess,
+                    "CREATE_NEW_PROCESS_GROUP",
+                    0,
+                )
+            else:
+                popen_kwargs["start_new_session"] = True
+
+            try:
+                process = subprocess.Popen(command, **popen_kwargs)
+
+            except Exception as restart_error:
+                QMessageBox.critical(
+                    self, _gui_action_text(self, "restart_failed_title"),
+                    _gui_action_text(self, "restart_failed_detail", error=restart_error),
+                )
+                return
+
+            def check_restart():
+                self._update_restarting = False
+                if process.poll() is None:
+                    QApplication.quit()
+                else:
+                    error = _gui_action_text(self, "restart_process_exit", code=process.returncode)
+                    QMessageBox.critical(
+                        self, _gui_action_text(self, "restart_failed_title"),
+                        _gui_action_text(self, "restart_failed_detail", error=error),
+                    )
+
+            self._update_restarting = True
+            QTimer.singleShot(1000, check_restart)
+
+    @staticmethod
+    def _perform_plugin_update(project_dir, latest_version, current_version, language,
+                               protected_dirs, protected_files, custom_keys,
+                               update_progress, report_failure, report_log, checkpoint):
+        """Verify and install files without accessing any GUI object."""
+        import json
+        import os
+        import shutil
+        import stat
+        import tempfile
+        import time
+        import zipfile
+        from io import BytesIO
+        from pathlib import Path, PurePosixPath
+
+        config_file = project_dir / "config.json"
 
         # Einheitliche Pfadbehandlung, insbesondere unter Windows.
         def normalized_path(path):
@@ -1512,7 +1738,7 @@ class PatchManagerActionsMixin:
 
             if not isinstance(config, dict):
                 raise ValueError(
-                    _gui_action_text(self, "config_invalid_object")
+                    _gui_action_text(language, "config_invalid_object")
                 )
 
             for key in custom_keys:
@@ -1520,7 +1746,7 @@ class PatchManagerActionsMixin:
 
                 if not isinstance(value, str) or not value.strip():
                     raise ValueError(
-                        _gui_action_text(self, "config_missing_value", config_key=key)
+                        _gui_action_text(language, "config_missing_value", config_key=key)
                     )
 
                 custom_path = Path(value.strip()).expanduser()
@@ -1533,12 +1759,12 @@ class PatchManagerActionsMixin:
                 # Projektordner selbst und übergeordnete Ordner ablehnen.
                 if normalized_path(custom_path) == project_norm:
                     raise ValueError(
-                        _gui_action_text(self, "config_project_folder", config_key=key)
+                        _gui_action_text(language, "config_project_folder", config_key=key)
                     )
 
                 if is_inside(project_dir, custom_path):
                     raise ValueError(
-                        _gui_action_text(self, "config_parent_folder", config_key=key, custom_path=custom_path)
+                        _gui_action_text(language, "config_parent_folder", config_key=key, custom_path=custom_path)
                     )
 
                 # Externe Build-Verzeichnisse sind erlaubt.
@@ -1549,21 +1775,20 @@ class PatchManagerActionsMixin:
                         or is_inside(existing_path, custom_path)
                     ):
                         raise ValueError(
-                            _gui_action_text(self, "config_overlapping_folders", custom_path=custom_path, existing_path=existing_path)
+                            _gui_action_text(language, "config_overlapping_folders", custom_path=custom_path, existing_path=existing_path)
                         )
 
                 protected_custom_paths.append(custom_path)
 
             if len(protected_custom_paths) != 3:
                 raise ValueError(
-                    _gui_action_text(self, "config_distinct_folders")
+                    _gui_action_text(language, "config_distinct_folders")
                 )
 
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
-            QMessageBox.critical(
-                self,
-                _gui_action_text(self, "config_error_title"),
-                _gui_action_text(self, "config_error_detail", error=exc),
+            report_failure(
+                _gui_action_text(language, "config_error_title"),
+                _gui_action_text(language, "config_error_detail", error=exc),
             )
             return False
 
@@ -1631,90 +1856,45 @@ class PatchManagerActionsMixin:
 
             return False
 
-        def update_progress(value, message):
-            """Aktualisiert Fortschritt und optionale Statusanzeige."""
-            if progress_callback:
-                progress_callback(value, message)
-
-            pbar = getattr(self, "progress_bar", None)
-            if pbar is not None:
-                pbar.setValue(value)
-                pbar.setFormat(message)
-
-            info = getattr(self, "info_text", None)
-            if info is not None:
-                timestamp = QTime.currentTime().toString("HH:mm:ss")
-                self.append_info(
-                    info,
-                    f"🔄 [{timestamp}] Update {value}% – {message}",
-                    "info",
-                )
-
-            QApplication.processEvents()
-
-        # --------------------------------------------------
-        # 4. Schreibrechte prüfen
-        # --------------------------------------------------
-        if not self._has_project_write_access(project_dir):
-            lang = str(getattr(self, "LANG", "de")).lower()[:2]
-            is_de = lang == "de"
-
-            msg_box = QMessageBox(self)
-            msg_box.setWindowTitle(
-                _gui_action_text(self, "admin_title")
-            )
-            msg_box.setText(
-                _gui_action_text(self, "admin_question")
-            )
-
-            yes_button = msg_box.addButton(
-                _gui_action_text(self, "admin_yes"),
-                QMessageBox.ButtonRole.YesRole,
-            )
-            no_button = msg_box.addButton(
-                _gui_action_text(self, "admin_no"),
-                QMessageBox.ButtonRole.NoRole,
-            )
-
-            msg_box.setDefaultButton(yes_button)
-            msg_box.setEscapeButton(no_button)
-            msg_box.exec()
-
-            if msg_box.clickedButton() != yes_button:
-                return False
-
-            restart_result = self.restart_application_elevated(
-                perform_update=True
-            )
-
-            if restart_result != "already_elevated":
-                return False
-
         try:
             from signed_updates import (
                 DELETION_MEMBER, download_verified_update, matching_deletion, read_deletions,
             )
 
-            update_progress(5, _gui_action_text(self, "progress_download"))
+            download_label = _gui_action_text(language, "progress_download")
+            update_progress(5, download_label)
+            previous_mib = -1
+
+            def download_progress(received, total):
+                nonlocal previous_mib
+                mib = received // (1024 * 1024)
+                if mib == previous_mib:
+                    return
+                previous_mib = mib
+                size = f"{received / (1024 * 1024):.1f} MiB"
+                if total:
+                    size += f" / {total / (1024 * 1024):.1f} MiB"
+                update_progress(5 + min(2, 2 * received // total) if total else 5,
+                                f"{download_label} ({size})")
             update_archive = download_verified_update(
-                APP_VERSION, latest_version,
+                current_version, latest_version,
                 allow_delta=(project_dir / "speedy_oscam_build").is_dir()
                 or (project_dir / "speedy_bootstrap").is_dir(),
+                progress=download_progress, checkpoint=checkpoint,
             )
             with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
-                deletions = read_deletions(archive, installed_version=APP_VERSION)
+                deletions = read_deletions(archive, installed_version=current_version)
             pending_deletions = []
             for name, digest in deletions.items():
                 target = matching_deletion(project_dir, name, digest, is_protected)
                 if target is not None:
                     pending_deletions.append((name, digest, target))
 
-            update_progress(8, _gui_action_text(self, "progress_zip_check"))
+            update_progress(8, _gui_action_text(language, "progress_zip_check"))
         except Exception as error:
-            QMessageBox.critical(
-                self,
-                _gui_action_text(self, "update_error_title"),
-                _gui_action_text(self, "update_failed_detail", error=error),
+            report_failure(
+                _gui_action_text(language, "update_error_title"),
+                _gui_action_text(language, "update_failed_detail", error=error),
             )
             return False
 
@@ -1726,6 +1906,7 @@ class PatchManagerActionsMixin:
         backup_temp_zip = None
 
         try:
+            checkpoint()
             persistent_backup_dir.mkdir(parents=True, exist_ok=True)
 
             fd, backup_temp_name = tempfile.mkstemp(
@@ -1785,6 +1966,7 @@ class PatchManagerActionsMixin:
                     dirs[:] = filtered_dirs
 
                     for filename in files:
+                        checkpoint()
                         source_file = root_path / filename
 
                         # Keine Datei-Symlinks oder externen Ziele archivieren.
@@ -1811,14 +1993,14 @@ class PatchManagerActionsMixin:
 
                 if bad_file is not None:
                     raise RuntimeError(
-                        _gui_action_text(self, "backup_validation_failed", bad_file=bad_file)
+                        _gui_action_text(language, "backup_validation_failed", bad_file=bad_file)
                     )
 
                 backup_contents = set(backup_archive.namelist())
 
                 if "config.json" not in backup_contents:
                     raise RuntimeError(
-                        _gui_action_text(self, "backup_config_missing")
+                        _gui_action_text(language, "backup_config_missing")
                     )
 
                 github_config_file = project_dir / "github_upload_config.json"
@@ -1827,10 +2009,11 @@ class PatchManagerActionsMixin:
                     and "github_upload_config.json" not in backup_contents
                 ):
                     raise RuntimeError(
-                        _gui_action_text(self, "backup_github_config_missing")
+                        _gui_action_text(language, "backup_github_config_missing")
                     )
 
             # Erst jetzt das bisherige Backup ersetzen.
+            checkpoint()
             os.replace(backup_temp_zip, persistent_backup_zip)
 
         except Exception as backup_error:
@@ -1840,10 +2023,9 @@ class PatchManagerActionsMixin:
                 except OSError:
                     pass
 
-            QMessageBox.critical(
-                self,
-                _gui_action_text(self, "backup_error_title"),
-                _gui_action_text(self, "backup_error_detail", backup_error=backup_error),
+            report_failure(
+                _gui_action_text(language, "backup_error_title"),
+                _gui_action_text(language, "backup_error_detail", backup_error=backup_error),
             )
             return False
 
@@ -1877,7 +2059,7 @@ class PatchManagerActionsMixin:
                 ]
 
                 if not file_members:
-                    raise RuntimeError(_gui_action_text(self, "archive_empty"))
+                    raise RuntimeError(_gui_action_text(language, "archive_empty"))
 
                 # GitHub-Archive müssen genau einen gemeinsamen Stammordner haben.
                 first_parts = PurePosixPath(
@@ -1885,7 +2067,7 @@ class PatchManagerActionsMixin:
                 ).parts
 
                 if not first_parts:
-                    raise RuntimeError(_gui_action_text(self, "archive_invalid_structure"))
+                    raise RuntimeError(_gui_action_text(language, "archive_invalid_structure"))
 
                 root_name = first_parts[0]
                 updates = []
@@ -1903,7 +2085,7 @@ class PatchManagerActionsMixin:
                         or any(":" in part for part in parts)
                     ):
                         raise RuntimeError(
-                            _gui_action_text(self, "archive_unsafe_path", member=member)
+                            _gui_action_text(language, "archive_unsafe_path", member=member)
                         )
 
                     relative_parts = parts[1:]
@@ -1915,7 +2097,7 @@ class PatchManagerActionsMixin:
 
                     if any(part in ("", ".", "..") for part in relative_parts):
                         raise RuntimeError(
-                            _gui_action_text(self, "archive_invalid_path", member=member)
+                            _gui_action_text(language, "archive_invalid_path", member=member)
                         )
 
                     if any(
@@ -1933,7 +2115,7 @@ class PatchManagerActionsMixin:
 
                     if not is_inside(target, project_dir):
                         raise RuntimeError(
-                            _gui_action_text(self, "archive_outside_project", target=target)
+                            _gui_action_text(language, "archive_outside_project", target=target)
                         )
 
                     # Geschützte Verzeichnisse und Dateien nie aktualisieren.
@@ -1944,27 +2126,28 @@ class PatchManagerActionsMixin:
 
                     if target.exists() and not target.is_file():
                         raise RuntimeError(
-                            _gui_action_text(self, "archive_target_not_file", target=target)
+                            _gui_action_text(language, "archive_target_not_file", target=target)
                         )
 
                     updates.append((member, target))
 
                 if not updates:
                     raise RuntimeError(
-                        _gui_action_text(self, "archive_no_project_files")
+                        _gui_action_text(language, "archive_no_project_files")
                     )
 
                 update_progress(
                     23,
-                    _gui_action_text(self, "progress_files_found", count=len(updates)),
+                    _gui_action_text(language, "progress_files_found", count=len(updates)),
                 )
 
                 # --------------------------------------------------
                 # 9. Vorhandene Dateien für Rollback sichern
                 # --------------------------------------------------
-                update_progress(25, _gui_action_text(self, "progress_backup_start"))
+                update_progress(25, _gui_action_text(language, "progress_backup_start"))
 
                 for _, target in updates:
+                    checkpoint()
                     if target.is_file():
                         backup_file = backup_dir / target.relative_to(project_dir)
                         backup_file.parent.mkdir(parents=True, exist_ok=True)
@@ -1976,6 +2159,7 @@ class PatchManagerActionsMixin:
 
                 deletion_backups = []
                 for name, digest, target in pending_deletions:
+                    checkpoint()
                     if matching_deletion(project_dir, name, digest, is_protected) is None:
                         continue
                     backup_file = backup_dir / target.relative_to(project_dir)
@@ -1983,14 +2167,15 @@ class PatchManagerActionsMixin:
                     shutil.copy2(target, backup_file)
                     deletion_backups.append((name, digest, target, backup_file))
 
-                update_progress(35, _gui_action_text(self, "progress_backup_done"))
+                update_progress(35, _gui_action_text(language, "progress_backup_done"))
 
                 # --------------------------------------------------
                 # 10. Update installieren
                 # --------------------------------------------------
-                update_progress(40, _gui_action_text(self, "progress_replace"))
+                update_progress(40, _gui_action_text(language, "progress_replace"))
 
                 for index, (member, target) in enumerate(updates):
+                    checkpoint()
                     relative_target = target.relative_to(project_dir)
 
                     # Vorhandene WAV-Dateien im sounds-Ordner erhalten.
@@ -2051,7 +2236,7 @@ class PatchManagerActionsMixin:
 
                     if not target.is_file():
                         raise RuntimeError(
-                            _gui_action_text(self, "install_file_failed", target=target)
+                            _gui_action_text(language, "install_file_failed", target=target)
                         )
 
                     progress = 40 + int(
@@ -2060,14 +2245,16 @@ class PatchManagerActionsMixin:
 
                     update_progress(
                         progress,
-                        _gui_action_text(self, "progress_install_file", current=index + 1, total=len(updates)),
+                        _gui_action_text(language, "progress_install_file", current=index + 1, total=len(updates)),
                     )
 
                 for name, digest, target, backup_file in deletion_backups:
+                    checkpoint()
                     if matching_deletion(project_dir, name, digest, is_protected) is not None:
                         target.unlink()
                         deleted_files.append((target, backup_file))
 
+                checkpoint()
                 speedy_result = provision_speedy_components(
                     project_dir,
                     archive,
@@ -2082,108 +2269,13 @@ class PatchManagerActionsMixin:
                     "legacy_migrated",
                 ):
                     raise RuntimeError(
-                        _gui_action_text(self, "speedy_unexpected_result")
+                        _gui_action_text(language, "speedy_unexpected_result")
                     )
 
                 update_committed = True
 
-            # --------------------------------------------------
-            # 11. Update erfolgreich
-            # --------------------------------------------------
-            lang = str(getattr(self, "LANG", "de")).lower()[:2]
-            is_de = lang == "de"
-
-            update_progress(
-                100,
-                _gui_action_text(self, "update_success_title"),
-            )
-
-            timestamp = QTime.currentTime().toString("HH:mm:ss")
-
-            info = getattr(self, "info_text", None)
-            if info is not None:
-                self.append_info(
-                    info,
-                    f"✅ [{timestamp}] "
-                    + (
-                        _gui_action_text(self, "update_completed")
-                    ),
-                    "success",
-                )
-
-            msg_box = QMessageBox(self)
-            msg_box.setIcon(QMessageBox.Icon.Question)
-            msg_box.setWindowTitle(
-                _gui_action_text(self, "update_success_title")
-            )
-            msg_box.setText(
-                _gui_action_text(self, "update_restart_question")
-            )
-
-            yes_btn = msg_box.addButton(
-                _gui_action_text(self, "restart_yes"),
-                QMessageBox.ButtonRole.YesRole,
-            )
-            msg_box.addButton(
-                _gui_action_text(self, "restart_no"),
-                QMessageBox.ButtonRole.NoRole,
-            )
-
-            msg_box.setDefaultButton(yes_btn)
-            msg_box.exec()
-
-            should_restart = msg_box.clickedButton() == yes_btn
-
-            # Erfolgreiches Update: Rollback-Dateien nicht mehr erforderlich.
             shutil.rmtree(backup_dir, ignore_errors=True)
-
-            if should_restart:
-                if getattr(sys, "frozen", False):
-                    command = [sys.executable, *sys.argv[1:]]
-                    app_path = sys.executable
-                else:
-                    script_path = os.path.abspath(sys.argv[0])
-                    command = [
-                        sys.executable,
-                        script_path,
-                        *sys.argv[1:],
-                    ]
-                    app_path = script_path
-
-                popen_kwargs = {
-                    "cwd": os.path.dirname(app_path) or None,
-                    "close_fds": True,
-                }
-
-                if os.name == "nt":
-                    popen_kwargs["creationflags"] = getattr(
-                        subprocess,
-                        "CREATE_NEW_PROCESS_GROUP",
-                        0,
-                    )
-                else:
-                    popen_kwargs["start_new_session"] = True
-
-                try:
-                    process = subprocess.Popen(command, **popen_kwargs)
-
-                    time.sleep(1)
-
-                    if process.poll() is not None:
-                        raise RuntimeError(
-                            _gui_action_text(self, "restart_process_exit", code=process.returncode)
-                        )
-
-                except Exception as restart_error:
-                    QMessageBox.critical(
-                        self,
-                        _gui_action_text(self, "restart_failed_title"),
-                        _gui_action_text(self, "restart_failed_detail", error=restart_error),
-                    )
-                    return True
-
-                QApplication.quit()
-
+            update_progress(100, _gui_action_text(language, "update_success_title"))
             return True
 
         except Exception as error:
@@ -2200,16 +2292,13 @@ class PatchManagerActionsMixin:
             # --------------------------------------------------
             timestamp = QTime.currentTime().toString("HH:mm:ss")
 
-            info = getattr(self, "info_text", None)
-            if info is not None:
-                self.append_info(
-                    info,
-                    _gui_action_text(self, "update_failed_log", timestamp=timestamp, error=error),
+            if report_log is not None:
+                report_log(
+                    _gui_action_text(language, "update_failed_log", timestamp=timestamp, error=error),
                     "error",
                 )
-                self.append_info(
-                    info,
-                    _gui_action_text(self, "rollback_start", timestamp=timestamp),
+                report_log(
+                    _gui_action_text(language, "rollback_start", timestamp=timestamp),
                     "warning",
                 )
 
@@ -2234,37 +2323,34 @@ class PatchManagerActionsMixin:
                         f"{target}: {rollback_error}"
                     )
 
-            details = _gui_action_text(self, "update_failed_detail", error=error)
+            details = _gui_action_text(language, "update_failed_detail", error=error)
 
             if rollback_errors:
                 details += (
-                    _gui_action_text(self, "rollback_incomplete_detail", backup_dir=backup_dir)
+                    _gui_action_text(language, "rollback_incomplete_detail", backup_dir=backup_dir)
                     + "\n".join(rollback_errors)
                 )
 
-                if info is not None:
-                    self.append_info(
-                        info,
-                        _gui_action_text(self, "rollback_incomplete_log", timestamp=timestamp, backup_dir=backup_dir),
+                if report_log is not None:
+                    report_log(
+                        _gui_action_text(language, "rollback_incomplete_log", timestamp=timestamp, backup_dir=backup_dir),
                         "error",
                     )
             else:
                 details += (
-                    _gui_action_text(self, "rollback_restored")
+                    _gui_action_text(language, "rollback_restored")
                 )
 
                 shutil.rmtree(backup_dir, ignore_errors=True)
 
-                if info is not None:
-                    self.append_info(
-                        info,
-                        _gui_action_text(self, "rollback_completed", timestamp=timestamp),
+                if report_log is not None:
+                    report_log(
+                        _gui_action_text(language, "rollback_completed", timestamp=timestamp),
                         "success",
                     )
 
-            QMessageBox.critical(
-                self,
-                _gui_action_text(self, "update_error_title"),
+            report_failure(
+                _gui_action_text(language, "update_error_title"),
                 details,
             )
 
@@ -2272,9 +2358,11 @@ class PatchManagerActionsMixin:
 
     def ask_for_update(self, latest_version):
         """Fragt nach Update mit Sound und bereitet die Regenbogen-Bar vor."""
-        from PyQt6.QtWidgets import QApplication
         from PyQt6.QtCore import QTimer
         from update_changelog import confirm_update
+
+        if self.update_in_progress():
+            return
 
         pbar = getattr(self, "progress_bar", None)
         if "safe_play" in globals():
@@ -2298,7 +2386,6 @@ class PatchManagerActionsMixin:
                 pbar.setFormat(_gui_action_text(self, "command_starting"))
                 pbar.setValue(5)
                 pbar.show()
-                QApplication.processEvents()
 
             QTimer.singleShot(200, lambda: self.plugin_update_action(latest_version))
 
@@ -2629,14 +2716,17 @@ class PatchManagerActionsMixin:
         Erzwingt Ja/Nein Buttons passend zur gewählten Sprache.
         """
 
+        if self.update_in_progress():
+            return False
+
         # --- Final Label sofort ausblenden ---
         if hasattr(self, "hide_final_label"):
             self.hide_final_label()
         elif hasattr(self, "final_label") and self.final_label:
             self.final_label.hide()
-        from PyQt6.QtWidgets import QTextEdit, QApplication
+        from PyQt6.QtWidgets import QTextEdit
         from PyQt6.QtGui import QTextCursor
-        import requests, time, re
+        import re
 
         # --- 1. SPRACHE & PROGRESSBAR SETUP ---
         lang_key = getattr(self, "LANG", "de").lower()
@@ -2663,7 +2753,6 @@ class PatchManagerActionsMixin:
             pbar.setFormat(f"{msg_check} %p%")
             pbar.setValue(0)
             pbar.show()
-            QApplication.processEvents()
 
         # Version-Klasse (Fallback)
         try:
@@ -2713,105 +2802,100 @@ class PatchManagerActionsMixin:
                     f'<div style="text-align:center;"><span style="color:{color}"><b>{text}</b></span></div>'
                 )
                 widget.moveCursor(QTextCursor.MoveOperation.End)
-                QApplication.processEvents()
-
+    
         log("update_check_start", "info")
         if pbar:
             pbar.setValue(20)
 
-        # --- 2. URL & CHECK ---
-        version_url_base = "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/refs/heads/master/version.txt"
-
-        try:
-            v_url = f"{version_url_base}?nocache={int(time.time())}"
-            headers = {"User-Agent": "Mozilla/5.0"}
-            resp = requests.get(v_url, headers=headers, timeout=10)
-            resp.raise_for_status()
-
-            latest_str = resp.text.strip().lower().replace("v", "").strip()
-            current_str = (
-                APP_VERSION
-                .strip()
-                .lower()
-                .replace("v", "")
-                .strip()
-            )
-
-            self.latest_version = latest_str
-            v_latest = Version(latest_str)
-            v_current = Version(current_str)
-
-            if pbar:
-                pbar.setValue(60)
-
-            # --- 3. VERGLEICH & MESSAGEBOX ---
-            if v_latest > v_current:
-                log("update_found", "warning", latest=latest_str, current=current_str)
-
-                if pbar:
-                    pbar.setValue(80)
-                    msg_up = _gui_action_text(self, "check_update_available")
-                    pbar.setFormat(f"✨ {msg_up} (v{latest_str})")
-
-                lang_dict = globals().get("TEXTS", {}).get(lang_key, {})
-                msg_title = lang_dict.get("update_box_title", "Update")
-                msg_body = lang_dict.get("update_box_msg", "Update?").format(
-                    latest=latest_str, current=current_str
+        def completed(latest_str, error):
+            try:
+                if error is not None:
+                    raise error
+                current_str = (
+                    APP_VERSION
+                    .strip()
+                    .lower()
+                    .replace("v", "")
+                    .strip()
                 )
 
-                from update_changelog import confirm_update
+                self.latest_version = latest_str
+                v_latest = Version(latest_str)
+                v_current = Version(current_str)
 
-                if confirm_update(self, latest_str, msg_title, msg_body):
-                    if hasattr(self, "plugin_update_action"):
-                        self.plugin_update_action(latest_version=latest_str)
-                else:
-                    log("update_declined", "info")
-                    if pbar:
-                        pbar.setValue(100)
-            else:
-                # Aktuell
                 if pbar:
-                    pbar.setFormat(
-                        _gui_action_text(self, "check_up_to_date", current_str=current_str)
+                    pbar.setValue(60)
+
+                # --- 3. VERGLEICH & MESSAGEBOX ---
+                if v_latest > v_current:
+                    log("update_found", "warning", latest=latest_str, current=current_str)
+
+                    if pbar:
+                        pbar.setValue(80)
+                        msg_up = _gui_action_text(self, "check_update_available")
+                        pbar.setFormat(f"✨ {msg_up} (v{latest_str})")
+
+                    lang_dict = globals().get("TEXTS", {}).get(lang_key, {})
+                    msg_title = lang_dict.get("update_box_title", "Update")
+                    msg_body = lang_dict.get("update_box_msg", "Update?").format(
+                        latest=latest_str, current=current_str
                     )
+
+                    from update_changelog import confirm_update
+
+                    if confirm_update(self, latest_str, msg_title, msg_body):
+                        if hasattr(self, "plugin_update_action"):
+                            self.plugin_update_action(latest_version=latest_str)
+                    else:
+                        log("update_declined", "info")
+                        if pbar:
+                            pbar.setValue(100)
+                else:
+                    # Aktuell
+                    if pbar:
+                        pbar.setFormat(
+                            _gui_action_text(self, "check_up_to_date", current_str=current_str)
+                        )
+                        pbar.setValue(100)
+                    log("update_no_update", "success")
+
+            except Exception as e:
+                error_label = _gui_action_text(self, "action_error")
+                log("update_fail", "error", error=str(e))
+                if pbar:
+                    pbar.setStyleSheet("QProgressBar { color: red; font-weight: bold; }")
+                    pbar.setFormat(f"❌ {error_label}: {str(e)[:50]}")
                     pbar.setValue(100)
-                log("update_no_update", "success")
 
-        except Exception as e:
-            error_label = _gui_action_text(self, "action_error")
-            log("update_fail", "error", error=str(e))
-            if pbar:
-                pbar.setStyleSheet("QProgressBar { color: red; font-weight: bold; }")
-                pbar.setFormat(f"❌ {error_label}: {str(e)[:50]}")
-                pbar.setValue(100)
+            # Timer zum Aufräumen
+            from PyQt6.QtCore import QTimer
 
-        # Timer zum Aufräumen
-        from PyQt6.QtCore import QTimer
+            QTimer.singleShot(
+                4000,
+                lambda: None if self.update_in_progress() else (
+                    self.pbar_idle()
+                    if hasattr(self, "pbar_idle")
+                    else (pbar.hide() if pbar else None)
+                ),
+            )
 
-        QTimer.singleShot(
-            4000,
-            lambda: (
-                self.pbar_idle()
-                if hasattr(self, "pbar_idle")
-                else (pbar.hide() if pbar else None)
-            ),
-        )
+            # UI Color Fix für Hover-Effekte
+            if hasattr(self, "repaint_ui_colors"):
+                self.repaint_ui_colors()
 
-        # UI Color Fix für Hover-Effekte
-        if hasattr(self, "repaint_ui_colors"):
-            self.repaint_ui_colors()
+        return self._start_update_task(lambda worker: _read_update_version(), completed)
 
     def check_for_update_on_start(self):
         """
         Vervollständigt den Log voll übersetzbar.
         Finalisiert den System-Check mit der korrekten Konfiguration aus der JSON.
         """
-        if getattr(self, "_update_dialog_active", False):
+        import sys
+
+        if ("--perform-update" in sys.argv or self.update_in_progress()
+                or getattr(self, "_update_dialog_active", False)):
             return
         self._update_dialog_active = True
-
-        import requests
-        import time
 
         # Nutzen der im Skript definierten Version-Klasse als Fallback
         try:
@@ -2831,163 +2915,162 @@ class PatchManagerActionsMixin:
         C_BLUE = "#00ADFF"
         C_LINE = "#808080"
 
-        v_url = "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/master/version.txt"
-
-        try:
-            # Cache-Busting durch Timestamp
-            resp = requests.get(f"{v_url}?t={int(time.time())}", timeout=5)
-            resp.raise_for_status()
-
-            latest_v = resp.text.strip().lstrip("v")
-            current_v = APP_VERSION.strip().lstrip("v")
-
-            output = []
-
-            # --- LOGIK: VERSION VERGLEICHEN ---
-            is_new = False
+        def completed(latest_v, error):
             try:
-                is_new = Version(latest_v) > Version(current_v)
-            except Exception:
-                is_new = latest_v != current_v
+                if error is not None:
+                    raise error
+                current_v = APP_VERSION.strip().lstrip("v")
 
-            if is_new:
-                # --- FALL: UPDATE VERFÜGBAR ---
-                label = txt.get("new_version_available", "Update verfügbar")
-                output.append(
-                    f'<span style="font-family:{F_FAMILY}; font-size:{SZ_BIG}; color:{C_ORANGE}"><b>➔ {label}: v{latest_v}</b></span>'
-                )
+                output = []
 
-                if hasattr(self, "btn_update"):
-                    btn_tpl = txt.get("upd_btn_new", "Update verfügbar: v{v}")
-                    btn_txt = btn_tpl.format(v=latest_v, latest=latest_v)
-                    self.btn_update.setText(btn_txt)
-                    # WICHTIG: Farbe setzen, aber Größe stabil halten (Fixed-Policy vorausgesetzt)
-                    self.btn_update.setStyleSheet(
-                        f"color: {C_ORANGE}; font-weight: bold; border: 1px solid {C_ORANGE}; border-radius: 5px;"
+                # --- LOGIK: VERSION VERGLEICHEN ---
+                is_new = False
+                try:
+                    is_new = Version(latest_v) > Version(current_v)
+                except Exception:
+                    is_new = latest_v != current_v
+
+                if is_new:
+                    # --- FALL: UPDATE VERFÜGBAR ---
+                    label = txt.get("new_version_available", "Update verfügbar")
+                    output.append(
+                        f'<span style="font-family:{F_FAMILY}; font-size:{SZ_BIG}; color:{C_ORANGE}"><b>➔ {label}: v{latest_v}</b></span>'
                     )
+
+                    if hasattr(self, "btn_update"):
+                        btn_tpl = txt.get("upd_btn_new", "Update verfügbar: v{v}")
+                        btn_txt = btn_tpl.format(v=latest_v, latest=latest_v)
+                        self.btn_update.setText(btn_txt)
+                        # WICHTIG: Farbe setzen, aber Größe stabil halten (Fixed-Policy vorausgesetzt)
+                        self.btn_update.setStyleSheet(
+                            f"color: {C_ORANGE}; font-weight: bold; border: 1px solid {C_ORANGE}; border-radius: 5px;"
+                        )
             
                 
-            # --- FALL: KEIN UPDATE ---
-            else:
+                # --- FALL: KEIN UPDATE ---
+                else:
+                    output.append(
+                        f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
+                        f'color:{C_GREEN}; text-align:left;"><b>'
+                        f'{txt.get("no_update_found", "Kein Update vorhanden....")}'
+                        f'</b></div>'
+                    )
+
+                    upd_ok_msg = txt.get("upd_ok", "Plugin ist aktuell")
+                    output.append(
+                        f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
+                        f'color:{C_BLUE}; text-align:left;"><b>'
+                        f'✅ {upd_ok_msg} (Version: {current_v})'
+                        f'</b></div>'
+                    )
+
+                    if hasattr(self, "btn_update"):
+                        btn_curr_tpl = txt.get("upd_btn_current", "v{v} (Aktuell)")
+                        btn_curr_txt = btn_curr_tpl.format(v=current_v, current=current_v)
+                        self.btn_update.setText(btn_curr_txt)
+                        self.btn_update.setStyleSheet(
+                            "color: #00FF00; font-weight: bold; "
+                            "border: 1px solid #00FF00; border-radius: 5px;"
+                        )
+
+                # --- KONFIGURATIONS-BLOCK ---
+                output.append(
+                    f'<div style="color:{C_LINE}; text-align:left;">{"-" * 45}</div>'
+                )
+                output.append(
+                    f'<div style="font-family:{F_FAMILY}; font-size:{SZ_BIG}; '
+                    f'color:{C_ORANGE}; text-align:left;"><b>'
+                    f'{txt.get("active_conf", "🛠️ Aktive Konfiguration:")}'
+                    f'</b></div>'
+                )
+
+                # Sicherer Zugriff auf Config
+                cfg_obj = getattr(self, "cfg", {})
+                author = cfg_obj.get(
+                    "patch_modifier", getattr(self, "patch_modifier", "speedy005")
+                )
+                repo_url = cfg_obj.get(
+                    "EMUREPO",
+                    getattr(self, "EMUREPO", "https://github.com/speedy005/Oscam-emu.git"),
+                )
+
                 output.append(
                     f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
                     f'color:{C_GREEN}; text-align:left;"><b>'
-                    f'{txt.get("no_update_found", "Kein Update vorhanden....")}'
+                    f'👤 {txt.get("patch_author", "Patch Autor")}: {author}'
                     f'</b></div>'
                 )
-
-                upd_ok_msg = txt.get("upd_ok", "Plugin ist aktuell")
                 output.append(
                     f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
                     f'color:{C_BLUE}; text-align:left;"><b>'
-                    f'✅ {upd_ok_msg} (Version: {current_v})'
+                    f'🌐 {txt.get("repository", "Repository")}: {repo_url}'
                     f'</b></div>'
                 )
+                output.append(
+                    f'<div style="color:{C_LINE}; text-align:left;">{"-" * 45}</div>'
+                )
 
-                if hasattr(self, "btn_update"):
-                    btn_curr_tpl = txt.get("upd_btn_current", "v{v} (Aktuell)")
-                    btn_curr_txt = btn_curr_tpl.format(v=current_v, current=current_v)
-                    self.btn_update.setText(btn_curr_txt)
-                    self.btn_update.setStyleSheet(
-                        "color: #00FF00; font-weight: bold; "
-                        "border: 1px solid #00FF00; border-radius: 5px;"
+                # OSCam-Status direkt unter der Abschluss-Trennlinie anzeigen
+                self._oscam_info_in_update_block = False
+                oscam_html = (
+                    getattr(self, "_last_oscam_info_html", None)
+                    or getattr(self, "_pending_oscam_info_html", None)
+                )
+                if oscam_html:
+                    output.append(oscam_html)
+                    self._oscam_info_in_update_block = True
+
+                # Log ausgeben
+                if hasattr(self, "append_info") and hasattr(self, "info_text"):
+                    self.append_info(self.info_text, "\n".join(output), "html")
+
+                # Abschluss-Sound
+                if "safe_play" in globals():
+                    safe_play("complete.oga")
+
+                if is_new:
+                    self.show_update_dialog(latest_v, current_v)
+
+                # Update-Revision als allerletzten Logeintrag anzeigen.
+                if is_new:
+                    from datetime import datetime
+                    import html
+
+                    timestamp = datetime.now().strftime("%H:%M:%S")
+                    revision_line = (
+                        '<div style="width:100%; text-align:left; margin:6px 0; '
+                        'font-family:Arial,Segoe UI,sans-serif; '
+                        'font-size:26px; font-weight:bold; color:#FFAA00;">'
+                        f'🚀 [{html.escape(timestamp)}] '
+                        f'Update verfügbar! (r{html.escape(str(getattr(self, "current_rev", "unbekannt")))} '
+                        f'→ r{html.escape(str(latest_v))})'
+                        '</div>'
                     )
+                    if hasattr(self, "append_info") and getattr(self, "info_text", None):
+                        self.append_info(self.info_text, revision_line, "html")
 
-            # --- KONFIGURATIONS-BLOCK ---
-            output.append(
-                f'<div style="color:{C_LINE}; text-align:left;">{"-" * 45}</div>'
-            )
-            output.append(
-                f'<div style="font-family:{F_FAMILY}; font-size:{SZ_BIG}; '
-                f'color:{C_ORANGE}; text-align:left;"><b>'
-                f'{txt.get("active_conf", "🛠️ Aktive Konfiguration:")}'
-                f'</b></div>'
-            )
+            except Exception as e:
+                if "safe_play" in globals():
+                    safe_play("dialog-error.oga")
 
-            # Sicherer Zugriff auf Config
-            cfg_obj = getattr(self, "cfg", {})
-            author = cfg_obj.get(
-                "patch_modifier", getattr(self, "patch_modifier", "speedy005")
-            )
-            repo_url = cfg_obj.get(
-                "EMUREPO",
-                getattr(self, "EMUREPO", "https://github.com/speedy005/Oscam-emu.git"),
-            )
-
-            output.append(
-                f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
-                f'color:{C_GREEN}; text-align:left;"><b>'
-                f'👤 {txt.get("patch_author", "Patch Autor")}: {author}'
-                f'</b></div>'
-            )
-            output.append(
-                f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
-                f'color:{C_BLUE}; text-align:left;"><b>'
-                f'🌐 {txt.get("repository", "Repository")}: {repo_url}'
-                f'</b></div>'
-            )
-            output.append(
-                f'<div style="color:{C_LINE}; text-align:left;">{"-" * 45}</div>'
-            )
-
-            # OSCam-Status direkt unter der Abschluss-Trennlinie anzeigen
-            self._oscam_info_in_update_block = False
-            oscam_html = (
-                getattr(self, "_last_oscam_info_html", None)
-                or getattr(self, "_pending_oscam_info_html", None)
-            )
-            if oscam_html:
-                output.append(oscam_html)
-                self._oscam_info_in_update_block = True
-
-            # Log ausgeben
-            if hasattr(self, "append_info") and hasattr(self, "info_text"):
-                self.append_info(self.info_text, "\n".join(output), "html")
-
-            # Abschluss-Sound
-            if "safe_play" in globals():
-                safe_play("complete.oga")
-
-            if is_new:
-                self.show_update_dialog(latest_v, current_v)
-
-            # Update-Revision als allerletzten Logeintrag anzeigen.
-            if is_new:
-                from datetime import datetime
-                import html
-
-                timestamp = datetime.now().strftime("%H:%M:%S")
-                revision_line = (
-                    '<div style="width:100%; text-align:left; margin:6px 0; '
-                    'font-family:Arial,Segoe UI,sans-serif; '
-                    'font-size:26px; font-weight:bold; color:#FFAA00;">'
-                    f'🚀 [{html.escape(timestamp)}] '
-                    f'Update verfügbar! (r{html.escape(str(getattr(self, "current_rev", "unbekannt")))} '
-                    f'→ r{html.escape(str(latest_v))})'
-                    '</div>'
+                err_lbl = txt.get("update_error", "Update-Check fehlgeschlagen")
+                if hasattr(self, "append_info"):
+                    self.append_info(
+                        self.info_text,
+                        f'<span style="font-family:{F_FAMILY}; '
+                        f'font-size:{SZ_NORM}; color:red;"><b>'
+                        f'➔ {err_lbl}: {e}</b></span>',
+                        "html",
+                    )
+            finally:
+                from PyQt6.QtCore import QTimer
+                QTimer.singleShot(
+                    1000, lambda: setattr(self, "_update_dialog_active", False)
                 )
-                if hasattr(self, "append_info") and getattr(self, "info_text", None):
-                    self.append_info(self.info_text, revision_line, "html")
 
-        except Exception as e:
-            if "safe_play" in globals():
-                safe_play("dialog-error.oga")
 
-            err_lbl = txt.get("update_error", "Update-Check fehlgeschlagen")
-            if hasattr(self, "append_info"):
-                self.append_info(
-                    self.info_text,
-                    f'<span style="font-family:{F_FAMILY}; '
-                    f'font-size:{SZ_NORM}; color:red;"><b>'
-                    f'➔ {err_lbl}: {e}</b></span>',
-                    "html",
-                )
-        finally:
-            from PyQt6.QtCore import QTimer
-            QTimer.singleShot(
-                1000, lambda: setattr(self, "_update_dialog_active", False)
-            )
-
+        if not self._start_update_task(lambda worker: _read_update_version(), completed):
+            self._update_dialog_active = False
 
     def on_button_clicked(self, key, func):
         self.set_active_button(key)
@@ -2998,6 +3081,9 @@ class PatchManagerActionsMixin:
         Zeigt eine sprachabhängige Bestätigungsabfrage beim Beenden.
         Speichert die aktuelle Konfiguration und beendet anschließend die Anwendung.
         """
+        if self.update_in_progress():
+            return
+
 
         from PyQt6.QtWidgets import QApplication, QMessageBox
 

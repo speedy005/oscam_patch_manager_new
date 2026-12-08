@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.2 (2026-12-08)
+
+- Çevrimiçi güncelleyici indirme, imza doğrulama, yedekleme, kurulum ve geri alma işlemlerini arka planda yürütür. Arayüz yanıt vermeye devam eder ve indirme ilerlemesini gösterir. Windows çevrimiçi testi yeniden başlatmayı ve zaman aşımında kontrollü iptali doğruladı.
+
+---
+
 # OSCam Patch-Manager 2.5.1 (2026-12-08)
 
 - yama oluşturma ve uygulama için dosyalar eklendi (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).

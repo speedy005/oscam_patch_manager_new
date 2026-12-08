@@ -3109,6 +3109,9 @@ class PatchManagerGUI(
             print(f"[WINDOW] Vollbild fehlgeschlagen: {exc}", flush=True)
 
     def closeEvent(self, event):
+        if self.update_in_progress():
+            event.ignore()
+            return
         self._save_window_state()
         super().closeEvent(event)
 

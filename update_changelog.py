@@ -4,7 +4,7 @@ from urllib.parse import quote
 import re
 
 import requests
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QObject, QRunnable, QThreadPool, Qt, pyqtSignal
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QPlainTextEdit, QVBoxLayout
 
 
@@ -108,10 +108,26 @@ def fetch_release_notes(version, language="en"):
     return ""
 
 
+class _NotesResult(QObject):
+    ready = pyqtSignal(str)
+
+
+class _FetchNotes(QRunnable):
+    def __init__(self, version, language, unavailable):
+        super().__init__()
+        self.version = version
+        self.language = language
+        self.unavailable = unavailable
+        self.result = _NotesResult()
+
+    def run(self):
+        notes = fetch_release_notes(self.version, self.language)
+        self.result.ready.emit(notes or self.unavailable)
+
+
 def confirm_update(parent, version, title, summary):
     lang = str(getattr(parent, "LANG", "de")).strip().lower()[:2]
     now, later, heading, unavailable = TEXT.get("gr" if lang == "el" else lang, TEXT["en"])
-    notes = fetch_release_notes(version, lang)
     dialog = QDialog(parent)
     dialog.setWindowTitle(title)
     dialog.resize(640, 430)
@@ -126,7 +142,9 @@ def confirm_update(parent, version, title, summary):
     details = QPlainTextEdit(dialog)
     details.setReadOnly(True)
     details.setAccessibleName(caption.text())
-    details.setPlainText(notes or unavailable)
+    job = _FetchNotes(version, lang, unavailable)
+    job.result.ready.connect(details.setPlainText, Qt.ConnectionType.QueuedConnection)
+    QThreadPool.globalInstance().start(job)
     layout.addWidget(details, 1)
     buttons = QDialogButtonBox(dialog)
     install = buttons.addButton(now, QDialogButtonBox.ButtonRole.AcceptRole)

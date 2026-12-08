@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.2 (2026-12-08)
+
+- Aktualizator online pobiera pliki, weryfikuje podpisy, tworzy kopie zapasowe, instaluje aktualizacje i wycofuje zmiany w tle. Interfejs pozostaje responsywny i wyświetla postęp pobierania. Test online w systemie Windows potwierdził ponowne uruchomienie i kontrolowane przerwanie po przekroczeniu limitu czasu.
+
+---
+
 # OSCam Patch-Manager 2.5.1 (2026-12-08)
 
 - Dodano pliki dla obszaru tworzenie i stosowanie łatek (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).
