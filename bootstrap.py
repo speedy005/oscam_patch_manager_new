@@ -481,9 +481,8 @@ def save_setting(key, value):
 
         current[key] = value
 
-        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(current, f, indent=4, ensure_ascii=False)
-            f.write("\n")
+        from config_manager import _write_config_with_webif
+        _write_config_with_webif(CONFIG_FILE, current)
 
         _SETTINGS_CACHE = current
 

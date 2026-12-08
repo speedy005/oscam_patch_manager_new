@@ -1,5 +1,7 @@
 """Animated Cyber Terminal for OSCam Patch Manager."""
 
+from button_icons import icon_button, set_button_icon
+
 import random
 import psutil
 
@@ -214,13 +216,13 @@ class CyberTerminalDialog(QDialog):
 
         buttons = QHBoxLayout()
 
-        self.pause_button = QPushButton(self.tr("PAUSE", "PAUSE"))
+        self.pause_button = icon_button('pause', self.tr("PAUSE", "PAUSE"))
         self.pause_button.clicked.connect(self.toggle_running)
 
-        clear_button = QPushButton(self.tr("LEEREN", "CLEAR"))
+        clear_button = icon_button('trash', self.tr("LEEREN", "CLEAR"))
         clear_button.clicked.connect(self.output.clear)
 
-        close_button = QPushButton(self.tr("SCHLIESSEN", "CLOSE"))
+        close_button = icon_button('close', self.tr("SCHLIESSEN", "CLOSE"))
         close_button.clicked.connect(self.close)
 
         buttons.addWidget(self.pause_button)
@@ -316,10 +318,12 @@ class CyberTerminalDialog(QDialog):
         if self.running:
             self.timer.start()
             self.pause_button.setText(self.tr("PAUSE", "PAUSE"))
+            set_button_icon(self.pause_button, "pause")
             self.add_line("SYSTEM", "Terminal fortgesetzt", "Terminal resumed")
         else:
             self.timer.stop()
             self.pause_button.setText(self.tr("FORTSETZEN", "RESUME"))
+            set_button_icon(self.pause_button, "play")
             self.add_line("SYSTEM", "Terminal pausiert", "Terminal paused")
 
         self.update_status()

@@ -1,5 +1,7 @@
 """Persistent, read-only smart notifications for OSCam Patch Manager."""
 
+from button_icons import icon_button
+
 import hashlib
 import json
 import re
@@ -374,11 +376,11 @@ class SmartNotificationsDialog(QDialog):
         self.filter_combo.currentIndexChanged.connect(self._render)
         controls.addWidget(self.filter_combo, 1)
 
-        refresh = QPushButton(self.tr("Prüfen / Aktualisieren", "Scan / refresh"))
+        refresh = icon_button('refresh', self.tr("Prüfen / Aktualisieren", "Scan / refresh"))
         refresh.clicked.connect(self.refresh_notifications)
         controls.addWidget(refresh)
 
-        mark_all = QPushButton(self.tr("Alle gelesen", "Mark all read"))
+        mark_all = icon_button('check', self.tr("Alle gelesen", "Mark all read"))
         mark_all.clicked.connect(self._mark_all_read)
         controls.addWidget(mark_all)
         layout.addLayout(controls)
@@ -419,12 +421,12 @@ class SmartNotificationsDialog(QDialog):
         self.status_label = QLabel()
         footer.addWidget(self.status_label, 1)
 
-        mark_read = QPushButton(self.tr("Ausgewählte gelesen",
+        mark_read = icon_button('check', self.tr("Ausgewählte gelesen",
                                         "Mark selected read"))
         mark_read.clicked.connect(self._mark_selected_read)
         footer.addWidget(mark_read)
 
-        close = QPushButton(self.tr("Schließen", "Close"))
+        close = icon_button('close', self.tr("Schließen", "Close"))
         close.clicked.connect(self.close)
         footer.addWidget(close)
         layout.addLayout(footer)

@@ -1,5 +1,7 @@
 """OSCam Patch Manager - Achievement System."""
 
+from button_icons import icon_button
+
 import json
 import os
 import threading
@@ -245,7 +247,7 @@ class AchievementDialog(QDialog):
             "pl": "Zamknij",
             "tr": "Kapat",
         }
-        close_button = QPushButton(close_labels.get(lang, close_labels["en"]))
+        close_button = icon_button('close', close_labels.get(lang, close_labels["en"]))
         close_button.clicked.connect(self.accept)
         buttons.addWidget(close_button)
         layout.addLayout(buttons)

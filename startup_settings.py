@@ -1,5 +1,7 @@
 """Startup splash settings for OSCam Control Center."""
 
+from button_icons import icon_button
+
 import json
 from pathlib import Path
 from PyQt6.QtCore import QUrl
@@ -212,11 +214,12 @@ class StartupSettingsDialog(QDialog):
             for filename in sound_files:
                 combo.addItem(filename, filename)
 
-            preview = QPushButton(self._tr("▶", "▶"))
+            preview = icon_button("play")
             preview.setToolTip(self._tr(
                 "Ausgewählte Datei abspielen",
                 "Play selected file"
             ))
+            preview.setAccessibleName(preview.toolTip())
             preview.setMaximumWidth(42)
             preview.clicked.connect(
                 lambda checked=False, key=event: self._preview_sound(key)
@@ -247,15 +250,15 @@ class StartupSettingsDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.addStretch(1)
 
-        self.preview_button = QPushButton(self._tr("Vorschau", "Preview"))
+        self.preview_button = icon_button('play', self._tr("Vorschau", "Preview"))
         self.preview_button.clicked.connect(self._preview)
         buttons.addWidget(self.preview_button)
 
-        save_button = QPushButton(self._tr("Speichern", "Save"))
+        save_button = icon_button('save', self._tr("Speichern", "Save"))
         save_button.clicked.connect(self._save)
         buttons.addWidget(save_button)
 
-        close_button = QPushButton(self._tr("Schließen", "Close"))
+        close_button = icon_button('close', self._tr("Schließen", "Close"))
         close_button.clicked.connect(self.close)
         buttons.addWidget(close_button)
 

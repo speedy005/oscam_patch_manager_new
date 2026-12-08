@@ -17,11 +17,12 @@ import shlex
 class ResponsiveGridReflow(QObject):
     """Reflow a grid of existing buttons whenever its container is resized."""
 
-    def __init__(self, container, layout, min_item_width=205, parent=None):
+    def __init__(self, container, layout, min_item_width=205, parent=None, adjacent_pair=None):
         super().__init__(parent or container)
         self.container = container
         self.layout = layout
         self.min_item_width = min_item_width
+        self.adjacent_pair = adjacent_pair
         self._queued = False
         self._last_columns = 0
         container.installEventFilter(self)
@@ -64,11 +65,18 @@ class ResponsiveGridReflow(QObject):
 
         columns = min(columns, len(widgets) + len(pinned_widgets))
 
-        for index, widget in enumerate(widgets):
+        paired = self.adjacent_pair and all(widget in widgets for widget in self.adjacent_pair)
+        if paired:
+            columns = max(2, columns)
+        index = 0
+        for widget in widgets:
+            if paired and widget is self.adjacent_pair[0] and index % columns == columns - 1:
+                index += 1
             self.layout.addWidget(widget, index // columns, index % columns)
+            index += 1
 
         if pinned_widgets:
-            row, used_columns = divmod(len(widgets), columns)
+            row, used_columns = divmod(index, columns)
             first_column = columns - min(columns, len(pinned_widgets))
             if used_columns > first_column:
                 row += 1

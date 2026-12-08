@@ -1,5 +1,7 @@
 """Read-only build statistics for OSCam Patch Manager."""
 
+from button_icons import icon_button
+
 import re
 from datetime import datetime
 from pathlib import Path
@@ -156,7 +158,7 @@ class BuildStatisticsDialog(QDialog):
         controls.addWidget(self.variant_combo)
         controls.addStretch(1)
 
-        refresh = QPushButton(self.tr("Aktualisieren", "Refresh"))
+        refresh = icon_button('refresh', self.tr("Aktualisieren", "Refresh"))
         refresh.clicked.connect(self.refresh_statistics)
         controls.addWidget(refresh)
         layout.addLayout(controls)
@@ -190,7 +192,7 @@ class BuildStatisticsDialog(QDialog):
         self.status_label = QLabel()
         footer.addWidget(self.status_label, 1)
 
-        close = QPushButton(self.tr("Schließen", "Close"))
+        close = icon_button('close', self.tr("Schließen", "Close"))
         close.clicked.connect(self.close)
         footer.addWidget(close)
         layout.addLayout(footer)

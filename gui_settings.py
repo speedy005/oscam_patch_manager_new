@@ -3,6 +3,8 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+
+from button_icons import set_button_icon
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -850,6 +852,8 @@ class PatchManagerSettingsMixin:
                 QMessageBox.ButtonRole.ActionRole,
             )
 
+        if copy_btn is not None:
+            set_button_icon(copy_btn, "copy")
         box.addButton(QMessageBox.StandardButton.Ok)
         box.exec()
 
@@ -1637,13 +1641,13 @@ class PatchManagerSettingsMixin:
                 self.plugin_update_action(latest_version=latest_version)
 
     def update_ui_texts(self):
-        """Aktualisiert Texte, Icons und Tooltips zentral, ohne unnötig Styles anzuhängen."""
+        """Aktualisiert Texte und Tooltips zentral, ohne unnötig Styles anzuhängen."""
         import json
         import os
         import platform
 
-        from PyQt6.QtCore import QSize, QTimer
-        from PyQt6.QtWidgets import QApplication, QStyle
+        from PyQt6.QtCore import QTimer
+        from PyQt6.QtWidgets import QApplication
 
         # --------------------------------------------------
         # 1. Abschlussmeldung ausblenden und Sprache bestimmen
@@ -1698,7 +1702,7 @@ class PatchManagerSettingsMixin:
                 """
             )
 
-        def apply_final_style(btn, text, standard_pixmap):
+        def apply_final_style(btn, text):
             if btn is None:
                 return
             clean_text = str(text).strip()
@@ -1706,8 +1710,6 @@ class PatchManagerSettingsMixin:
                 clean_text = clean_text.replace(" ", "\n", 1)
 
             btn.setText(clean_text)
-            btn.setIcon(QApplication.style().standardIcon(standard_pixmap))
-            btn.setIconSize(QSize(20, 20))
             btn.setMinimumSize(240, 50)
             apply_button_style(btn, "#00FFFF")
 
@@ -1821,40 +1823,33 @@ class PatchManagerSettingsMixin:
         mapping = [
             # 1. Arbeitsordner und lokale Repositories
             (getattr(self, "btn_open_work", None), "Arbeitsordner", "Work Folder",
-             QStyle.StandardPixmap.SP_DirIcon,
              "Öffnet den lokalen Patch-Ordner",
              "Opens the local patch folder"),
 
             (getattr(self, "btn_open_temp", None), "Temp Git Streamboard", "Temp Git Streamboard",
-             QStyle.StandardPixmap.SP_DirIcon,
              "Zeigt den lokalen Git-Clone",
              "Shows the local Git clone"),
 
             (getattr(self, "btn_open_emu", None), "Emu Git Temp", "Emu Git Temp",
-             QStyle.StandardPixmap.SP_DirIcon,
              "Öffnet das Repository im Browser",
              "Opens the repository in the browser"),
 
             # 2. Umgebung prüfen
             (getattr(self, "btn_check_tools", None), "Tools prüfen", "Check Tools",
-             QStyle.StandardPixmap.SP_ComputerIcon,
              "Prüft Compiler und Abhängigkeiten",
              "Checks compilers and dependencies"),
 
             # 3. Repository konfigurieren
             (getattr(self, "btn_repo_url", None), "Oscam Emu URL", "Oscam Emu URL",
-             QStyle.StandardPixmap.SP_DriveNetIcon,
              "Ändert die Git-Repository-URL",
              "Changes the Git repository URL"),
 
             (getattr(self, "btn_modifier", None), "Patch Autor", "Patch Author",
-             QStyle.StandardPixmap.SP_FileDialogDetailedView,
              "Ändert den Namen des Patch-Autors",
              "Changes the patch author's name"),
 
             # 4. Änderungen und Updates prüfen
             (getattr(self, "btn_check_commit", None), "Commit-Prüfung", "Commit Check",
-             QStyle.StandardPixmap.SP_BrowserReload,
              "Prüft online auf Updates",
              "Checks online for updates"),
 
@@ -1864,12 +1859,11 @@ class PatchManagerSettingsMixin:
             getattr(self, "btn_fix_perms", None),
             _settings_rest_text(self.LANG, "fix_permissions"),
             "Fix Permissions",
-            QStyle.StandardPixmap.SP_DialogNoButton,
             "🔐 <b>Rechte:</b> Setzt Schreibrechte für Tool-Dateien und Ordner neu.",
             "🔐 <b>Permissions:</b> Resets write permissions for tool files and folders.",
         ),
         ]
-        for btn, de_text, en_text, icon, de_tip, en_tip in mapping:
+        for btn, de_text, en_text, de_tip, en_tip in mapping:
             if btn is not None:
                 button_keys = (
                     ("btn_open_work", "open_work_folder_button"),
@@ -1891,7 +1885,7 @@ class PatchManagerSettingsMixin:
                 text = TEXTS.get(lang, TEXTS["en"]).get(
                     text_key, tr(de_text, en_text)
                 )
-                apply_final_style(btn, text, icon)
+                apply_final_style(btn, text)
                 btn.setToolTip(tr(de_tip, en_tip))
                 btn.setToolTipDuration(10000)
 
@@ -1901,32 +1895,15 @@ class PatchManagerSettingsMixin:
         # 7. Grid-Buttons
         # --------------------------------------------------
         if isinstance(getattr(self, "buttons", None), dict):
-            # Logische Reihenfolge der Patch-Funktionen
-            grid_icons = {
-                # 1. Patch erstellen und bearbeiten
-                "patch_create": QStyle.StandardPixmap.SP_FileIcon,
-                "patch_renew": QStyle.StandardPixmap.SP_BrowserReload,
-
-                # 2. Patch prüfen und anwenden
-                "patch_check": QStyle.StandardPixmap.SP_DialogApplyButton,
-                "patch_apply": QStyle.StandardPixmap.SP_MediaPlay,
-
-                # 3. Patch exportieren und sichern
-                "patch_zip": QStyle.StandardPixmap.SP_DriveFDIcon,
-                "backup_old": QStyle.StandardPixmap.SP_DialogSaveButton,
-
-                # 4. Verzeichnisse verwalten
-                "change_old_dir": QStyle.StandardPixmap.SP_DirOpenIcon,
-                "clean_folder": QStyle.StandardPixmap.SP_TrashIcon,
-
-                # 5. Programm beenden
-                "exit": QStyle.StandardPixmap.SP_DialogCloseButton,
+            grid_keys = {
+                "patch_create", "patch_renew", "patch_check", "patch_apply", "patch_zip",
+                "backup_old", "change_old_dir", "clean_folder", "exit",
             }
 
             get_t = getattr(self, "get_t", None)
 
             for key, btn in self.buttons.items():
-                if btn is None or key not in grid_icons:
+                if btn is None or key not in grid_keys:
                     continue
 
                 try:
@@ -1937,7 +1914,7 @@ class PatchManagerSettingsMixin:
                     )
                     text = key
 
-                apply_final_style(btn, text, grid_icons[key])
+                apply_final_style(btn, text)
 
 
         # --------------------------------------------------

@@ -1,5 +1,7 @@
 """Read-only Patch Radar for OSCam Control Center."""
 
+from button_icons import icon_button
+
 from itertools import combinations
 from pathlib import Path
 
@@ -67,11 +69,11 @@ class PatchRadarDialog(QDialog):
         layout.addWidget(self.output, 1)
 
         buttons = QHBoxLayout()
-        refresh = QPushButton(self.tr_text("Erneut scannen", "Scan again"))
+        refresh = icon_button('refresh', self.tr_text("Erneut scannen", "Scan again"))
         refresh.clicked.connect(self.refresh_scan)
         buttons.addWidget(refresh)
 
-        close = QPushButton(self.tr_text("Schließen", "Close"))
+        close = icon_button('close', self.tr_text("Schließen", "Close"))
         close.clicked.connect(self.close)
         buttons.addWidget(close)
         layout.addLayout(buttons)

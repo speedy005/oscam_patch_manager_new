@@ -1,5 +1,7 @@
 """Read-only compatibility scanner for unified Git patches."""
 
+from button_icons import icon_button
+
 import re
 import shlex
 from itertools import combinations
@@ -176,13 +178,13 @@ class PatchCompatibilityDialog(QDialog):
         layout.addWidget(self.file_list, 1)
 
         buttons = QHBoxLayout()
-        self.add_button = QPushButton(self._tr(
+        self.add_button = icon_button('add', self._tr(
             "Patch-Dateien hinzufügen", "Add patch files"
         ))
-        self.remove_button = QPushButton(self._tr(
+        self.remove_button = icon_button('remove', self._tr(
             "Auswahl entfernen", "Remove selected"
         ))
-        self.scan_button = QPushButton(self._tr(
+        self.scan_button = icon_button('search', self._tr(
             "Kompatibilität prüfen", "Check compatibility"
         ))
         buttons.addWidget(self.add_button)
@@ -198,7 +200,7 @@ class PatchCompatibilityDialog(QDialog):
         ))
         layout.addWidget(self.results, 2)
 
-        close_button = QPushButton(self._tr("Schließen", "Close"))
+        close_button = icon_button('close', self._tr("Schließen", "Close"))
         close_button.clicked.connect(self.close)
         layout.addWidget(close_button)
 

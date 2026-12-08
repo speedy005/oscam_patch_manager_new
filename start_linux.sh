@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-cd "$(dirname "$0")"
-exec python3 main.py
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")" || exit 1
+exec bash first_start.sh "$@"

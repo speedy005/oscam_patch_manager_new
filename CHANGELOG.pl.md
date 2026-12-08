@@ -1,3 +1,28 @@
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- Domyślnie wyłączona opcja „Dołącz styl WebIF do patcha” dodaje wybrany CSS z GitHuba lub pliku lokalnego podczas tworzenia lub odnawiania zwykłego patcha EMU 802/803. Ustawienie jest zapisywane w config.json.
+- Z WebIF Styles usunięto podmianę CSS w źródłach oraz wybór katalogu źródłowego i wariantu OSCam/EMU.
+- WebIF Styles wczytuje CSS z GitHuba i z lokalnych plików. Profile odbiorników obsługują FTP, FTPS i SFTP, chronione hasła, zaszyfrowane kopie i opcjonalną aktywację przez httpcss.
+- Profile odbiorników można tworzyć, edytować, duplikować i usuwać. Interfejs pokazuje ich liczbę i przywraca ostatnio wybrany profil przy następnym uruchomieniu.
+- Maksymalizowany podgląd HTML/CSS pokazuje Stan, Czytniki, Usługi, Konfigurację i Dzienniki dla stylów GitHub i lokalnych plików CSS. Osadza banery, blokuje połączenia zewnętrzne i działa bez JavaScript.
+- Programy startowe Windows, Linux i WSL2 sprawdzają Python, Git i zależności aplikacji. Brakujące pakiety są instalowane po potwierdzeniu. WebEngine używa tej samej wersji poprawkowej co Qt.
+- Podpisane aktualizacje synchronizują zainstalowany plik wersji i zachowują wykonywalność skryptów startowych. Wycofanie aktualizacji przywraca poprzedni plik wersji.
+- Pierwsze uruchomienie w systemie Windows używa krótszych ścieżek do środowiska Pythona i plików tymczasowych pakietów, dzięki czemu Qt WebEngine można zainstalować bez zmiany ustawienia długich ścieżek.
+- Wszystkie sposoby uruchamiania sprawdzają zależności przed otwarciem interfejsu, także bezpośrednio przez Python i po aktualizacji. Moduły, których nie można zaimportować, można naprawić po potwierdzeniu.
+- Wybór folderu odbiornika wykrywa dostępne przez FTP lub SFTP standardowe katalogi OSCam, iCAM i EMU. Nadal można wskazać własną ścieżkę, a wysłanie CSS wymaga potwierdzenia katalogu docelowego.
+- Profile odbiornika pokazują, czy hasło jest zapisane. Puste pole zachowuje zapisane hasło. Okno WebIF Styles można powiększać i maksymalizować.
+- Profile odbiorników i wybory WebIF Styles są zapisywane w config.json. Istniejące profile są importowane, a hasła pozostają w systemowym magazynie poświadczeń. Błędy FTP wskazują etap, który się nie powiódł. Serwery bez MLSD mogą użyć LIST.
+- Ścieżki katalogów odbiornika są akceptowane z końcowym ukośnikiem i bez niego. FTP i SFTP używają ujednoliconych ścieżek do konfiguracji, przesyłania plików i kopii zapasowych.
+- Testy FTP i SFTP na odbiorniku potwierdziły wysyłanie CSS, szyfrowane kopie zapasowe, httpcss oraz przywracanie bajt po bajcie w osobnych katalogach testowych. OSCam nie został ponownie uruchomiony.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Spójne ikony o wysokim kontraście na przyciskach w oknie głównym i oknach dialogowych. Ikony skalują się z interfejsem i pozostają czytelne w jasnych i ciemnych motywach oraz po najechaniu kursorem.
+
+---
+
 # OSCam Patch-Manager 2.4.7 (2026-12-07)
 
 - Nowy przycisk przed opcją Skalowanie pokazuje aktywną wersję EMU. Zapisany wybór 802 lub 803 obowiązuje podczas tworzenia i odnawiania patcha. Domyślna pozostaje wersja 803. Obie wersje zawierają lokalne rozszerzenia OSCam.

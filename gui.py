@@ -1,4 +1,6 @@
 """OSCam Patch Manager module fragment: Main Patch Manager GUI."""
+
+from button_icons import icon_button
 from PyQt6.QtCore import QEvent, QObject, QSettings
 from PyQt6.QtWidgets import (
     QApplication,
@@ -1972,8 +1974,8 @@ class PatchManagerGUI(
                     if isinstance(loaded, dict):
                         config = loaded
             config["oscam_source"] = selected
-            with open(config_path, "w", encoding="utf-8") as handle:
-                json.dump(config, handle, indent=4, ensure_ascii=False)
+            from config_manager import _write_config_with_webif
+            _write_config_with_webif(config_path, config)
 
             globals()["STREAMREPO_URL"] = STREAM_REPO_CHOICES[selected]
             self.oscam_source_button.setText(
@@ -3030,9 +3032,6 @@ class PatchManagerGUI(
         for btn in getattr(self, "all_buttons", []):
             btn.setFont(button_font)
 
-            if not btn.icon().isNull():
-                icon_dim = int(dynamic_size * 2.0)
-                btn.setIconSize(QSize(icon_dim, icon_dim))
 
         # 4. Aktions-Grid aktualisieren
         for btn in getattr(self, "buttons", {}).values():
@@ -3388,17 +3387,13 @@ class PatchManagerGUI(
 
 
         # --- INFO BUTTON ---
-        self.info_button = QPushButton()
+        self.info_button = icon_button('info')
         self.info_button.setMinimumSize(30, 30) if hd_mode else self.info_button.setMinimumSize(36, 36)
         self.info_button.setSizePolicy(
             QSizePolicy.Policy.Minimum,
             QSizePolicy.Policy.Fixed
         )
 
-        icon_info = self.style().standardIcon(
-            QStyle.StandardPixmap.SP_MessageBoxInformation
-        )
-        self.info_button.setIcon(icon_info)
         self.info_button.setIconSize(QSize(22, 22) if hd_mode else QSize(28, 28))
         self.info_button.setCursor(Qt.CursorShape.PointingHandCursor)
 
@@ -3669,12 +3664,10 @@ class PatchManagerGUI(
             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
         )
 
-        self.header_btn_s3_ncam = QPushButton(self.TEXT.get("patch_folder_s3_ncam", "S3-NCam-Bonecrew-Pfad"))
+        self.header_btn_s3_ncam = icon_button('open', self.TEXT.get("patch_folder_s3_ncam", "S3-NCam-Bonecrew-Pfad"))
         self.header_btn_s3_ncam.setMinimumSize(240, 50)
         self.header_btn_s3_ncam.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header_btn_s3_ncam.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        self.header_btn_s3_ncam.setIcon(self.style().standardIcon(QApplication.style().StandardPixmap.SP_DirOpenIcon))
-        self.header_btn_s3_ncam.setIconSize(QSize(20, 20))
         self.header_btn_s3_ncam.setToolTip(
             self.TEXT.get("patch_folder_s3_ncam_tooltip", "S3-NCam-Bonecrew-Pfad wählen")
         )
@@ -3682,7 +3675,7 @@ class PatchManagerGUI(
         path_button_layout.addWidget(self.header_btn_s3_ncam)
 
         # Player direkt unter dem S3-Patch-Pfad platzieren.
-        self.music_player_button = QPushButton(self.TEXT.get("music_player_button", "🎚 Open Player"))
+        self.music_player_button = icon_button('music', self.TEXT.get("music_player_button", "🎚 Open Player"))
         self.music_player_button.setMinimumSize(240, 50)
         self.music_player_button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.music_player_button.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
@@ -3694,12 +3687,10 @@ class PatchManagerGUI(
         self._music_player_window = None
         
 
-        self.header_btn_s4 = QPushButton(self.TEXT.get("patch_folder_s4", "S4-Pfad"))
+        self.header_btn_s4 = icon_button('open', self.TEXT.get("patch_folder_s4", "S4-Pfad"))
         self.header_btn_s4.setMinimumSize(240, 50)
         self.header_btn_s4.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header_btn_s4.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        self.header_btn_s4.setIcon(self.style().standardIcon(QApplication.style().StandardPixmap.SP_DirOpenIcon))
-        self.header_btn_s4.setIconSize(QSize(20, 20))
         self.header_btn_s4.setToolTip(
             self.TEXT.get("patch_folder_s4_tooltip", "S4-Pfad wählen")
         )
@@ -3707,12 +3698,10 @@ class PatchManagerGUI(
         path_button_layout.addWidget(self.header_btn_s4)
         path_button_layout.addWidget(self.music_player_button)
         # Die beiden Patch-Kopieraktionen ebenfalls untereinander.
-        self.header_btn_patch_ncam = QPushButton(self.TEXT.get("patch_copy_s3_ncam", "Patch → S3-NCam"))
+        self.header_btn_patch_ncam = icon_button('copy', self.TEXT.get("patch_copy_s3_ncam", "Patch → S3-NCam"))
         self.header_btn_patch_ncam.setMinimumSize(240, 50)
         self.header_btn_patch_ncam.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header_btn_patch_ncam.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        self.header_btn_patch_ncam.setIcon(self.style().standardIcon(QApplication.style().StandardPixmap.SP_FileIcon))
-        self.header_btn_patch_ncam.setIconSize(QSize(20, 20))
         self.header_btn_patch_ncam.setToolTip(
             self.TEXT.get("patch_copy_s3_ncam_tooltip", "Copies oscam-emu.patch to the configured S3-NCam-Bonecrew patch folder.")
         )
@@ -3721,12 +3710,10 @@ class PatchManagerGUI(
         )
         patch_button_layout.addWidget(self.header_btn_patch_ncam)
 
-        self.header_btn_patch_s4 = QPushButton(self.TEXT.get("patch_copy_s4", "Patch → S4"))
+        self.header_btn_patch_s4 = icon_button('copy', self.TEXT.get("patch_copy_s4", "Patch → S4"))
         self.header_btn_patch_s4.setMinimumSize(240, 50)
         self.header_btn_patch_s4.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header_btn_patch_s4.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        self.header_btn_patch_s4.setIcon(self.style().standardIcon(QApplication.style().StandardPixmap.SP_FileIcon))
-        self.header_btn_patch_s4.setIconSize(QSize(20, 20))
         self.header_btn_patch_s4.setToolTip(
             self.TEXT.get("patch_copy_s4_tooltip", "Copies oscam-emu.patch to the configured S4 patch folder.")
         )
@@ -3736,7 +3723,7 @@ class PatchManagerGUI(
         patch_button_layout.addWidget(self.header_btn_patch_s4)
 
         # --- WETTERBUTTON ---
-        self.weather_button = QPushButton(
+        self.weather_button = icon_button('sun', 
             self.TEXT.get("weather_button", "🌤 Show weather")
         )
         self.weather_button.setMinimumSize(240, 50)
@@ -3799,15 +3786,10 @@ class PatchManagerGUI(
         # --- LOG SPEICHERN ---
         log_text = self.TEXT.get("log_button", "💾 Save Log")
 
-        self.log_button = QPushButton(log_text)
+        self.log_button = icon_button('save', log_text)
         self.log_button.setMinimumSize(120, 50)
         self.log_button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.log_button.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        self.log_button.setIcon(
-            self.style().standardIcon(
-                QApplication.style().StandardPixmap.SP_DriveHDIcon
-            )
-        )
         self.log_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.log_button.setToolTip(
             self.TEXT.get("log_tooltip", "Saves the current log output to a file.")
@@ -3821,7 +3803,7 @@ class PatchManagerGUI(
         self._music_settings = QSettings("speedy005", "OSCamPatchManager")
 
         # --- HINTERGRUNDMUSIK (sounds-Ordner im Tool-Verzeichnis) ---
-        self.music_button = QPushButton(
+        self.music_button = icon_button('music', 
             self.TEXT.get("music_button", "🎵 Music on")
         )
         self.music_button.setCheckable(True)
@@ -3910,7 +3892,7 @@ class PatchManagerGUI(
             QTimer.singleShot(700, self._retry_background_music_restore)
 
         # --- STATS ---
-        self.telemetry_cb = QPushButton(self.TEXT.get("stats_checkbox", "Stats"))
+        self.telemetry_cb = icon_button('chart', self.TEXT.get("stats_checkbox", "Stats"))
         self.telemetry_cb.setCheckable(True)
         self.telemetry_cb.setMinimumSize(58, 32)
         self.telemetry_cb.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -3932,15 +3914,13 @@ class PatchManagerGUI(
         self.telemetry_cb.toggled.connect(self.on_telemetry_changed)
 
         # --- OSCAM-GIT-URL ---
-        self.oscam_source_button = QPushButton(
+        self.oscam_source_button = icon_button('branch', 
             self.TEXT.get("oscam_source_button", "OSCam Git URL")
         )
         self.oscam_source_button.setFixedSize(440, 45)
         self.oscam_source_button.setFont(
             QFont("Segoe UI", 8, QFont.Weight.Bold)
         )
-        self.oscam_source_button.setIcon(self.style().standardIcon(QApplication.style().StandardPixmap.SP_DirLinkIcon))
-        self.oscam_source_button.setIconSize(QSize(20, 20))
         self.oscam_source_button.setCursor(
             Qt.CursorShape.PointingHandCursor
         )
@@ -4097,7 +4077,7 @@ class PatchManagerGUI(
         console_tools.setContentsMargins(0, 0, 0, 0)
         console_tools.setSpacing(2)
 
-        copy_log_button = QPushButton(self.TEXT.get("copy_log_button", "COPY LOG"))
+        copy_log_button = icon_button('copy', self.TEXT.get("copy_log_button", "COPY LOG"))
         copy_log_button.setToolTip(
             self.TEXT.get("copy_log_tooltip", "Copy all visible console output to the clipboard")
         )
@@ -4117,35 +4097,35 @@ class PatchManagerGUI(
         copy_log_button.clicked.connect(copy_visible_console)
         self.copy_log_button = copy_log_button
 
-        analyze_build_logs_button = QPushButton(self.TEXT.get("analyze_build_logs_button", "ANALYZE BUILD LOG"))
+        analyze_build_logs_button = icon_button('search', self.TEXT.get("analyze_build_logs_button", "ANALYZE BUILD LOG"))
         analyze_build_logs_button.setToolTip(
             self.TEXT.get("analyze_build_logs_tooltip", "Check the newest build log for common errors and warnings")
         )
         analyze_build_logs_button.clicked.connect(self.analyze_latest_build_log)
         self.analyze_build_logs_button = analyze_build_logs_button
 
-        diagnostics_button = QPushButton(self.TEXT.get("diagnostics_button", "SYSTEM DIAGNOSTICS"))
+        diagnostics_button = icon_button('settings', self.TEXT.get("diagnostics_button", "SYSTEM DIAGNOSTICS"))
         diagnostics_button.setToolTip(
             self.TEXT.get("diagnostics_tooltip", "Check system, tool directories and existing build logs; does not start a build")
         )
         diagnostics_button.clicked.connect(self.open_diagnostics_dialog)
         self.diagnostics_button = diagnostics_button
 
-        log_history_button = QPushButton(self.TEXT.get("log_history_button", "BUILD LOG HISTORY"))
+        log_history_button = icon_button('clock', self.TEXT.get("log_history_button", "BUILD LOG HISTORY"))
         log_history_button.setToolTip(
             self.TEXT.get("log_history_tooltip", "Compare all build logs by status, time and error indicators")
         )
         log_history_button.clicked.connect(self.open_build_log_history)
         self.log_history_button = log_history_button
 
-        clear_console_button = QPushButton(self.TEXT.get("clear_console_button", "CLEAR CONSOLE"))
+        clear_console_button = icon_button('trash', self.TEXT.get("clear_console_button", "CLEAR CONSOLE"))
         clear_console_button.setToolTip(
             self.TEXT.get("clear_console_tooltip", "Clear only the visible console output; log files remain unchanged")
         )
         clear_console_button.clicked.connect(self.info_text.clear)
         self.clear_console_button = clear_console_button
 
-        cyber_center_button = QPushButton(self.TEXT.get("cyber_center_button", "OSCAM CONTROL CENTER"))
+        cyber_center_button = icon_button('chip', self.TEXT.get("cyber_center_button", "OSCAM CONTROL CENTER"))
         cyber_center_button.setToolTip(
             self.TEXT.get("cyber_center_tooltip", "Central hub for all OSCam Control Center features")
         )
@@ -4154,7 +4134,7 @@ class PatchManagerGUI(
         )
         self.cyber_center_button = cyber_center_button
 
-        patch_diff_button = QPushButton(
+        patch_diff_button = icon_button('compare', 
             self.TEXT.get("patch_diff_button", "COMPARE PATCHES")
         )
         patch_diff_button.setToolTip(
@@ -4165,7 +4145,7 @@ class PatchManagerGUI(
         )
         self.patch_diff_button = patch_diff_button
 
-        achievement_button = QPushButton(
+        achievement_button = icon_button('award', 
             self.TEXT.get("achievement_button", "🏆 ACHIEVEMENTS")
         )
         achievement_button.setToolTip(
@@ -4176,7 +4156,7 @@ class PatchManagerGUI(
         )
         self.achievement_button = achievement_button
 
-        ai_assistant_button = QPushButton(
+        ai_assistant_button = icon_button('chat', 
             self.TEXT.get("ai_assistant_button", "🤖 AI ASSISTANT")
         )
         ai_assistant_button.setToolTip(
@@ -4199,46 +4179,7 @@ class PatchManagerGUI(
             ai_assistant_button,
         )
 
-        from PyQt6.QtCore import QSize
-        from PyQt6.QtWidgets import QStyle
-
-        # Echte Qt-Symbole statt Emoji: funktionieren unabhängig von Emoji-Schriften.
-        icon_labels = (
-            ("LOG KOPIEREN", "COPY LOG"),
-            ("BUILD-LOG ANALYSIEREN", "ANALYZE BUILD LOG"),
-            ("SYSTEM-DIAGNOSE", "SYSTEM DIAGNOSTICS"),
-            ("BUILD-LOG-VERLAUF", "BUILD LOG HISTORY"),
-            ("KONSOLE LEEREN", "CLEAR CONSOLE"),
-            ("OSCAM CONTROL CENTER", "OSCAM CONTROL CENTER"),
-            ("PATCH VERGLEICHEN", "COMPARE PATCHES"),
-            ("ERFOLGE", "ACHIEVEMENTS"),
-            ("KI-ASSISTENT", "AI ASSISTANT"),
-        )
-
-        icon_names = (
-            "SP_FileIcon",
-            "SP_FileDialogContentsView",
-            "SP_ComputerIcon",
-            "SP_FileDialogDetailedView",
-            "SP_TrashIcon",
-            "SP_ComputerIcon",
-            "SP_FileDialogDetailedView",
-            "SP_DialogApplyButton",
-            "SP_MessageBoxInformation",
-        )
-
-        for tool_button, labels, icon_name in zip(
-            tool_buttons, icon_labels, icon_names
-        ):
-
-            pixmap = getattr(
-                QStyle.StandardPixmap,
-                icon_name,
-                QStyle.StandardPixmap.SP_FileIcon
-            )
-            tool_button.setIcon(self.style().standardIcon(pixmap))
-            tool_button.setIconSize(QSize(16, 16))
-
+        for tool_button in tool_buttons:
             tool_font = tool_button.font()
             tool_font.setPointSizeF(10.0)
             tool_font.setBold(True)
@@ -4467,7 +4408,7 @@ class PatchManagerGUI(
         # ---------------------------------------------------------
         # BUTTONS
         # ---------------------------------------------------------
-        self.btn_matrix = QPushButton(self.TEXT.get("matrix_mode", "📟 MATRIX MODE"))
+        self.btn_matrix = icon_button('terminal', self.TEXT.get("matrix_mode", "📟 MATRIX MODE"))
         self.btn_matrix.setFixedSize(260 if hd_mode else 300, self.UI_BUTTON_H)
         self.btn_matrix.setStyleSheet(
             "QPushButton { background-color: #000; color: #00FF41; border: 1px solid #008F11; border-radius: 6px; font-size: 14px; font-weight: bold; } QPushButton:hover { background-color: #008F11; color: black; }"
@@ -4476,7 +4417,7 @@ class PatchManagerGUI(
             self.btn_matrix.clicked.connect(lambda checked=False: self.toggle_matrix())
         status_bar_layout.addWidget(self.btn_matrix)
 
-        self.btn_theme = QPushButton(self.TEXT.get("theme_button", "🌓 THEME"))
+        self.btn_theme = icon_button('theme', self.TEXT.get("theme_button", "🌓 THEME"))
         self.btn_theme.setFixedSize(160 if hd_mode else 200, self.UI_BUTTON_H)
         self.btn_theme.setStyleSheet(
             "QPushButton { background-color: #444; color: red; border: 1px solid #666; border-radius: 6px; font-size: 18px; font-weight: bold; } QPushButton:hover { background-color: #555; border: 1px solid #F37804; }"
@@ -4739,17 +4680,10 @@ class PatchManagerGUI(
         # --- Deine neuen Maße (Jetzt auch im Code genutzt!) ---
         B_WIDTH = 440
         B_HEIGHT = self.UI_BUTTON_H
-        I_SIZE = 25
-
-        # --- 2. Ordner-Buttons (Mit korrekter Höhe und Icon-Größe) ---
-        f_icon = self.style().standardIcon(self.style().StandardPixmap.SP_DirIcon)
 
         # --- 2. Ordner-Buttons (Oben) ---
-        f_icon = self.style().standardIcon(self.style().StandardPixmap.SP_DirIcon)
 
-        self.btn_open_work = QPushButton(" " + self.TEXT.get("work_folder_button", "Work Folder"))
-        self.btn_open_work.setIcon(f_icon)
-        self.btn_open_work.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_open_work = icon_button('open', " " + self.TEXT.get("work_folder_button", "Work Folder"))
         self.btn_open_work.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_open_work.setStyleSheet(button_style)
         self.btn_open_work.clicked.connect(
@@ -4758,9 +4692,7 @@ class PatchManagerGUI(
             )
         )
 
-        self.btn_open_temp = QPushButton(" " + self.TEXT.get("temp_repo_button", "Temp Repo"))
-        self.btn_open_temp.setIcon(f_icon)
-        self.btn_open_temp.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_open_temp = icon_button('open', " " + self.TEXT.get("temp_repo_button", "Temp Repo"))
         self.btn_open_temp.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_open_temp.setStyleSheet(button_style)
         self.btn_open_temp.clicked.connect(
@@ -4769,9 +4701,7 @@ class PatchManagerGUI(
             )
         )
 
-        self.btn_open_emu = QPushButton(" " + self.TEXT.get("emu_git_button", "Emu Git"))
-        self.btn_open_emu.setIcon(f_icon)
-        self.btn_open_emu.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_open_emu = icon_button('open', " " + self.TEXT.get("emu_git_button", "Emu Git"))
         self.btn_open_emu.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_open_emu.setStyleSheet(button_style)
         self.btn_open_emu.clicked.connect(
@@ -4781,20 +4711,17 @@ class PatchManagerGUI(
         )
 
         # --- 3. Funktions-Buttons (Unten) ---
-        self.btn_check_tools = QPushButton(self.TEXT.get("check_tools_button", "🛠️ Check Tools"))
-        self.btn_check_tools.setIconSize(QSize(I_SIZE, I_SIZE))  # Icon-Größe für Emojis
+        self.btn_check_tools = icon_button('settings', self.TEXT.get("check_tools_button", "🛠️ Check Tools"))
         self.btn_check_tools.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_check_tools.setStyleSheet(button_style)
         self.btn_check_tools.clicked.connect(self.run_full_system_check)
 
-        self.btn_modifier = QPushButton("👤 " + self.TEXT.get("patch_author", "Patch Author"))
-        self.btn_modifier.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_modifier = icon_button('user', "👤 " + self.TEXT.get("patch_author", "Patch Author"))
         self.btn_modifier.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_modifier.setStyleSheet(button_style)
         self.btn_modifier.clicked.connect(self.change_modifier_name)
 
-        self.btn_repo_url = QPushButton(self.TEXT.get("repo_url_button", "🌐 Repo URL"))
-        self.btn_repo_url.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_repo_url = icon_button('branch', self.TEXT.get("repo_url_button", "🌐 Repo URL"))
         self.btn_repo_url.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_repo_url.setStyleSheet(button_style)
         self.btn_repo_url.clicked.connect(self.change_emu_repo)
@@ -4816,7 +4743,7 @@ class PatchManagerGUI(
         text_patch_online = self.TEXT.get("patch_online_button", "🌐 Load Patch")
 
         # 3. BUTTON ERSTELLEN
-        self.btn_patch_online = QPushButton(text_patch_online)
+        self.btn_patch_online = icon_button('download', text_patch_online)
         self.btn_patch_online.setFixedSize(B_WIDTH, B_HEIGHT)
 
         # 4. DYNAMISCHES STYLESHEET (Mit Variablen und Font-Fix 700)
@@ -4850,15 +4777,13 @@ class PatchManagerGUI(
             self.btn_patch_online.clicked.connect(self.handle_online_patch_button)
 
         # --- Bestehender Button: Commit Check ---
-        self.btn_check_commit = QPushButton(self.TEXT.get("commit_check_button", "🔄 Commit Check"))
-        self.btn_check_commit.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_check_commit = icon_button('check', self.TEXT.get("commit_check_button", "🔄 Commit Check"))
         self.btn_check_commit.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_check_commit.setStyleSheet(button_style)
         self.btn_check_commit.clicked.connect(self.check_for_new_commit)
 
         # --- Manuelles Projekt-Backup ---
-        self.btn_backup_gui = QPushButton(self.TEXT.get("backup_button", "💾 Create Backup"))
-        self.btn_backup_gui.setIconSize(QSize(I_SIZE, I_SIZE))
+        self.btn_backup_gui = icon_button('save', self.TEXT.get("backup_button", "💾 Create Backup"))
         self.btn_backup_gui.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_backup_gui.setStyleSheet(button_style)
         self.btn_backup_gui.setToolTip(
@@ -5083,10 +5008,10 @@ class PatchManagerGUI(
         # dem typischen Arbeitsablauf: Patch holen/erstellen, prüfen und
         # anwenden, sichern, anschließend Repository-/Systemwerkzeuge.
         
-        self.btn_emu_version = QPushButton()
+        self.btn_emu_version = icon_button('chip')
         self.btn_emu_version.clicked.connect(self.show_emu_version_settings)
         self.update_emu_version_button()
-        self.btn_ui_scale = QPushButton(self.TEXT["ui_scale_button"])
+        self.btn_ui_scale = icon_button('scale', self.TEXT["ui_scale_button"])
         self.btn_ui_scale.clicked.connect(lambda: show_scaling_settings(self))
 
         patch_build_order = [

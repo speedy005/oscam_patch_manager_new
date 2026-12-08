@@ -1,3 +1,28 @@
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- Varsayılan olarak kapalı olan “WebIF tasarımını yamaya ekle” seçeneği, normal EMU 802/803 yamasını oluştururken veya yenilerken seçilen GitHub ya da yerel CSS’yi ekler. Ayar config.json dosyasında saklanır.
+- WebIF Styles’tan kaynak dizininde CSS değiştirme ile kaynak dizini ve OSCam/EMU sürümü seçme seçenekleri kaldırıldı.
+- WebIF Styles, GitHub ve yerel dosyalardan CSS yükler. Alıcı profilleri FTP, FTPS, SFTP, korumalı parola saklama, şifreli yedekleme ve isteğe bağlı httpcss etkinleştirmesini destekler.
+- Alıcı profilleri oluşturulabilir, düzenlenebilir, çoğaltılabilir ve silinebilir. Arayüz profil sayısını gösterir ve sonraki açılışta son seçilen profili geri yükler.
+- Ekranı kaplayabilen HTML/CSS önizlemesi GitHub stilleri ve yerel CSS dosyaları için Durum, Okuyucular, Hizmetler, Yapılandırma ve Günlükler sayfalarını gösterir. Bannerları gömer, dış istekleri engeller ve JavaScript kullanmaz.
+- Windows, Linux ve WSL2 başlatıcıları Python, Git ve uygulama bağımlılıklarını denetler. Eksik paketler onaydan sonra kurulur. WebEngine, Qt ile aynı yama sürümünü kullanır.
+- İmzalı güncellemeler kurulu sürüm dosyasını eşitler ve kabuk başlatıcılarının çalıştırma iznini korur. Geri alma işlemi önceki sürüm dosyasını geri yükler.
+- Windows ilk başlatma denetimi Python çalışma ortamı ve geçici paket dosyaları için daha kısa yollar kullanır. Qt WebEngine, Windows uzun yol ayarı değiştirilmeden kurulabilir.
+- Doğrudan Python ile başlatma ve güncelleme sonrası yeniden başlatma dahil tüm başlatma yolları arayüz açılmadan önce bağımlılıkları denetler. Yüklenemeyen modüller onaydan sonra onarılabilir.
+- Alıcı dizini seçimi, FTP veya SFTP üzerinden erişilebilen standart OSCam, iCAM ve EMU yapılandırma dizinlerini bulur. Özel yollar kullanılabilir ve CSS yüklemesi hedef dizinin onaylanmasını gerektirir.
+- Alıcı profilleri parolanın kayıtlı olup olmadığını gösterir. Boş parola alanı kayıtlı parolayı korur. WebIF Styles penceresi yeniden boyutlandırılabilir ve ekranı kaplayabilir.
+- Alıcı profilleri ve WebIF Styles seçimleri config.json dosyasına kaydedilir. Mevcut profiller içe aktarılır ve parolalar sistem kimlik deposunda kalır. FTP hataları başarısız adımı gösterir. MLSD olmayan sunucular LIST kullanabilir.
+- Alıcı dizinleri sondaki eğik çizgi olsun ya da olmasın kabul edilir. FTP ve SFTP yapılandırma, yükleme ve yedekleme için standartlaştırılmış yollar kullanır.
+- Alıcıdaki FTP ve SFTP testleri, ayrı test dizinlerinde CSS yüklemesini, şifreli yedeklemeyi, httpcss ayarını ve bayt düzeyinde geri yüklemeyi doğruladı. OSCam yeniden başlatılmadı.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Ana pencere ve iletişim kutularındaki düğmeler için tutarlı, yüksek kontrastlı simgeler. Simgeler arayüzle birlikte ölçeklenir ve açık ve koyu renk şemalarında, imleç düğmenin üzerindeyken de görünür kalır.
+
+---
+
 # OSCam Patch-Manager 2.4.7 (2026-12-07)
 
 - Ölçek düğmesinden önceki yeni düğme etkin EMU sürümünü gösterir. Kaydedilen 802 veya 803 seçimi patch oluşturma ve yenileme için geçerlidir. Varsayılan sürüm 803’tür. Her iki sürüm de yerel OSCam eklentilerini içerir.

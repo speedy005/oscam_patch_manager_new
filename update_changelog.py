@@ -1,4 +1,6 @@
 """GitHub release notes for the desktop update prompt."""
+from codecs import getincrementaldecoder
+from urllib.parse import quote
 import re
 
 import requests
@@ -6,10 +8,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QPlainTextEdit, QVBoxLayout
 
 
-CHANGELOG_BASE_URL = (
-    "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/"
-    "refs/heads/master/"
-)
+CHANGELOG_BASE_URL = "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/"
 MAX_CHANGELOG_BYTES = 512 * 1024
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 RELEASE = re.compile(
@@ -33,8 +32,8 @@ TEXT = {
 }
 
 
-def release_notes(markdown, version):
-    """Select the exact version's section, including subordinate headings."""
+def _release_section(markdown, version):
+    """Return exact release notes and whether a following section closed them."""
     expected = str(version).strip().lower().removeprefix("v")
     lines = markdown.splitlines()
     headings = [(index, match) for index, line in enumerate(lines)
@@ -50,23 +49,44 @@ def release_notes(markdown, version):
                     or title.lower().startswith(("[unreleased]", "unreleased"))):
                 end = index
                 break
-        return "\n".join(lines[start + 1:end]).strip()
-    return ""
+        notes = "\n".join(lines[start + 1:end]).strip()
+        notes = re.sub(r"(?:\n|^)---[ \t]*\Z", "", notes).rstrip()
+        return notes, end != len(lines)
+    return "", False
 
 
-def _fetch_release_notes(version, filename):
+def release_notes(markdown, version):
+    """Select the exact version, including subordinate headings."""
+    return _release_section(markdown, version)[0]
+
+
+def _fetch_release_notes(version, filename, ref):
+    decoder = getincrementaldecoder("utf-8-sig")()
+    url = CHANGELOG_BASE_URL + f"{ref}/{filename}"
     try:
         with requests.get(
-            CHANGELOG_BASE_URL + filename, params={"version": version},
+            url, params={"version": version},
             headers={"Cache-Control": "no-cache"}, timeout=(2, 2), stream=True,
         ) as response:
             response.raise_for_status()
-            content = bytearray()
+            size = 0
+            text = ""
             for chunk in response.iter_content(chunk_size=16384):
-                content.extend(chunk)
-                if len(content) > MAX_CHANGELOG_BYTES:
+                remaining = MAX_CHANGELOG_BYTES - size
+                if remaining <= 0:
                     return ""
-        return release_notes(content.decode("utf-8-sig"), version)
+                text += decoder.decode(chunk[:remaining])
+                size += min(remaining, len(chunk))
+                # Don't require downloading the entire history to read the
+                # latest entry. Wait for a complete next heading.
+                boundary = text.rfind("\n")
+                if boundary >= 0:
+                    notes, closed = _release_section(text[:boundary + 1], version)
+                    if closed:
+                        return notes
+                if len(chunk) > remaining:
+                    return ""
+        return release_notes(text + decoder.decode(b"", final=True), version)
     except (requests.RequestException, UnicodeError):
         return ""
 
@@ -74,11 +94,18 @@ def _fetch_release_notes(version, filename):
 def fetch_release_notes(version, language="en"):
     lang = str(language).strip().lower()[:2]
     suffix = "el" if lang in {"gr", "el"} else lang
-    if suffix in {"de", "it", "el", "pl", "tr"}:
-        notes = _fetch_release_notes(version, f"CHANGELOG.{suffix}.md")
-        if notes:
-            return notes
-    return _fetch_release_notes(version, "CHANGELOG.md")
+    number = str(version).strip().lower().removeprefix("v")
+    if not re.fullmatch(r"\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?", number):
+        return ""
+    filenames = [f"CHANGELOG.{suffix}.md"] if suffix in {"de", "it", "el", "pl", "tr"} else []
+    filenames.append("CHANGELOG.md")
+    refs = ("refs/tags/" + quote("v" + number, safe=""), "refs/heads/master")
+    for filename in filenames:
+        for ref in refs:
+            notes = _fetch_release_notes(number, filename, ref)
+            if notes:
+                return notes
+    return ""
 
 
 def confirm_update(parent, version, title, summary):

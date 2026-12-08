@@ -1,3 +1,28 @@
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- The optional Include WebIF design in patch setting adds selected GitHub or local CSS to the regular EMU 802/803 patch when creating or renewing it. It is off by default and stored in config.json.
+- WebIF Styles removed CSS replacement in source directories and the source directory and OSCam/EMU variant selectors.
+- WebIF Styles loads CSS from GitHub and local files. Receiver profiles support FTP, FTPS and SFTP, protected password storage, encrypted backups and optional activation through httpcss.
+- Receiver profiles can be created, edited, duplicated and deleted. The interface shows the profile count and restores the last selected profile on the next launch.
+- The maximizable HTML/CSS preview shows Status, Readers, Services, Configuration and Logs for GitHub styles and local CSS files. It embeds banners, blocks external requests and runs without JavaScript.
+- The Windows, Linux and WSL2 launchers check Python, Git and the application's dependencies. Missing packages are installed after confirmation. The WebEngine runtime matches the Qt patch version.
+- Signed updates keep the installed version marker in sync and preserve executable shell launchers. Rollback restores the previous version marker.
+- The Windows first-start check uses shorter paths for the Python runtime and temporary package files so Qt WebEngine can install without changing the Windows long-path setting.
+- All application launch paths check dependencies before opening the GUI, including direct Python launches and the restart after an update. Broken imports can be repaired after confirmation.
+- The receiver folder picker finds the standard OSCam, iCAM and EMU configuration folders that are accessible via FTP or SFTP. Custom paths remain available, and CSS uploads require explicit confirmation of the destination.
+- Receiver profiles show whether a password is saved. Leaving the field empty keeps the saved password. The WebIF Styles window can be resized and maximized.
+- Receiver profiles and WebIF Styles selections are now saved in config.json. Existing profiles are imported and passwords remain in the system credential store. FTP errors identify the failed step, and servers without MLSD can use LIST.
+- Receiver directory paths with and without a trailing slash are accepted. FTP and SFTP use normalized paths for configuration files, uploads and backups.
+- Live FTP and SFTP tests on a receiver verified CSS upload, encrypted backups, httpcss and byte-for-byte restoration in separate test directories. OSCam was not restarted.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Consistent, high-contrast icons for buttons in the main window and dialogs. Icons scale with the interface and remain visible in light and dark colour schemes and on hover.
+
+---
+
 # OSCam Patch-Manager 2.4.7 (2026-12-07)
 
 - A new button before Scaling shows the active EMU version. The saved 802 or 803 selection applies to Create Patch and Renew Patch. EMU 803 is still the default. Both variants include the local OSCam extensions.

@@ -1431,6 +1431,7 @@ class PatchManagerActionsMixin:
         import sys
         import time
         import shutil
+        import stat
         import tempfile
         import zipfile
         import subprocess
@@ -1569,7 +1570,7 @@ class PatchManagerActionsMixin:
         # --------------------------------------------------
         # 3. Zentrale Schutzprüfung für Backup und Update
         # --------------------------------------------------
-        def is_protected(path, *, for_backup=False):
+        def is_protected(path, *, for_backup=False, verified_version=False):
             path = Path(path)
 
             try:
@@ -1615,6 +1616,11 @@ class PatchManagerActionsMixin:
             if for_backup:
                 protected_file_names.discard("config.json")
                 protected_file_names.discard("github_upload_config.json")
+
+            # The signed top-level version marker is updated and backed up as
+            # part of the transaction. It stays protected from deletion lists.
+            if relative.as_posix() == "version.txt" and (for_backup or verified_version):
+                return False
 
             if path.name.casefold() in protected_file_names:
                 return True
@@ -1931,7 +1937,9 @@ class PatchManagerActionsMixin:
                         )
 
                     # Geschützte Verzeichnisse und Dateien nie aktualisieren.
-                    if is_protected(target):
+                    if is_protected(
+                        target, verified_version=relative_name.as_posix() == "version.txt"
+                    ):
                         continue
 
                     if target.exists() and not target.is_file():
@@ -2006,6 +2014,11 @@ class PatchManagerActionsMixin:
                         with os.fdopen(temp_fd, "wb") as destination:
                             with archive.open(member, "r") as source:
                                 shutil.copyfileobj(source, destination)
+                            if os.name == "posix" and target.suffix == ".sh":
+                                entry = archive.getinfo(member)
+                                mode = entry.external_attr >> 16
+                                if entry.create_system == 3 and mode & stat.S_IXUSR:
+                                    os.fchmod(destination.fileno(), 0o755)
 
                         replace_error = None
 
@@ -2484,9 +2497,8 @@ class PatchManagerActionsMixin:
 
                 current_cfg["s3_patch_path"] = new_dir
 
-                with open(config_path, "w", encoding="utf-8") as f:
-                    json.dump(current_cfg, f, indent=4, ensure_ascii=False)
-                    f.write("\n")
+                from config_manager import _write_config_with_webif
+                _write_config_with_webif(config_path, current_cfg)
 
                 self.cfg = current_cfg
                 self.current_config = current_cfg

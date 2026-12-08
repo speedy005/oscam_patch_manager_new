@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Public launcher for OSCam Patch Manager. Run: python main.py"""
+
+if __name__ == "__main__":
+    from first_start import launch_entry
+
+    raise SystemExit(launch_entry('main'))
+
 import os
 import platform
 import faulthandler
@@ -75,6 +81,3 @@ def _qt_exception_hook(exc_type, exc_value, exc_tb):
 sys.excepthook = _qt_exception_hook
 
 from startup import main
-
-if __name__ == "__main__":
-    main()

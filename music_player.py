@@ -15,6 +15,8 @@ OSCam Music Player – NEON BEAST ULTIMATE
 - Keine separate QMediaPlayer-Instanz
 """
 
+from button_icons import icon_button, set_button_icon
+
 import math
 import struct
 
@@ -1658,10 +1660,10 @@ class MusicPlayerWindow(QWidget):
         controls.setContentsMargins(15, 12, 15, 12)
         controls.setSpacing(12)
 
-        self.prev_btn = QPushButton("◀◀")
-        self.play_btn = QPushButton(music_ui_text(getattr(self.host, "LANG", "de"), "play"))
-        self.stop_btn = QPushButton(music_ui_text(getattr(self.host, "LANG", "de"), "stop"))
-        self.next_btn = QPushButton("▶▶")
+        self.prev_btn = icon_button("previous")
+        self.play_btn = icon_button('play', music_ui_text(getattr(self.host, "LANG", "de"), "play"))
+        self.stop_btn = icon_button('stop', music_ui_text(getattr(self.host, "LANG", "de"), "stop"))
+        self.next_btn = icon_button("next")
 
         self.prev_btn.setMinimumSize(62, 48)
         self.next_btn.setMinimumSize(62, 48)
@@ -1794,6 +1796,8 @@ class MusicPlayerWindow(QWidget):
         self._localized_footer.setText(music_ui_text(lang, 'footer'))
         self.prev_btn.setToolTip(music_ui_text(lang, "previous"))
         self.next_btn.setToolTip(music_ui_text(lang, "next"))
+        self.prev_btn.setAccessibleName(self.prev_btn.toolTip())
+        self.next_btn.setAccessibleName(self.next_btn.toolTip())
         self.theme_combo.setToolTip(music_ui_text(lang, "theme_tip"))
         button = getattr(self.host, "music_button", None)
         pause_text = {
@@ -1801,6 +1805,7 @@ class MusicPlayerWindow(QWidget):
             "it": "Ⅱ PAUSA", "gr": "Ⅱ ΠΑΥΣΗ",
             "pl": "Ⅱ PAUZA", "tr": "Ⅱ DURAKLAT",
         }
+        set_button_icon(self.play_btn, "pause" if button and button.isChecked() else "play")
         self.play_btn.setText(
             pause_text[lang] if button and button.isChecked()
             else play_text
@@ -2183,6 +2188,7 @@ class MusicPlayerWindow(QWidget):
             "it": "Ⅱ PAUSA", "pl": "Ⅱ PAUZA",
             "tr": "Ⅱ DURAKLAT", "gr": "Ⅱ ΠΑΥΣΗ",
         }
+        set_button_icon(self.play_btn, "pause" if playing else "play")
         self.play_btn.setText(
             pause_labels.get(lang, pause_labels["en"])
             if playing else play_labels.get(lang, play_labels["en"])

@@ -1,5 +1,7 @@
 """Read-only backup explorer for OSCam Patch Manager."""
 
+from button_icons import icon_button
+
 import tarfile
 import zipfile
 from datetime import datetime
@@ -219,7 +221,7 @@ class BackupExplorerDialog(QDialog):
         self.source_combo.currentIndexChanged.connect(self._render)
         controls.addWidget(self.source_combo)
 
-        refresh = QPushButton(self.tr("Aktualisieren", "Refresh"))
+        refresh = icon_button('refresh', self.tr("Aktualisieren", "Refresh"))
         refresh.clicked.connect(self.refresh_backups)
         controls.addWidget(refresh)
         layout.addLayout(controls)
@@ -281,7 +283,7 @@ class BackupExplorerDialog(QDialog):
         self.status_label = QLabel()
         footer.addWidget(self.status_label, 1)
 
-        close = QPushButton(self.tr("Schließen", "Close"))
+        close = icon_button('close', self.tr("Schließen", "Close"))
         close.clicked.connect(self.close)
         footer.addWidget(close)
         layout.addLayout(footer)

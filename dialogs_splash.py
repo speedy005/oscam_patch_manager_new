@@ -18,6 +18,8 @@ Hinweise:
     - Nach einer Paketinstallation wird ein Neustart angefordert.
 """
 
+from button_icons import icon_button
+
 import importlib.util
 import json
 import math
@@ -2105,7 +2107,7 @@ class CinematicMatrixSplash(QWidget):
         footer.addWidget(self.volume_label)
         footer.addStretch(1)
 
-        self.close_button = QPushButton(_splash_bootstrap_text(self.language, "cancel"))
+        self.close_button = icon_button('close', _splash_bootstrap_text(self.language, "cancel"))
         self.close_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.close_button.setStyleSheet("""
             QPushButton {

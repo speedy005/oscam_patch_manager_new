@@ -2,21 +2,21 @@ patch version: 2.26.12-12049-803 (ce8f25bb)
 patch date: 2026-12-07
 patch modified by speedy005 (08/12/2026)
 patch base commit: ce8f25bbe374bdec027a716546fdb95b9bfc8ec3
-patch target commit: 620276ff274c6f1819e6ba3db70892dc011a2a1c
-patch integration commit: 5fcc76504bef0729495fb3261a573025a07f6818
+patch target commit: 905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e
+patch integration commit: 1cb18f81b1dd1f56674a874ffbb223602eae7d5f
 patch integration base: e714abfaa5eaff491d77d6a3c3653f1286337175
-patch integration tree: 806e3bb3283920000a38750a76bcd205c7079b7a
+patch integration tree: fa60c84f1608c7f770e08dbbfd5c404d5fb0d650
 patch streamboard url: https://git.streamboard.tv/common/oscam.git
 patch emu repository url: https://github.com/speedy005/Oscam-emu
 patch emu branch: master
-patch validated tree: 84c1f70d2b6765c91bd6742cd79881e700b1d8e7
+patch validated tree: ee8a524d77e0a91d1f857e0ba19a60ba56dd10c3
 
 diff --git a/.github/workflows/create-patch.yml b/.github/workflows/create-patch.yml
 new file mode 100644
-index 0000000000000000000000000000000000000000..572a5c0e436947ce7b916f032a6c9e176d4e11d2
+index 0000000000000000000000000000000000000000..d258db1d9954f96a55d382128396fe5b50d48af6
 --- /dev/null
 +++ b/.github/workflows/create-patch.yml
-@@ -0,0 +1,415 @@
+@@ -0,0 +1,425 @@
 +name: create patch
 +
 +on:
@@ -227,6 +227,9 @@ index 0000000000000000000000000000000000000000..572a5c0e436947ce7b916f032a6c9e17
 +          PATCH_DATE=$(date '+%Y-%m-%d')
 +          MODIFIED_DATE=$(date '+%d/%m/%Y')
 +          versions=()
++          # Das Repository-Banner bleibt in den EMU-Quellbranches.
++          PATCH_PATHS=(. ':(exclude).github/**' ':(exclude).gitlab/**'
++                       ':(top,literal,exclude)oscam-emu-banner.png')
 +
 +          for EMU_VERSION in 802 803; do
 +            TARGET_BRANCH="emu-$EMU_VERSION"
@@ -280,7 +283,7 @@ index 0000000000000000000000000000000000000000..572a5c0e436947ce7b916f032a6c9e17
 +
 +            echo "EMU $EMU_VERSION: Basis $BASE_COMMIT, Ziel $TARGET_COMMIT, Version $VERSION"
 +            git diff --ignore-cr-at-eol --binary "$BASE_COMMIT" "$TARGET_COMMIT" -- \
-+              . ':(exclude).github/**' ':(exclude).gitlab/**' > "$PATCH_DIR/source.diff"
++              "${PATCH_PATHS[@]}" > "$PATCH_DIR/source.diff"
 +            if ! test -s "$PATCH_DIR/source.diff"; then
 +              echo "FEHLER: $TARGET_BRANCH enthält keine Patch-Änderungen."
 +              exit 1
@@ -314,6 +317,13 @@ index 0000000000000000000000000000000000000000..572a5c0e436947ce7b916f032a6c9e17
 +
 +            git read-tree "$BASE_COMMIT"
 +            git apply --cached --check -- "$GENERATED_PATCH"
++            git apply --cached -- "$GENERATED_PATCH"
++            if ! git diff --cached --quiet --exit-code "$TARGET_COMMIT" -- "${PATCH_PATHS[@]}"; then
++              echo "FEHLER: EMU $EMU_VERSION stimmt nach dem Anwenden nicht mit dem Ziel-Tree im Patch-Umfang überein."
++              git diff --cached --name-status "$TARGET_COMMIT" -- "${PATCH_PATHS[@]}"
++              exit 1
++            fi
++            echo "EMU $EMU_VERSION: verifizierter Patch-Tree $(git write-tree)"
 +            wc -c "$GENERATED_PATCH"
 +          done
 +

@@ -1,3 +1,5 @@
+
+from button_icons import icon_button
 import zipfile
 import os
 import stat
@@ -470,7 +472,7 @@ class UpdateTimeMachineDialog(QDialog):
         self.archive_combo.currentIndexChanged.connect(self._load_archive)
         controls.addWidget(self.archive_combo, 1)
 
-        self.refresh_button = QPushButton(self.tr("Aktualisieren", "Refresh"))
+        self.refresh_button = icon_button('refresh', self.tr("Aktualisieren", "Refresh"))
         self.refresh_button.clicked.connect(self.refresh_archives)
         controls.addWidget(self.refresh_button)
 
@@ -530,13 +532,13 @@ class UpdateTimeMachineDialog(QDialog):
         self.status_label = QLabel()
         footer.addWidget(self.status_label, 1)
 
-        self.restore_button = QPushButton(
+        self.restore_button = icon_button('refresh', 
             self.tr("Auswahl wiederherstellen", "Restore selection")
         )
         self.restore_button.clicked.connect(self._restore_selected)
         footer.addWidget(self.restore_button)
 
-        close_button = QPushButton(self.tr("Schließen", "Close"))
+        close_button = icon_button('close', self.tr("Schließen", "Close"))
         close_button.clicked.connect(self.close)
         footer.addWidget(close_button)
 

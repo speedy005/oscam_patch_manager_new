@@ -1,5 +1,7 @@
 """Central OSCam Control Center window for OSCam Patch Manager."""
 
+from button_icons import icon_button
+
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QFrame,
     QLabel, QPushButton, QMessageBox
@@ -378,7 +380,7 @@ class CyberCenterDialog(QDialog):
             description.setObjectName("cardDescription")
             description.setWordWrap(True)
 
-            button = QPushButton(self._tr(
+            button = icon_button('open', self._tr(
                 "MODUL ÖFFNEN  →",
                 "OPEN MODULE  →"
             ))
@@ -409,7 +411,7 @@ class CyberCenterDialog(QDialog):
         ))
         footer.setObjectName("footerLabel")
 
-        close_button = QPushButton(self._tr("SCHLIESSEN", "CLOSE"))
+        close_button = icon_button('close', self._tr("SCHLIESSEN", "CLOSE"))
         close_button.setObjectName("closeButton")
         close_button.setMinimumSize(130, 38)
         close_button.setToolTip(self._tr(

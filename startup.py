@@ -1,5 +1,11 @@
 """OSCam Patch Manager module fragment: Application entry point."""
 
+if __name__ == "__main__":
+    from first_start import launch_entry
+
+    raise SystemExit(launch_entry('startup'))
+
+
 # Explicit module imports retained for compatibility with legacy callbacks.
 import ctypes
 import json
@@ -13,6 +19,7 @@ import traceback
 
 from PyQt6.QtCore import Qt, QTimer, QLibraryInfo
 from PyQt6.QtWidgets import QApplication, QMessageBox
+from qt_application import get_application
 
 from bootstrap import auto_install_emoji_font, _bootstrap_language
 from dialogs_splash import CinematicMatrixSplash
@@ -678,11 +685,13 @@ def main():
     if plugin_path:
         os.environ.setdefault("QT_QPA_PLATFORM_PLUGIN_PATH", plugin_path)
 
-    app = QApplication.instance() or QApplication(sys.argv)
-    if not _ensure_git():
-        return 0
-    if not _ensure_qtsvg():
-        return 0
+    from qt_webengine_runtime import prepare_webengine
+
+    prepare_webengine()
+    app = get_application()
+    from button_icons import install_dialog_button_icons
+
+    install_dialog_button_icons()
     app.setStyle("Fusion")
 
     screen = app.primaryScreen()

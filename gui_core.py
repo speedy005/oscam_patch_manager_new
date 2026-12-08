@@ -3,6 +3,8 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+
+from button_icons import icon_button
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -922,8 +924,8 @@ class PatchManagerCoreMixin:
 
                 cfg["theme_mode"] = new_mode
 
-                with open(config_path, "w", encoding="utf-8") as f:
-                    json.dump(cfg, f, indent=4, ensure_ascii=False)
+                from config_manager import _write_config_with_webif
+                _write_config_with_webif(config_path, cfg)
         except Exception as e:
             print(f"⚠️ Fehler beim Speichern des Themes: {e}")
 
@@ -1129,7 +1131,7 @@ class PatchManagerCoreMixin:
         # --------------------------------------------------
         # Schließen-Button
         # --------------------------------------------------
-        close_btn = QPushButton(t.get("close", _core_rest_text(getattr(self, "LANG", "de"), "core_623")))
+        close_btn = icon_button('close', t.get("close", _core_rest_text(getattr(self, "LANG", "de"), "core_623")))
         close_btn.setMinimumHeight(40)
 
         button_radius = getattr(self, "BUTTON_RADIUS", 8)
@@ -1223,9 +1225,6 @@ class PatchManagerCoreMixin:
         for btn in getattr(self, "all_buttons", []):
             btn.setFont(button_font)
 
-            if not btn.icon().isNull():
-                icon_dim = int(dynamic_size * 2.0)
-                btn.setIconSize(QSize(icon_dim, icon_dim))
 
         # 4. Aktions-Grid aktualisieren
         for btn in getattr(self, "buttons", {}).values():
@@ -1489,7 +1488,7 @@ class PatchManagerCoreMixin:
             )
             layout.addWidget(sha_edit)
 
-            refresh_button = QPushButton(
+            refresh_button = icon_button('refresh', 
                 _core_rest_text(getattr(self, "LANG", "de"), "checkout_1199")
             )
             layout.addWidget(refresh_button)
@@ -2074,7 +2073,7 @@ class PatchManagerCoreMixin:
             )
             layout.addWidget(sha_edit)
 
-            refresh_button = QPushButton(
+            refresh_button = icon_button('refresh', 
                 _core_rest_text(getattr(self, "LANG", "de"), "checkout_1823")
             )
             layout.addWidget(refresh_button)

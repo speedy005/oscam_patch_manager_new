@@ -3,8 +3,11 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+
+from button_icons import action_icon, icon_button
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 from gui_helpers import _PatchCreateWorker
+from webif_style_texts import text as webif_style_text
 
 
 _LAYOUT_REST_TEXTS = {'de': {'fix_permissions': 'Rechte reparieren',
@@ -396,6 +399,8 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
+    if key == "webif_styles":
+        return webif_style_text(getattr(owner, "LANG", "en"), "tooltip")
     if key == "backup_old":
         return owner.get_t("backup_old_tooltip")
     if key == "github_upload_emu":
@@ -423,9 +428,9 @@ class PatchManagerLayoutMixin:
     """Patch Manager Layout"""
 
     def create_buttons(self):
-        self.btn_s3 = QPushButton(_layout_rest_text(self, "install_s3_direct"))
-        self.btn_s4 = QPushButton(_layout_rest_text(self, "install_s4_direct"))
-        self.btn_ncam = QPushButton(_layout_rest_text(self, "install_ncam_direct"))
+        self.btn_s3 = icon_button('download', _layout_rest_text(self, "install_s3_direct"))
+        self.btn_s4 = icon_button('download', _layout_rest_text(self, "install_s4_direct"))
+        self.btn_ncam = icon_button('download', _layout_rest_text(self, "install_ncam_direct"))
 
     def _responsive_button_height(self):
         """Berechnet eine einheitliche Buttonhöhe (30–50 px) anhand der Bildschirmhöhe."""
@@ -479,6 +484,7 @@ class PatchManagerLayoutMixin:
         if isinstance(btn, QPushButton):
             option = QStyleOptionButton()
             btn.initStyleOption(option)
+            text = option.text
             content = btn.style().subElementRect(
                 QStyle.SubElement.SE_PushButtonContents,
                 option,
@@ -724,33 +730,14 @@ class PatchManagerLayoutMixin:
         factor_pressed=0.85,
         min_height=50,
         radius=8,
-        icon_name=None,
+        action_key=None,
     ):
         # --- Final Label verstecken ---
         if hasattr(self, "hide_final_label"):
             self.hide_final_label()
 
-        from PyQt6.QtGui import QIcon
-        from PyQt6.QtCore import QSize, Qt
-        from PyQt6.QtWidgets import QStyle, QSizePolicy, QPushButton
-
-        # Text-Formatierung: Bei mehr als 12 Zeichen Umbruch für Icons
-        display_text = text
-        btn = QPushButton(display_text, parent)
+        btn = icon_button(action_icon(action_key), text, parent)
         btn.setProperty("action_button", True)
-        # --- ICON LOGIK (WINDOWS & LINUX SAFE) ---
-        if icon_name:
-            icon = QIcon()
-            if str(icon_name).startswith("SP_"):
-                p_enum = getattr(QStyle.StandardPixmap, icon_name, None)
-                if p_enum:
-                    icon = self.style().standardIcon(p_enum)
-            elif os.path.exists(str(icon_name)):
-                icon = QIcon(icon_name)
-
-            if not icon.isNull():
-                btn.setIcon(icon)
-                btn.setIconSize(QSize(22, 22))
 
         # Farben für Effekte berechnen
         hover_color = (
@@ -831,11 +818,6 @@ class PatchManagerLayoutMixin:
             key = bd.get("key", "unknown")
             callback = bd.get("callback", lambda: None)
 
-            # Icons übersetzen (SP_ Pfade)
-            icon = bd.get("icon")
-            if not icon and "open" in key:
-                icon = "SP_DirIcon"
-
             btn = self.create_action_button(
                 parent=parent,
                 text=bd.get("text", "Button"),
@@ -843,7 +825,7 @@ class PatchManagerLayoutMixin:
                 callback=callback,
                 all_buttons_list=all_buttons_list,
                 fg=bd.get("fg", "white"),
-                icon_name=icon,
+                action_key=key,
                 min_height=bd.get("min_height", def_height),
                 radius=bd.get("radius", def_radius),
             )
@@ -1089,6 +1071,13 @@ class PatchManagerLayoutMixin:
             emu_revision,
         )
 
+    def open_webif_styles(self):
+        from themes import DIFF_COLORS
+        from webif_style_manager import WebIFStyleManager
+
+        palette_name = self.color_box.currentText() if self.color_box is not None else ""
+        WebIFStyleManager(self, DIFF_COLORS.get(palette_name, {})).exec()
+
     def setup_option_buttons(self, parent_layout):
         """Erstellt die mittleren Buttons mit HTML-Tooltips, Regenbogen-Progress und Sound."""
         from PyQt6.QtWidgets import (
@@ -1112,7 +1101,6 @@ class PatchManagerLayoutMixin:
                 "#1E90FF",
                 self.show_commits,
                 "white",
-                "SP_FileDialogContentsView",
                 "🔍 <b>Git Status:</b> Zeigt die neuesten Commits vom Server an.",
                 "🔍 <b>Git Status:</b> Shows the latest commits from the server.",
             ),
@@ -1122,7 +1110,6 @@ class PatchManagerLayoutMixin:
                 "#FF8C00",
                 self.plugin_update_button_clicked,
                 "white",
-                "SP_ArrowDown",
                 "🔄 <b>Update:</b> Sucht nach neuen Versionen für Plugins und Tools.",
                 "🔄 <b>Update:</b> Checks for new versions of plugins and tools.",
             ),
@@ -1132,7 +1119,6 @@ class PatchManagerLayoutMixin:
                 "#FF4500",
                 self.restart_application_with_info,
                 "white",
-                "SP_BrowserReload",
                 "♻️ <b>Neustart:</b> Startet den Patch Manager komplett neu.",
                 "♻️ <b>Restart:</b> Restarts the patch manager completely.",
             ),
@@ -1142,7 +1128,6 @@ class PatchManagerLayoutMixin:
                 "#B22222",
                 self.restart_application_elevated,
                 "white",
-                "SP_DialogApplyButton",
                 "🔐 <b>Admin-Neustart:</b> Startet das Tool mit Administratorrechten.",
                 "🔐 <b>Admin restart:</b> Restarts the tool with elevated privileges.",
             ),
@@ -1152,7 +1137,6 @@ class PatchManagerLayoutMixin:
                 "#32CD32",
                 self.edit_patch_header,
                 "white",
-                "SP_FileDialogDetailedView",
                 "📝 <b>Header:</b> Bearbeite die Beschreibungs-Daten des Patches.",
                 "📝 <b>Header:</b> Edit the patch description metadata.",
             ),
@@ -1162,7 +1146,6 @@ class PatchManagerLayoutMixin:
                 "#FFA500",
                 self.edit_emu_github_config,
                 "black",
-                "SP_ComputerIcon",
                 "⚙️ <b>Config:</b> GitHub Token und Emu-Einstellungen konfigurieren.",
                 "⚙️ <b>Config:</b> Configure GitHub tokens and Emu settings.",
             ),
@@ -1172,7 +1155,6 @@ class PatchManagerLayoutMixin:
                 "#1E90FF",
                 github_upload_patch_file,
                 "white",
-                "SP_ArrowUp",
                 "⬆️ <b>Upload:</b> Lädt die aktuelle Patch-Datei in dein GitHub Repo.",
                 "⬆️ <b>Upload:</b> Uploads the current patch file to your GitHub repo.",
             ),
@@ -1182,7 +1164,6 @@ class PatchManagerLayoutMixin:
                 "#1E90FF",
                 github_upload_oscam_emu_folder,
                 "white",
-                "SP_ArrowUp",
                 "",
                 "",
             ),
@@ -1192,7 +1173,6 @@ class PatchManagerLayoutMixin:
                 "#32CD32",
                 patch_oscam_emu_git,
                 "white",
-                "SP_DialogApplyButton",
                 "🛠️ <b>Patch Emu:</b> Wendet Änderungen auf das Emu-Git Repository an.",
                 "🛠️ <b>Patch Emu:</b> Applies changes to the Emu-Git repository.",
             ),
@@ -1202,7 +1182,6 @@ class PatchManagerLayoutMixin:
                 "#FF4500",
                 self.oscam_emu_git_clear,
                 "white",
-                "SP_TrashIcon",
                 "🧹 <b>Clear:</b> Bereinigt das lokale Emu-Verzeichnis (Reset).",
                 "🧹 <b>Clear:</b> Cleans the local Emu directory (reset).",
             ),
@@ -1212,7 +1191,6 @@ class PatchManagerLayoutMixin:
                 "#EAFF00",
                 self.start_s3_menu,
                 "black",
-                "SP_FileDialogDetailedView",
                 "🚀 <b>S3 Menü:</b> Öffnet das Standard s3_simplebuild Terminal.",
                 "🚀 <b>S3 Menu:</b> Opens the standard s3_simplebuild terminal.",
             ),
@@ -1222,7 +1200,6 @@ class PatchManagerLayoutMixin:
                 "#00E5FF",
                 self.start_s4_menu,
                 "black",
-                "SP_FileDialogDetailedView",
                 "🚀 <b>S4 Menü:</b> Öffnet das S4 Simplebuild Terminal.",
                 "🚀 <b>S4 Menu:</b> Opens the S4 Simplebuild terminal.",
             ),
@@ -1232,7 +1209,6 @@ class PatchManagerLayoutMixin:
                 "#FF8C00",
                 self.start_ncam_menu,
                 "black",
-                "SP_ComputerIcon",
                 "🏴‍☠️ <b>NCam:</b> Startet das spezialisierte NCam Bonecrew Menü.",
                 "🏴‍☠️ <b>NCam:</b> Launches the specialized NCam Bonecrew menu.",
             ),
@@ -1242,9 +1218,17 @@ class PatchManagerLayoutMixin:
                 "#D3D3D3",
                 self.fix_all_tool_permissions,
                 "black",
-                "SP_DialogNoButton",
                 "🔓 <b>Rechte:</b> Fixiert Schreibrechte für alle Ordner/Dateien.",
                 "🔓 <b>Rights:</b> Fixes write permissions for all folders/files.",
+            ),
+            (
+                "webif_styles",
+                "WebIF Styles",
+                "#D3D3D3",
+                self.open_webif_styles,
+                "black",
+                "",
+                "",
             ),
             (
                 "speedy_oscam_build",
@@ -1252,7 +1236,6 @@ class PatchManagerLayoutMixin:
                 "#D3D3D3",
                 self.open_speedy_oscam_build,
                 "black",
-                "SP_ComputerIcon",
                 "Speedy OSCam Build Tool",
                 "Speedy OSCam Build Tool",
             ),
@@ -1262,7 +1245,6 @@ class PatchManagerLayoutMixin:
                 "#00BFFF",
                 self.checkout_streamboard_revision,
                 "white",
-                "SP_DialogOpenButton",
                 "📌 <b>Streamboard Revision:</b> Beliebigen Streamboard-Commit als Patch-Basis auswählen.",
                 "📌 <b>Streamboard Revision:</b> Select any Streamboard commit as the patch base.",
             ),
@@ -1272,7 +1254,6 @@ class PatchManagerLayoutMixin:
                 "#00BFFF",
                 self.checkout_emu_revision,
                 "white",
-                "SP_DialogOpenButton",
                 "📌 <b>OSCam-Emu Revision:</b> Beliebigen OSCam-Emu-Commit als Patch-Basis auswählen.",
                 "📌 <b>OSCam-Emu Revision:</b> Select any OSCam-Emu commit as the patch base.",
             ),
@@ -1304,7 +1285,6 @@ class PatchManagerLayoutMixin:
             color,
             callback,
             fg,
-            icon,
             tt_de,
             tt_en,
         ) in enumerate(button_defs):
@@ -1314,8 +1294,10 @@ class PatchManagerLayoutMixin:
                 if hasattr(self, "get_t")
                 else text_key
             )
+            if key == "webif_styles":
+                raw_text = webif_style_text(self.LANG, "title")
 
-            btn = QPushButton(raw_text)
+            btn = icon_button(action_icon(key), raw_text)
 
             if key == "fix_perms":
                 self.btn_fix_perms = btn
@@ -1451,7 +1433,7 @@ class PatchManagerLayoutMixin:
                 callback=None if speedy_operation is not None else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
-                icon_name=icon,
+                action_key=key,
                 min_height=FLACH_HEIGHT,
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
@@ -1562,7 +1544,9 @@ class PatchManagerLayoutMixin:
         self._options_grid_reflow = ResponsiveGridReflow(
             # Drei bis vier ausreichend breite Spalten statt vieler schmaler
             # Spalten; lange Beschriftungen bleiben dadurch lesbar.
-            container, options_grid, min_item_width=400, parent=self
+            container, options_grid, min_item_width=400, parent=self,
+            adjacent_pair=(self.option_buttons["webif_styles"][0],
+                           self.option_buttons["speedy_oscam_build"][0]),
         )
 
         # ---------------------------------------------------------
@@ -1598,7 +1582,8 @@ class PatchManagerLayoutMixin:
         # ---------------------------------------------------------
         for key, (btn, text_key) in self.option_buttons.items():
 
-            new_text = self.get_t('github_emu_config_button' if key == 'github_emu_config' else key, text_key)
+            new_text = (webif_style_text(self.LANG, "title") if key == "webif_styles" else
+                        self.get_t('github_emu_config_button' if key == 'github_emu_config' else key, text_key))
 
             btn.setText(new_text)
             btn.setProperty("text_key", text_key)
@@ -1758,74 +1743,6 @@ class PatchManagerLayoutMixin:
             grid_layout.setHorizontalSpacing(6)
             grid_layout.setVerticalSpacing(6)
             grid_layout.setContentsMargins(8, 8, 8, 8)
-
-            # =========================================================
-            # ICONS
-            # =========================================================
-
-            def get_system_icon(
-                theme_name: str,
-                fallback: QStyle.StandardPixmap
-            ):
-
-                icon = QIcon.fromTheme(
-                    theme_name
-                )
-
-                if not icon.isNull():
-                    return icon
-
-                return QApplication.style().standardIcon(
-                    fallback
-                )
-
-            ICON_MAP = {
-
-                "patch_create": (
-                    "document-new",
-                    QStyle.StandardPixmap.SP_FileIcon
-                ),
-
-                "patch_renew": (
-                    "view-refresh",
-                    QStyle.StandardPixmap.SP_BrowserReload
-                ),
-
-                "patch_check": (
-                    "dialog-ok",
-                    QStyle.StandardPixmap.SP_DialogApplyButton
-                ),
-
-                "patch_apply": (
-                    "system-run",
-                    QStyle.StandardPixmap.SP_MediaPlay
-                ),
-
-                "patch_zip": (
-                    "package-x-generic",
-                    QStyle.StandardPixmap.SP_DriveFDIcon
-                ),
-
-                "backup_old": (
-                    "document-save",
-                    QStyle.StandardPixmap.SP_DialogSaveButton
-                ),
-
-                "clean_folder": (
-                    "edit-clear",
-                    QStyle.StandardPixmap.SP_TrashIcon
-                ),
-
-                "change_old_dir": (
-                    "folder-open",
-                    QStyle.StandardPixmap.SP_DirOpenIcon
-                ),
-
-                "exit": (
-                    "application-exit",
-                    QStyle.StandardPixmap.SP_DialogCloseButton
-                ),
-            }
 
             # =========================================================
             # BUTTON CALLBACKS
@@ -2536,6 +2453,7 @@ class PatchManagerLayoutMixin:
                     all_buttons_list=self.all_buttons,
                     min_height=46,
                     radius=self.BUTTON_RADIUS,
+                    action_key=key,
                 )
 
                 # -----------------------------------------------------
@@ -2675,32 +2593,6 @@ class PatchManagerLayoutMixin:
 
                 btn.setMaximumHeight(
                     40
-                )
-
-                # =====================================================
-                # ICON
-                # =====================================================
-
-                theme_name, fallback = ICON_MAP.get(
-                    key,
-                    (
-                        "application-x-executable",
-                        QStyle.StandardPixmap.SP_FileIcon
-                    )
-                )
-
-                btn.setIcon(
-                    get_system_icon(
-                        theme_name,
-                        fallback
-                    )
-                )
-
-                btn.setIconSize(
-                    QSize(
-                        20,
-                        20
-                    )
                 )
 
                 # =====================================================

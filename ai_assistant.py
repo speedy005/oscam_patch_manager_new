@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """OSCam Patch Manager - AI Assistant."""
 
+from button_icons import icon_button
+
 import json
 from pathlib import Path
 import urllib.request
@@ -427,10 +429,10 @@ class AIAssistantDialog(QDialog):
         layout.addWidget(self.prompt)
 
         buttons = QHBoxLayout()
-        self.send_button = QPushButton(self.t["send"])
-        self.test_api_button = QPushButton(self.t["test"])
-        self.clear_button = QPushButton(self.t["clear"])
-        close_button = QPushButton(self.t["close"])
+        self.send_button = icon_button('upload', self.t["send"])
+        self.test_api_button = icon_button('check', self.t["test"])
+        self.clear_button = icon_button('trash', self.t["clear"])
+        close_button = icon_button('close', self.t["close"])
         buttons.addWidget(self.send_button)
         buttons.addWidget(self.test_api_button)
         buttons.addWidget(self.clear_button)

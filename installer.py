@@ -499,6 +499,13 @@ def configure_environment(root, system_python):
 
 
 def write_launcher(root, command):
+    launch_name = "start_windows.bat" if os.name == "nt" else "start_linux.sh"
+    launcher = root / launch_name
+    if launcher.is_file() and (root / "first_start.py").is_file() and (root / "first_start.sh").is_file():
+        if os.name != "nt":
+            launcher.chmod(0o755)
+        print(installer_text("launcher_created", name=launch_name))
+        return
     venv_python = get_venv_python(root / ".venv")
     using_venv = (
         len(command) == 1

@@ -1,5 +1,7 @@
 """OSCam Patch Diff Viewer - DE / EN / IT / GR / PL / TR."""
 
+from button_icons import icon_button
+
 import os
 import html
 import difflib
@@ -159,7 +161,7 @@ class PatchDiffViewer(QDialog):
         patch_form.addRow(self.t("Patch B:", "Patch B:"), self.file_row(self.patch_b))
         patch_layout.addLayout(patch_form)
 
-        self.patch_button = QPushButton()
+        self.patch_button = icon_button('open')
         self.patch_button.clicked.connect(self.compare_patches)
         patch_layout.addWidget(self.patch_button)
 
@@ -180,7 +182,7 @@ class PatchDiffViewer(QDialog):
 
         git_layout.addLayout(git_form)
 
-        self.git_button = QPushButton()
+        self.git_button = icon_button('branch')
         self.git_button.clicked.connect(self.compare_commits)
         git_layout.addWidget(self.git_button)
 
@@ -199,10 +201,10 @@ class PatchDiffViewer(QDialog):
         buttons = QHBoxLayout()
         buttons.addStretch()
 
-        self.export_button = QPushButton()
+        self.export_button = icon_button('download')
         self.export_button.clicked.connect(self.export_html)
 
-        self.close_button = QPushButton()
+        self.close_button = icon_button('close')
         self.close_button.clicked.connect(self.close)
 
         buttons.addWidget(self.export_button)
@@ -215,8 +217,10 @@ class PatchDiffViewer(QDialog):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(edit)
 
-        button = QPushButton("...")
+        button = icon_button("open")
         button.setFixedWidth(40)
+        button.setToolTip(self.t("Patch-Datei auswählen", "Select patch file"))
+        button.setAccessibleName(button.toolTip())
         button.clicked.connect(lambda: self.choose_file(edit))
         row.addWidget(button)
         return widget
@@ -227,8 +231,10 @@ class PatchDiffViewer(QDialog):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.repo)
 
-        button = QPushButton("...")
+        button = icon_button("open")
         button.setFixedWidth(40)
+        button.setToolTip(self.t("Git-Repository auswählen", "Select Git repository"))
+        button.setAccessibleName(button.toolTip())
         button.clicked.connect(self.choose_repo)
         row.addWidget(button)
         return widget

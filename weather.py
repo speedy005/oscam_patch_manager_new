@@ -3,6 +3,8 @@ Six-language PyQt6 weather dashboard powered by Open-Meteo.
 No API key or additional Python packages required.
 """
 
+from button_icons import icon_button
+
 import json
 import urllib.parse
 import urllib.request
@@ -704,7 +706,7 @@ class WeatherWindow(QDialog):
         self.location_input.setPlaceholderText(self.t["location"])
         self.location_input.returnPressed.connect(self.load_weather)
 
-        self.search_button = QPushButton(self.t["search"])
+        self.search_button = icon_button('search', self.t["search"])
         self.search_button.clicked.connect(self.load_weather)
 
         search_row.addWidget(self.location_input, 1)
@@ -816,11 +818,11 @@ class WeatherWindow(QDialog):
         )
         footer.addWidget(self.updated_label, 1)
 
-        self.refresh_button = QPushButton("↻  " + self.t["refresh"])
+        self.refresh_button = icon_button('refresh', "↻  " + self.t["refresh"])
         self.refresh_button.clicked.connect(self.load_weather)
         footer.addWidget(self.refresh_button)
 
-        close_button = QPushButton(self.t["close"])
+        close_button = icon_button('close', self.t["close"])
         close_button.clicked.connect(self.close)
         footer.addWidget(close_button)
 
@@ -971,9 +973,8 @@ class WeatherWindow(QDialog):
             config["weather_window_width"] = self.width()
             config["weather_window_height"] = self.height()
 
-            with open(CONFIG_FILE, "w", encoding="utf-8") as handle:
-                json.dump(config, handle, indent=4, ensure_ascii=False)
-                handle.write("\n")
+            from config_manager import _write_config_with_webif
+            _write_config_with_webif(CONFIG_FILE, config)
 
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
             print(f"[WEATHER] {self.t['size_error']} {exc}")
@@ -990,11 +991,8 @@ class WeatherWindow(QDialog):
 
             config["weather_city"] = city
 
-            with open(CONFIG_FILE, "w", encoding="utf-8") as handle:
-                json.dump(
-                    config, handle, indent=4, ensure_ascii=False
-                )
-                handle.write("\n")
+            from config_manager import _write_config_with_webif
+            _write_config_with_webif(CONFIG_FILE, config)
 
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
             print(f"[WEATHER] {self.t['city_error']} {exc}")

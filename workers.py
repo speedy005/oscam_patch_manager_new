@@ -192,7 +192,9 @@ def check_and_install_dependencies(required_packages, language=None):
         # Wenn PyQt6 vorhanden ist, aber andere (wie requests) fehlen:
         from PyQt6.QtWidgets import QApplication, QMessageBox
 
-        temp_app = QApplication.instance() or QApplication(sys.argv)
+        from qt_application import get_application
+
+        temp_app = get_application()
 
         msg = QMessageBox()
         msg.setIcon(QMessageBox.Icon.Information)

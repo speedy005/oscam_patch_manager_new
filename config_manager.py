@@ -114,6 +114,34 @@ def _config_manager_text(owner, text_key, **kwargs):
     return _CONFIG_MANAGER_TEXTS[language][text_key].format(**kwargs)
 
 
+def _write_config_with_webif(path, cfg):
+    """Keep the live receiver settings when saving unrelated application settings."""
+    from pathlib import Path
+    from PyQt6.QtCore import QLockFile, QSaveFile, QIODevice
+
+    path = Path(path).resolve()
+    lock = QLockFile(str(path) + ".lock")
+    lock.setStaleLockTime(0)
+    if not lock.tryLock(0):
+        raise OSError("config.json is being updated")
+    try:
+        if path.is_file():
+            existing = json.loads(path.read_text(encoding="utf-8-sig"))
+            if isinstance(existing, dict) and "webif_styles" in existing:
+                cfg["webif_styles"] = existing["webif_styles"]
+        output = QSaveFile(str(path))
+        data = json.dumps(cfg, indent=4, ensure_ascii=False).encode("utf-8")
+        if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+            raise OSError(output.errorString())
+        if output.write(data) != len(data):
+            output.cancelWriting()
+            raise OSError(output.errorString())
+        if not output.commit():
+            raise OSError(output.errorString())
+    finally:
+        lock.unlock()
+
+
 def save_config(cfg_updates, gui_instance=None, silent=False):
     """
     Speichert Config-Updates und synchronisiert Timer, ProgressBar, Theme sowie S3, S4 & NCam Pfade.
@@ -229,8 +257,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
                     current_cfg["theme_mode"] = "standard"
 
         # 5. Speichern in die Datei
-        with open(os.path.abspath(CONFIG_FILE), "w", encoding="utf-8") as f:
-            json.dump(current_cfg, f, indent=4, ensure_ascii=False)
+        _write_config_with_webif(CONFIG_FILE, current_cfg)
 
         # 6. UI & Feedback Logik
         if gui_instance:
@@ -349,8 +376,7 @@ def load_config(gui_instance=None):
     # --- Config-Datei erstellen, falls nicht vorhanden ---
     if not os.path.exists(CONFIG_FILE):
         try:
-            with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-                json.dump(default_cfg, f, indent=4, ensure_ascii=False)
+            _write_config_with_webif(CONFIG_FILE, default_cfg)
         except Exception as e:
             print(_config_manager_text(gui_instance, 'create_config_error', error=e))
         return default_cfg.copy()
@@ -413,8 +439,7 @@ def load_config(gui_instance=None):
 
         if needs_save:
             try:
-                with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-                    json.dump(cfg, f, indent=4, ensure_ascii=False)
+                _write_config_with_webif(CONFIG_FILE, cfg)
             except Exception as e:
                 print(_config_manager_text(gui_instance, 'save_config_error', error=e))
 

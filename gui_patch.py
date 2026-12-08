@@ -3,6 +3,8 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+
+from button_icons import action_icon, icon_button
 _PATCH_REST_TEXTS = {'de': {'message_400_12': 'Abbrechen',
         'message_807_33': 'Keine Details vom patch-Befehl erhalten.',
         'message_810_24': 'Hinweis: Der Patch könnte bereits angewendet sein oder in umgekehrter '
@@ -1065,7 +1067,7 @@ class PatchManagerPatchMixin:
         self.combo_source.addItems(ONLINE_PATCHES.keys())
         self.combo_source.setMinimumHeight(40)
 
-        self.btn_online = QPushButton(self.T_PATCH_BTN)
+        self.btn_online = icon_button('download', self.T_PATCH_BTN)
         self.btn_online.setMinimumHeight(40)
         self.btn_online.setStyleSheet(
             "font-weight: bold; background-color: #2c3e50; color: white;"
@@ -3569,7 +3571,7 @@ class PatchManagerPatchMixin:
         - fg: Textfarbe (Hex)
         - callback: Funktion beim Klick, bekommt info_widget + progress_callback übergeben
         """
-        btn = QPushButton(text)
+        btn = icon_button(action_icon(key), text)
         btn.setFont(QFont("Arial", 14, QFont.Weight.Bold))
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
         btn.setMinimumHeight(self.BUTTON_HEIGHT)

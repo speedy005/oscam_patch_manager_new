@@ -1,5 +1,11 @@
 """OSCam Patch Manager: application entry point."""
 
+if __name__ == "__main__":
+    from first_start import launch_entry
+
+    raise SystemExit(launch_entry('starter'))
+
+
 import ctypes
 import os
 import platform
@@ -10,6 +16,7 @@ import traceback
 
 from PyQt6.QtCore import QLibraryInfo, QTimer, Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox
+from qt_application import get_application
 
 # Retained for compatibility with existing project/bootstrap behavior.
 from bootstrap import auto_install_emoji_font  # noqa: F401
@@ -258,7 +265,7 @@ def main():
             except Exception as exc:
                 print(_starter_text("elevation_failed", error=exc), file=sys.stderr)
                 try:
-                    app = QApplication.instance() or QApplication(sys.argv)
+                    app = get_application()
                     QMessageBox.critical(
                         None,
                         _starter_text("admin_title"),
@@ -270,7 +277,13 @@ def main():
 
     _configure_qt_environment()
 
-    app = QApplication.instance() or QApplication(sys.argv)
+    from qt_webengine_runtime import prepare_webengine
+
+    prepare_webengine()
+    app = get_application()
+    from button_icons import install_dialog_button_icons
+
+    install_dialog_button_icons()
     app.setApplicationName("OSCam Patch Manager")
     app.setStyle("Fusion")
 
@@ -338,7 +351,3 @@ def main():
         actually_start()
 
     return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())

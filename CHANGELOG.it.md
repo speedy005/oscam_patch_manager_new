@@ -1,3 +1,28 @@
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- L’opzione «Integra lo stile WebIF nella patch», disattivata per impostazione predefinita, include il CSS selezionato da GitHub o da un file locale durante la creazione o il rinnovo della patch EMU 802/803. L’impostazione viene salvata in config.json.
+- Da WebIF Styles sono stati rimossi la sostituzione del CSS nei sorgenti e i selettori della cartella sorgente e della variante OSCam/EMU.
+- WebIF Styles carica CSS da GitHub e da file locali. I profili dei ricevitori supportano FTP, FTPS e SFTP, password protette, backup cifrati e attivazione facoltativa tramite httpcss.
+- È possibile creare, modificare, duplicare ed eliminare i profili dei ricevitori. L’interfaccia mostra il numero di profili e ripristina l’ultimo selezionato al successivo avvio.
+- L’anteprima HTML/CSS massimizzabile mostra Stato, Lettori, Servizi, Configurazione e Registri con gli stili GitHub o CSS locali. Incorpora i banner, blocca le richieste esterne e funziona senza JavaScript.
+- I programmi di avvio per Windows, Linux e WSL2 verificano Python, Git e le dipendenze. I pacchetti mancanti vengono installati dopo conferma. WebEngine usa la stessa versione di manutenzione di Qt.
+- Gli aggiornamenti firmati sincronizzano il file di versione installato e mantengono eseguibili gli script di avvio. Il ripristino recupera il file di versione precedente.
+- Il primo avvio su Windows usa percorsi più brevi per l’ambiente Python e i file temporanei dei pacchetti, così Qt WebEngine può essere installato senza modificare l’impostazione di Windows per i percorsi lunghi.
+- Tutti i metodi di avvio verificano le dipendenze prima di aprire l’interfaccia, anche l’avvio diretto con Python e il riavvio dopo un aggiornamento. I moduli che non si caricano possono essere riparati dopo conferma.
+- La selezione delle cartelle del ricevitore rileva le cartelle standard OSCam, iCAM ed EMU accessibili tramite FTP o SFTP. I percorsi personalizzati restano disponibili e il caricamento CSS richiede la conferma della destinazione.
+- I profili del ricevitore indicano se la password è salvata. Lasciare il campo vuoto conserva la password salvata. La finestra WebIF Styles è ridimensionabile e ingrandibile.
+- I profili dei ricevitori e le selezioni WebIF Styles vengono salvati in config.json. I profili esistenti vengono importati e le password restano nell’archivio di sistema. Gli errori FTP indicano la fase non riuscita e i server senza MLSD possono usare LIST.
+- I percorsi delle cartelle del ricevitore sono accettati con o senza barra finale. FTP e SFTP usano percorsi normalizzati per configurazione, caricamenti e backup.
+- Le prove FTP e SFTP su un ricevitore hanno confermato il caricamento CSS, i backup cifrati, httpcss e il ripristino byte per byte in cartelle di prova separate. OSCam non è stato riavviato.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Icone uniformi e ad alto contrasto per i pulsanti della finestra principale e delle finestre di dialogo. Le icone seguono la scala dell’interfaccia e restano visibili nei temi chiari e scuri e al passaggio del puntatore.
+
+---
+
 # OSCam Patch-Manager 2.4.7 (2026-12-07)
 
 - Un nuovo pulsante prima di Scala mostra la versione EMU attiva. La scelta salvata tra 802 e 803 vale per Crea patch e Rinnova patch. EMU 803 resta la versione predefinita. Entrambe le varianti includono le estensioni locali di OSCam.

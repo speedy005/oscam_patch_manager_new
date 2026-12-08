@@ -24,7 +24,13 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, 
 from datetime import datetime, timezone
 
 from git_manager import find_git_executable, git_command
+from pathlib import Path
+from webif_style_patch import embed_patch_style, selected_patch_style
+from webif_style_profiles import ReceiverProfiles
+from webif_style_texts import text as webif_text
+from webif_style_transfer import StyleError
 from paths import (
+    CONFIG_FILE,
     PATCH_MODIFIER,
     PLUGIN_DIR,
     STREAMREPO,
@@ -2676,6 +2682,8 @@ def create_patch(
         try:
             repair_emu_webif_tls(repo_dir, temp_dir)
             normalize_emu_metadata(temp_dir, repo_url)
+            if patch_css is not None:
+                embed_patch_style(temp_dir, patch_css)
             return temp_dir
         except Exception:
             try:
@@ -3069,6 +3077,7 @@ def create_patch(
     # ============================================================
 
     try:
+        patch_css = selected_patch_style(ReceiverProfiles(Path(CONFIG_FILE)).settings())
 
         set_progress(
             0,
@@ -3192,7 +3201,6 @@ def create_patch(
         if not emu_repo_url:
             # Fallback auf die Hauptkonfiguration config.json
             try:
-                from paths import CONFIG_FILE
 
                 with open(CONFIG_FILE, "r", encoding="utf-8") as handle:
                     main_cfg = json.load(handle)
@@ -3929,7 +3937,6 @@ def create_patch(
         # ========================================================
 
         # Ausgewaehlte Quellen vor der Patch-Erstellung integrieren.
-        from pathlib import Path
         from oscam_source_integration import (
             EmuVersionError,
             configured_emu_version,
@@ -4593,7 +4600,7 @@ def create_patch(
 
     except Exception as exc:
 
-        error_text = str(exc).strip()
+        error_text = webif_text(current_lang, str(exc)) if isinstance(exc, StyleError) else str(exc).strip()
 
         if not error_text:
             error_text = tr(
