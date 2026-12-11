@@ -734,6 +734,9 @@ class PatchManagerCoreMixin:
                 btn.setToolTipDuration(10000)
                 btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
+                if self._style_patch_automation_button(btn, bg, fg, hover, active):
+                    continue
+
                 # Ein einheitliches Theme für alle Buttons. Stats bleibt ein
                 # Toggle: aktiv rote Schrift, inaktiv die Theme-Textfarbe.
                 if btn is getattr(self, "telemetry_cb", None):
@@ -2360,6 +2363,29 @@ class PatchManagerCoreMixin:
                 btn.setStyleSheet(original_style)
 
 
+    def _style_patch_automation_button(self, button, background, foreground, hover, pressed):
+        action = getattr(button, "_layout_action_tooltip_data", ())[0:1]
+        if action not in (("oscam_git_sync",), ("patch_automation",)):
+            return False
+        from gui_layout import _layout_action_tooltip
+
+        button.setToolTip(_layout_action_tooltip(self, action[0], "", ""))
+        button.setStyleSheet(f"""
+            QPushButton {{
+                color: {foreground};
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                            stop:0 {hover}, stop:1 {background});
+                border: 1px solid {foreground}; border-radius: 10px;
+                padding: 2px 6px; min-height: 35px; font-weight: 700;
+            }}
+            QPushButton:hover {{ background: {hover}; border: 2px solid {foreground}; }}
+            QPushButton:pressed {{ background: {pressed}; border: 2px inset {foreground}; }}
+            QPushButton:disabled {{ background: {pressed}; color: #777777; }}
+            QToolTip {{ background: {background}; color: {foreground};
+                        border: 1px solid {foreground}; padding: 5px; }}
+        """)
+        return True
+
     def repaint_ui_colors(self):
         """
         Wendet das aktuell gewählte Farbschema auf die normalen GUI-Elemente an.
@@ -2452,6 +2478,11 @@ class PatchManagerCoreMixin:
             try:
 
                 if btn in grid_buttons or btn.objectName() in protected_buttons:
+                    continue
+
+                if self._style_patch_automation_button(
+                    btn, bg_color, text_color, hover_color, active_color
+                ):
                     continue
 
                 # Alle Buttons erhalten dasselbe aktive Farbschema.
@@ -2722,7 +2753,6 @@ class PatchManagerCoreMixin:
             "lang_label",
             "color_label",
             "commit_label",
-            "controls_header",
             "github_header",
             "header_label",
             "status_label",

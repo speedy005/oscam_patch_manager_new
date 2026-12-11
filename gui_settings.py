@@ -986,11 +986,12 @@ class PatchManagerSettingsMixin:
         """Aktualisiert nur die sichtbare LED-Statusanzeige."""
         if value is None:
             cfg = getattr(self, "current_config", None)
-            if not isinstance(cfg, dict):
-                return
-            value = cfg.get("blink_speed")
+            value = cfg.get("blink_speed") if isinstance(cfg, dict) else None
             if value is None:
-                return
+                slider = getattr(self, "slider_speed", None)
+                if slider is None:
+                    return
+                value = slider.value()
 
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         if lang == "el":
@@ -1998,8 +1999,7 @@ class PatchManagerSettingsMixin:
         self.apply_global_button_style()
         fit_buttons = getattr(self, "_fit_all_button_texts", None)
         if callable(fit_buttons):
-            QTimer.singleShot(0, fit_buttons)
-            QTimer.singleShot(200, fit_buttons)
+            self._schedule_button_fit()
 
         if pbar is not None:
             pbar.setValue(100)
@@ -2009,7 +2009,6 @@ class PatchManagerSettingsMixin:
             else:
                 QTimer.singleShot(2000, pbar.hide)
 
-        QApplication.processEvents()
 
     def update_language(self):
         """
@@ -2022,6 +2021,9 @@ class PatchManagerSettingsMixin:
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         lang_dict = TEXTS.get(lang, TEXTS.get("en", {}))
         self.TEXT = lang_dict
+        sound_status = getattr(self, "sound_status_label", None)
+        if sound_status is not None:
+            sound_status.setText(lang_dict["sound"])
         self._refresh_led_speed_display()
         # Refresh selection tooltips in the active language.
         for _selection_attr, _selection_key in (
@@ -2071,6 +2073,14 @@ class PatchManagerSettingsMixin:
                     try:
                         if key == "plugin_update":
                             continue
+                        if key == "patch_automation":
+                            from patch_automation_text import automation_text
+
+                            title, tooltip, *_ = automation_text(lang)
+                            val[0].setText(title)
+                            val[0].setProperty("full_text", title)
+                            val[0].setToolTip(tooltip)
+                            continue
                         prefix = "💻 " if "terminal" in str(key).lower() else ""
                         val[0].setText(f"{prefix}{get_t('github_emu_config_button' if key == 'github_emu_config' else key, val[1])}")
                     except RuntimeError:
@@ -2084,7 +2094,6 @@ class PatchManagerSettingsMixin:
                 )
             )
         # --- B) HEADER (Die Haupt-Fehlerquelle) ---
-        safe_ui("controls_header", "setText", get_t("settings_header", _settings_rest_text(lang, "settings")))
         safe_ui(
             "github_header",
             "setText",
@@ -2204,5 +2213,5 @@ class PatchManagerSettingsMixin:
         except Exception as exc:
             print(f"[update_language] Button-Theme/Tooltips konnten nicht aktualisiert werden: {exc}")
 
-        QApplication.processEvents()
+        self._schedule_button_fit()
 

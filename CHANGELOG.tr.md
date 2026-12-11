@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.5.3 (2026-12-08)
+
+- Ayarlar, OSCam Git Sync için ayrı bir ayrıntılı belirtecin girilmesini, sınanmasını, değiştirilmesini ve silinmesini sağlar. Doğrulanan belirteçler yalnızca sistem kimlik bilgisi kasasında saklanır.
+- Yama uygulaması Git nesnelerinin aktarımını çalışma ağacının hazırlanmasından ayırır. Bilinen çakışmalar imzalı bir kural arşiviyle çözülebilir. OSCam Git Sync yalnızca doğrulanmış geliştirici hesabına açıktır.
+- OSCam r12073, çakışan üç dosya için doğrulanmış bir çözümle desteklenir. OSCam’ın yeni nice önceliği başlatma işlemi ve ECM kaydı korunur.
+- Doğrulanmış WebIF çakışma çözümü OSCam r12065’i de destekler. Git çakışma aşamalarını, dosya kiplerini ve sonuç blob’unu revizyon numarasından bağımsız olarak denetler. Bilinmeyen çakışmalarda yama oluşturma durur.
+
+---
+
 # OSCam Patch-Manager 2.5.2 (2026-12-08)
 
 - Çevrimiçi güncelleyici indirme, imza doğrulama, yedekleme, kurulum ve geri alma işlemlerini arka planda yürütür. Arayüz yanıt vermeye devam eder ve indirme ilerlemesini gösterir. Windows çevrimiçi testi yeniden başlatmayı ve zaman aşımında kontrollü iptali doğruladı.

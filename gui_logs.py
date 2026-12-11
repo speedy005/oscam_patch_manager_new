@@ -2342,8 +2342,9 @@ class PatchManagerLogsMixin:
             if lvl_str == "raw":
                 html_output += f'<div style="display:inline;">{safe_text}</div>'
             elif is_important:
+                # The document inherits the widget font, including pixel-sized fonts.
                 html_output += (
-                    f'<div style="color:{current_color}; font-size:{widget.font().pointSizeF():g}pt; '
+                    f'<div style="color:{current_color}; '
                     f'font-weight:700; display:inline;">{safe_text}</div>'
                 )
             else:

@@ -1884,6 +1884,11 @@ class PatchManagerActionsMixin:
             )
             with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
                 deletions = read_deletions(archive, installed_version=current_version)
+                from conflict_rules import verify_update_rules
+                from signed_updates import PACKAGE_ROOT, RELEASE_PUBLIC_KEY
+
+                verify_update_rules(project_dir, archive, PACKAGE_ROOT + "/", deletions,
+                                    RELEASE_PUBLIC_KEY)
             pending_deletions = []
             for name, digest in deletions.items():
                 target = matching_deletion(project_dir, name, digest, is_protected)

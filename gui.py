@@ -623,6 +623,8 @@ class PatchManagerGUI(
         )
 
         self.init_ui()
+        from oscam_git_sync import SyncController
+        self.oscam_git_sync = SyncController(self, self.option_buttons["oscam_git_sync"][0])
         self._fit_all_button_texts()
         # 6. TIMER VORBEREITEN (Nur für User-LEDs, nicht starten)
         self.blink_timer = QTimer(self)
@@ -787,7 +789,6 @@ class PatchManagerGUI(
             if pbar is not None:
                 pbar.setValue(value)
                 pbar.setFormat(f"{text} %p%")
-            QApplication.processEvents()
 
         def strip_icons(text):
             return re.sub(r"^[^\w\s]+", "", str(text)).strip()
@@ -866,7 +867,7 @@ class PatchManagerGUI(
                     )
 
                 if hasattr(self, "music_title_combo"):
-                    self._refresh_background_music_titles()
+                    self._refresh_background_music_titles(reload_files=False)
                 if hasattr(self, "music_player_button"):
                     self.music_player_button.setText(
                         lang_dict.get("music_player_button", "🎚 Open Player")
@@ -1006,8 +1007,7 @@ class PatchManagerGUI(
                         layout = self.layout()
                         if layout is not None:
                             layout.activate()
-                        QTimer.singleShot(0, self._fit_all_button_texts)
-                        QTimer.singleShot(250, self._fit_all_button_texts)
+                        self._schedule_button_fit()
                 except Exception as exc:
                     log_error("Button-Text-Anpassung fehlgeschlagen", exc)
 
@@ -1136,7 +1136,6 @@ class PatchManagerGUI(
                 self.loading_label.setText(overlay_text)
                 self.loading_overlay.show()
                 self.loading_overlay.raise_()
-                QApplication.processEvents()
 
             safe_play_func = globals().get("safe_play")
             if callable(safe_play_func):
@@ -1193,8 +1192,7 @@ class PatchManagerGUI(
                     layout = self.layout()
                     if layout is not None:
                         layout.activate()
-                    QTimer.singleShot(0, self._fit_all_button_texts)
-                    QTimer.singleShot(250, self._fit_all_button_texts)
+                    self._schedule_button_fit()
             except Exception as exc:
                 log_error("Button-Text-Anpassung fehlgeschlagen", exc)
 
@@ -1260,30 +1258,9 @@ class PatchManagerGUI(
             else:
                 finish_language_animation_once()
 
-            QApplication.processEvents()
 
-            # Layout nach dem Sprachwechsel wie beim Programmstart neu anpassen.
-            try:
-                fit_buttons = getattr(self, "_fit_all_button_texts", None)
-                if callable(fit_buttons):
-                    QTimer.singleShot(0, fit_buttons)
-                    QTimer.singleShot(250, fit_buttons)
-                    QTimer.singleShot(700, fit_buttons)
-
-                for widget in self.findChildren(QWidget):
-                    try:
-                        layout = widget.layout()
-                        if layout is not None:
-                            layout.invalidate()
-                            layout.activate()
-                        widget.updateGeometry()
-                    except (RuntimeError, AttributeError):
-                        pass
-
-                self.updateGeometry()
-                QApplication.processEvents()
-            except Exception as layout_exc:
-                log_error("Layout-Aktualisierung fehlgeschlagen", layout_exc)
+            self.updateGeometry()
+            self._schedule_button_fit()
 
         except Exception as exc:
             log_error("Sprachwechsel fehlgeschlagen", exc)
@@ -2950,6 +2927,8 @@ class PatchManagerGUI(
         Passt Header, Logo, Schriftgrößen und Overlay an.
         """
         super().resizeEvent(event)
+        if getattr(self, "_fitting_buttons", False):
+            return
 
         # Sichtbares finales Label an die aktuelle Position des Fortschrittsbalkens anpassen.
         try:
@@ -3006,8 +2985,7 @@ class PatchManagerGUI(
             pass
 
         # Beschriftungen erst nach den übrigen Resize-Anpassungen berechnen.
-        QTimer.singleShot(0, self._fit_all_button_texts)
-        QTimer.singleShot(100, self._fit_all_button_texts)
+        self._schedule_button_fit()
 
         # 1. Header-Steuerelemente responsiv anpassen
         if hasattr(self, "header_widget"):
@@ -3108,10 +3086,110 @@ class PatchManagerGUI(
         except Exception as exc:
             print(f"[WINDOW] Vollbild fehlgeschlagen: {exc}", flush=True)
 
+    def show_patch_automation(self):
+        from PyQt6.QtWidgets import QDialogButtonBox
+        from button_icons import dialog_icon_size, set_button_icon
+        from patch_automation_text import automation_text
+        from patch_automation_dialogs import AutomationCheckBox, localize_buttons, show_warning, style_dialog
+
+        title, tooltip, fix_label, developer_label, saved, error, *_ = automation_text(self.LANG)
+        dialog = QDialog(self)
+        dialog.setObjectName("patchAutomationSettings")
+        dialog.setWindowTitle(title)
+        style_dialog(self, dialog)
+        layout = QVBoxLayout(dialog)
+        auto_fix = AutomationCheckBox(self, fix_label, dialog)
+        auto_fix.setToolTip(tooltip)
+        auto_fix.setChecked(self.current_config.get("patch_auto_fix") is not False)
+        developer = AutomationCheckBox(self, developer_label, dialog)
+        developer.setToolTip(tooltip)
+        developer.setChecked(self.current_config.get("developer_oscam_git_sync") is True)
+        layout.addWidget(auto_fix)
+        layout.addWidget(developer)
+        controller = self.oscam_git_sync
+        token_labels = controller.token_labels()
+        dialog_font = QFont(dialog.font())
+        dialog_font.setPointSizeF(10 * self.interface_scale.percent / 100)
+
+        def wrapped_label(text, lines):
+            label = QLabel(text, dialog)
+            label.setWordWrap(True)
+            label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            label.setFont(dialog_font)
+            label.setMinimumHeight(lines * label.fontMetrics().lineSpacing() + 4)
+            return label
+
+        guidance = wrapped_label(token_labels[5], 3)
+        layout.addWidget(guidance)
+        for label, icon, callback in (
+            (token_labels[0], "lock", controller.request_token),
+            (token_labels[1], "check", lambda: controller.start("test")),
+            (token_labels[2], "trash", controller.confirm_delete),
+        ):
+            token_action = icon_button(icon, label, dialog)
+            set_button_icon(token_action, icon, dialog_icon_size(token_action, 20))
+            token_action.setToolTip(label)
+            token_action.clicked.connect(callback)
+            layout.addWidget(token_action)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dialog
+        )
+        localize_buttons(self, buttons)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        status = wrapped_label("", 4)
+        layout.addWidget(status)
+        layout.addWidget(buttons)
+        status.hide()
+
+        def show_status(message):
+            status.setText(message)
+            status.show()
+
+        def show_developer_status():
+            show_status(controller.developer_state_text(developer.isChecked()))
+
+        def show_connection_result(message):
+            if controller.verified and not developer.isChecked():
+                show_developer_status()
+            else:
+                show_status(message)
+
+        developer.toggled.connect(show_developer_status)
+        show_developer_status()
+        controller.settings_status = show_connection_result
+        try:
+            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        finally:
+            controller.settings_status = None
+            dialog.deleteLater()
+        if not accepted:
+            return
+
+        settings = {"patch_auto_fix": auto_fix.isChecked(),
+                    "developer_oscam_git_sync": developer.isChecked()}
+        if not save_config(settings, silent=True):
+            show_warning(self, title, error)
+            return
+        self.current_config.update(settings)
+        self.cfg.update(settings)
+        controller.configuration_changed()
+        self.append_info(self.info_text, saved, "info")
+        if controller.verified and not controller.developer_enabled():
+            self.append_info(self.info_text, controller.developer_disabled_text(), "info")
+
+    def confirm_oscam_git_sync(self):
+        controller = getattr(self, "oscam_git_sync", None)
+        if controller is not None:
+            controller.confirm()
+
     def closeEvent(self, event):
         if self.update_in_progress():
             event.ignore()
             return
+        controller = getattr(self, "oscam_git_sync", None)
+        if controller is not None:
+            controller.close()
         self._save_window_state()
         super().closeEvent(event)
 
@@ -4360,6 +4438,8 @@ class PatchManagerGUI(
             # Text
             c = label_colors.get(tool, "#FFF")
             lbl = QLabel(display_name)
+            if tool == "snd":
+                self.sound_status_label = lbl
             lbl.setStyleSheet(
                 f"color: {c}; font-size: 20px; font-weight: bold; font-family: 'Segoe UI';"
             )
@@ -4469,34 +4549,8 @@ class PatchManagerGUI(
         # Mehr Abstand zwischen Header und den Reglern
         controls_group_layout.setSpacing(0)
 
-        translated_text = self.get_t("settings_header", "Einstellungen")
-        self.controls_header = QLabel(translated_text)
-
-        self.controls_header.setMinimumWidth(280)
-        # OPTIMIERUNG: Header-Höhe von 28 auf 45 erhöht für mehr Präsenz
-        self.controls_header.setMinimumHeight(28 if hd_mode else 32 if compact_fhd else 50)
-        self.controls_header.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        bg = current_diff_colors.get("bg", "#2F2F2F")  # Dunkelgrauer Hintergrund
-        fg = current_diff_colors.get("fg", "#EAFF00")  # NEONGELBE SCHRIFT
-
-        self.controls_header.setStyleSheet(
-            f"""
-            QLabel {{
-                background-color: {bg};
-                color: {fg};
-                font-size: {'12px' if hd_mode else '14px' if compact_fhd else '20px'};
-                font-weight: bold;
-                padding-left: 15px;
-                padding-right: 15px;
-                border-radius: 8px;
-            }}
-            """
-        )
-
-        controls_group_layout.addWidget(
-            self.controls_header, alignment=Qt.AlignmentFlag.AlignLeft
-        )
+        bg = current_diff_colors.get("bg", "#2F2F2F")
+        fg = current_diff_colors.get("fg", "#EAFF00")
 
         controls_row = QWidget()
         controls_layout = QHBoxLayout(controls_row)

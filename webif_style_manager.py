@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from PyQt6.QtCore import QStandardPaths, QThread, QUrl, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QDesktopServices
+from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QMessageBox, QScrollArea, QSpinBox,
@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
 )
 
 from button_icons import icon_button
+from dialog_theme import apply_dialog_theme
 from paths import CONFIG_FILE
 from webif_style_profiles import ReceiverProfiles
 from webif_style_texts import text
@@ -59,7 +60,7 @@ class WebIFStyleManager(QDialog):
         self.setWindowTitle(self.t("title"))
         self.resize(790, 710)
         self.font_scale = getattr(getattr(owner, "interface_scale", None), "percent", 100) / 100
-        self._theme(colors)
+        apply_dialog_theme(self, colors, self.font_scale)
         self.tabs = QTabWidget()
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -85,34 +86,6 @@ class WebIFStyleManager(QDialog):
         button.setToolTip(label)
         button.clicked.connect(callback)
         return button
-
-    def _theme(self, colors):
-        def color(key, default):
-            selected = QColor(colors.get(key, default))
-            return selected.name() if selected.isValid() else default
-
-        bg = color("bg", "#192233")
-        fg = color("fg", "#FFFFFF")
-        hover = color("hover", "#385875")
-        active = color("active", "#101827")
-        radius = round(6 * self.font_scale)
-        pad = round(6 * self.font_scale)
-        font = 10 * self.font_scale
-        window = color("window_bg", "#232A34")
-        canvas_text = "#101827" if QColor(window).lightness() > 150 else "#FFFFFF"
-        hover_text = "#101827" if QColor(hover).lightness() > 150 else "#FFFFFF"
-        self.setStyleSheet(f"""
-            QDialog, QScrollArea, QWidget#webifStylesPage, QGroupBox {{ background: {window}; }}
-            QPushButton {{ color: {fg}; border: 1px solid #8195AB; border-radius: {radius}px;
-                padding: {pad}px; font-size: {font:g}pt;
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 {bg},stop:1 {active}); }}
-            QPushButton:hover {{ background: {hover}; color: {hover_text}; border-color: #FFFFFF; }}
-            QPushButton:pressed {{ background: {active}; border-color: #8195AB; }}
-            QPushButton:disabled {{ color: #A4AEB9; background: #303844; }}
-            QLabel, QCheckBox, QGroupBox {{ color: {canvas_text}; font-size: {font:g}pt; }}
-            QLineEdit, QComboBox, QSpinBox, QTabBar {{ font-size: {font:g}pt; }}
-            QToolTip {{ background: #152338; color: #FFFFFF; border: 1px solid #8195AB; }}
-        """)
 
     def page(self, name):
         scroll = QScrollArea()

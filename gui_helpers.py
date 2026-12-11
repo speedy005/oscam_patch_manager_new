@@ -22,6 +22,7 @@ class _PatchCreateBridge(QObject):
     def __init__(self, gui):
         super().__init__(gui)
         self._gui = gui
+        self.auto_fix = (getattr(gui, "current_config", None) or {}).get("patch_auto_fix") is not False
         self.emu_version = configured_emu_version(
             (getattr(gui, "current_config", None) or {}).get("emu_version")
         )

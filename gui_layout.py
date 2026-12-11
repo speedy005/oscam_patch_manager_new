@@ -401,6 +401,15 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 def _layout_action_tooltip(owner, key, de_text, en_text):
     if key == "webif_styles":
         return webif_style_text(getattr(owner, "LANG", "en"), "tooltip")
+    if key == "patch_automation":
+        from patch_automation_text import automation_text
+
+        return automation_text(getattr(owner, "LANG", "en"))[1]
+    if key == "oscam_git_sync":
+        from oscam_git_sync import TEXT
+
+        language = getattr(owner, "LANG", "en")
+        return TEXT.get("el" if language == "gr" else language, TEXT["en"])[1]
     if key == "backup_old":
         return owner.get_t("backup_old_tooltip")
     if key == "github_upload_emu":
@@ -615,7 +624,23 @@ class PatchManagerLayoutMixin:
                         continue
 
 
+    def _schedule_button_fit(self):
+        if getattr(self, "_button_fit_pending", False) or getattr(self, "_fitting_buttons", False):
+            return
+        self._button_fit_pending = True
+        QTimer.singleShot(0, self._fit_all_button_texts)
+
     def _fit_all_button_texts(self):
+        self._button_fit_pending = False
+        if getattr(self, "_fitting_buttons", False):
+            return
+        self._fitting_buttons = True
+        try:
+            self._fit_button_layout()
+        finally:
+            self._fitting_buttons = False
+
+    def _fit_button_layout(self):
         """Zentriert und skaliert alle Buttons nach jeder Größen-/Textänderung."""
         scaling = getattr(self, "interface_scale", None)
         if scaling is not None and scaling.percent != 100:
@@ -1240,6 +1265,14 @@ class PatchManagerLayoutMixin:
                 "Speedy OSCam Build Tool",
             ),
             (
+                "patch_automation", "Patch automation", "#D3D3D3", self.show_patch_automation,
+                "black", "", "",
+            ),
+            (
+                "oscam_git_sync", "OSCam Git Sync", "#D3D3D3", self.confirm_oscam_git_sync,
+                "black", "", "",
+            ),
+            (
                 "streamboard_checkout",
                 "streamboard_checkout",
                 "#00BFFF",
@@ -1296,6 +1329,11 @@ class PatchManagerLayoutMixin:
             )
             if key == "webif_styles":
                 raw_text = webif_style_text(self.LANG, "title")
+
+            if key == "patch_automation":
+                from patch_automation_text import automation_text
+
+                raw_text = automation_text(self.LANG)[0]
 
             btn = icon_button(action_icon(key), raw_text)
 
@@ -1437,6 +1475,9 @@ class PatchManagerLayoutMixin:
                 min_height=FLACH_HEIGHT,
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
+
+            if key == "oscam_git_sync":
+                btn.hide()
 
             # -----------------------------------------------------
             # TOOLTIP
@@ -1585,7 +1626,13 @@ class PatchManagerLayoutMixin:
             new_text = (webif_style_text(self.LANG, "title") if key == "webif_styles" else
                         self.get_t('github_emu_config_button' if key == 'github_emu_config' else key, text_key))
 
+            if key == "patch_automation":
+                from patch_automation_text import automation_text
+
+                new_text = automation_text(self.LANG)[0]
+
             btn.setText(new_text)
+            btn.setProperty("full_text", new_text)
             btn.setProperty("text_key", text_key)
 
         # Revisions-Suffix nach dem Sprachwechsel wieder ergänzen.

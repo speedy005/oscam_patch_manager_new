@@ -21,7 +21,6 @@ FOLLOWUP_ADDONS = (
     "oscam-cccam-ecm-logging.patch",
     "oscam-cccam-webif-icon.patch",
 )
-R12049_BASE = "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3"
 R12049_WEBIF = "c463a04abe693dfd1712bf52b6409ed59d1f80fd"
 R12049_WEBIF_STAGES = (
     "100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c",
@@ -33,8 +32,6 @@ R12049_ADDON_STATE = {
     802: "86135c279dbf1f1633cd2e1c363aedbb1212c5d567fa41e84235a22dd13288ea",
     803: "670be09d0d516d905e6fda19e5ae43830e68c5516904c2c768428a7141aacae2",
 }
-R12064_BASE = "eaf3e7a42c6b8a0910eae74e0d0302410dcba647"
-R12064_EMU = "905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e"
 R12064_WEBIF_PREIMAGE = "cac9bac4dacbaab844069b0c4d299ad9c8146b89"
 R12064_WEBIF = "cb2978ce8237f854471e263444140744ce794101"
 R12064_WEBIF_STAGES = (
@@ -45,7 +42,31 @@ R12064_ADDON_STATE = {
     802: "33dcfbca180a75799419e5cd0913962da9dfba2fc1fdea252a026dbe9f0aa92e",
     803: "5d8a248128466942ef453a4d06571d3263e39925622f63c9f200ca8504d2b579",
 }
-REVIEWED_WEBIF = {R12049_BASE: R12049_WEBIF, R12064_BASE: R12064_WEBIF}
+R12073_ADDON_STATE = {
+    802: "114ba60e42a8d6254ea7bd1194af4e479e051b7b6ef0682e20a9d2b6c270b65b",
+    803: "253cbaa57e36f6c0da0956e3260b79c2ab703965c91660312945a1cecc44aeb0",
+}
+R12073_STAGES = (
+    '100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c',
+    '100644 bbdbfff2228a263ea3ca51b01e3092fb64f80013 2\tmodule-webif.c',
+    '100644 40efffc38c6fe5b22ba2173fed8c5c7091a546c6 3\tmodule-webif.c',
+    '100644 c2c14e43319fccffac24c4554c06269b4c303d8f 1\toscam-config.h',
+    '100644 d70378754de296e165286f793d95e3936a449353 2\toscam-config.h',
+    '100644 e988b80e364b1f56db2134d8f4bb8d39652683dd 3\toscam-config.h',
+    '100644 e22bf1753f8086b19f9cfaaad17ad4eb3bcbd7f2 1\toscam.c',
+    '100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 2\toscam.c',
+    '100644 5caf71f2fd4580bb486ac2101e580ba42e706ded 3\toscam.c',
+)
+R12073_FILES = {
+    "module-webif.c": ("40efffc38c6fe5b22ba2173fed8c5c7091a546c6", "ceaf9879ede0ce90855b59d878c99adcbe669a30"),
+    "oscam-config.h": ("e988b80e364b1f56db2134d8f4bb8d39652683dd", "f2c358be10a7051b23aba7bd164a2d494b7ba69d"),
+    "oscam.c": ("5caf71f2fd4580bb486ac2101e580ba42e706ded", "099964cac8cba70797adfb31734a106a4387c7bd"),
+}
+REVIEWED_WEBIF = {
+    R12073_FILES["module-webif.c"][0]: R12073_FILES["module-webif.c"][1],
+    "a400a5ee8dc9da832eb8f05f9c89db4251bc96d3": R12049_WEBIF,
+    R12064_WEBIF_PREIMAGE: R12064_WEBIF,
+}
 OSCAM_UPSTREAMS = (
     "https://git.streamboard.tv/common/oscam.git",
     "https://github.com/speedy005/oscam-git.git",
@@ -118,7 +139,7 @@ class EmuVersionError(IntegrationError):
 
 
 def _read_verified_addons(run, version):
-    accepted = {state[version] for state in (R12049_ADDON_STATE, R12064_ADDON_STATE) if version in state}
+    accepted = {state[version] for state in (R12049_ADDON_STATE, R12064_ADDON_STATE, R12073_ADDON_STATE) if version in state}
     if not accepted:
         return False
     names = set()
@@ -129,7 +150,30 @@ def _read_verified_addons(run, version):
             return False
         names.update(path.decode("utf-8") for path in paths)
     entries = run("ls-files", "--stage", "-z", "--", *sorted(names)).stdout
-    return sha256(entries).hexdigest() in accepted
+    if sha256(entries).hexdigest() in accepted:
+        return True
+
+    # CS_VERSION is metadata and the patch generator sets it from the
+    # verified upstream base. Every other byte and mode stays in the check.
+    globals_entry = re.search(rb"(?:^|\0)100644 ([0-9a-f]{40}) 0\tglobals\.h\0", entries)
+    if globals_entry is None:
+        return False
+    content = run("show", ":globals.h").stdout
+    version_pattern = rb'(?m)^(#define[ \t]+CS_VERSION[ \t]+")[0-9]+\.[0-9]+\.[0-9]+-[0-9]+(")[ \t]*(?=\r?$)'
+    version_matches = list(re.finditer(version_pattern, content))
+    if len(version_matches) != 1:
+        return False
+    match = version_matches[0]
+    for reference, state in ((b"2.26.12-12049", R12049_ADDON_STATE),
+                             (b"2.26.12-12064", R12064_ADDON_STATE)):
+        start = match.end(1)
+        end = match.start(2)
+        normalized = content[:start] + reference + content[end:]
+        blob = run("hash-object", "--stdin", data=normalized).stdout.strip()
+        start, end = globals_entry.span(1)
+        if sha256(entries[:start] + blob + entries[end:]).hexdigest() == state.get(version):
+            return True
+    return False
 
 
 def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
@@ -205,13 +249,17 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
         return run("write-tree").stdout.decode().strip()
 
 
-def _resolve_r12049_webif(repo_dir, git, merge, stream_commit, emu_commit):
+def _conflict_tree(merge, stages):
     lines = merge.stdout.splitlines()
-    if merge.returncode != 1 or stream_commit != R12049_BASE or not lines:
+    if (merge.returncode != 1 or not lines or not re.fullmatch(r"[a-f0-9]{40}", lines[0])
+            or tuple(lines[1:1 + len(stages)]) != stages or lines[1 + len(stages):2 + len(stages)] != [""]):
         return None
-    if tuple(lines[1:4]) != R12049_WEBIF_STAGES or lines[4:5] != [""]:
-        return None
-    if not re.fullmatch(r"[a-f0-9]{40}", lines[0]):
+    return lines[0]
+
+
+def _resolve_r12049_webif(repo_dir, git, merge, stream_commit, emu_commit):
+    tree = _conflict_tree(merge, R12049_WEBIF_STAGES)
+    if tree is None:
         return None
 
     with tempfile.TemporaryDirectory(prefix="oscam-r12049-index-") as directory:
@@ -226,26 +274,24 @@ def _resolve_r12049_webif(repo_dir, git, merge, stream_commit, emu_commit):
             return result.stdout
 
         name = "module-webif.c"
-        unmerged = run("show", f"{lines[0]}:{name}")
+        unmerged = run("show", f"{tree}:{name}")
         for marker, label in ((b"<<<<<<< " + emu_commit.encode(), b"<<<<<<< EMU"),
                               (b">>>>>>> " + stream_commit.encode(), b">>>>>>> OSCam")):
             if unmerged.count(b"\n" + marker + b"\n") != 2:
                 raise IntegrationError("Unexpected markers in the reviewed r12049 conflict.")
             unmerged = unmerged.replace(b"\n" + marker + b"\n", b"\n" + label + b"\n")
         blob = run("hash-object", "-w", "--stdin", data=unmerged).decode().strip()
-        run("read-tree", lines[0])
+        run("read-tree", tree)
         run("update-index", "--cacheinfo", f"100644,{blob},{name}")
-        run("apply", "--cached", "--", str(ADDON_DIR / "oscam-r12049-webif-resolution.patch"))
+        run("apply", "--cached", f"--include={name}", "--", str(ADDON_DIR / "oscam-r12049-webif-resolution.patch"))
         if run("rev-parse", ":" + name).decode().strip() != R12049_WEBIF:
             raise IntegrationError("The reviewed r12049 WebIF resolution did not match the expected blob.")
         return run("write-tree").decode().strip()
 
 
-def _resolve_r12064_webif(repo_dir, git, merge, stream_commit, emu_commit):
-    lines = merge.stdout.splitlines()
-    if (merge.returncode != 1 or stream_commit != R12064_BASE or emu_commit != R12064_EMU
-            or not lines or not re.fullmatch(r"[a-f0-9]{40}", lines[0])
-            or tuple(lines[1:4]) != R12064_WEBIF_STAGES or lines[4:5] != [""]):
+def _resolve_r12064_webif(repo_dir, git, merge):
+    tree = _conflict_tree(merge, R12064_WEBIF_STAGES)
+    if tree is None:
         return None
 
     with tempfile.TemporaryDirectory(prefix="oscam-r12064-index-") as directory:
@@ -262,7 +308,7 @@ def _resolve_r12064_webif(repo_dir, git, merge, stream_commit, emu_commit):
         # Keep every other merged path. Apply the reviewed EMU additions to
         # the verified new upstream blob for this one conflicted file.
         name = "module-webif.c"
-        run("read-tree", lines[0])
+        run("read-tree", tree)
         run("update-index", "--cacheinfo", f"100644,{R12064_WEBIF_PREIMAGE},{name}")
         run("apply", "--cached", f"--include={name}", "--",
             str(ADDON_DIR / "oscam-r12064-webif-resolution.patch"))
@@ -271,7 +317,34 @@ def _resolve_r12064_webif(repo_dir, git, merge, stream_commit, emu_commit):
         return run("write-tree")
 
 
-def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
+def _resolve_r12073(repo_dir, git, merge):
+    tree = _conflict_tree(merge, R12073_STAGES)
+    if tree is None:
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="oscam-r12073-index-") as directory:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
+
+        def run(*args):
+            result = subprocess.run(
+                [git, *args], cwd=repo_dir, env=env, capture_output=True, timeout=60
+            )
+            if result.returncode:
+                raise IntegrationError(result.stderr.decode("utf-8", "replace"))
+            return result.stdout.decode("ascii").strip()
+
+        run("read-tree", tree)
+        for name, (preimage, _) in R12073_FILES.items():
+            run("update-index", "--cacheinfo", f"100644,{preimage},{name}")
+        run("apply", "--cached", *(f"--include={name}" for name in R12073_FILES),
+            "--", str(ADDON_DIR / "oscam-r12073-resolution.patch"))
+        for name, (_, expected) in R12073_FILES.items():
+            if run("ls-files", "--stage", "--", name) != f"100644 {expected} 0\t{name}":
+                raise IntegrationError(f"Unexpected result of the reviewed r12073 conflict resolution: {name}")
+        return run("write-tree")
+
+
+def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix=True):
     def run(*args):
         return subprocess.run(
             [git, *args],
@@ -372,10 +445,26 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
         "-c", "merge.conflictStyle=merge", "merge-tree", "--write-tree", emu_commit, stream_commit
     )
 
-    if merged.returncode != 0:
-        tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
+    if merged.returncode not in (0, 1):
+        raise IntegrationError("Git merge preparation failed:\n" + merged.stderr)
+    if merged.returncode == 1:
+        if not auto_fix:
+            raise IntegrationError("Conflict resolution is disabled.\n" + merged.stdout)
+        from conflict_rules import resolve_signed_conflict
+        from signed_updates import RELEASE_PUBLIC_KEY
+
+        try:
+            tree = resolve_signed_conflict(
+                merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree
+            )
+        except Exception as error:
+            raise IntegrationError("Signed conflict rule verification or application failed.") from error
         if tree is None:
-            tree = _resolve_r12064_webif(repo_dir, git, merged, stream_commit, emu_commit)
+            tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
+        if tree is None:
+            tree = _resolve_r12064_webif(repo_dir, git, merged)
+        if tree is None:
+            tree = _resolve_r12073(repo_dir, git, merged)
         if tree is None:
             raise IntegrationError(
                 "Source integration failed:\n"
@@ -395,7 +484,8 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git"):
     return {
         "tree": tree,
         "base": bases[0],
-        "mode": "three-way-merge"
+        "mode": "three-way-merge",
+        "conflict_resolved": merged.returncode == 1
     }
 
 
@@ -405,7 +495,9 @@ def integrate_with_reference(
     emu_commit,
     reference_emu_commit,
     verified_emu_commit,
-    git="git"
+    git="git",
+    *,
+    auto_fix=True,
 ):
     """Integrate using an explicitly approved source reference."""
 
@@ -447,7 +539,8 @@ def integrate_with_reference(
         repo_dir,
         stream_commit,
         reference_emu_commit,
-        git=git
+        git=git,
+        auto_fix=auto_fix,
     )
 
     merged = run(
@@ -471,5 +564,6 @@ def integrate_with_reference(
         "tree": tree,
         "base": upstream["base"],
         "reference": reference_emu_commit,
-        "mode": "verified-reference-merge"
+        "mode": "verified-reference-merge",
+        "conflict_resolved": upstream.get("conflict_resolved", False)
     }

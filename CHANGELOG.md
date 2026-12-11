@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.5.3 (2026-12-08)
+
+- Settings let developers enter, test, replace and delete a dedicated fine-grained token for OSCam Git Sync. Verified tokens are stored exclusively in the operating system credential store.
+- Patch application now separates Git object transfer from checkout. Known conflicts can be resolved using a signed rule archive. OSCam Git Sync is reserved for the verified developer account.
+- OSCam r12073 is supported by a verified resolution for three conflicting files. The new upstream nice initialization and ECM recording are preserved.
+- The verified WebIF conflict resolution also supports OSCam r12065. It checks Git conflict stages, file modes and the resulting blob independently of the revision number. Patch creation stops on unknown conflicts.
+
+---
+
 # OSCam Patch-Manager 2.5.2 (2026-12-08)
 
 - The online updater runs downloads, signature verification, backups, installation and rollback in the background. The interface stays responsive and displays download progress. Windows online testing verified restart and orderly cancellation on timeout.

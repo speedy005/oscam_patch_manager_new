@@ -2422,9 +2422,12 @@ def create_patch(
                 "Streamboard-Basis-Commit fehlt für die WebIF-TLS-Korrektur."
             )
 
-        if stream_commit in REVIEWED_WEBIF and run_git(
+        upstream_blob = run_git(
+            ["rev-parse", f"{stream_commit}:module-webif.c"], cwd=stream_dir, check=True, timeout=60
+        ).strip()
+        if upstream_blob in REVIEWED_WEBIF and run_git(
             ["rev-parse", "HEAD:module-webif.c"], cwd=target_dir, check=True, timeout=60
-        ).strip() == REVIEWED_WEBIF[stream_commit]:
+        ).strip() == REVIEWED_WEBIF[upstream_blob]:
             # The reviewed merge already includes the upstream TLS changes.
             log("[EMU] WebIF-TLS: geprüfte Integration beibehalten.")
             return
@@ -3946,6 +3949,11 @@ def create_patch(
             IntegrationError
         )
 
+        from patch_automation_text import automation_text
+
+        automation = automation_text(current_lang)
+        auto_fix = getattr(gui_instance, "auto_fix", True)
+
         selected_emu_source_commit = emu_commit
         git_exe = find_git_executable()
 
@@ -3972,10 +3980,16 @@ def create_patch(
         try:
             integration = integrate_source(
                 emu_dir, stream_commit, emu_commit,
-                git=git_exe
+                git=git_exe, auto_fix=auto_fix
             )
         except IntegrationError as exc:
-            if "No verified common history" not in str(exc):
+            error = str(exc)
+            for prefix, message in (("Source integration failed", automation[7]),
+                                    ("Signed conflict rule", automation[8]),
+                                    ("Conflict resolution is disabled", automation[9])):
+                if error.startswith(prefix):
+                    raise IntegrationError("\n".join(filter(None, (message, error.partition("\n")[2])))) from exc
+            if "No verified common history" not in error:
                 raise
 
             reference_file = (
@@ -4027,9 +4041,11 @@ def create_patch(
                 emu_commit,
                 reference["reference_commit"],
                 reference["emu_commit"],
-                git=git_exe
+                git=git_exe, auto_fix=auto_fix
             )
 
+        if integration.get("conflict_resolved"):
+            log(automation[6])
         upstream_tree = integration["tree"]
         selected_version = configured_emu_version(getattr(gui_instance, "emu_version", None))
         messages = TEXTS.get(current_lang, TEXTS["en"])
@@ -6816,30 +6832,34 @@ def patch_oscam_emu_git(
             log(f"🌐 Versuche Streamboard-Quelle: {candidate_url}")
 
             try:
+                # A clone transfers objects first. Check out only the verified
+                # patch base below, avoiding a checkout of the remote HEAD.
                 run_git(
                     [
-                        "clone",
-                        "-c",
-                        "http.sslVerify=true",
+                        "clone", "--no-checkout",
+                        "-c", "http.sslVerify=true",
+                        "-c", "http.lowSpeedLimit=1",
+                        "-c", "http.lowSpeedTime=45",
                         "-c", "core.autocrlf=false",
                         "-c", "core.eol=lf",
-                        candidate_url,
-                        "."
+                        candidate_url, ".",
                     ],
                     cwd=temp_dir,
-                    timeout=15
+                    timeout=300,
                 )
+                base = git_output(
+                    ["rev-parse", "--verify", f"{patch_base_commit}^{{commit}}"],
+                    cwd=temp_dir,
+                )
+                if base != patch_base_commit:
+                    raise RuntimeError(f"Unerwarteter Basis-Commit: {base}")
                 stream_url = candidate_url
                 last_clone_error = None
                 break
 
             except Exception as exc:
                 last_clone_error = exc
-                log(
-                    f"⚠️ Streamboard-Quelle fehlgeschlagen: "
-                    f"{candidate_url} ({exc})"
-                )
-
+                log(f"⚠️ Streamboard-Quelle fehlgeschlagen: {candidate_url} ({exc})")
                 if candidate_url != stream_candidates[-1]:
                     if os.path.exists(temp_dir):
                         safe_remove_directory(temp_dir)
@@ -6847,58 +6867,16 @@ def patch_oscam_emu_git(
 
         if last_clone_error is not None:
             raise RuntimeError(
-                "Keine Streamboard-Quelle konnte geklont werden.\\n\\n"
-                f"Zuletzt versuchte URL:\\n{stream_candidates[-1]}\\n\\n"
-                f"Arbeitsverzeichnis:\\n{temp_dir}\\n\\n"
-                f"Fehler:\\n{last_clone_error}"
+                f"Keine Streamboard-Quelle konnte die exakte Patch-Basis liefern: "
+                f"{patch_base_commit} ({last_clone_error})"
             ) from last_clone_error
 
-        log(
-            "✓ Streamboard erfolgreich geklont.",
-            "success"
-        )
-
-        # ========================================================
-        # EXAKTEN PATCH-BASIS-COMMIT AUSCHECKEN
-        # ========================================================
-
-        commit_check = subprocess.run(
-            [
-                find_git_executable(),
-                "cat-file",
-                "-e",
-                f"{patch_base_commit}^{{commit}}"
-            ],
-            cwd=temp_dir,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False
-        )
-
-        if commit_check.returncode != 0:
-            log(
-                "[PATCH] Basis-Commit fehlt im Klon. "
-                "Hole ihn aus der Header-Quelle..."
-            )
-
-            run_git(
-                [
-                    "fetch",
-                    "--no-tags",
-                    patch_streamboard_url
-                ],
-                cwd=temp_dir,
-                timeout=300
-            )
+        log("✓ Streamboard erfolgreich geklont.", "success")
 
         run_git(
-            [
-                "checkout",
-                "--detach",
-                patch_base_commit
-            ],
+            ["checkout", "--detach", patch_base_commit],
             cwd=temp_dir,
-            timeout=120
+            timeout=120,
         )
 
         stream_head = git_output(

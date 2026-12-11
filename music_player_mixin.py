@@ -110,15 +110,17 @@ class MusicPlayerMixin:
             print(f"[MUSIC] sounds-Ordner kann nicht gelesen werden: {exc}")
             return []
 
-    def _refresh_background_music_titles(self):
+    def _refresh_background_music_titles(self, *, reload_files=True):
         """Aktualisiert Titelauswahl und Tooltips passend zur UI-Sprache."""
         combo = getattr(self, "music_title_combo", None)
         if combo is None:
             return
         from pathlib import Path
         previous_selection = combo.currentData()
-        files = self._load_background_music_files()
-        self._background_music_files = files
+        files = getattr(self, "_background_music_files", None)
+        if reload_files or files is None:
+            files = self._load_background_music_files()
+            self._background_music_files = files
         is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
         combo.blockSignals(True)
         combo.clear()

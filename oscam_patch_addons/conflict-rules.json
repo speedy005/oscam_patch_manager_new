@@ -1,0 +1,65 @@
+{
+  "rules": [
+    {
+      "id": "oscam-r12049-index-resolution",
+      "patch": "oscam_patch_addons/oscam-r12049-index-resolution.patch",
+      "results": {
+        "module-webif.c": "100644 c463a04abe693dfd1712bf52b6409ed59d1f80fd"
+      },
+      "revisions": [
+        "r12049"
+      ],
+      "sha256": "4a97e2d96505aaa677fe7fb6e52a3e02716f56bc9419245db6ea9e8c0d08b4a4",
+      "stages": [
+        "100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c",
+        "100644 bbdbfff2228a263ea3ca51b01e3092fb64f80013 2\tmodule-webif.c",
+        "100644 a400a5ee8dc9da832eb8f05f9c89db4251bc96d3 3\tmodule-webif.c"
+      ],
+      "validation": "Preserves the upstream post-image already verified by the built-in r12049 resolver."
+    },
+    {
+      "id": "oscam-r12064-webif-resolution",
+      "patch": "oscam_patch_addons/oscam-r12064-webif-resolution.patch",
+      "results": {
+        "module-webif.c": "100644 cb2978ce8237f854471e263444140744ce794101"
+      },
+      "revisions": [
+        "r12064",
+        "r12065"
+      ],
+      "sha256": "9138fb9a9d4b72c2701eae5e0455af95193cf581e51e17b7c7a3527bb3dc5768",
+      "stages": [
+        "100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c",
+        "100644 bbdbfff2228a263ea3ca51b01e3092fb64f80013 2\tmodule-webif.c",
+        "100644 cac9bac4dacbaab844069b0c4d299ad9c8146b89 3\tmodule-webif.c"
+      ],
+      "validation": "Exact Git stages and result blobs. EMU 802 and 803 build matrix."
+    },
+    {
+      "id": "oscam-r12073-resolution",
+      "patch": "oscam_patch_addons/oscam-r12073-resolution.patch",
+      "results": {
+        "module-webif.c": "100644 ceaf9879ede0ce90855b59d878c99adcbe669a30",
+        "oscam-config.h": "100644 f2c358be10a7051b23aba7bd164a2d494b7ba69d",
+        "oscam.c": "100644 099964cac8cba70797adfb31734a106a4387c7bd"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "sha256": "012d5beeb1d4be927d897f7cbee7888daf06a5e7748ebf572d96472a14cfb387",
+      "stages": [
+        "100644 d8082c2ed6defad053be4e5358c69d09f04cfcd7 1\tmodule-webif.c",
+        "100644 bbdbfff2228a263ea3ca51b01e3092fb64f80013 2\tmodule-webif.c",
+        "100644 40efffc38c6fe5b22ba2173fed8c5c7091a546c6 3\tmodule-webif.c",
+        "100644 c2c14e43319fccffac24c4554c06269b4c303d8f 1\toscam-config.h",
+        "100644 d70378754de296e165286f793d95e3936a449353 2\toscam-config.h",
+        "100644 e988b80e364b1f56db2134d8f4bb8d39652683dd 3\toscam-config.h",
+        "100644 e22bf1753f8086b19f9cfaaad17ad4eb3bcbd7f2 1\toscam.c",
+        "100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 2\toscam.c",
+        "100644 5caf71f2fd4580bb486ac2101e580ba42e706ded 3\toscam.c"
+      ],
+      "validation": "Exact Git stages and result blobs. EMU 802 and 803 build matrix."
+    }
+  ],
+  "version": 1
+}
