@@ -23,7 +23,7 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
-from git_manager import find_git_executable, git_command
+from git_manager import check_git_available, find_git_executable, git_command
 from pathlib import Path
 from webif_style_patch import embed_patch_style, selected_patch_style
 from webif_style_profiles import ReceiverProfiles
@@ -1861,17 +1861,6 @@ def create_patch(
         timeout=1200
     ):
 
-        git_executable = find_git_executable()
-
-        if not git_executable:
-            raise RuntimeError(
-                tr(
-                    "git_missing",
-                    "Git wurde nicht gefunden.",
-                    "Git was not found."
-                )
-            )
-
         command = [
             git_executable
         ] + list(args)
@@ -2434,7 +2423,7 @@ def create_patch(
 
         result = subprocess.run(
             [
-                find_git_executable(),
+                git_executable,
                 "-C", stream_dir,
                 "show",
                 f"{stream_commit}:module-webif.c",
@@ -2896,7 +2885,7 @@ def create_patch(
                 # angleichen wie im Ziel-Worktree der Patch-Erstellung.
                 stream_globals = subprocess.run(
                     [
-                        find_git_executable(),
+                        git_executable,
                         "show",
                         f"{stream_commit}:globals.h"
                     ],
@@ -2973,7 +2962,7 @@ def create_patch(
                 remaining = b""
                 if tree_a != tree_b:
                     comparison = subprocess.run(
-                        [find_git_executable(), "diff", "--binary", "--full-index",
+                        [git_executable, "diff", "--binary", "--full-index",
                          "--no-renames", "--no-ext-diff", "--submodule=short",
                          "--ignore-submodules=none", tree_a, tree_b, "--", ".",
                          ":(top,exclude)oscam-emu-banner.png"],
@@ -3095,25 +3084,8 @@ def create_patch(
         # Git prüfen
         # --------------------------------------------------------
 
-        git_executable = find_git_executable()
-
-        if not git_executable:
-
-            raise RuntimeError(
-                tr(
-                    "git_missing",
-                    "Git wurde nicht gefunden.",
-                    "Git was not found."
-                )
-            )
-
-        log(
-            "[GIT] Git:"
-        )
-
-        log(
-            f"       {git_executable}"
-        )
+        git_executable, git_version = check_git_available()
+        log(f"[Git] {git_executable} | {git_version}")
 
         set_progress(
             5,
@@ -3585,7 +3557,7 @@ def create_patch(
             from oscam_source_integration import resolve_current_oscam_base
 
             stream_commit, stream_url = resolve_current_oscam_base(
-                stream_dir, git=find_git_executable(), log=log
+                stream_dir, git=git_executable, log=log
             )
 
         set_progress(
@@ -3955,7 +3927,7 @@ def create_patch(
         auto_fix = getattr(gui_instance, "auto_fix", True)
 
         selected_emu_source_commit = emu_commit
-        git_exe = find_git_executable()
+        git_exe = git_executable
 
         def integration_git(*args):
             result = subprocess.run(
@@ -4148,7 +4120,7 @@ def create_patch(
 
             stream_globals = subprocess.run(
                 [
-                    find_git_executable(),
+                    git_executable,
                     "show",
                     f"{stream_commit}:globals.h"
                 ],
@@ -4200,8 +4172,6 @@ def create_patch(
                 f"[PATCH] OSCam-Version übernommen: "
                 f"{stream_version.decode('ascii')}"
             )
-
-            git_executable = find_git_executable()
 
             # Diff gegen den exakten Basis-Commit und den vorbereiteten
             # Ziel-Working-Tree. Die Metadatenänderung bleibt Bestandteil

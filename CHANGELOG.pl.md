@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 2.5.4 (2026-12-11)
+
+- Patch Manager wymaga Git 2.40 lub nowszego i sprawdza oba wymagane tryby scalania. Automatycznie wybiera zgodną instalację. Jeśli takiej nie ma, program uruchamiający proponuje instalację lub aktualizację Git po potwierdzeniu.
+- W Ubuntu 22.04 program uruchamiający sprawdza skonfigurowane źródła APT i wyjaśnia dalsze kroki, jeżeli dostępne są tylko starsze wersje Git.
+
 # OSCam Patch-Manager 2.5.3 (2026-12-08)
 
 - W ustawieniach można wprowadzić, sprawdzić, wymienić i usunąć osobny token szczegółowy dla OSCam Git Sync. Zweryfikowane tokeny są przechowywane wyłącznie w systemowym magazynie poświadczeń.

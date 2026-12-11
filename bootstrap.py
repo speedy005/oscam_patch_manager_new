@@ -307,58 +307,15 @@ def ensure_pip():
         ensurepip.bootstrap()
 
 def check_git_windows():
-    """
-    Spezifischer Vorab-Check für Windows.
-    Installiert Git vollautomatisch im Hintergrund via winget, falls es fehlt.
-    """
-    if platform.system() != "Windows":
-        return
+    """Use the launcher consent dialog when Windows needs Git."""
+    if platform.system() == "Windows":
+        from first_start import git_available, install_git
 
-    # Prüfen, ob Git bereits über die Standard-Erkennung erreichbar ist
-    if shutil.which("git"):
-        return
+        if not git_available():
+            status = install_git()
+            if status or not git_available():
+                raise SystemExit(status or 1)
 
-    print("\n" + "="*60)
-    print(_bootstrap_text("git_install"))
-    print(_bootstrap_text("git_wait"))
-    print("="*60 + "\n")
-
-    # Winget-Befehl für eine absolut unbemerkte (silent) Hintergrund-Installation
-    winget_cmd = [
-        "winget", "install", 
-        "--id", "Git.Git", 
-        "--exact", 
-        "--silent", 
-        "--force", 
-        "--disable-interactivity", 
-        "--accept-source-agreements", 
-        "--accept-package-agreements"
-    ]
-
-    try:
-        # Führt die Installation im Hintergrund aus (erfordert Adminrechte)
-        subprocess.run(winget_cmd, capture_output=True, text=True, check=True)
-        print(_bootstrap_text("git_success"))
-        print(_bootstrap_text("environment"))
-
-        # Windows-Pfad live in der laufenden Python-Sitzung aktualisieren, 
-        # damit Git SOFORT einsatzbereit ist (kein Programm-Neustart nötig).
-        git_default_path = "C:\\Program Files\\Git\\cmd"
-        if git_default_path not in os.environ["PATH"]:
-            os.environ["PATH"] = git_default_path + os.pathsep + os.environ["PATH"]
-
-        # Ruft deine Pfad-Fix-Funktion auf, falls sie im Skript existiert
-        if "fix_windows_path" in globals():
-            fix_windows_path()
-
-        time.sleep(2)  # Kurze Atempause für die Festplatte
-
-    except subprocess.CalledProcessError as e:
-        print(_bootstrap_text("git_failed"))
-        print(_bootstrap_text("error_details", error=e.stderr))
-        print(_bootstrap_text("git_manual"))
-    except Exception as e:
-        print(_bootstrap_text("git_error", error=e))
 
 def install_python_packages():
     # WICHTIG: Bevor wir Python-Pakete prüfen oder installieren, 

@@ -15,6 +15,8 @@ from tempfile import TemporaryDirectory
 from importlib import import_module
 from importlib.util import find_spec
 
+from git_compat import MINIMUM_GIT, activate_git, apt_guide, apt_requirement_text, git_text, select_git
+
 ROOT = Path(__file__).resolve().parent
 # Leave space below the Windows 260-unit limit for nested Qt wheel entries.
 WINDOWS_RUNTIME_PATH_LIMIT = 110
@@ -78,15 +80,19 @@ def t(key):
 def confirm(key, entries):
     from webif_style_texts import text
 
-    question = t(key)
     lang = language()
+    if key == "git_help":
+        question = apt_guide(lang)[0]
+    else:
+        question = git_text(lang, "install") if key == "git_install" else t(key)
     detail = "\n".join(entries)
     # A separate Qt process can prompt without locking DLLs to be replaced.
     visible = os.name == "nt" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
     if visible and not os.environ.get("OSCAM_PREFLIGHT_CONSOLE"):
+        tooltip = git_text(lang, "tooltip") if key in ("git_install", "git_help") else ""
         result = subprocess.run(
             [sys.executable, str(ROOT / "first_start.py"), "--qt-consent"],
-            input=json.dumps([t("title"), question, detail]), text=True,
+            input=json.dumps([t("title"), question, detail, tooltip]), text=True,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         if result.returncode in (0, 3):
@@ -106,13 +112,28 @@ def qt_consent():
     from qt_application import get_application
     from webif_style_texts import text
 
-    title, prompt, detail = json.load(sys.stdin)
+    title, prompt, detail, *extras = json.load(sys.stdin)
     app = get_application(sys.argv[:1])
     app.setStyle("Fusion")
     install_dialog_button_icons()
     box = QMessageBox(QMessageBox.Icon.Question, title, prompt,
                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
     box.setInformativeText(detail)
+    if extras and extras[0]:
+        from PyQt6.QtCore import Qt
+        from dialog_theme import apply_dialog_theme
+        from themes import DIFF_COLORS
+
+        try:
+            settings = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig"))
+            palette = DIFF_COLORS.get(settings.get("color"), DIFF_COLORS["Classics"])
+            scale = min(200, max(75, int(settings.get("ui_scale_percent", 100)))) / 100
+        except (OSError, ValueError, TypeError, AttributeError):
+            palette, scale = DIFF_COLORS["Classics"], 1.0
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setToolTip(extras[0])
+        box.button(QMessageBox.StandardButton.Yes).setToolTip(extras[0])
+        apply_dialog_theme(box, palette, scale)
     lang = language()
     box.button(QMessageBox.StandardButton.Yes).setText(text(lang, "dialog_yes"))
     box.button(QMessageBox.StandardButton.No).setText(text(lang, "dialog_no"))
@@ -304,30 +325,35 @@ def install_windows_runtime(libraries):
 
 
 def git_available():
-    git = shutil.which("git")
-    candidates = [git] if git else []
-    if os.name == "nt":
-        for variable, suffix in (("ProgramFiles", ("Git", "cmd", "git.exe")),
-                                 ("LOCALAPPDATA", ("Programs", "Git", "cmd", "git.exe"))):
-            if (base := os.environ.get(variable)):
-                candidate = Path(base).joinpath(*suffix)
-                if candidate.is_file() and str(candidate) not in candidates:
-                    candidates.append(str(candidate))
-    for candidate in candidates:
-        try:
-            result = subprocess.run(
-                [candidate, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-            )
-        except OSError:
-            continue
-        if result.returncode == 0:
-            if candidate != git:
-                os.environ["PATH"] = str(Path(candidate).parent) + os.pathsep + os.environ.get("PATH", "")
-            return True
-    return False
+    git, rejected = select_git()
+    for candidate in rejected:
+        print(f"[Git] {git_text(language(), 'rejected')} {candidate.path} | {candidate.version}", flush=True)
+    if git is None:
+        return False
+    activate_git(git)
+    print(f"[Git] {git.path} | {git.version}", flush=True)
+    return True
+
+
+def git_apt_candidate():
+    tool = shutil.which("apt-cache")
+    if tool is None:
+        return None
+    try:
+        result = subprocess.run([tool, "policy", "git"], capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=10,
+                                env=dict(os.environ, LC_ALL="C"))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode:
+        return None
+    match = re.search(r"^\s*Candidate:\s*(?:\d+:)?((\d+)\.(\d+)[^\s]*)", result.stdout, re.M)
+    return (match[1], tuple(map(int, match.groups()[1:]))) if match else None
 
 
 def install_git():
+    apt_manager = False
+    apt = None
     if os.name == "nt":
         winget = shutil.which("winget")
         command = [winget, "install", "--id", "Git.Git", "--exact", "--source", "winget"] if winget else None
@@ -335,12 +361,28 @@ def install_git():
         managers = (("apt-get", ["install", "-y"]), ("dnf", ["install", "-y"]),
                     ("pacman", ["-S", "--noconfirm"]), ("zypper", ["--non-interactive", "install"]))
         command = next(([tool, *options, "git"] for name, options in managers if (tool := shutil.which(name))), None)
+        apt_manager = bool(command and Path(command[0]).name == "apt-get")
+        if apt_manager:
+            apt = git_apt_candidate()
         if command and os.geteuid() != 0:
             elevate = shutil.which("pkexec") or shutil.which("sudo")
             command = [elevate, *command] if elevate else None
+    if not command and not apt_manager:
+        return 1
+    _, rejected = select_git()
+    details = [git_text(language(), "required"),
+               *(f"{candidate.path} | {candidate.version}" for candidate in rejected)]
+    if apt_manager and (apt is None or apt[1] < MINIMUM_GIT):
+        if apt is not None:
+            details.append(apt_requirement_text(language(), apt[0]))
+        details.append(apt_guide(language())[1])
+        if not confirm("git_help", details):
+            return 3
+        print("\n".join(details), file=sys.stderr)
+        return 1
     if not command:
         return 1
-    if not confirm("system", ["Git"]):
+    if not confirm("git_install", details):
         return 3
     return subprocess.run(command).returncode
 
@@ -404,7 +446,7 @@ def launch(args, *, entry=None):
     if not git_available():
         status = 1 if check_only else install_git()
         if status != 0 or not git_available():
-            print(t("failed"), "Git", file=sys.stderr)
+            print(git_text(language(), "missing"), git_text(language(), "required"), file=sys.stderr)
             return 3 if status == 3 else 1
     requirements = resolved_requirements()
     missing = missing_requirements(requirements)

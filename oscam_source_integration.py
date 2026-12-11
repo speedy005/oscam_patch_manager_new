@@ -543,13 +543,32 @@ def integrate_with_reference(
         auto_fix=auto_fix,
     )
 
+    # Git 2.40 requires commit operands for this merge mode. Give the
+    # already verified tree a local commit object without moving any ref.
+    integrated_tree = upstream["tree"]
+    if (not re.fullmatch(r"[0-9a-f]{40}", integrated_tree)
+            or run("cat-file", "-t", integrated_tree) != "tree"):
+        raise IntegrationError("Invalid reference integration tree.")
+
+    merge_input = run(
+        "-c", "user.name=OSCam Patch Manager",
+        "-c", "user.email=integration@example.invalid",
+        "-c", "commit.gpgSign=false",
+        "commit-tree", integrated_tree, "-p", reference_emu_commit,
+        "-m", "Prepare verified OSCam reference merge",
+    )
+    if (not re.fullmatch(r"[0-9a-f]{40}", merge_input)
+            or run("show", "-s", "--format=%T %P", merge_input)
+            != f"{integrated_tree} {reference_emu_commit}"):
+        raise IntegrationError("Reference merge input verification failed.")
+
     merged = run(
         "merge-tree",
         "--write-tree",
         "--allow-unrelated-histories",
         "--merge-base=" + reference_emu_commit,
         emu_commit,
-        upstream["tree"]
+        merge_input
     )
 
     tree = merged.splitlines()[0].strip()

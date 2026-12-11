@@ -13,7 +13,7 @@ from datetime import datetime
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "2.5.3"
+APP_VERSION = "2.5.4"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -324,8 +324,13 @@ def _path_text(key, **kwargs):
 
 
 def find_git_executable():
-    """Return the Git executable path, or None if Git is unavailable."""
-    return shutil.which("git")
+    from git_compat import activate_git, select_git
+
+    git, _ = select_git()
+    if git is not None:
+        activate_git(git)
+        return git.path
+    return None
 
 
 def get_git_repository_root(repo_dir):

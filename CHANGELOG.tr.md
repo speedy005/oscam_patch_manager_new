@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 2.5.4 (2026-12-11)
+
+- Patch Manager, Git 2.40 veya daha yeni bir sürüm gerektirir ve gerekli iki birleştirme kipini de sınar. Uyumlu kurulumu otomatik seçer. Böyle bir kurulum yoksa başlatıcı, onaydan sonra Git kurmayı veya güncellemeyi önerir.
+- Ubuntu 22.04’te başlatıcı, yapılandırılmış APT kaynaklarını denetler ve yalnızca eski Git sürümleri sunuluyorsa izlenecek adımları açıklar.
+
 # OSCam Patch-Manager 2.5.3 (2026-12-08)
 
 - Ayarlar, OSCam Git Sync için ayrı bir ayrıntılı belirtecin girilmesini, sınanmasını, değiştirilmesini ve silinmesini sağlar. Doğrulanan belirteçler yalnızca sistem kimlik bilgisi kasasında saklanır.

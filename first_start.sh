@@ -30,11 +30,11 @@ if [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/sys/kernel/osreleas
 fi
 preferred+=(.venv/bin/python)
 find_python "${preferred[@]}"
-missing=()
-[[ -n $python_cmd ]] || missing+=(Python)
-command -v git >/dev/null 2>&1 || missing+=(Git)
-
-if (( ${#missing[@]} )); then
+# Once Python is available, the shared resolver handles all Git candidates
+# and prompts only when none supports both merge commands.
+if [[ -z $python_cmd ]]; then
+    missing=(Python)
+    command -v git >/dev/null 2>&1 || missing+=(Git)
     printf '%s\n' "${missing[@]}"
     for arg in "$@"; do [[ $arg != --check-only ]] || exit 1; done
     printf '%s [yes/no] ' "$ask"
@@ -64,7 +64,7 @@ if (( ${#missing[@]} )); then
     find_python "${preferred[@]}"
 fi
 
-if [[ -z $python_cmd ]] || ! command -v git >/dev/null 2>&1; then
+if [[ -z $python_cmd ]]; then
     printf '%s\n' "$failed" >&2
     exit 1
 fi

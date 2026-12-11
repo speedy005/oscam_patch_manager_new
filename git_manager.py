@@ -313,96 +313,15 @@ def _git_manager_text(key, **kwargs):
 
 
 def find_git_executable():
-    """
-    Findet Git unter Windows und Linux.
-    """
+    from git_compat import activate_git, git_text, select_git
 
-    # 1. PATH
-    git_path = shutil.which("git")
-
-    if git_path:
-        return os.path.abspath(git_path)
-
-    # 2. Windows
-    if os.name == "nt":
-
-        candidates = []
-
-        program_files = os.environ.get("ProgramFiles")
-        program_files_x86 = os.environ.get("ProgramFiles(x86)")
-        local_app_data = os.environ.get("LOCALAPPDATA")
-
-        if program_files:
-            candidates.extend([
-                os.path.join(
-                    program_files,
-                    "Git",
-                    "cmd",
-                    "git.exe"
-                ),
-                os.path.join(
-                    program_files,
-                    "Git",
-                    "bin",
-                    "git.exe"
-                ),
-            ])
-
-        if program_files_x86:
-            candidates.extend([
-                os.path.join(
-                    program_files_x86,
-                    "Git",
-                    "cmd",
-                    "git.exe"
-                ),
-                os.path.join(
-                    program_files_x86,
-                    "Git",
-                    "bin",
-                    "git.exe"
-                ),
-            ])
-
-        if local_app_data:
-            candidates.extend([
-                os.path.join(
-                    local_app_data,
-                    "Programs",
-                    "Git",
-                    "cmd",
-                    "git.exe"
-                ),
-                os.path.join(
-                    local_app_data,
-                    "Programs",
-                    "Git",
-                    "bin",
-                    "git.exe"
-                ),
-            ])
-
-        for path in candidates:
-            if os.path.isfile(path):
-                return os.path.abspath(path)
-
-    # 3. Linux / macOS
-    else:
-
-        candidates = [
-            "/usr/bin/git",
-            "/usr/local/bin/git",
-            "/bin/git",
-            "/opt/homebrew/bin/git",
-        ]
-
-        for path in candidates:
-            if os.path.isfile(path):
-                return os.path.abspath(path)
-
-    raise RuntimeError(
-        _git_manager_text('missing')
-    )
+    git, rejected = select_git()
+    if git is None:
+        details = [git_text(_git_manager_language(), "required"),
+                   *(f"{candidate.path} | {candidate.version}" for candidate in rejected)]
+        raise RuntimeError("\n".join(details))
+    activate_git(git)
+    return git.path
 
 
 # ============================================================
