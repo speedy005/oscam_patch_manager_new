@@ -1,0 +1,1434 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: hetweer\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-07 13:57+0200\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;\n"
+"X-Poedit-Basepath: ../ me/..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "Mo"
+msgstr "ن"
+
+msgid "Tu"
+msgstr "ث"
+
+msgid "We"
+msgstr "ر"
+
+msgid "Th"
+msgstr "خ"
+
+msgid "Fr"
+msgstr "ج"
+
+msgid "Sa"
+msgstr "س"
+
+msgid "Su"
+msgstr "ح"
+
+msgid "Monday"
+msgstr "الإثنين"
+
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+msgid "Thursday"
+msgstr "الخميس"
+
+msgid "Friday"
+msgstr "الجمعة"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "Belgium"
+msgstr "بلجيكا"
+
+msgid "Changeable and chance of mist"
+msgstr "متغير مع احتمالية ضباب"
+
+msgid "Tip!\nPress the hidden Yellow button in the main menu to open the RainRadar.\n\nPress the hidden Green button in the main menu to change the hour interval.\n\nPress the hidden Blue button in the main menu to compare two cities.\n\nPress OK here to toggle the temperature overlay: %s"
+msgstr "تلميح!\nاضغط على الزر الأصفر المخفي في القائمة الرئيسية لفتح رادار الأمطار.\n\nاضغط على الزر الأخضر المخفي في القائمة الرئيسية لتغيير الفاصل الزمني بالساعات.\n\nاضغط على الزر الأزرق المخفي في القائمة الرئيسية للمقارنة بين مدينتين.\n\nاضغط على OK هنا لتبديل عرض طبقة درجات الحرارة: %s"
+
+msgid "Changeable cloudy light snowfall"
+msgstr "غائم متغیر مع تساقط ثلوج خفيفة"
+
+msgid "Clear and chance of mist"
+msgstr "صاحٍ مع احتمالية ضباب"
+
+msgid "Clear night"
+msgstr "ليلة صافية"
+
+msgid "Clouds radar"
+msgstr "رادار السحب"
+
+msgid "Cloudy"
+msgstr "غائم"
+
+msgid "Cloudy and chance of showers"
+msgstr "غائم مع احتمالية زخات مطر"
+
+msgid "Download error: Check spelling."
+msgstr "خطأ في التنزيل: تحقق من الإملاء."
+
+msgid "Drizzle"
+msgstr "رذاذ"
+
+msgid "E"
+msgstr "شرق"
+
+msgid "Europe"
+msgstr "أوروبا"
+
+msgid "Exit"
+msgstr "خروج"
+
+msgid "Favorite Locations"
+msgstr "المواقع المفضلة"
+
+msgid "Feels Like: "
+msgstr "الملمس كـ: "
+
+msgid "Feels like: "
+msgstr "الملمس كـ: "
+
+msgid "Hail radar"
+msgstr "رادار البرد"
+
+msgid "Heavy clouds"
+msgstr "سحب كثيفة"
+
+msgid "Heavy clouds  heavy showers"
+msgstr "سحب كثيفة، زخات مطر قوية"
+
+msgid "Heavy clouds  thundershowers"
+msgstr "سحب كثيفة، زخات رعدية"
+
+msgid "Heavy clouds and heavy snowfall"
+msgstr "سحب كثيفة وتساقط ثلوج كثيف"
+
+msgid "Heavy clouds light snowfall"
+msgstr "سحب كثيفة مع ثلوج خفيفة"
+
+msgid "Heavy clouds showers possible"
+msgstr "سحب كثيفة مع احتمالية هطول زخات"
+
+msgid "Heavy clouds winter rainfall"
+msgstr "سحب كثيفة وأمطار شتوية"
+
+msgid "Help"
+msgstr "مساعدة"
+
+msgid "Km/h"
+msgstr "كم/س"
+
+msgid "Light cloudy"
+msgstr "قليل السحب"
+
+msgid "Local Weather"
+msgstr "الطقس المحلي"
+
+msgid "Location +"
+msgstr "موقع +"
+
+msgid "Location -"
+msgstr "موقع -"
+
+msgid "Location:"
+msgstr "الموقع:"
+
+msgid "Mist radar"
+msgstr "رادار الضباب"
+
+msgid "Mostly clear"
+msgstr "صافٍ غالباً"
+
+msgid "Mostly sunny"
+msgstr "مشمس غالباً"
+
+msgid "N"
+msgstr "شمال"
+
+msgid "NE"
+msgstr "شمال شرق"
+
+msgid "NW"
+msgstr "شمال غرب"
+
+msgid "Rainfall radar"
+msgstr "رادار هطول الأمطار"
+
+msgid "WeatherInfo"
+msgstr "معلومات الطقس"
+
+msgid "S"
+msgstr "جنوب"
+
+msgid "SE"
+msgstr "جنوب شرق"
+
+msgid "SW"
+msgstr "جنوب غرب"
+
+msgid "Satellite"
+msgstr "القمر الصناعي"
+
+msgid "Showers and chance of thunder"
+msgstr "زخات مطر مع احتمالية حدوث رعد"
+
+msgid "Snow radar"
+msgstr "رادار الثلوج"
+
+msgid "Sun radar"
+msgstr "رادار الشمس"
+
+msgid "Sunny / Clear"
+msgstr "مشمس / صافٍ"
+
+msgid "Sunny and chance of mist"
+msgstr "مشمس مع احتمالية ضباب"
+
+msgid "Sunny and chance of showers"
+msgstr "مشمس مع احتمالية زخات مطر"
+
+msgid "Sunny and chance of thundershowers"
+msgstr "مشمس مع احتمالية زخات رعدية"
+
+msgid "Sunny few clouds"
+msgstr "مشمس مع سحب قليلة"
+
+msgid "Sunpower-UV"
+msgstr "مؤشر الأشعة فوق البنفسجية"
+
+msgid "Temperature"
+msgstr "درجة الحرارة"
+
+msgid "The Netherlands"
+msgstr "هولندا"
+
+msgid "TheWeather"
+msgstr "الطقس"
+
+msgid "Thunder radar"
+msgstr "رادار العواصف الرعدية"
+
+msgid "W"
+msgstr "غرب"
+
+msgid "Weather forecast-nl"
+msgstr "توقعات الطقس - هولندا"
+
+msgid "Wind direction: "
+msgstr "اتجاه الرياح: "
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Background"
+msgstr "الخلفية"
+
+msgid "Background reset to standard."
+msgstr "تمت إعادة تعيين الخلفية إلى الافتراضي."
+
+msgid "Choose 2nd location"
+msgstr "اختر الموقع الثاني"
+
+msgid "Choose 2nd location:"
+msgstr "اختر الموقع الثاني:"
+
+msgid "Choose background:"
+msgstr "اختر الخلفية:"
+
+msgid "City not found. Press YELLOW to change."
+msgstr "لم يتم العثور على المدينة. اضغط على الأصفر للتغيير."
+
+msgid "Compare Two Locations"
+msgstr "مقارنة موقعين"
+
+msgid "Compare Locations"
+msgstr "مقارنة المواقع"
+
+msgid "Data error"
+msgstr "خطأ في البيانات"
+
+msgid "Download error: No response try again"
+msgstr "خطأ في التنزيل: لا توجد استجابة، حاول مرة أخرى"
+
+msgid "Error fetching data."
+msgstr "خطأ أثناء جلب البيانات."
+
+msgid "Error loading"
+msgstr "خطأ في التحميل"
+
+msgid "Extra Icons "
+msgstr "أيقونات إضافية "
+
+msgid "Extreme cold!"
+msgstr "برد شديد للغاية!"
+
+msgid "Extreme heat!"
+msgstr "حرارة شديدة للغاية!"
+
+msgid "h"
+msgstr "س"
+
+msgid "Heavy rain!"
+msgstr "أطار غزيرة!"
+
+msgid "Heavy storm!"
+msgstr "عاصفة شديدة!"
+
+msgid "Icon pack changed.\nThe plugin will restart..."
+msgstr "تم تغيير حزمة الأيقونات.\nسيتم إعادة تشغيل المكون الإضافي..."
+
+msgid "Loading background image, please wait..."
+msgstr "جاري تحميل صورة الخلفية، يرجى الانتظار..."
+
+msgid "Loading standard icons, please wait..."
+msgstr "جاري تحميل الأيقونات القياسية، يرجى الانتظار..."
+
+msgid "Loading extra icons, please wait..."
+msgstr "جاري تحميل الأيقونات الإضافية، يرجى الانتظار..."
+
+msgid "Loading..."
+msgstr "جاري التحميل..."
+
+msgid "No 2nd location"
+msgstr "لا يوجد موقع ثانٍ"
+
+msgid "No info"
+msgstr "لا توجد معلومات"
+
+msgid "No saved cities found.\nFirst add cities via the location screen."
+msgstr "لم يتم العثور على مدن محفوظة.\nأضف المدن أولاً عبر شاشة الموقع."
+
+msgid "Not found"
+msgstr "غير موجود"
+
+msgid "Press YELLOW to choose a 2nd location."
+msgstr "اضغط على الأصفر لاختيار موقع ثانٍ."
+
+msgid "Rain: "
+msgstr "المطر: "
+
+msgid "Select"
+msgstr "تحديد"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Severe cold!"
+msgstr "برد قارص!"
+
+msgid "Standard"
+msgstr "قياسي"
+
+msgid "Standard (iconpack)"
+msgstr "قياسي (حزمة الأيقونات)"
+
+msgid "Standard Icons"
+msgstr "الأيقونات القياسية"
+
+msgid "Strong wind!"
+msgstr "رياح قوية!"
+
+msgid "Sun: "
+msgstr "الشمس: "
+
+msgid "Very heavy rain!"
+msgstr "أمطار غزيرة جداً!"
+
+msgid "Warm weather!"
+msgstr "طقس دافئ!"
+
+msgid "Whoops!\nSlow or no Internet connection\nPlease try again"
+msgstr "عذراً!\nاتصال الإنترنت بطيء أو غير متوفر\nيرجى المحاولة مرة أخرى"
+
+msgid "Wind: "
+msgstr "الرياح: "
+
+msgid "ON"
+msgstr "تشغيل"
+
+msgid "OFF"
+msgstr "إيقاف"
+
+msgid "Wind speed:"
+msgstr "سرعة الرياح:"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Show 2 locations"
+msgstr "عرض موقعين"
+
+msgid "Radar default zoom:"
+msgstr "التكبير الافتراضي للرادار:"
+
+msgid "Date format:"
+msgstr "تنسيق التاريخ:"
+
+msgid "Loading radar..."
+msgstr "جاري تحميل الرادار..."
+
+msgid "Please wait..."
+msgstr "يرجى الانتظار..."
+
+msgid "Map zoom: %s"
+msgstr "تكبير الخريطة: %s"
+
+msgid "Select city and:"
+msgstr "اختر المدينة و:"
+
+msgid "- Press Ok for Weather info"
+msgstr "- اضغط على OK لمعلومات الطقس"
+
+msgid "- Press Menu for RainRadar"
+msgstr "- اضغط على القائمة لرادار الأمطار"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+# ============================================================
+# SevenDay Colors
+# ============================================================
+
+msgid "City / Location"
+msgstr "المدينة / الموقع"
+
+msgid "Current temperature"
+msgstr "درجة الحرارة الحالية"
+
+msgid "Weather description"
+msgstr "وصف الطقس"
+
+msgid "Feels like temperature"
+msgstr "درجة الحرارة المحسوسة"
+
+msgid "Wind direction"
+msgstr "اتجاه الرياح"
+
+msgid "Day of the week"
+msgstr "يوم الأسبوع"
+
+msgid "Maximum temperature"
+msgstr "درجة الحرارة العظمى"
+
+msgid "Minimum temperature"
+msgstr "درجة الحرارة الصغرى"
+
+msgid "Daily weather text"
+msgstr "نص الطقس اليومي"
+
+msgid "Sunrise / Sunset"
+msgstr "الشروق / الغروب"
+
+msgid "Hour / Time"
+msgstr "الساعة / الوقت"
+
+msgid "Hourly temperature"
+msgstr "درجة الحرارة بالساعة"
+
+msgid "Rain"
+msgstr "المطر"
+
+msgid "Sunshine probability"
+msgstr "احتمالية سطوع الشمس"
+
+msgid "Humidity"
+msgstr "الرطوبة"
+
+msgid "Wind speed"
+msgstr "سرعة الرياح"
+
+msgid "Clock"
+msgstr "الساعة"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Weather warning"
+msgstr "تحذير جوي"
+
+msgid "Default colors"
+msgstr "الألوان الافتراضية"
+
+msgid "Save & exit"
+msgstr "حفظ الخروج"
+
+# ============================================================
+# Update
+# ============================================================
+
+msgid "TheWeather update"
+msgstr "تحديث الطقس"
+
+msgid "Search for update"
+msgstr "البحث عن تحديث"
+
+msgid ""
+"The plugin is already up to date.\n"
+"\n"
+"Version: %s"
+msgstr "المكون الإضافي مُحدث بالفعل.\n\nالإصدار: %s"
+
+msgid "Update check failed."
+msgstr "فشل التحقق من التحديث."
+
+msgid "Changes:"
+msgstr "التغييرات:"
+
+msgid "Installer version: %s"
+msgstr "إصدار المثبت: %s"
+
+msgid "Update information is incomplete."
+msgstr "معلومات التحديث غير مكتملة."
+
+msgid "No changes available."
+msgstr "لا توجد تغييرات متاحة."
+
+msgid "A new version of speedy_TheWeather is available."
+msgstr "يتوفر إصدار جديد من speedy_TheWeather."
+
+msgid "Installed version: %s"
+msgstr "الإصدار المثبت: %s"
+
+msgid "New version: %s"
+msgstr "الإصدار الجديد: %s"
+
+msgid "Do you want to install the update?"
+msgstr "هل تريد تثبيت التحديث؟"
+
+msgid ""
+"The update is being installed.\n"
+"\n"
+"Please wait."
+msgstr "جاري تثبيت التحديث.\n\nيرجى الانتظار."
+
+msgid ""
+"The update could not be installed.\n"
+"\n"
+"Please check the Internet connection and try again."
+msgstr "تعذر تثبيت التحديث.\n\nيرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى."
+
+msgid "Updating..."
+msgstr "جاري التحديث..."
+
+msgid ""
+"The update has been installed successfully.\n"
+"\n"
+"Would you like to restart the Enigma2 GUI now?"
+msgstr "تم تثبيت التحديث بنجاح.\n\nهل تريد إعادة تشغيل واجهة Enigma2 الآن؟"
+
+msgid "Hours"
+msgstr "الساعات"
+
+msgid "Radar"
+msgstr "رادار"
+
+msgid "Locations"
+msgstr "المواقع"
+
+msgid "RainViewer"
+msgstr "عارض الأمطار"
+
+msgid "speedy_TheWeather Settings"
+msgstr "إعدادات speedy_TheWeather"
+
+msgid "Infoscreen"
+msgstr "شاشة المعلومات"
+
+msgid "Auto weather backgrounds:"
+msgstr "خلفيات الطقس التلقائية:"
+
+msgid "Holiday backgrounds:"
+msgstr "خلفيات العطلات:"
+
+msgid "Download weather backgrounds"
+msgstr "تنزيل خلفيات الطقس"
+
+msgid "Do you want to download the weather backgrounds now?"
+msgstr "هل تريد تنزيل خلفيات الطقس الآن؟"
+
+msgid "The weather backgrounds were downloaded successfully."
+msgstr "تم تنزيل خلفيات الطقس بنجاح."
+
+msgid "The weather backgrounds could not be downloaded."
+msgstr "تعذر تنزيل خلفيات الطقس."
+
+msgid "You are already using the latest version (%s)."
+msgstr "أنت تستخدم أحدث إصدار بالفعل (%s)."
+
+msgid "Sunrise"
+msgstr "الشروق"
+
+msgid "Sunset"
+msgstr "الغروب"
+
+msgid "Moonrise"
+msgstr "شروق القمر"
+
+msgid "Moonset"
+msgstr "غروب القمر"
+
+msgid "Moon :"
+msgstr "القمر :"
+
+msgid "Sun :"
+msgstr "الشمس :"
+
+msgid "No matching cities found."
+msgstr "لم يتم العثور على مدن مطابقة."
+
+msgid "Could not save the selected location."
+msgstr "تعذر حفظ الموقع المحدد."
+
+msgid "Choose a match:"
+msgstr "اختر مطابقة:"
+
+msgid "speedy_TheWeather - Auto Backgrounds"
+msgstr "speedy_TheWeather - خلفيات تلقائية"
+
+msgid "Download is preparing..."
+msgstr "جاري إعداد التنزيل..."
+
+msgid "Installing automatic backgrounds..."
+msgstr "جاري تثبيت الخلفيات التلقائية..."
+
+msgid "[SCREEN] Automatic background installation"
+msgstr "[الشاشة] تثبيت الخلفيات التلقائية"
+
+msgid "[SCREEN] Resolution: %sx%s"
+msgstr "[الشاشة] الدقة: %sx%s"
+
+msgid "[SCREEN] Installation is starting..."
+msgstr "[الشاشة] بدأ التثبيت..."
+
+msgid "Error starting the download"
+msgstr "خطأ في بدء التنزيل"
+
+msgid "[ERROR] Worker could not be started: %s"
+msgstr "[خطأ] تعذر بدء تشغيل العامل: %s"
+
+msgid "[ERROR] Worker exception: %s"
+msgstr "[خطأ] استثناء العامل: %s"
+
+msgid "[OK] Automatic backgrounds installed successfully"
+msgstr "[تم] تم تثبيت الخلفيات التلقائية بنجاح"
+
+msgid "[SUCCESS] Installation completed successfully."
+msgstr "[نجاح] اكتمل التثبيت بنجاح."
+
+msgid "[SUCCESS] All AUTO and EXTRA images were processed."
+msgstr "[نجاح] تم معالجة جميع صور AUTO و EXTRA."
+
+msgid "[SCREEN] Press OK or EXIT to close."
+msgstr "[الشاشة] اضغط على OK أو EXIT للإغلاق."
+
+msgid "[ERROR] Installation failed"
+msgstr "[خطأ] فشل التثبيت"
+
+msgid "[ERROR] Installation was completed with errors."
+msgstr "[خطأ] اكتمل التثبيت مع وجود أخطاء."
+
+msgid "[ERROR] See the log above for details."
+msgstr "[خطأ] انظر السجل أعلاه للتفاصيل."
+
+msgid "AUTO BACKGROUND INSTALLATION START"
+msgstr "بدء تثبيت الخلفيات التلقائية"
+
+msgid "Log file: %s"
+msgstr "ملف السجل: %s"
+
+msgid "[INFO] Automatic backgrounds are disabled"
+msgstr "[معلومات] الخلفيات التلقائية معطلة"
+
+msgid "AUTO BACKGROUND CHECK"
+msgstr "فحص الخلفيات التلقائية"
+
+msgid "[STEP] Checking background directories"
+msgstr "[خطوة] جاري فحص مجلدات الخلفيات"
+
+msgid "[CREATE] Background root: %s"
+msgstr "[إنشاء] المجلد الرئيسي للخلفيات: %s"
+
+msgid "[OK] Background root exists: %s"
+msgstr "[تم] المجلد الرئيسي للخلفيات موجود: %s"
+
+msgid "[CREATE] Auto directory: %s"
+msgstr "[إنشاء] مجلد التلقائي: %s"
+
+msgid "[OK] Auto directory exists: %s"
+msgstr "[تم] مجلد التلقائي موجود: %s"
+
+msgid "Background root: %s"
+msgstr "المجلد الرئيسي للخلفيات: %s"
+
+msgid "Auto directory: %s"
+msgstr "مجلد التلقائي: %s"
+
+msgid "[INFO] Installation marker exists: %s"
+msgstr "[معلومات] علامة التثبيت موجودة: %s"
+
+msgid "[INFO] No installation marker found"
+msgstr "[معلومات] لم يتم العثور على علامة تثبيت"
+
+msgid "[STEP] Checking old ZIP: %s"
+msgstr "[خطوة] جاري التحقق من ملف ZIP القديم: %s"
+
+msgid "[DELETE] Old ZIP will be deleted"
+msgstr "[حذف] سيتم حذف ملف ZIP القديم"
+
+msgid "[OK] Old ZIP deleted"
+msgstr "[تم] تم حذف ملف ZIP القديم"
+
+msgid "[INFO] No old ZIP found"
+msgstr "[معلومات] لم يتم العثور على ملف ZIP قديم"
+
+msgid "[WARNING] Old ZIP could not be deleted: %s"
+msgstr "[تحذير] تعذر حذف ملف ZIP القديم: %s"
+
+msgid "[DOWNLOAD] DOWNLOAD START"
+msgstr "[تنزيل] بدأ التنزيل"
+
+msgid "[DOWNLOAD] URL: %s"
+msgstr "[تنزيل] الرابط: %s"
+
+msgid "[DOWNLOAD] Target: %s"
+msgstr "[تنزيل] الوجهة: %s"
+
+msgid "[ERROR] wget was not found!"
+msgstr "[خطأ] لم يتم العثور على أداة wget!"
+
+msgid "[DOWNLOAD] wget: %s"
+msgstr "[تنزيل] wget: %s"
+
+msgid "[DOWNLOAD] Running wget..."
+msgstr "[تنزيل] جاري تشغيل wget..."
+
+msgid "[DOWNLOAD] wget return code: %s"
+msgstr "[تنزيل] رمز عودة wget: %s"
+
+msgid "[ERROR] DOWNLOAD FAILED"
+msgstr "[خطأ] فشل التنزيل"
+
+msgid "[CLEANUP] Invalid ZIP deleted"
+msgstr "[تنظيف] تم حذف ملف ZIP غير الصالح"
+
+msgid "[OK] DOWNLOAD SUCCESSFUL"
+msgstr "[تم] نجح التنزيل"
+
+msgid "[STEP] Checking downloaded ZIP"
+msgstr "[خطوة] جاري التحقق من ملف ZIP الذي تم تنزيله"
+
+msgid "[ERROR] ZIP was not created!"
+msgstr "[خطأ] لم يتم إنشاء ملف ZIP!"
+
+msgid "[ZIP] Size: %s bytes"
+msgstr "[ZIP] الحجم: %s بايت"
+
+msgid "[ERROR] ZIP is empty!"
+msgstr "[خطأ] ملف ZIP فارغ!"
+
+msgid "[OK] ZIP file exists"
+msgstr "[تم] ملف ZIP موجود"
+
+msgid "[ZIP] Checking ZIP format..."
+msgstr "[ZIP] جاري التحقق من تنسيق ملف ZIP..."
+
+msgid "[ERROR] Invalid ZIP file!"
+msgstr "[خطأ] ملف ZIP غير صالح!"
+
+msgid "[OK] ZIP is valid"
+msgstr "[تم] ملف ZIP صالح"
+
+msgid "[ZIP] Opening ZIP..."
+msgstr "[ZIP] جاري فتح ملف ZIP..."
+
+msgid "[ZIP] Files in ZIP: %s"
+msgstr "[ZIP] الملفات داخل ZIP: %s"
+
+msgid "[ZIP] %s"
+msgstr "[ZIP] %s"
+
+msgid "[SKIP] AUTO is not a JPG file: %s"
+msgstr "[تخطي] ملف AUTO ليس بصيغة JPG: %s"
+
+msgid "[SKIP] EXTRA is not a JPG file: %s"
+msgstr "[تخطي] ملف EXTRA ليس بصيغة JPG: %s"
+
+msgid "[FOUND] AUTO JPG files in ZIP: %s"
+msgstr "[تم العثور على] ملفات AUTO بصيغة JPG في ZIP: %s"
+
+msgid "[FOUND] EXTRA JPG files in ZIP: %s"
+msgstr "[تم العثور على] ملفات EXTRA بصيغة JPG في ZIP: %s"
+
+msgid "[ERROR] No AUTO JPG files found in ZIP!"
+msgstr "[خطأ] لم يتم العثور على ملفات AUTO بصيغة JPG في ملف ZIP!"
+
+msgid "No AUTO files found"
+msgstr "لم يتم العثور على ملفات AUTO"
+
+msgid "[WARNING] No EXTRA JPG files found in ZIP!"
+msgstr "[تحذير] لم يتم العثور على ملفات EXTRA بصيغة JPG في ملف ZIP!"
+
+msgid "[INSTALL] AUTO INSTALLATION START"
+msgstr "[تثبيت] بدء تثبيت AUTO"
+
+msgid "[INSTALL] AUTO files: %s"
+msgstr "[تثبيت] ملفات AUTO: %s"
+
+msgid "[INSTALL] AUTO source: %s"
+msgstr "[تثبيت] مصدر AUTO: %s"
+
+msgid "[INSTALL] AUTO target: %s"
+msgstr "[تثبيت] وجهة AUTO: %s"
+
+msgid "[INSTALL] AUTO read: %s bytes"
+msgstr "[تثبيت] قراءة AUTO: %s بايت"
+
+msgid "[ERROR] AUTO file is empty: %s"
+msgstr "[خطأ] ملف AUTO فارغ: %s"
+
+msgid "[ERROR] AUTO temporary file is empty: %s"
+msgstr "[خطأ] ملف AUTO المؤقت فارغ: %s"
+
+msgid "[INSTALL] Replacing old AUTO file: %s"
+msgstr "[تثبيت] استبدال ملف AUTO القديم: %s"
+
+msgid "[ERROR] AUTO target does not exist: %s"
+msgstr "[خطأ] وجهة AUTO غير موجودة: %s"
+
+msgid "[ERROR] AUTO target is empty: %s"
+msgstr "[خطأ] وجهة AUTO فارغة: %s"
+
+msgid "[OK] AUTO INSTALLED: %s (%s bytes)"
+msgstr "[تم] تم تثبيت AUTO: %s (%s بايت)"
+
+msgid "[ERROR] AUTO error %s: %s"
+msgstr "[خطأ] خطأ AUTO رقم %s: %s"
+
+msgid "[INSTALL] AUTO FINISHED: %s/%s"
+msgstr "[تثبيت] انتهى AUTO: %s/%s"
+
+msgid "[INSTALL] EXTRA INSTALLATION START"
+msgstr "[تثبيت] بدء تثبيت EXTRA"
+
+msgid "[INSTALL] EXTRA files: %s"
+msgstr "[تثبيت] ملفات EXTRA: %s"
+
+msgid "[INSTALL] EXTRA source: %s"
+msgstr "[تثبيت] مصدر EXTRA: %s"
+
+msgid "[INSTALL] EXTRA target: %s"
+msgstr "[تثبيت] وجهة EXTRA: %s"
+
+msgid "[INSTALL] EXTRA read: %s bytes"
+msgstr "[تثبيت] قراءة EXTRA: %s بايت"
+
+msgid "[ERROR] EXTRA file is empty: %s"
+msgstr "[خطأ] ملف EXTRA فارغ: %s"
+
+msgid "[ERROR] EXTRA temporary file is empty: %s"
+msgstr "[خطأ] ملف EXTRA المؤقت فارغ: %s"
+
+msgid "[INSTALL] Replacing old EXTRA file: %s"
+msgstr "[تثبيت] استبدال ملف EXTRA القديم: %s"
+
+msgid "[ERROR] EXTRA target does not exist: %s"
+msgstr "[خطأ] وجهة EXTRA غير موجودة: %s"
+
+msgid "[ERROR] EXTRA target is empty: %s"
+msgstr "[خطأ] وجهة EXTRA فارغة: %s"
+
+msgid "[OK] EXTRA INSTALLED: %s (%s bytes)"
+msgstr "[تم] تم تثبيت EXTRA: %s (%s بايت)"
+
+msgid "[ERROR] EXTRA error %s: %s"
+msgstr "[خطأ] خطأ EXTRA رقم %s: %s"
+
+msgid "[INSTALL] EXTRA FINISHED: %s/%s"
+msgstr "[تثبيت] انتهى EXTRA: %s/%s"
+
+msgid "[ZIP] ZIP closed"
+msgstr "[ZIP] تم إغلاق ملف ZIP"
+
+msgid "[VERIFY] FINAL VERIFICATION"
+msgstr "[تحقق] التحقق النهائي"
+
+msgid "[VERIFY] AUTO: %s/%s"
+msgstr "[تحقق] AUTO: %s/%s"
+
+msgid "[FAIL] AUTO MISSING: %s"
+msgstr "[فشل] AUTO مفقود: %s"
+
+msgid "[FAIL] AUTO EMPTY: %s"
+msgstr "[فشل] AUTO فارغ: %s"
+
+msgid "[OK] AUTO VERIFIED: %s (%s bytes)"
+msgstr "[تم] تم التحقق من AUTO: %s (%s بايت)"
+
+msgid "[VERIFY] EXTRA: %s/%s"
+msgstr "[تحقق] EXTRA: %s/%s"
+
+msgid "[FAIL] EXTRA MISSING: %s"
+msgstr "[فشل] EXTRA مفقود: %s"
+
+msgid "[FAIL] EXTRA EMPTY: %s"
+msgstr "[فشل] EXTRA فارغ: %s"
+
+msgid "[OK] EXTRA VERIFIED: %s (%s bytes)"
+msgstr "[تم] تم التحقق من EXTRA: %s (%s بايت)"
+
+msgid "[RESULT] AUTO: %s/%s"
+msgstr "[النتيجة] AUTO: %s/%s"
+
+msgid "[RESULT] EXTRA: %s/%s"
+msgstr "[النتيجة] EXTRA: %s/%s"
+
+msgid "[RESULT] AUTO errors: %s"
+msgstr "[النتيجة] أخطاء AUTO: %s"
+
+msgid "[RESULT] EXTRA errors: %s"
+msgstr "[النتيجة] أخطاء EXTRA: %s"
+
+msgid "[RESULT] Verification errors: %s"
+msgstr "[النتيجة] أخطاء التحقق: %s"
+
+msgid "[ERROR] No AUTO files found!"
+msgstr "[خطأ] لم يتم العثور على ملفات AUTO!"
+
+msgid "[ERROR] AUTO INSTALLATION INCOMPLETE"
+msgstr "[خطأ] تثبيت AUTO غير مكتمل"
+
+msgid "[ERROR] AUTO: %s/%s"
+msgstr "[خطأ] AUTO: %s/%s"
+
+msgid "[CLEANUP] Old marker removed"
+msgstr "[تنظيف] تمت إزالة العلامة القديمة"
+
+msgid "[WARNING] Marker could not be removed: %s"
+msgstr "[تحذير] تعذر إزالة العلامة: %s"
+
+msgid "[ERROR] EXTRA INSTALLATION INCOMPLETE"
+msgstr "[خطأ] تثبيت EXTRA غير مكتمل"
+
+msgid "[ERROR] EXTRA: %s/%s"
+msgstr "[خطأ] EXTRA: %s/%s"
+
+msgid "[ERROR] FINAL VERIFICATION FAILED"
+msgstr "[خطأ] فشل التحقق النهائي"
+
+msgid "[ERROR] %s"
+msgstr "[خطأ] %s"
+
+msgid "[MARKER] Writing installation marker..."
+msgstr "[علامة] جاري كتابة علامة التثبيت..."
+
+msgid "[OK] Marker written: %s"
+msgstr "[تم] تمت كتابة العلامة: %s"
+
+msgid "[ERROR] Marker error: %s"
+msgstr "[خطأ] خطأ في العلامة: %s"
+
+msgid "[CLEANUP] Checking ZIP for deletion..."
+msgstr "[تنظيف] جاري التحقق من ملف ZIP للحذف..."
+
+msgid "[OK] ZIP deleted: %s"
+msgstr "[تم] تم حذف ملف ZIP: %s"
+
+msgid "[INFO] ZIP is already absent"
+msgstr "[معلومات] ملف ZIP غير موجود بالفعل"
+
+msgid "[WARNING] ZIP could not be deleted: %s"
+msgstr "[تحذير] تعذر حذف ملف ZIP: %s"
+
+msgid "[SUCCESS] AUTO BACKGROUNDS INSTALLED SUCCESSFULLY"
+msgstr "[نجاح] تم تثبيت الخلفيات التلقائية بنجاح"
+
+msgid "[SUCCESS] AUTO: %s/%s"
+msgstr "[نجاح] AUTO: %s/%s"
+
+msgid "[SUCCESS] EXTRA: %s/%s"
+msgstr "[نجاح] EXTRA: %s/%s"
+
+msgid "[SUCCESS] INSTALLATION COMPLETED"
+msgstr "[نجاح] اكتمل التثبيت"
+
+msgid "[FATAL ERROR] ensureAutoBackgrounds: %s"
+msgstr "[خطأ فادح] ensureAutoBackgrounds: %s"
+
+msgid "[CLEANUP] ZIP deleted after error"
+msgstr "[تنظيف] تم حذف ملف ZIP بعد حدوث خطأ"
+
+msgid "[CLEANUP] Marker removed after error"
+msgstr "[تنظيف] تمت إزالة العلامة بعد حدوث خطأ"
+
+msgid "Location 1 - Weather description"
+msgstr "الموقع 1 - وصف الطقس"
+
+msgid "Location 1 - Feels like temperature"
+msgstr "الموقع 1 - درجة الحرارة المحسوسة"
+
+msgid "Location 1 - Wind"
+msgstr "الموقع 1 - الرياح"
+
+msgid "Location 1 - Rain"
+msgstr "الموقع 1 - المطر"
+
+msgid "Location 1 - Sun :"
+msgstr "الموقع 1 - الشمس :"
+
+msgid "Location 1 - Moon :"
+msgstr "الموقع 1 - القمر :"
+
+msgid "Location 2 - Weather description"
+msgstr "الموقع 2 - وصف الطقس"
+
+msgid "Location 2 - Feels like temperature"
+msgstr "الموقع 2 - درجة الحرارة المحسوسة"
+
+msgid "Location 2 - Wind"
+msgstr "الموقع 2 - الرياح"
+
+msgid "Location 2 - Rain"
+msgstr "الموقع 2 - المطر"
+
+msgid "Location 2 - Sun :"
+msgstr "الموقع 2 - الشمس :"
+
+msgid "Location 2 - Moon :"
+msgstr "الموقع 2 - القمر :"
+
+msgid "Updated: "
+msgstr "تم التحديث: "
+
+msgid "Updated: --:--"
+msgstr "تم التحديث: --:--"
+
+msgid "Install update"
+msgstr "تثبيت التحديث"
+
+msgid "Federal state for holiday backgrounds:"
+msgstr "الولاية الاتحادية لخلفيات العطلات الرسمية:"
+
+msgid "No federal state"
+msgstr "بدون ولاية اتحادية"
+
+msgid "Baden-Württemberg"
+msgstr "بادن فورتمبيرغ"
+
+msgid "Bavaria"
+msgstr "بافاريا"
+
+msgid "Berlin"
+msgstr "برلين"
+
+msgid "Brandenburg"
+msgstr "براندنبورغ"
+
+msgid "Bremen"
+msgstr "بريمن"
+
+msgid "Hamburg"
+msgstr "هامبورغ"
+
+msgid "Hesse"
+msgstr "هيسن"
+
+msgid "Mecklenburg-Western Pomerania"
+msgstr "مكلنبورغ فوربومرن"
+
+msgid "Lower Saxony"
+msgstr "ساكسونيا السفلى"
+
+msgid "North Rhine-Westphalia"
+msgstr "شمال الراين وستفاليا"
+
+msgid "Rhineland-Palatinate"
+msgstr "راينلاند بالاتينات"
+
+msgid "Saarland"
+msgstr "سارلاند"
+
+msgid "Saxony"
+msgstr "ساكسونيا"
+
+msgid "Saxony-Anhalt"
+msgstr "ساكسونيا أنهالت"
+
+msgid "Schleswig-Holstein"
+msgstr "شليسفيغ هولشتاين"
+
+msgid "Thuringia"
+msgstr "تورينغن"
+
+# ============================================================
+# Sun and Moon times screens
+# ============================================================
+
+msgid "EXIT: Close"
+msgstr "EXIT: إغلاق"
+
+msgid "Sun times"
+msgstr "أوقات الشمس"
+
+msgid "SUN PATH"
+msgstr "مسار الشمس"
+
+msgid "Selected location: %s"
+msgstr "الموقع المحدد: %s"
+
+msgid "Sunrise: %s"
+msgstr "شروق الشمس: %s"
+
+msgid "Sunset: %s"
+msgstr "غروب الشمس: %s"
+
+msgid "Sunset has passed"
+msgstr "غربت الشمس بالفعل"
+
+msgid "Day length: %s"
+msgstr "طول النهار: %s"
+
+msgid "Time until sunset: %s"
+msgstr "الوقت المتبقي حتى غروب الشمس: %s"
+
+msgid "%d h %02d min"
+msgstr "%d ساعة %02d دقيقة"
+
+msgid "No solar data available for the selected location."
+msgstr "لا تتوفر بيانات الشمس للموقع المحدد."
+
+msgid "Moon times"
+msgstr "أوقات القمر"
+
+msgid "Moonrise: %s"
+msgstr "طلوع القمر: %s"
+
+msgid "Moonset: %s"
+msgstr "غروب القمر: %s"
+
+msgid "Illumination: %d%%"
+msgstr "الإضاءة: %d%%"
+
+msgid "New moon"
+msgstr "المحاق"
+
+msgid "Waxing crescent"
+msgstr "الهلال المتزايد"
+
+msgid "First quarter"
+msgstr "التربيع الأول"
+
+msgid "Waxing gibbous"
+msgstr "الأحدب المتزايد"
+
+msgid "Full moon"
+msgstr "البدر"
+
+msgid "Waning gibbous"
+msgstr "الأحدب المتناقص"
+
+msgid "Last quarter"
+msgstr "التربيع الأخير"
+
+msgid "Waning crescent"
+msgstr "الهلال المتناقص"
+
+# ============================================================
+# Settings: Sun/Moon, performance and weather alerts
+# ============================================================
+
+msgid "Auto"
+msgstr "تلقائي"
+
+msgid "Ultra Low-End"
+msgstr "أجهزة ذات أداء منخفض جدًا"
+
+msgid "Low-End"
+msgstr "أجهزة ذات أداء منخفض"
+
+msgid "15 minutes"
+msgstr "15 دقيقة"
+
+msgid "30 minutes"
+msgstr "30 دقيقة"
+
+msgid "60 minutes"
+msgstr "60 دقيقة"
+
+msgid "120 minutes"
+msgstr "120 دقيقة"
+
+msgid "Sun times (sunrise / sunset)"
+msgstr "أوقات الشمس (الشروق / الغروب)"
+
+msgid "Moon times (moonrise / moonset)"
+msgstr "أوقات القمر (الطلوع / الغروب)"
+
+msgid "Performance:"
+msgstr "الأداء:"
+
+msgid "Weather refresh interval:"
+msgstr "الفاصل الزمني لتحديث الطقس:"
+
+msgid "Weather warnings:"
+msgstr "تحذيرات الطقس:"
+
+msgid "Rain warning from probability:"
+msgstr "تحذير المطر بدءًا من احتمال الهطول:"
+
+msgid "Sunrise / sunset backgrounds:"
+msgstr "خلفيات شروق الشمس / غروب الشمس:"
+
+msgid "Could not open the sun/moon color settings."
+msgstr "تعذر فتح إعدادات ألوان الشمس والقمر."
+
+msgid "Sonne / Mond Farben einstellen:"
+msgstr "ضبط ألوان أوقات الشمس والقمر:"
+
+msgid "Öffnet die gemeinsamen Farbeinstellungen für Sonnen- und Mondzeiten."
+msgstr "يفتح إعدادات الألوان المشتركة لأوقات الشمس والقمر."
+
+msgid "Solar time - Panel background"
+msgstr "أوقات الشمس - خلفية اللوحة"
+
+msgid "Solar time - Heading"
+msgstr "أوقات الشمس - العنوان"
+
+msgid "Solar time - Text"
+msgstr "أوقات الشمس - النص"
+
+msgid "Solar time - Hint"
+msgstr "أوقات الشمس - نص التلميح"
+
+msgid "Lunar time - Panel background"
+msgstr "أوقات القمر - خلفية اللوحة"
+
+msgid "Lunar time - Heading"
+msgstr "أوقات القمر - العنوان"
+
+msgid "Lunar time - Text"
+msgstr "أوقات القمر - النص"
+
+msgid "Lunar time - Hint"
+msgstr "أوقات القمر - نص التلميح"
+
+msgid "Automatic (receiver resolution)"
+msgstr "تلقائي (دقة جهاز الاستقبال)"
+
+msgid "Plugin layout resolution:"
+msgstr "دقة واجهة الإضافة:"
+
+msgid "Rain expected soon!"
+msgstr "من المتوقع هطول المطر قريبًا!"
+
+msgid "Live weather cams"
+msgstr "كاميرات الطقس المباشرة"
+
+msgid "Open international live weather cams."
+msgstr "يفتح كاميرات الطقس المباشرة حول العالم."
+
+msgid "Webcam module unavailable"
+msgstr "وحدة كاميرات الويب غير متوفرة"
+
+msgid "Select country"
+msgstr "اختر البلد"
+
+msgid "Select webcam"
+msgstr "اختر كاميرا الويب"
+
+msgid "Germany"
+msgstr "ألمانيا"
+
+msgid "Italy"
+msgstr "إيطاليا"
+
+msgid "Austria"
+msgstr "النمسا"
+
+msgid "Poland"
+msgstr "بولندا"
+
+msgid "Turkey"
+msgstr "تركيا"
+
+msgid "Source"
+msgstr "المصدر"
+
+msgid "Loading webcam..."
+msgstr "جارٍ تحميل كاميرا الويب..."
+
+msgid "Webcam unavailable"
+msgstr "كاميرا الويب غير متوفرة"
+
+msgid "Last updated"
+msgstr "آخر تحديث"
+
+msgid "Green: Favorites | Blue: Refresh interval"
+msgstr "الأخضر: المفضلة | الأزرق: الفاصل الزمني للتحديث"
+
+msgid "No favorites yet"
+msgstr "لا توجد مفضلات بعد"
+
+msgid "Refresh interval"
+msgstr "الفاصل الزمني للتحديث"
+
+msgid "Cannot save webcam settings"
+msgstr "تعذر حفظ إعدادات كاميرا الويب"
+
+msgid "Red: Favorite | Green: Refresh | Yellow: Slideshow | Blue: Interval"
+msgstr "الأحمر: المفضلة | الأخضر: تحديث | الأصفر: عرض الشرائح | الأزرق: الفاصل الزمني"
+
+msgid "Favorite removed"
+msgstr "تمت الإزالة من المفضلة"
+
+msgid "Favorite added"
+msgstr "تمت الإضافة إلى المفضلة"
+
+msgid "Slideshow on"
+msgstr "عرض الشرائح قيد التشغيل"
+
+msgid "Slideshow off"
+msgstr "عرض الشرائح متوقف"
+
+msgid "Favorites"
+msgstr "المفضلة"
+
+msgid "Favorite"
+msgstr "مفضل"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Slideshow"
+msgstr "عرض الشرائح"
+
+msgid "Interval"
+msgstr "الفاصل الزمني"
+
+msgid "Live stream test"
+msgstr "اختبار البث المباشر"
+
+msgid "Live stream requested"
+msgstr "تم طلب البث المباشر"
+
+msgid "Video requested"
+msgstr "تم طلب الفيديو"
+
+
+#: plugin.py:103
+msgid "Show message when version is up to date"
+msgstr "عرض رسالة عند استخدام أحدث إصدار"
+
+msgid "=== Standort 1 Farben ==="
+msgstr "=== ألوان الموقع الأول ==="
+
+msgid "=== Standort 2 Farben ==="
+msgstr "=== ألوان الموقع الثاني ==="
+
+msgid "Aktuelle Temperatur"
+msgstr "درجة الحرارة الحالية"
+
+msgid "Datum"
+msgstr "التاريخ"
+
+msgid "Gefühlte Temperatur"
+msgstr "درجة الحرارة المحسوسة"
+
+msgid "Höchsttemperatur"
+msgstr "أعلى درجة حرارة"
+
+msgid "Luftfeuchtigkeit"
+msgstr "الرطوبة"
+
+msgid "Mond"
+msgstr "القمر"
+
+msgid "Mondaufgang"
+msgstr "شروق القمر"
+
+msgid "Monduntergang"
+msgstr "غروب القمر"
+
+msgid "Regen"
+msgstr "المطر"
+
+msgid "Sonne"
+msgstr "الشمس"
+
+msgid "Sonnenaufgang"
+msgstr "شروق الشمس"
+
+msgid "Sonnenuntergang"
+msgstr "غروب الشمس"
+
+msgid "Sonnenwahrscheinlichkeit"
+msgstr "احتمال سطوع الشمس"
+
+msgid "Stadt / Ort"
+msgstr "المدينة / الموقع"
+
+msgid "Stunde / Uhrzeit"
+msgstr "الساعة / الوقت"
+
+msgid "Stundentemperatur"
+msgstr "درجة الحرارة بالساعة"
+
+msgid "Tages-Wettertext"
+msgstr "وصف طقس اليوم"
+
+msgid "Tiefsttemperatur"
+msgstr "أدنى درجة حرارة"
+
+msgid "Trennzeichen Sonne / Mond"
+msgstr "فاصل الشمس والقمر"
+
+msgid "Uhr"
+msgstr "الساعة"
+
+msgid "Wetterbeschreibung"
+msgstr "وصف الطقس"
+
+msgid "Wetterwarnung"
+msgstr "تحذير جوي"
+
+msgid "Wind"
+msgstr "الرياح"
+
+msgid "Windgeschwindigkeit"
+msgstr "سرعة الرياح"
+
+msgid "Windrichtung"
+msgstr "اتجاه الرياح"
+
+msgid "Wochentag"
+msgstr "يوم الأسبوع"
+
+msgid "SevenDay Colors"
+msgstr "ألوان توقعات سبعة أيام"
+
+msgid "Two Locations Colors"
+msgstr "ألوان الموقعين"

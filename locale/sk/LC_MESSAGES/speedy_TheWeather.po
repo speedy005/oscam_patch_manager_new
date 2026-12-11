@@ -1,0 +1,1417 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: hetweer\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-07 13:57+0200\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: sk_SK\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;\n"
+"X-Poedit-Basepath: ../ me/..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "Mo"
+msgstr "Po"
+
+msgid "Tu"
+msgstr "Ut"
+
+msgid "We"
+msgstr "St"
+
+msgid "Th"
+msgstr "Št"
+
+msgid "Fr"
+msgstr "Pi"
+
+msgid "Sa"
+msgstr "So"
+
+msgid "Su"
+msgstr "Ne"
+
+msgid "Monday"
+msgstr "Pondelok"
+
+msgid "Tuesday"
+msgstr "Utorok"
+
+msgid "Wednesday"
+msgstr "Streda"
+
+msgid "Thursday"
+msgstr "Štvrtok"
+
+msgid "Friday"
+msgstr "Piatok"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Sunday"
+msgstr "Nedeľa"
+
+msgid "Belgium"
+msgstr "Belgicko"
+
+msgid "Changeable and chance of mist"
+msgstr "Premenlivé, možnosť hmlisto"
+
+msgid "Tip!\nPress the hidden Yellow button in the main menu to open the RainRadar.\n\nPress the hidden Green button in the main menu to change the hour interval.\n\nPress the hidden Blue button in the main menu to compare two cities.\n\nPress OK here to toggle the temperature overlay: %s"
+msgstr "Tip!\nStlačením skrytého žltého tlačidla v hlavnom menu otvoríte radar zrážok.\n\nStlačením skrytého zeleného tlačidla v hlavnom menu zmeníte hodinový interval.\n\nStlačením skrytého modrého tlačidla v hlavnom menu porovnáte dve mestá.\n\nStlačením OK prepnete zobrazenie teploty: %s"
+
+msgid "Changeable cloudy light snowfall"
+msgstr "Premenlivo oblačno, mierne sneženie"
+
+msgid "Clear and chance of mist"
+msgstr "Jasno, možnosť hmlisto"
+
+msgid "Clear night"
+msgstr "Jasná noc"
+
+msgid "Clouds radar"
+msgstr "Oblačný radar"
+
+msgid "Cloudy"
+msgstr "Oblačno"
+
+msgid "Cloudy and chance of showers"
+msgstr "Oblačno, možnosť prehánok"
+
+msgid "Download error: Check spelling."
+msgstr "Chyba sťahovania: Skontrolujte pravopis."
+
+msgid "Drizzle"
+msgstr "Mrholenie"
+
+msgid "E"
+msgstr "V"
+
+msgid "Europe"
+msgstr "Európa"
+
+msgid "Exit"
+msgstr "Ukončiť"
+
+msgid "Favorite Locations"
+msgstr "Obľúbené lokality"
+
+msgid "Feels Like: "
+msgstr "Pocitová teplota: "
+
+msgid "Feels like: "
+msgstr "Pocitová teplota: "
+
+msgid "Hail radar"
+msgstr "Krupobitý radar"
+
+msgid "Heavy clouds"
+msgstr "Veľká oblačnosť"
+
+msgid "Heavy clouds  heavy showers"
+msgstr "Veľká oblačnosť, silné prehánky"
+
+msgid "Heavy clouds  thundershowers"
+msgstr "Veľká oblačnosť, búrkové prehánky"
+
+msgid "Heavy clouds and heavy snowfall"
+msgstr "Veľká oblačnosť a silné sneženie"
+
+msgid "Heavy clouds light snowfall"
+msgstr "Veľká oblačnosť, mierne sneženie"
+
+msgid "Heavy clouds showers possible"
+msgstr "Veľká oblačnosť, možnosť prehánok"
+
+msgid "Heavy clouds winter rainfall"
+msgstr "Veľká oblačnosť, zimný dážď"
+
+msgid "Help"
+msgstr "Pomocník"
+
+msgid "Km/h"
+msgstr "Km/h"
+
+msgid "Light cloudy"
+msgstr "Polooblačno"
+
+msgid "Local Weather"
+msgstr "Lokálne počasie"
+
+msgid "Location +"
+msgstr "Lokalita +"
+
+msgid "Location -"
+msgstr "Lokalita -"
+
+msgid "Location:"
+msgstr "Lokalita:"
+
+msgid "Mist radar"
+msgstr "Hmlistý radar"
+
+msgid "Mostly clear"
+msgstr "Prevažne jasno"
+
+msgid "Mostly sunny"
+msgstr "Prevažne slnečno"
+
+msgid "N"
+msgstr "S"
+
+msgid "NE"
+msgstr "SV"
+
+msgid "NW"
+msgstr "SZ"
+
+msgid "Rainfall radar"
+msgstr "Zrážkový radar"
+
+msgid "WeatherInfo"
+msgstr "Info o počasí"
+
+msgid "S"
+msgstr "J"
+
+msgid "SE"
+msgstr "JV"
+
+msgid "SW"
+msgstr "JZ"
+
+msgid "Satellite"
+msgstr "Satelit"
+
+msgid "Showers and chance of thunder"
+msgstr "Prehánky, možnosť búrok"
+
+msgid "Snow radar"
+msgstr "Snehový radar"
+
+msgid "Sun radar"
+msgstr "Slnečný radar"
+
+msgid "Sunny / Clear"
+msgstr "Slnečno / Jasno"
+
+msgid "Sunny and chance of mist"
+msgstr "Slnečno, možnosť hmlisto"
+
+msgid "Sunny and chance of showers"
+msgstr "Slnečno, možnosť prehánok"
+
+msgid "Sunny and chance of thundershowers"
+msgstr "Slnečno, možnosť búrkových prehánok"
+
+msgid "Sunny few clouds"
+msgstr "Slnečno, málo oblačnosti"
+
+msgid "Sunpower-UV"
+msgstr "UV index"
+
+msgid "Temperature"
+msgstr "Teplota"
+
+msgid "The Netherlands"
+msgstr "Holandsko"
+
+msgid "TheWeather"
+msgstr "TheWeather"
+
+msgid "Thunder radar"
+msgstr "Búrkový radar"
+
+msgid "W"
+msgstr "Z"
+
+msgid "Weather forecast-nl"
+msgstr "Predpoveď počasia-NL"
+
+msgid "Wind direction: "
+msgstr "Smer vetra: "
+
+msgid "Back"
+msgstr "Späť"
+
+msgid "Background"
+msgstr "Pozadie"
+
+msgid "Background reset to standard."
+msgstr "Pozadie obnovené na predvolené."
+
+msgid "Choose 2nd location"
+msgstr "Vybrať 2. lokalitu"
+
+msgid "Choose 2nd location:"
+msgstr "Vybrať 2. lokalitu:"
+
+msgid "Choose background:"
+msgstr "Vybrať pozadie:"
+
+msgid "City not found. Press YELLOW to change."
+msgstr "Mesto nebolo nájdené. Zmeňte ho stlačením ŽLTÉHO tlačidla."
+
+msgid "Compare Two Locations"
+msgstr "Porovnať dve lokality"
+
+msgid "Compare Locations"
+msgstr "Porovnať lokality"
+
+msgid "Data error"
+msgstr "Chyba dát"
+
+msgid "Download error: No response try again"
+msgstr "Chyba sťahovania: Žiadna odpoveď, skúste to znova"
+
+msgid "Error fetching data."
+msgstr "Chyba pri načítavaní dát."
+
+msgid "Error loading"
+msgstr "Chyba pri načítavaní"
+
+msgid "Extra Icons "
+msgstr "Ďalšie ikony "
+
+msgid "Extreme cold!"
+msgstr "Extrémny chlad!"
+
+msgid "Extreme heat!"
+msgstr "Extrémne horúčavy!"
+
+msgid "h"
+msgstr "h"
+
+msgid "Heavy rain!"
+msgstr "Hustý dážď!"
+
+msgid "Heavy storm!"
+msgstr "Silná búrka!"
+
+msgid "Icon pack changed.\nThe plugin will restart..."
+msgstr "Balík ikon zmenený.\nDoplnok sa reštartuje..."
+
+msgid "Loading background image, please wait..."
+msgstr "Načítava sa obrázok pozadia, čakajte prosím..."
+
+msgid "Loading standard icons, please wait..."
+msgstr "Načítavajú sa štandardné ikony, čakajte prosím..."
+
+msgid "Loading extra icons, please wait..."
+msgstr "Načítavajú sa ďalšie ikony, čakajte prosím..."
+
+msgid "Loading..."
+msgstr "Načítava sa..."
+
+msgid "No 2nd location"
+msgstr "Žiadna 2. lokalita"
+
+msgid "No info"
+msgstr "Žiadne informácie"
+
+msgid "No saved cities found.\nFirst add cities via the location screen."
+msgstr "Nenašli sa žiadne uložené mestá.\nNajprv pridajte mestá cez obrazovku lokalít."
+
+msgid "Not found"
+msgstr "Nenájdené"
+
+msgid "Press YELLOW to choose a 2nd location."
+msgstr "Stlačením ŽLTÉHO tlačidla vyberte 2. lokalitu."
+
+msgid "Rain: "
+msgstr "Dážď: "
+
+msgid "Select"
+msgstr "Vybrať"
+
+msgid "Settings"
+msgstr "Nastavenia"
+
+msgid "Severe cold!"
+msgstr "Veľký chlad!"
+
+msgid "Standard"
+msgstr "Predvolené"
+
+msgid "Standard (iconpack)"
+msgstr "Predvolené (balík ikon)"
+
+msgid "Standard Icons"
+msgstr "Predvolené ikony"
+
+msgid "Strong wind!"
+msgstr "Silný vietor!"
+
+msgid "Sun: "
+msgstr "Slnko: "
+
+msgid "Very heavy rain!"
+msgstr "Veľmi silný dážď!"
+
+msgid "Warm weather!"
+msgstr "Teplé počasie!"
+
+msgid "Whoops!\nSlow or no Internet connection\nPlease try again"
+msgstr "Hľa!\nPomalé alebo žiadne internetové pripojenie\nSkúste to znova"
+
+msgid "Wind: "
+msgstr "Vietor: "
+
+msgid "ON"
+msgstr "ZAP"
+
+msgid "OFF"
+msgstr "VYP"
+
+msgid "Wind speed:"
+msgstr "Rýchlosť vetra:"
+
+msgid "Cancel"
+msgstr "Zrušiť"
+
+msgid "Save"
+msgstr "Uložiť"
+
+msgid "Show 2 locations"
+msgstr "Zobraziť 2 lokality"
+
+msgid "Radar default zoom:"
+msgstr "Predvolené priblíženie radaru:"
+
+msgid "Date format:"
+msgstr "Formát dátumu:"
+
+msgid "Loading radar..."
+msgstr "Načítava sa radar..."
+
+msgid "Please wait..."
+msgstr "Prosím čakajte..."
+
+msgid "Map zoom: %s"
+msgstr "Priblíženie mapy: %s"
+
+msgid "Select city and:"
+msgstr "Vyberte mesto a:"
+
+msgid "- Press Ok for Weather info"
+msgstr "- Stlačte OK pre info o počasí"
+
+msgid "- Press Menu for RainRadar"
+msgstr "- Stlačte Menu pre zrážkový radar"
+
+msgid "Appearance"
+msgstr "Vzhľad"
+
+msgid "City / Location"
+msgstr "Mesto / Lokalita"
+
+msgid "Current temperature"
+msgstr "Aktuálna teplota"
+
+msgid "Weather description"
+msgstr "Popis počasia"
+
+msgid "Feels like temperature"
+msgstr "Pocitová teplota"
+
+msgid "Wind direction"
+msgstr "Smer vetra"
+
+msgid "Day of the week"
+msgstr "Deň v týždni"
+
+msgid "Maximum temperature"
+msgstr "Maximálna teplota"
+
+msgid "Minimum temperature"
+msgstr "Minimálna teplota"
+
+msgid "Daily weather text"
+msgstr "Denný text o počasí"
+
+msgid "Sunrise / Sunset"
+msgstr "Východ / Západ slnka"
+
+msgid "Hour / Time"
+msgstr "Hodina / Čas"
+
+msgid "Hourly temperature"
+msgstr "Hodinová teplota"
+
+msgid "Rain"
+msgstr "Dážď"
+
+msgid "Sunshine probability"
+msgstr "Pravdepodobnosť slnečného svitu"
+
+msgid "Humidity"
+msgstr "Vlhkosť vzduchu"
+
+msgid "Wind speed"
+msgstr "Rýchlosť vetra"
+
+msgid "Clock"
+msgstr "Hodiny"
+
+msgid "Date"
+msgstr "Dátum"
+
+msgid "Weather warning"
+msgstr "Výstraha pred počasím"
+
+msgid "Default colors"
+msgstr "Predvolené farby"
+
+msgid "Save & exit"
+msgstr "Uložiť & ukončiť"
+
+msgid "TheWeather update"
+msgstr "Aktualizácia TheWeather"
+
+msgid "Search for update"
+msgstr "Vyhľadať aktualizáciu"
+
+msgid ""
+"The plugin is already up to date.\n"
+"\n"
+"Version: %s"
+msgstr "Doplnok je už aktuálny.\n\nVerzia: %s"
+
+msgid "Update check failed."
+msgstr "Kontrola aktualizácií zlyhala."
+
+msgid "Changes:"
+msgstr "Zmeny:"
+
+msgid "Installer version: %s"
+msgstr "Verzia inštalátora: %s"
+
+msgid "Update information is incomplete."
+msgstr "Informácie o aktualizácii sú neúplné."
+
+msgid "No changes available."
+msgstr "Nie sú k dispozícii žiadne zmeny."
+
+msgid "A new version of speedy_TheWeather is available."
+msgstr "Je k dispozícii nová verzia speedy_TheWeather."
+
+msgid "Installed version: %s"
+msgstr "Inštalovaná verzia: %s"
+
+msgid "New version: %s"
+msgstr "Nová verzia: %s"
+
+msgid "Do you want to install the update?"
+msgstr "Chcete nainštalovať aktualizáciu?"
+
+msgid ""
+"The update is being installed.\n"
+"\n"
+"Please wait."
+msgstr "Aktualizácia sa inštaluje.\n\nČakajte prosím."
+
+msgid ""
+"The update could not be installed.\n"
+"\n"
+"Please check the Internet connection and try again."
+msgstr "Aktualizáciu sa nepodarilo nainštalovať.\n\nSkontrolujte internetové pripojenie a skúste to znova."
+
+msgid "Updating..."
+msgstr "Aktualizuje sa..."
+
+msgid ""
+"The update has been installed successfully.\n"
+"\n"
+"Would you like to restart the Enigma2 GUI now?"
+msgstr "Aktualizácia bola úspešne nainštalovaná.\n\nChcete teraz reštartovať Enigma2 GUI?"
+
+msgid "Hours"
+msgstr "Hodiny"
+
+msgid "Radar"
+msgstr "Radar"
+
+msgid "Locations"
+msgstr "Lokality"
+
+msgid "RainViewer"
+msgstr "RainViewer"
+
+msgid "speedy_TheWeather Settings"
+msgstr "Nastavenia speedy_TheWeather"
+
+msgid "Infoscreen"
+msgstr "Informačná obrazovka"
+
+msgid "Auto weather backgrounds:"
+msgstr "Automatické pozadia počasia:"
+
+msgid "Holiday backgrounds:"
+msgstr "Prázdninové pozadia:"
+
+msgid "Download weather backgrounds"
+msgstr "Stiahnuť pozadia počasia"
+
+msgid "Do you want to download the weather backgrounds now?"
+msgstr "Chcete teraz stiahnuť pozadia počasia?"
+
+msgid "The weather backgrounds were downloaded successfully."
+msgstr "Pozadia počasia boli úspešne stiahnuté."
+
+msgid "The weather backgrounds could not be downloaded."
+msgstr "Pozadia počasia sa nepodarilo stiahnuť."
+
+msgid "You are already using the latest version (%s)."
+msgstr "Už používate najnovšiu verziu (%s)."
+
+msgid "Sunrise"
+msgstr "Východ slnka"
+
+msgid "Sunset"
+msgstr "Západ slnka"
+
+msgid "Moonrise"
+msgstr "Východ mesiaca"
+
+msgid "Moonset"
+msgstr "Západ mesiaca"
+
+msgid "Moon :"
+msgstr "Mesiac :"
+
+msgid "Sun :"
+msgstr "Slnko :"
+
+msgid "No matching cities found."
+msgstr "Nenašli sa žiadne vyhovujúce mestá."
+
+msgid "Could not save the selected location."
+msgstr "Vybranú lokalitu sa nepodarilo uložiť."
+
+msgid "Choose a match:"
+msgstr "Vyberte zhodu:"
+
+msgid "speedy_TheWeather - Auto Backgrounds"
+msgstr "speedy_TheWeather - Automatické pozadia"
+
+msgid "Download is preparing..."
+msgstr "Pripravuje sa sťahovanie..."
+
+msgid "Installing automatic backgrounds..."
+msgstr "Inštalujú sa automatické pozadia..."
+
+msgid "[SCREEN] Automatic background installation"
+msgstr "[OBRAZOVKA] Inštalácia automatického pozadia"
+
+msgid "[SCREEN] Resolution: %sx%s"
+msgstr "[OBRAZOVKA] Rozlíšenie: %sx%s"
+
+msgid "[SCREEN] Installation is starting..."
+msgstr "[OBRAZOVKA] Inštalácia sa začína..."
+
+msgid "Error starting the download"
+msgstr "Chyba pri spúšťaní sťahovania"
+
+msgid "[ERROR] Worker could not be started: %s"
+msgstr "[CHYBA] Proces sa nepodarilo spustiť: %s"
+
+msgid "[ERROR] Worker exception: %s"
+msgstr "[CHYBA] Výnimka procesu: %s"
+
+msgid "[OK] Automatic backgrounds installed successfully"
+msgstr "[OK] Automatické pozadia úspešne nainštalované"
+
+msgid "[SUCCESS] Installation completed successfully."
+msgstr "[ÚSPECH] Inštalácia bola úspešne dokončená."
+
+msgid "[SUCCESS] All AUTO and EXTRA images were processed."
+msgstr "[ÚSPECH] Všetky obrázky AUTO a EXTRA boli spracované."
+
+msgid "[SCREEN] Press OK or EXIT to close."
+msgstr "[OBRAZOVKA] Stlačením OK alebo EXIT zatvoríte."
+
+msgid "[ERROR] Installation failed"
+msgstr "[CHYBA] Inštalácia zlyhala"
+
+msgid "[ERROR] Installation was completed with errors."
+msgstr "[CHYBA] Inštalácia bola dokončená s chybami."
+
+msgid "[ERROR] See the log above for details."
+msgstr "[CHYBA] Podrobnosti nájdete v protokole vyššie."
+
+msgid "AUTO BACKGROUND INSTALLATION START"
+msgstr "ZAČIATOK INŠTALÁCIE AUTOMATICKÉHO POZADIA"
+
+msgid "Log file: %s"
+msgstr "Súbor protokolu: %s"
+
+msgid "[INFO] Automatic backgrounds are disabled"
+msgstr "[INFO] Automatické pozadia sú vypnuté"
+
+msgid "AUTO BACKGROUND CHECK"
+msgstr "KONTROLA AUTOMATICKÉHO POZADIA"
+
+msgid "[STEP] Checking background directories"
+msgstr "[KROK] Kontrolujú sa adresáre pozadí"
+
+msgid "[CREATE] Background root: %s"
+msgstr "[VYTVORIŤ] Koreňový adresár pozadia: %s"
+
+msgid "[OK] Background root exists: %s"
+msgstr "[OK] Koreňový adresár pozadia existuje: %s"
+
+msgid "[CREATE] Auto directory: %s"
+msgstr "[VYTVORIŤ] Automatický adresár: %s"
+
+msgid "[OK] Auto directory exists: %s"
+msgstr "[OK] Automatický adresár existuje: %s"
+
+msgid "Background root: %s"
+msgstr "Koreňový adresár pozadia: %s"
+
+msgid "Auto directory: %s"
+msgstr "Automatický adresár: %s"
+
+msgid "[INFO] Installation marker exists: %s"
+msgstr "[INFO] Inštalačný marker existuje: %s"
+
+msgid "[INFO] No installation marker found"
+msgstr "[INFO] Nenašiel sa žiadny inštalačný marker"
+
+msgid "[STEP] Checking old ZIP: %s"
+msgstr "[KROK] Kontroluje sa starý ZIP: %s"
+
+msgid "[DELETE] Old ZIP will be deleted"
+msgstr "[VYMAZAŤ] Starý ZIP bude vymazaný"
+
+msgid "[OK] Old ZIP deleted"
+msgstr "[OK] Starý ZIP vymazaný"
+
+msgid "[INFO] No old ZIP found"
+msgstr "[INFO] Žiadny starý ZIP sa nenašiel"
+
+msgid "[WARNING] Old ZIP could not be deleted: %s"
+msgstr "[VAROVANIE] Starý ZIP sa nepodarilo vymazať: %s"
+
+msgid "[DOWNLOAD] DOWNLOAD START"
+msgstr "[SŤAHOVANIE] SŤAHOVANIE ZAČATÉ"
+
+msgid "[DOWNLOAD] URL: %s"
+msgstr "[SŤAHOVANIE] URL: %s"
+
+msgid "[DOWNLOAD] Target: %s"
+msgstr "[SŤAHOVANIE] Ciel: %s"
+
+msgid "[ERROR] wget was not found!"
+msgstr "[CHYBA] wget sa nenašiel!"
+
+msgid "[DOWNLOAD] wget: %s"
+msgstr "[SŤAHOVANIE] wget: %s"
+
+msgid "[DOWNLOAD] Running wget..."
+msgstr "[SŤAHOVANIE] Spúšťa sa wget..."
+
+msgid "[DOWNLOAD] wget return code: %s"
+msgstr "[SŤAHOVANIE] Návratový kód wget: %s"
+
+msgid "[ERROR] DOWNLOAD FAILED"
+msgstr "[CHYBA] SŤAHOVANIE ZLYHALO"
+
+msgid "[CLEANUP] Invalid ZIP deleted"
+msgstr "[VYČISTENIE] Neplatný ZIP vymazaný"
+
+msgid "[OK] DOWNLOAD SUCCESSFUL"
+msgstr "[OK] SŤAHOVANIE ÚSPEŠNÉ"
+
+msgid "[STEP] Checking downloaded ZIP"
+msgstr "[KROK] Kontroluje sa stiahnutý ZIP"
+
+msgid "[ERROR] ZIP was not created!"
+msgstr "[CHYBA] ZIP nebol vytvorený!"
+
+msgid "[ZIP] Size: %s bytes"
+msgstr "[ZIP] Veľkosť: %s bajtov"
+
+msgid "[ERROR] ZIP is empty!"
+msgstr "[CHYBA] ZIP je prázdny!"
+
+msgid "[OK] ZIP file exists"
+msgstr "[OK] Súbor ZIP existuje"
+
+msgid "[ZIP] Checking ZIP format..."
+msgstr "[ZIP] Kontroluje sa formát ZIP..."
+
+msgid "[ERROR] Invalid ZIP file!"
+msgstr "[CHYBA] Neplatný súbor ZIP!"
+
+msgid "[OK] ZIP is valid"
+msgstr "[OK] ZIP je platný"
+
+msgid "[ZIP] Opening ZIP..."
+msgstr "[ZIP] Otvára sa ZIP..."
+
+msgid "[ZIP] Files in ZIP: %s"
+msgstr "[ZIP] Súbory v ZIP: %s"
+
+msgid "[ZIP] %s"
+msgstr "[ZIP] %s"
+
+msgid "[SKIP] AUTO is not a JPG file: %s"
+msgstr "[PRESKOČIŤ] AUTO nie je súbor JPG: %s"
+
+msgid "[SKIP] EXTRA is not a JPG file: %s"
+msgstr "[PRESKOČIŤ] EXTRA nie je súbor JPG: %s"
+
+msgid "[FOUND] AUTO JPG files in ZIP: %s"
+msgstr "[NÁJDENÉ] Súbory AUTO JPG v ZIP: %s"
+
+msgid "[FOUND] EXTRA JPG files in ZIP: %s"
+msgstr "[NÁJDENÉ] Súbory EXTRA JPG v ZIP: %s"
+
+msgid "[ERROR] No AUTO JPG files found in ZIP!"
+msgstr "[CHYBA] V ZIP sa nenašli žiadne súbory AUTO JPG!"
+
+msgid "No AUTO files found"
+msgstr "Nenašli sa žiadne súbory AUTO"
+
+msgid "[WARNING] No EXTRA JPG files found in ZIP!"
+msgstr "[VAROVANIE] V ZIP sa nenašli žiadne súbory EXTRA JPG!"
+
+msgid "[INSTALL] AUTO INSTALLATION START"
+msgstr "[INŠTALÁCIA] ZAČIATOK AUTO INŠTALÁCIE"
+
+msgid "[INSTALL] AUTO files: %s"
+msgstr "[INŠTALÁCIA] Súbory AUTO: %s"
+
+msgid "[INSTALL] AUTO source: %s"
+msgstr "[INŠTALÁCIA] Zdroj AUTO: %s"
+
+msgid "[INSTALL] AUTO target: %s"
+msgstr "[INŠTALÁCIA] Cieľ AUTO: %s"
+
+msgid "[INSTALL] AUTO read: %s bytes"
+msgstr "[INŠTALÁCIA] Prečítané AUTO: %s bajtov"
+
+msgid "[ERROR] AUTO file is empty: %s"
+msgstr "[CHYBA] Súbor AUTO je prázdny: %s"
+
+msgid "[ERROR] AUTO temporary file is empty: %s"
+msgstr "[CHYBA] Dočasný súbor AUTO je prázdny: %s"
+
+msgid "[INSTALL] Replacing old AUTO file: %s"
+msgstr "[INŠTALÁCIA] Nahrádza sa starý súbor AUTO: %s"
+
+msgid "[ERROR] AUTO target does not exist: %s"
+msgstr "[CHYBA] Cieľ AUTO neexistuje: %s"
+
+msgid "[ERROR] AUTO target is empty: %s"
+msgstr "[CHYBA] Cieľ AUTO je prázdny: %s"
+
+msgid "[OK] AUTO INSTALLED: %s (%s bytes)"
+msgstr "[OK] AUTO NAINŠTALOVANÉ: %s (%s bajtov)"
+
+msgid "[ERROR] AUTO error %s: %s"
+msgstr "[CHYBA] Chyba AUTO %s: %s"
+
+msgid "[INSTALL] AUTO FINISHED: %s/%s"
+msgstr "[INŠTALÁCIA] AUTO DOKONČENÉ: %s/%s"
+
+msgid "[INSTALL] EXTRA INSTALLATION START"
+msgstr "[INŠTALÁCIA] ZAČIATOK EXTRA INŠTALÁCIE"
+
+msgid "[INSTALL] EXTRA files: %s"
+msgstr "[INŠTALÁCIA] Súbory EXTRA: %s"
+
+msgid "[INSTALL] EXTRA source: %s"
+msgstr "[INŠTALÁCIA] Zdroj EXTRA: %s"
+
+msgid "[INSTALL] EXTRA target: %s"
+msgstr "[INŠTALÁCIA] Cieľ EXTRA: %s"
+
+msgid "[INSTALL] EXTRA read: %s bytes"
+msgstr "[INŠTALÁCIA] Prečítané EXTRA: %s bajtov"
+
+msgid "[ERROR] EXTRA file is empty: %s"
+msgstr "[CHYBA] Súbor EXTRA je prázdny: %s"
+
+msgid "[ERROR] EXTRA temporary file is empty: %s"
+msgstr "[CHYBA] Dočasný súbor EXTRA je prázdny: %s"
+
+msgid "[INSTALL] Replacing old EXTRA file: %s"
+msgstr "[INŠTALÁCIA] Nahrádza sa starý súbor EXTRA: %s"
+
+msgid "[ERROR] EXTRA target does not exist: %s"
+msgstr "[CHYBA] Cieľ EXTRA neexistuje: %s"
+
+msgid "[ERROR] EXTRA target is empty: %s"
+msgstr "[CHYBA] Cieľ EXTRA je prázdny: %s"
+
+msgid "[OK] EXTRA INSTALLED: %s (%s bytes)"
+msgstr "[OK] EXTRA NAINŠTALOVANÉ: %s (%s bajtov)"
+
+msgid "[ERROR] EXTRA error %s: %s"
+msgstr "[CHYBA] Chyba EXTRA %s: %s"
+
+msgid "[INSTALL] EXTRA FINISHED: %s/%s"
+msgstr "[INŠTALÁCIA] EXTRA DOKONČENÉ: %s/%s"
+
+msgid "[ZIP] ZIP closed"
+msgstr "[ZIP] ZIP zatvorený"
+
+msgid "[VERIFY] FINAL VERIFICATION"
+msgstr "[OVERENIE] ZÁVEREČNÉ OVERENIE"
+
+msgid "[VERIFY] AUTO: %s/%s"
+msgstr "[OVERENIE] AUTO: %s/%s"
+
+msgid "[FAIL] AUTO MISSING: %s"
+msgstr "[ZLYHANIE] AUTO CHÝBA: %s"
+
+msgid "[FAIL] AUTO EMPTY: %s"
+msgstr "[ZLYHANIE] AUTO PRÁZDNE: %s"
+
+msgid "[OK] AUTO VERIFIED: %s (%s bytes)"
+msgstr "[OK] AUTO OVERENÉ: %s (%s bajtov)"
+
+msgid "[VERIFY] EXTRA: %s/%s"
+msgstr "[OVERENIE] EXTRA: %s/%s"
+
+msgid "[FAIL] EXTRA MISSING: %s"
+msgstr "[ZLYHANIE] EXTRA CHÝBA: %s"
+
+msgid "[FAIL] EXTRA EMPTY: %s"
+msgstr "[ZLYHANIE] EXTRA PRÁZDNE: %s"
+
+msgid "[OK] EXTRA VERIFIED: %s (%s bytes)"
+msgstr "[OK] EXTRA OVERENÉ: %s (%s bajtov)"
+
+msgid "[RESULT] AUTO: %s/%s"
+msgstr "[VÝSLEDOK] AUTO: %s/%s"
+
+msgid "[RESULT] EXTRA: %s/%s"
+msgstr "[VÝSLEDOK] EXTRA: %s/%s"
+
+msgid "[RESULT] AUTO errors: %s"
+msgstr "[VÝSLEDOK] Chyby AUTO: %s"
+
+msgid "[RESULT] EXTRA errors: %s"
+msgstr "[VÝSLEDOK] Chyby EXTRA: %s"
+
+msgid "[RESULT] Verification errors: %s"
+msgstr "[VÝSLEDOK] Chyby overenia: %s"
+
+msgid "[ERROR] No AUTO files found!"
+msgstr "[CHYBA] Nenašli sa žiadne súbory AUTO!"
+
+msgid "[ERROR] AUTO INSTALLATION INCOMPLETE"
+msgstr "[CHYBA] INŠTALÁCIA AUTO NEÚPLNÁ"
+
+msgid "[ERROR] AUTO: %s/%s"
+msgstr "[CHYBA] AUTO: %s/%s"
+
+msgid "[CLEANUP] Old marker removed"
+msgstr "[VYČISTENIE] Starý marker odstránený"
+
+msgid "[WARNING] Marker could not be removed: %s"
+msgstr "[VAROVANIE] Marker sa nepodarilo odstrániť: %s"
+
+msgid "[ERROR] EXTRA INSTALLATION INCOMPLETE"
+msgstr "[CHYBA] INŠTALÁCIA EXTRA NEÚPLNÁ"
+
+msgid "[ERROR] EXTRA: %s/%s"
+msgstr "[CHYBA] EXTRA: %s/%s"
+
+msgid "[ERROR] FINAL VERIFICATION FAILED"
+msgstr "[CHYBA] ZÁVEREČNÉ OVERENIE ZLYHALO"
+
+msgid "[ERROR] %s"
+msgstr "[CHYBA] %s"
+
+msgid "[MARKER] Writing installation marker..."
+msgstr "[MARKER] Zapisuje sa inštalačný marker..."
+
+msgid "[OK] Marker written: %s"
+msgstr "[OK] Marker zapísaný: %s"
+
+msgid "[ERROR] Marker error: %s"
+msgstr "[CHYBA] Chyba markera: %s"
+
+msgid "[CLEANUP] Checking ZIP for deletion..."
+msgstr "[VYČISTENIE] Kontroluje sa vymazanie ZIP..."
+
+msgid "[OK] ZIP deleted: %s"
+msgstr "[OK] ZIP vymazaný: %s"
+
+msgid "[INFO] ZIP is already absent"
+msgstr "[INFO] ZIP už chýba"
+
+msgid "[WARNING] ZIP could not be deleted: %s"
+msgstr "[VAROVANIE] ZIP sa nepodarilo vymazať: %s"
+
+msgid "[SUCCESS] AUTO BACKGROUNDS INSTALLED SUCCESSFULLY"
+msgstr "[ÚSPECH] AUTOMATICKÉ POZADIA ÚSPEŠNE NAINŠTALOVANÉ"
+
+msgid "[SUCCESS] AUTO: %s/%s"
+msgstr "[ÚSPECH] AUTO: %s/%s"
+
+msgid "[SUCCESS] EXTRA: %s/%s"
+msgstr "[ÚSPECH] EXTRA: %s/%s"
+
+msgid "[SUCCESS] INSTALLATION COMPLETED"
+msgstr "[ÚSPECH] INŠTALÁCIA DOKONČENÁ"
+
+msgid "[FATAL ERROR] ensureAutoBackgrounds: %s"
+msgstr "[FATÁLNA CHYBA] ensureAutoBackgrounds: %s"
+
+msgid "[CLEANUP] ZIP deleted after error"
+msgstr "[VYČISTENIE] ZIP vymazaný po chybe"
+
+msgid "[CLEANUP] Marker removed after error"
+msgstr "[VYČISTENIE] Marker odstránený po chybe"
+
+msgid "Location 1 - Weather description"
+msgstr "Lokalita 1 - Popis počasia"
+
+msgid "Location 1 - Feels like temperature"
+msgstr "Lokalita 1 - Pocitová teplota"
+
+msgid "Location 1 - Wind"
+msgstr "Lokalita 1 - Vietor"
+
+msgid "Location 1 - Rain"
+msgstr "Lokalita 1 - Dážď"
+
+msgid "Location 1 - Sun :"
+msgstr "Lokalita 1 - Slnko :"
+
+msgid "Location 1 - Moon :"
+msgstr "Lokalita 1 - Mesiac :"
+
+msgid "Location 2 - Weather description"
+msgstr "Lokalita 2 - Popis počasia"
+
+msgid "Location 2 - Feels like temperature"
+msgstr "Lokalita 2 - Pocitová teplota"
+
+msgid "Location 2 - Wind"
+msgstr "Lokalita 2 - Vietor"
+
+msgid "Location 2 - Rain"
+msgstr "Lokalita 2 - Dážď"
+
+msgid "Location 2 - Sun :"
+msgstr "Lokalita 2 - Slnko :"
+
+msgid "Location 2 - Moon :"
+msgstr "Lokalita 2 - Mesiac :"
+
+msgid "Updated: "
+msgstr "Aktualizované: "
+
+msgid "Updated: --:--"
+msgstr "Aktualizované: --:--"
+
+msgid "Install update"
+msgstr "Nainštalovať aktualizáciu"
+
+msgid "Federal state for holiday backgrounds:"
+msgstr "Spolková krajina pre pozadia počas sviatkov:"
+
+msgid "No federal state"
+msgstr "Žiadna spolková krajina"
+
+msgid "Baden-Württemberg"
+msgstr "Bádensko-Württembersko"
+
+msgid "Bavaria"
+msgstr "Bavorsko"
+
+msgid "Berlin"
+msgstr "Berlín"
+
+msgid "Brandenburg"
+msgstr "Brandenbursko"
+
+msgid "Bremen"
+msgstr "Brémy"
+
+msgid "Hamburg"
+msgstr "Hamburg"
+
+msgid "Hesse"
+msgstr "Hesensko"
+
+msgid "Mecklenburg-Western Pomerania"
+msgstr "Meklenbursko-Predpomoransko"
+
+msgid "Lower Saxony"
+msgstr "Dolné Sasko"
+
+msgid "North Rhine-Westphalia"
+msgstr "Severné Porýnie-Vestfálsko"
+
+msgid "Rhineland-Palatinate"
+msgstr "Porýnie-Falcko"
+
+msgid "Saarland"
+msgstr "Sársko"
+
+msgid "Saxony"
+msgstr "Sasko"
+
+msgid "Saxony-Anhalt"
+msgstr "Sasko-Anhaltsko"
+
+msgid "Schleswig-Holstein"
+msgstr "Šlezvicko-Holštajnsko"
+
+msgid "Thuringia"
+msgstr "Durínsko"
+
+msgid "EXIT: Close"
+msgstr "EXIT: Zavrieť"
+
+msgid "Sun times"
+msgstr "Časy východu a západu Slnka"
+
+msgid "SUN PATH"
+msgstr "DRÁHA SLNKA"
+
+msgid "Selected location: %s"
+msgstr "Vybrané miesto: %s"
+
+msgid "Sunrise: %s"
+msgstr "Východ Slnka: %s"
+
+msgid "Sunset: %s"
+msgstr "Západ Slnka: %s"
+
+msgid "Sunset has passed"
+msgstr "Slnko už zapadlo"
+
+msgid "Day length: %s"
+msgstr "Dĺžka dňa: %s"
+
+msgid "Time until sunset: %s"
+msgstr "Čas do západu Slnka: %s"
+
+msgid "%d h %02d min"
+msgstr "%d h %02d min"
+
+msgid "No solar data available for the selected location."
+msgstr "Pre vybrané miesto nie sú dostupné údaje o Slnku."
+
+msgid "Moon times"
+msgstr "Časy východu a západu Mesiaca"
+
+msgid "Moonrise: %s"
+msgstr "Východ Mesiaca: %s"
+
+msgid "Moonset: %s"
+msgstr "Západ Mesiaca: %s"
+
+msgid "Illumination: %d%%"
+msgstr "Osvetlenie: %d%%"
+
+msgid "New moon"
+msgstr "Nov"
+
+msgid "Waxing crescent"
+msgstr "Dorastajúci kosáčik"
+
+msgid "First quarter"
+msgstr "Prvá štvrť"
+
+msgid "Waxing gibbous"
+msgstr "Dorastajúci vypuklý Mesiac"
+
+msgid "Full moon"
+msgstr "Spln"
+
+msgid "Waning gibbous"
+msgstr "Ubúdajúci vypuklý Mesiac"
+
+msgid "Last quarter"
+msgstr "Posledná štvrť"
+
+msgid "Waning crescent"
+msgstr "Ubúdajúci kosáčik"
+
+msgid "Auto"
+msgstr "Automaticky"
+
+msgid "Ultra Low-End"
+msgstr "Veľmi slabé zariadenia"
+
+msgid "Low-End"
+msgstr "Slabé zariadenia"
+
+msgid "15 minutes"
+msgstr "15 minút"
+
+msgid "30 minutes"
+msgstr "30 minút"
+
+msgid "60 minutes"
+msgstr "60 minút"
+
+msgid "120 minutes"
+msgstr "120 minút"
+
+msgid "Sun times (sunrise / sunset)"
+msgstr "Časy Slnka (východ / západ)"
+
+msgid "Moon times (moonrise / moonset)"
+msgstr "Časy Mesiaca (východ / západ)"
+
+msgid "Performance:"
+msgstr "Výkon:"
+
+msgid "Weather refresh interval:"
+msgstr "Interval aktualizácie počasia:"
+
+msgid "Weather warnings:"
+msgstr "Výstrahy pred počasím:"
+
+msgid "Rain warning from probability:"
+msgstr "Výstraha pred dažďom od pravdepodobnosti zrážok:"
+
+msgid "Sunrise / sunset backgrounds:"
+msgstr "Pozadia pre východ / západ Slnka:"
+
+msgid "Could not open the sun/moon color settings."
+msgstr "Nepodarilo sa otvoriť nastavenia farieb Slnka a Mesiaca."
+
+msgid "Sonne / Mond Farben einstellen:"
+msgstr "Nastavenie farieb časov Slnka a Mesiaca:"
+
+msgid "Öffnet die gemeinsamen Farbeinstellungen für Sonnen- und Mondzeiten."
+msgstr "Otvorí spoločné nastavenia farieb pre časy Slnka a Mesiaca."
+
+msgid "Solar time - Panel background"
+msgstr "Časy Slnka – pozadie panela"
+
+msgid "Solar time - Heading"
+msgstr "Časy Slnka – nadpis"
+
+msgid "Solar time - Text"
+msgstr "Časy Slnka – text"
+
+msgid "Solar time - Hint"
+msgstr "Časy Slnka – informačný text"
+
+msgid "Lunar time - Panel background"
+msgstr "Časy Mesiaca – pozadie panela"
+
+msgid "Lunar time - Heading"
+msgstr "Časy Mesiaca – nadpis"
+
+msgid "Lunar time - Text"
+msgstr "Časy Mesiaca – text"
+
+msgid "Lunar time - Hint"
+msgstr "Časy Mesiaca – informačný text"
+
+msgid "Automatic (receiver resolution)"
+msgstr "Automaticky (rozlíšenie prijímača)"
+
+msgid "Plugin layout resolution:"
+msgstr "Rozlíšenie rozhrania doplnku:"
+
+msgid "Rain expected soon!"
+msgstr "Čoskoro sa očakáva dážď!"
+
+msgid "Live weather cams"
+msgstr "Živé webkamery počasia"
+
+msgid "Open international live weather cams."
+msgstr "Otvorí medzinárodné živé webkamery počasia."
+
+msgid "Webcam module unavailable"
+msgstr "Modul webkamier nie je dostupný"
+
+msgid "Select country"
+msgstr "Vybrať krajinu"
+
+msgid "Select webcam"
+msgstr "Vybrať webkameru"
+
+msgid "Germany"
+msgstr "Nemecko"
+
+msgid "Italy"
+msgstr "Taliansko"
+
+msgid "Austria"
+msgstr "Rakúsko"
+
+msgid "Poland"
+msgstr "Poľsko"
+
+msgid "Turkey"
+msgstr "Turecko"
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid "Loading webcam..."
+msgstr "Načítava sa webkamera..."
+
+msgid "Webcam unavailable"
+msgstr "Webkamera nie je dostupná"
+
+msgid "Last updated"
+msgstr "Posledná aktualizácia"
+
+msgid "Green: Favorites | Blue: Refresh interval"
+msgstr "Zelené: Obľúbené | Modré: Interval aktualizácie"
+
+msgid "No favorites yet"
+msgstr "Zatiaľ žiadne obľúbené"
+
+msgid "Refresh interval"
+msgstr "Interval aktualizácie"
+
+msgid "Cannot save webcam settings"
+msgstr "Nepodarilo sa uložiť nastavenia webkamier"
+
+msgid "Red: Favorite | Green: Refresh | Yellow: Slideshow | Blue: Interval"
+msgstr "Červené: Obľúbené | Zelené: Obnoviť | Žlté: Prezentácia | Modré: Interval"
+
+msgid "Favorite removed"
+msgstr "Odstránené z obľúbených"
+
+msgid "Favorite added"
+msgstr "Pridané do obľúbených"
+
+msgid "Slideshow on"
+msgstr "Prezentácia zapnutá"
+
+msgid "Slideshow off"
+msgstr "Prezentácia vypnutá"
+
+msgid "Favorites"
+msgstr "Obľúbené"
+
+msgid "Favorite"
+msgstr "Obľúbená položka"
+
+msgid "Refresh"
+msgstr "Obnoviť"
+
+msgid "Slideshow"
+msgstr "Prezentácia"
+
+msgid "Interval"
+msgstr "Interval"
+
+msgid "Live stream test"
+msgstr "Test živého vysielania"
+
+msgid "Live stream requested"
+msgstr "Vyžiadané živé vysielanie"
+
+msgid "Video requested"
+msgstr "Vyžiadané video"
+
+#: plugin.py:103
+msgid "Show message when version is up to date"
+msgstr "Zobraziť správu pri používaní najnovšej verzie"
+
+msgid "=== Standort 1 Farben ==="
+msgstr "=== Farby 1. miesta ==="
+
+msgid "=== Standort 2 Farben ==="
+msgstr "=== Farby 2. miesta ==="
+
+msgid "Aktuelle Temperatur"
+msgstr "Aktuálna teplota"
+
+msgid "Datum"
+msgstr "Dátum"
+
+msgid "Gefühlte Temperatur"
+msgstr "Pocitová teplota"
+
+msgid "Höchsttemperatur"
+msgstr "Najvyššia teplota"
+
+msgid "Luftfeuchtigkeit"
+msgstr "Vlhkosť vzduchu"
+
+msgid "Mond"
+msgstr "Mesiac"
+
+msgid "Mondaufgang"
+msgstr "Východ Mesiaca"
+
+msgid "Monduntergang"
+msgstr "Západ Mesiaca"
+
+msgid "Regen"
+msgstr "Dážď"
+
+msgid "Sonne"
+msgstr "Slnko"
+
+msgid "Sonnenaufgang"
+msgstr "Východ slnka"
+
+msgid "Sonnenuntergang"
+msgstr "Západ slnka"
+
+msgid "Sonnenwahrscheinlichkeit"
+msgstr "Pravdepodobnosť slnečného svitu"
+
+msgid "Stadt / Ort"
+msgstr "Mesto / miesto"
+
+msgid "Stunde / Uhrzeit"
+msgstr "Hodina / čas"
+
+msgid "Stundentemperatur"
+msgstr "Hodinová teplota"
+
+msgid "Tages-Wettertext"
+msgstr "Opis denného počasia"
+
+msgid "Tiefsttemperatur"
+msgstr "Najnižšia teplota"
+
+msgid "Trennzeichen Sonne / Mond"
+msgstr "Oddeľovač Slnka a Mesiaca"
+
+msgid "Uhr"
+msgstr "Hodiny"
+
+msgid "Wetterbeschreibung"
+msgstr "Opis počasia"
+
+msgid "Wetterwarnung"
+msgstr "Výstraha pred počasím"
+
+msgid "Wind"
+msgstr "Vietor"
+
+msgid "Windgeschwindigkeit"
+msgstr "Rýchlosť vetra"
+
+msgid "Windrichtung"
+msgstr "Smer vetra"
+
+msgid "Wochentag"
+msgstr "Deň v týždni"
+
+msgid "SevenDay Colors"
+msgstr "Farby sedemdňovej predpovede"
+
+msgid "Two Locations Colors"
+msgstr "Farby dvoch miest"

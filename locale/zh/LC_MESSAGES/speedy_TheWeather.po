@@ -1,0 +1,1434 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: hetweer\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-07 13:57+0200\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;\n"
+"X-Poedit-Basepath: ../ me/..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "Mo"
+msgstr "周一"
+
+msgid "Tu"
+msgstr "周二"
+
+msgid "We"
+msgstr "周三"
+
+msgid "Th"
+msgstr "周四"
+
+msgid "Fr"
+msgstr "周五"
+
+msgid "Sa"
+msgstr "周六"
+
+msgid "Su"
+msgstr "周日"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "Tuesday"
+msgstr "星期二"
+
+msgid "Wednesday"
+msgstr "星期三"
+
+msgid "Thursday"
+msgstr "星期四"
+
+msgid "Friday"
+msgstr "星期五"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Sunday"
+msgstr "星期日"
+
+msgid "Belgium"
+msgstr "比利时"
+
+msgid "Changeable and chance of mist"
+msgstr "多变，可能有雾"
+
+msgid "Tip!\nPress the hidden Yellow button in the main menu to open the RainRadar.\n\nPress the hidden Green button in the main menu to change the hour interval.\n\nPress the hidden Blue button in the main menu to compare two cities.\n\nPress OK here to toggle the temperature overlay: %s"
+msgstr "提示！\n在主菜单中按隐藏的黄色按钮可打开降雨雷达。\n\n在主菜单中按隐藏的绿色按钮可更改小时间隔。\n\n在主菜单中按隐藏的蓝色按钮可对比两个城市。\n\n在此处按“确定”可切换温度叠加层：%s"
+
+msgid "Changeable cloudy light snowfall"
+msgstr "多变多云，小雪"
+
+msgid "Clear and chance of mist"
+msgstr "晴朗，可能有雾"
+
+msgid "Clear night"
+msgstr "晴朗的夜晚"
+
+msgid "Clouds radar"
+msgstr "云层雷达"
+
+msgid "Cloudy"
+msgstr "多云"
+
+msgid "Cloudy and chance of showers"
+msgstr "多云，有阵雨可能"
+
+msgid "Download error: Check spelling."
+msgstr "下载错误：请检查拼写。"
+
+msgid "Drizzle"
+msgstr "毛毛雨"
+
+msgid "E"
+msgstr "东"
+
+msgid "Europe"
+msgstr "欧洲"
+
+msgid "Exit"
+msgstr "退出"
+
+msgid "Favorite Locations"
+msgstr "收藏地点"
+
+msgid "Feels Like: "
+msgstr "体感温度："
+
+msgid "Feels like: "
+msgstr "体感温度："
+
+msgid "Hail radar"
+msgstr "冰雹雷达"
+
+msgid "Heavy clouds"
+msgstr "阴天"
+
+msgid "Heavy clouds  heavy showers"
+msgstr "阴天，大阵雨"
+
+msgid "Heavy clouds  thundershowers"
+msgstr "阴天，雷阵雨"
+
+msgid "Heavy clouds and heavy snowfall"
+msgstr "阴天伴大雪"
+
+msgid "Heavy clouds light snowfall"
+msgstr "阴天，小雪"
+
+msgid "Heavy clouds showers possible"
+msgstr "阴天，可能有阵雨"
+
+msgid "Heavy clouds winter rainfall"
+msgstr "阴天，雨夹雪"
+
+msgid "Help"
+msgstr "帮助"
+
+msgid "Km/h"
+msgstr "公里/小时"
+
+msgid "Light cloudy"
+msgstr "晴间多云"
+
+msgid "Local Weather"
+msgstr "本地天气"
+
+msgid "Location +"
+msgstr "添加地点"
+
+msgid "Location -"
+msgstr "删除地点"
+
+msgid "Location:"
+msgstr "地点："
+
+msgid "Mist radar"
+msgstr "雾情雷达"
+
+msgid "Mostly clear"
+msgstr "大部晴朗"
+
+msgid "Mostly sunny"
+msgstr "大部晴天"
+
+msgid "N"
+msgstr "北"
+
+msgid "NE"
+msgstr "东北"
+
+msgid "NW"
+msgstr "西北"
+
+msgid "Rainfall radar"
+msgstr "降水雷达"
+
+msgid "WeatherInfo"
+msgstr "天气信息"
+
+msgid "S"
+msgstr "南"
+
+msgid "SE"
+msgstr "东南"
+
+msgid "SW"
+msgstr "西南"
+
+msgid "Satellite"
+msgstr "卫星云图"
+
+msgid "Showers and chance of thunder"
+msgstr "阵雨，有雷暴可能"
+
+msgid "Snow radar"
+msgstr "降雪雷达"
+
+msgid "Sun radar"
+msgstr "日照雷达"
+
+msgid "Sunny / Clear"
+msgstr "晴朗 / 晴"
+
+msgid "Sunny and chance of mist"
+msgstr "晴朗，可能有雾"
+
+msgid "Sunny and chance of showers"
+msgstr "晴朗，有阵雨可能"
+
+msgid "Sunny and chance of thundershowers"
+msgstr "晴朗，有雷阵雨可能"
+
+msgid "Sunny few clouds"
+msgstr "晴间少云"
+
+msgid "Sunpower-UV"
+msgstr "紫外线指数"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "The Netherlands"
+msgstr "荷兰"
+
+msgid "TheWeather"
+msgstr "天气预报"
+
+msgid "Thunder radar"
+msgstr "雷暴雷达"
+
+msgid "W"
+msgstr "西"
+
+msgid "Weather forecast-nl"
+msgstr "荷兰天气预报"
+
+msgid "Wind direction: "
+msgstr "风向："
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Background reset to standard."
+msgstr "背景已重置为默认。"
+
+msgid "Choose 2nd location"
+msgstr "选择第二地点"
+
+msgid "Choose 2nd location:"
+msgstr "选择第二地点："
+
+msgid "Choose background:"
+msgstr "选择背景："
+
+msgid "City not found. Press YELLOW to change."
+msgstr "未找到城市。请按黄色按钮更改。"
+
+msgid "Compare Two Locations"
+msgstr "对比两个地点"
+
+msgid "Compare Locations"
+msgstr "对比地点"
+
+msgid "Data error"
+msgstr "数据错误"
+
+msgid "Download error: No response try again"
+msgstr "下载错误：无响应，请重试"
+
+msgid "Error fetching data."
+msgstr "获取数据出错。"
+
+msgid "Error loading"
+msgstr "加载错误"
+
+msgid "Extra Icons "
+msgstr "附加图标 "
+
+msgid "Extreme cold!"
+msgstr "极度严寒！"
+
+msgid "Extreme heat!"
+msgstr "极端酷热！"
+
+msgid "h"
+msgstr "小时"
+
+msgid "Heavy rain!"
+msgstr "暴雨！"
+
+msgid "Heavy storm!"
+msgstr "强风暴！"
+
+msgid "Icon pack changed.\nThe plugin will restart..."
+msgstr "图标包已更改。\n插件将重新启动..."
+
+msgid "Loading background image, please wait..."
+msgstr "正在加载背景图片，请稍候..."
+
+msgid "Loading standard icons, please wait..."
+msgstr "正在加载标准图标，请稍候..."
+
+msgid "Loading extra icons, please wait..."
+msgstr "正在加载附加图标，请稍候..."
+
+msgid "Loading..."
+msgstr "正在加载..."
+
+msgid "No 2nd location"
+msgstr "无第二地点"
+
+msgid "No info"
+msgstr "无信息"
+
+msgid "No saved cities found.\nFirst add cities via the location screen."
+msgstr "未找到已保存的城市。\n请先通过地点界面添加城市。"
+
+msgid "Not found"
+msgstr "未找到"
+
+msgid "Press YELLOW to choose a 2nd location."
+msgstr "按黄色按钮选择第二个地点。"
+
+msgid "Rain: "
+msgstr "降雨："
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Severe cold!"
+msgstr "严寒！"
+
+msgid "Standard"
+msgstr "默认"
+
+msgid "Standard (iconpack)"
+msgstr "标准（图标包）"
+
+msgid "Standard Icons"
+msgstr "标准图标"
+
+msgid "Strong wind!"
+msgstr "大风！"
+
+msgid "Sun: "
+msgstr "日照："
+
+msgid "Very heavy rain!"
+msgstr "特大暴雨！"
+
+msgid "Warm weather!"
+msgstr "天气暖和！"
+
+msgid "Whoops!\nSlow or no Internet connection\nPlease try again"
+msgstr "哎呀！\n网络连接缓慢或无网络\n请重试"
+
+msgid "Wind: "
+msgstr "风速："
+
+msgid "ON"
+msgstr "开启"
+
+msgid "OFF"
+msgstr "关闭"
+
+msgid "Wind speed:"
+msgstr "风速："
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Show 2 locations"
+msgstr "显示双地点"
+
+msgid "Radar default zoom:"
+msgstr "雷达默认缩放："
+
+msgid "Date format:"
+msgstr "日期格式："
+
+msgid "Loading radar..."
+msgstr "正在加载雷达..."
+
+msgid "Please wait..."
+msgstr "请稍候..."
+
+msgid "Map zoom: %s"
+msgstr "地图缩放：%s"
+
+msgid "Select city and:"
+msgstr "选择城市并："
+
+msgid "- Press Ok for Weather info"
+msgstr "- 按“确定”查看天气信息"
+
+msgid "- Press Menu for RainRadar"
+msgstr "- 按“菜单”查看降雨雷达"
+
+msgid "Appearance"
+msgstr "外观"
+
+# ============================================================
+# SevenDay Colors
+# ============================================================
+
+msgid "City / Location"
+msgstr "城市 / 地点"
+
+msgid "Current temperature"
+msgstr "当前温度"
+
+msgid "Weather description"
+msgstr "天气描述"
+
+msgid "Feels like temperature"
+msgstr "体感温度"
+
+msgid "Wind direction"
+msgstr "风向"
+
+msgid "Day of the week"
+msgstr "星期"
+
+msgid "Maximum temperature"
+msgstr "最高温度"
+
+msgid "Minimum temperature"
+msgstr "最低温度"
+
+msgid "Daily weather text"
+msgstr "每日天气文本"
+
+msgid "Sunrise / Sunset"
+msgstr "日出 / 日落"
+
+msgid "Hour / Time"
+msgstr "小时 / 时间"
+
+msgid "Hourly temperature"
+msgstr "每小时温度"
+
+msgid "Rain"
+msgstr "降雨"
+
+msgid "Sunshine probability"
+msgstr "日照概率"
+
+msgid "Humidity"
+msgstr "湿度"
+
+msgid "Wind speed"
+msgstr "风速"
+
+msgid "Clock"
+msgstr "时钟"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Weather warning"
+msgstr "天气预警"
+
+msgid "Default colors"
+msgstr "默认颜色"
+
+msgid "Save & exit"
+msgstr "保存并退出"
+
+# ============================================================
+# Update
+# ============================================================
+
+msgid "TheWeather update"
+msgstr "天气更新"
+
+msgid "Search for update"
+msgstr "检查更新"
+
+msgid ""
+"The plugin is already up to date.\n"
+"\n"
+"Version: %s"
+msgstr "插件已经是最新版本。\n\n版本：%s"
+
+msgid "Update check failed."
+msgstr "检查更新失败。"
+
+msgid "Changes:"
+msgstr "更新内容："
+
+msgid "Installer version: %s"
+msgstr "安装程序版本：%s"
+
+msgid "Update information is incomplete."
+msgstr "更新信息不完整。"
+
+msgid "No changes available."
+msgstr "无可用更新。"
+
+msgid "A new version of speedy_TheWeather is available."
+msgstr "speedy_TheWeather 有新版本可用。"
+
+msgid "Installed version: %s"
+msgstr "已安装版本：%s"
+
+msgid "New version: %s"
+msgstr "新版本：%s"
+
+msgid "Do you want to install the update?"
+msgstr "是否要安装此更新？"
+
+msgid ""
+"The update is being installed.\n"
+"\n"
+"Please wait."
+msgstr "正在安装更新。\n\n请稍候。"
+
+msgid ""
+"The update could not be installed.\n"
+"\n"
+"Please check the Internet connection and try again."
+msgstr "无法安装更新。\n\n请检查网络连接后重试。"
+
+msgid "Updating..."
+msgstr "正在更新..."
+
+msgid ""
+"The update has been installed successfully.\n"
+"\n"
+"Would you like to restart the Enigma2 GUI now?"
+msgstr "更新已成功安装。\n\n是否现在重启 Enigma2 图形界面？"
+
+msgid "Hours"
+msgstr "小时"
+
+msgid "Radar"
+msgstr "降雨雷达"
+
+msgid "Locations"
+msgstr "地点"
+
+msgid "RainViewer"
+msgstr "降雨雷达"
+
+msgid "speedy_TheWeather Settings"
+msgstr "speedy_TheWeather 设置"
+
+msgid "Infoscreen"
+msgstr "信息屏幕"
+
+msgid "Auto weather backgrounds:"
+msgstr "自动天气背景："
+
+msgid "Holiday backgrounds:"
+msgstr "节日背景："
+
+msgid "Download weather backgrounds"
+msgstr "下载天气背景"
+
+msgid "Do you want to download the weather backgrounds now?"
+msgstr "是否立即下载天气背景？"
+
+msgid "The weather backgrounds were downloaded successfully."
+msgstr "天气背景下载成功。"
+
+msgid "The weather backgrounds could not be downloaded."
+msgstr "无法下载天气背景。"
+
+msgid "You are already using the latest version (%s)."
+msgstr "您已经在使用最新版本 (%s)。"
+
+msgid "Sunrise"
+msgstr "日出"
+
+msgid "Sunset"
+msgstr "日落"
+
+msgid "Moonrise"
+msgstr "月出"
+
+msgid "Moonset"
+msgstr "月落"
+
+msgid "Moon :"
+msgstr "月相："
+
+msgid "Sun :"
+msgstr "太阳："
+
+msgid "No matching cities found."
+msgstr "未找到匹配的城市。"
+
+msgid "Could not save the selected location."
+msgstr "无法保存所选地点。"
+
+msgid "Choose a match:"
+msgstr "选择匹配项："
+
+msgid "speedy_TheWeather - Auto Backgrounds"
+msgstr "speedy_TheWeather - 自动背景"
+
+msgid "Download is preparing..."
+msgstr "正在准备下载..."
+
+msgid "Installing automatic backgrounds..."
+msgstr "正在安装自动背景..."
+
+msgid "[SCREEN] Automatic background installation"
+msgstr "[屏幕] 自动背景安装"
+
+msgid "[SCREEN] Resolution: %sx%s"
+msgstr "[屏幕] 分辨率：%sx%s"
+
+msgid "[SCREEN] Installation is starting..."
+msgstr "[屏幕] 开始安装..."
+
+msgid "Error starting the download"
+msgstr "启动下载出错"
+
+msgid "[ERROR] Worker could not be started: %s"
+msgstr "[错误] 无法启动工作线程：%s"
+
+msgid "[ERROR] Worker exception: %s"
+msgstr "[错误] 工作线程异常：%s"
+
+msgid "[OK] Automatic backgrounds installed successfully"
+msgstr "[确定] 自动背景安装成功"
+
+msgid "[SUCCESS] Installation completed successfully."
+msgstr "[成功] 安装成功完成。"
+
+msgid "[SUCCESS] All AUTO and EXTRA images were processed."
+msgstr "[成功] 所有自动和额外图片均已处理。"
+
+msgid "[SCREEN] Press OK or EXIT to close."
+msgstr "[屏幕] 按“确定”或“退出”关闭。"
+
+msgid "[ERROR] Installation failed"
+msgstr "[错误] 安装失败"
+
+msgid "[ERROR] Installation was completed with errors."
+msgstr "[错误] 安装完成但伴有错误。"
+
+msgid "[ERROR] See the log above for details."
+msgstr "[错误] 详情请参见上方日志。"
+
+msgid "AUTO BACKGROUND INSTALLATION START"
+msgstr "自动背景安装开始"
+
+msgid "Log file: %s"
+msgstr "日志文件：%s"
+
+msgid "[INFO] Automatic backgrounds are disabled"
+msgstr "[信息] 自动背景已禁用"
+
+msgid "AUTO BACKGROUND CHECK"
+msgstr "自动背景检查"
+
+msgid "[STEP] Checking background directories"
+msgstr "[步骤] 正在检查背景目录"
+
+msgid "[CREATE] Background root: %s"
+msgstr "[创建] 背景根目录：%s"
+
+msgid "[OK] Background root exists: %s"
+msgstr "[确定] 背景根目录已存在：%s"
+
+msgid "[CREATE] Auto directory: %s"
+msgstr "[创建] 自动目录：%s"
+
+msgid "[OK] Auto directory exists: %s"
+msgstr "[确定] 自动目录已存在：%s"
+
+msgid "Background root: %s"
+msgstr "背景根目录：%s"
+
+msgid "Auto directory: %s"
+msgstr "自动目录：%s"
+
+msgid "[INFO] Installation marker exists: %s"
+msgstr "[信息] 安装标记已存在：%s"
+
+msgid "[INFO] No installation marker found"
+msgstr "[信息] 未找到安装标记"
+
+msgid "[STEP] Checking old ZIP: %s"
+msgstr "[步骤] 正在检查旧压缩包：%s"
+
+msgid "[DELETE] Old ZIP will be deleted"
+msgstr "[删除] 将删除旧压缩包"
+
+msgid "[OK] Old ZIP deleted"
+msgstr "[确定] 旧压缩包已删除"
+
+msgid "[INFO] No old ZIP found"
+msgstr "[INFO] 未找到旧压缩包"
+
+msgid "[WARNING] Old ZIP could not be deleted: %s"
+msgstr "[警告] 无法删除旧压缩包：%s"
+
+msgid "[DOWNLOAD] DOWNLOAD START"
+msgstr "[下载] 开始下载"
+
+msgid "[DOWNLOAD] URL: %s"
+msgstr "[下载] URL：%s"
+
+msgid "[DOWNLOAD] Target: %s"
+msgstr "[下载] 目标：%s"
+
+msgid "[ERROR] wget was not found!"
+msgstr "[错误] 未找到 wget！"
+
+msgid "[DOWNLOAD] wget: %s"
+msgstr "[下载] wget：%s"
+
+msgid "[DOWNLOAD] Running wget..."
+msgstr "[下载] 正在运行 wget..."
+
+msgid "[DOWNLOAD] wget return code: %s"
+msgstr "[下载] wget 返回码：%s"
+
+msgid "[ERROR] DOWNLOAD FAILED"
+msgstr "[错误] 下载失败"
+
+msgid "[CLEANUP] Invalid ZIP deleted"
+msgstr "[清理] 无效压缩包已删除"
+
+msgid "[OK] DOWNLOAD SUCCESSFUL"
+msgstr "[确定] 下载成功"
+
+msgid "[STEP] Checking downloaded ZIP"
+msgstr "[步骤] 正在检查已下载的压缩包"
+
+msgid "[ERROR] ZIP was not created!"
+msgstr "[错误] 未创建压缩包！"
+
+msgid "[ZIP] Size: %s bytes"
+msgstr "[压缩包] 大小：%s 字节"
+
+msgid "[ERROR] ZIP is empty!"
+msgstr "[错误] 压缩包为空！"
+
+msgid "[OK] ZIP file exists"
+msgstr "[确定] 压缩包文件存在"
+
+msgid "[ZIP] Checking ZIP format..."
+msgstr "[压缩包] 正在检查压缩包格式..."
+
+msgid "[ERROR] Invalid ZIP file!"
+msgstr "[错误] 无效的压缩包文件！"
+
+msgid "[OK] ZIP is valid"
+msgstr "[确定] 压缩包有效"
+
+msgid "[ZIP] Opening ZIP..."
+msgstr "[压缩包] 正在打开压缩包..."
+
+msgid "[ZIP] Files in ZIP: %s"
+msgstr "[压缩包] 压缩包内文件数：%s"
+
+msgid "[ZIP] %s"
+msgstr "[压缩包] %s"
+
+msgid "[SKIP] AUTO is not a JPG file: %s"
+msgstr "[跳过] 自动背景不是 JPG 文件：%s"
+
+msgid "[SKIP] EXTRA is not a JPG file: %s"
+msgstr "[跳过] 额外背景不是 JPG 文件：%s"
+
+msgid "[FOUND] AUTO JPG files in ZIP: %s"
+msgstr "[找到] 压缩包中的自动 JPG 文件：%s"
+
+msgid "[FOUND] EXTRA JPG files in ZIP: %s"
+msgstr "[找到] 压缩包中的额外 JPG 文件：%s"
+
+msgid "[ERROR] No AUTO JPG files found in ZIP!"
+msgstr "[错误] ZIP 压缩包中未找到 AUTO JPG 文件！"
+
+msgid "No AUTO files found"
+msgstr "未找到自动文件"
+
+msgid "[WARNING] No EXTRA JPG files found in ZIP!"
+msgstr "[警告] 在压缩包中未找到额外 JPG 文件！"
+
+msgid "[INSTALL] AUTO INSTALLATION START"
+msgstr "[安装] 开始安装自动背景"
+
+msgid "[INSTALL] AUTO files: %s"
+msgstr "[安装] 自动文件：%s"
+
+msgid "[INSTALL] AUTO source: %s"
+msgstr "[安装] 自动源：%s"
+
+msgid "[INSTALL] AUTO target: %s"
+msgstr "[安装] 自动目标：%s"
+
+msgid "[INSTALL] AUTO read: %s bytes"
+msgstr "[安装] 自动读取：%s 字节"
+
+msgid "[ERROR] AUTO file is empty: %s"
+msgstr "[错误] 自动文件为空：%s"
+
+msgid "[ERROR] AUTO temporary file is empty: %s"
+msgstr "[错误] 自动临时文件为空：%s"
+
+msgid "[INSTALL] Replacing old AUTO file: %s"
+msgstr "[安装] 正在替换旧的自动文件：%s"
+
+msgid "[ERROR] AUTO target does not exist: %s"
+msgstr "[错误] 自动目标不存在：%s"
+
+msgid "[ERROR] AUTO target is empty: %s"
+msgstr "[错误] 自动目标为空：%s"
+
+msgid "[OK] AUTO INSTALLED: %s (%s bytes)"
+msgstr "[确定] 自动背景已安装：%s（%s 字节）"
+
+msgid "[ERROR] AUTO error %s: %s"
+msgstr "[错误] 自动错误 %s：%s"
+
+msgid "[INSTALL] AUTO FINISHED: %s/%s"
+msgstr "[安装] 自动完成：%s/%s"
+
+msgid "[INSTALL] EXTRA INSTALLATION START"
+msgstr "[安装] 开始安装额外背景"
+
+msgid "[INSTALL] EXTRA files: %s"
+msgstr "[安装] 额外文件：%s"
+
+msgid "[INSTALL] EXTRA source: %s"
+msgstr "[安装] 额外源：%s"
+
+msgid "[INSTALL] EXTRA target: %s"
+msgstr "[安装] 额外目标：%s"
+
+msgid "[INSTALL] EXTRA read: %s bytes"
+msgstr "[安装] 额外读取：%s 字节"
+
+msgid "[ERROR] EXTRA file is empty: %s"
+msgstr "[错误] 额外文件为空：%s"
+
+msgid "[ERROR] EXTRA temporary file is empty: %s"
+msgstr "[错误] 额外临时文件为空：%s"
+
+msgid "[INSTALL] Replacing old EXTRA file: %s"
+msgstr "[安装] 正在替换旧的额外文件：%s"
+
+msgid "[ERROR] EXTRA target does not exist: %s"
+msgstr "[错误] 额外目标不存在：%s"
+
+msgid "[ERROR] EXTRA target is empty: %s"
+msgstr "[错误] 额外目标为空：%s"
+
+msgid "[OK] EXTRA INSTALLED: %s (%s bytes)"
+msgstr "[确定] 额外背景已安装：%s（%s 字节）"
+
+msgid "[ERROR] EXTRA error %s: %s"
+msgstr "[错误] 额外错误 %s：%s"
+
+msgid "[INSTALL] EXTRA FINISHED: %s/%s"
+msgstr "[安装] 额外完成：%s/%s"
+
+msgid "[ZIP] ZIP closed"
+msgstr "[压缩包] 压缩包已关闭"
+
+msgid "[VERIFY] FINAL VERIFICATION"
+msgstr "[验证] 最终验证"
+
+msgid "[VERIFY] AUTO: %s/%s"
+msgstr "[验证] 自动：%s/%s"
+
+msgid "[FAIL] AUTO MISSING: %s"
+msgstr "[失败] 自动缺失：%s"
+
+msgid "[FAIL] AUTO EMPTY: %s"
+msgstr "[失败] 自动为空：%s"
+
+msgid "[OK] AUTO VERIFIED: %s (%s bytes)"
+msgstr "[确定] 自动已验证：%s（%s 字节）"
+
+msgid "[VERIFY] EXTRA: %s/%s"
+msgstr "[验证] 额外：%s/%s"
+
+msgid "[FAIL] EXTRA MISSING: %s"
+msgstr "[失败] 额外缺失：%s"
+
+msgid "[FAIL] EXTRA EMPTY: %s"
+msgstr "[失败] 额外为空：%s"
+
+msgid "[OK] EXTRA VERIFIED: %s (%s bytes)"
+msgstr "[确定] 额外已验证：%s（%s 字节）"
+
+msgid "[RESULT] AUTO: %s/%s"
+msgstr "[结果] 自动：%s/%s"
+
+msgid "[RESULT] EXTRA: %s/%s"
+msgstr "[结果] 额外：%s/%s"
+
+msgid "[RESULT] AUTO errors: %s"
+msgstr "[结果] 自动错误：%s"
+
+msgid "[RESULT] EXTRA errors: %s"
+msgstr "[结果] 额外错误：%s"
+
+msgid "[RESULT] Verification errors: %s"
+msgstr "[结果] 验证错误：%s"
+
+msgid "[ERROR] No AUTO files found!"
+msgstr "[错误] 未找到自动文件！"
+
+msgid "[ERROR] AUTO INSTALLATION INCOMPLETE"
+msgstr "[错误] 自动安装不完整"
+
+msgid "[ERROR] AUTO: %s/%s"
+msgstr "[错误] 自动：%s/%s"
+
+msgid "[CLEANUP] Old marker removed"
+msgstr "[清理] 旧标记已移除"
+
+msgid "[WARNING] Marker could not be removed: %s"
+msgstr "[警告] 无法移除标记：%s"
+
+msgid "[ERROR] EXTRA INSTALLATION INCOMPLETE"
+msgstr "[错误] 额外安装不完整"
+
+msgid "[ERROR] EXTRA: %s/%s"
+msgstr "[错误] 额外：%s/%s"
+
+msgid "[ERROR] FINAL VERIFICATION FAILED"
+msgstr "[错误] 最终验证失败"
+
+msgid "[ERROR] %s"
+msgstr "[错误] %s"
+
+msgid "[MARKER] Writing installation marker..."
+msgstr "[标记] 正在写入安装标记..."
+
+msgid "[OK] Marker written: %s"
+msgstr "[确定] 标记已写入：%s"
+
+msgid "[ERROR] Marker error: %s"
+msgstr "[错误] 标记错误：%s"
+
+msgid "[CLEANUP] Checking ZIP for deletion..."
+msgstr "[清理] 正在检查是否删除压缩包..."
+
+msgid "[OK] ZIP deleted: %s"
+msgstr "[确定] 压缩包已删除：%s"
+
+msgid "[INFO] ZIP is already absent"
+msgstr "[信息] 压缩包已不存在"
+
+msgid "[WARNING] ZIP could not be deleted: %s"
+msgstr "[警告] 无法删除压缩包：%s"
+
+msgid "[SUCCESS] AUTO BACKGROUNDS INSTALLED SUCCESSFULLY"
+msgstr "[成功] 自动背景安装成功"
+
+msgid "[SUCCESS] AUTO: %s/%s"
+msgstr "[成功] 自动：%s/%s"
+
+msgid "[SUCCESS] EXTRA: %s/%s"
+msgstr "[成功] 额外：%s/%s"
+
+msgid "[SUCCESS] INSTALLATION COMPLETED"
+msgstr "[成功] 安装已完成"
+
+msgid "[FATAL ERROR] ensureAutoBackgrounds: %s"
+msgstr "[致命错误] ensureAutoBackgrounds：%s"
+
+msgid "[CLEANUP] ZIP deleted after error"
+msgstr "[清理] 出错后已删除压缩包"
+
+msgid "[CLEANUP] Marker removed after error"
+msgstr "[清理] 出错后已移除标记"
+
+msgid "Location 1 - Weather description"
+msgstr "地点 1 - 天气描述"
+
+msgid "Location 1 - Feels like temperature"
+msgstr "地点 1 - 体感温度"
+
+msgid "Location 1 - Wind"
+msgstr "地点 1 - 风速/风向"
+
+msgid "Location 1 - Rain"
+msgstr "地点 1 - 降雨"
+
+msgid "Location 1 - Sun :"
+msgstr "地点 1 - 太阳："
+
+msgid "Location 1 - Moon :"
+msgstr "地点 1 - 月相："
+
+msgid "Location 2 - Weather description"
+msgstr "地点 2 - 天气描述"
+
+msgid "Location 2 - Feels like temperature"
+msgstr "地点 2 - 体感温度"
+
+msgid "Location 2 - Wind"
+msgstr "地点 2 - 风速/风向"
+
+msgid "Location 2 - Rain"
+msgstr "地点 2 - 降雨"
+
+msgid "Location 2 - Sun :"
+msgstr "地点 2 - 太阳："
+
+msgid "Location 2 - Moon :"
+msgstr "地点 2 - 月相："
+
+msgid "Updated: "
+msgstr "更新时间："
+
+msgid "Updated: --:--"
+msgstr "更新时间：--:--"
+
+msgid "Install update"
+msgstr "安装更新"
+
+msgid "Federal state for holiday backgrounds:"
+msgstr "节日背景适用的联邦州："
+
+msgid "No federal state"
+msgstr "不选择联邦州"
+
+msgid "Baden-Württemberg"
+msgstr "巴登-符腾堡州"
+
+msgid "Bavaria"
+msgstr "巴伐利亚州"
+
+msgid "Berlin"
+msgstr "柏林"
+
+msgid "Brandenburg"
+msgstr "勃兰登堡州"
+
+msgid "Bremen"
+msgstr "不来梅"
+
+msgid "Hamburg"
+msgstr "汉堡"
+
+msgid "Hesse"
+msgstr "黑森州"
+
+msgid "Mecklenburg-Western Pomerania"
+msgstr "梅克伦堡-前波美拉尼亚州"
+
+msgid "Lower Saxony"
+msgstr "下萨克森州"
+
+msgid "North Rhine-Westphalia"
+msgstr "北莱茵-威斯特法伦州"
+
+msgid "Rhineland-Palatinate"
+msgstr "莱茵兰-普法尔茨州"
+
+msgid "Saarland"
+msgstr "萨尔州"
+
+msgid "Saxony"
+msgstr "萨克森州"
+
+msgid "Saxony-Anhalt"
+msgstr "萨克森-安哈尔特州"
+
+msgid "Schleswig-Holstein"
+msgstr "石勒苏益格-荷尔斯泰因州"
+
+msgid "Thuringia"
+msgstr "图林根州"
+
+# ============================================================
+# Sun and Moon times screens
+# ============================================================
+
+msgid "EXIT: Close"
+msgstr "EXIT：关闭"
+
+msgid "Sun times"
+msgstr "日出日落时间"
+
+msgid "SUN PATH"
+msgstr "太阳运行轨迹"
+
+msgid "Selected location: %s"
+msgstr "所选地点：%s"
+
+msgid "Sunrise: %s"
+msgstr "日出：%s"
+
+msgid "Sunset: %s"
+msgstr "日落：%s"
+
+msgid "Sunset has passed"
+msgstr "太阳已落山"
+
+msgid "Day length: %s"
+msgstr "白昼时长：%s"
+
+msgid "Time until sunset: %s"
+msgstr "距离日落还有：%s"
+
+msgid "%d h %02d min"
+msgstr "%d 小时 %02d 分钟"
+
+msgid "No solar data available for the selected location."
+msgstr "所选地点暂无太阳数据。"
+
+msgid "Moon times"
+msgstr "月出月落时间"
+
+msgid "Moonrise: %s"
+msgstr "月出：%s"
+
+msgid "Moonset: %s"
+msgstr "月落：%s"
+
+msgid "Illumination: %d%%"
+msgstr "照亮比例：%d%%"
+
+msgid "New moon"
+msgstr "新月"
+
+msgid "Waxing crescent"
+msgstr "娥眉月（渐盈）"
+
+msgid "First quarter"
+msgstr "上弦月"
+
+msgid "Waxing gibbous"
+msgstr "盈凸月"
+
+msgid "Full moon"
+msgstr "满月"
+
+msgid "Waning gibbous"
+msgstr "亏凸月"
+
+msgid "Last quarter"
+msgstr "下弦月"
+
+msgid "Waning crescent"
+msgstr "残月"
+
+# ============================================================
+# Settings: Sun/Moon, performance and weather alerts
+# ============================================================
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Ultra Low-End"
+msgstr "超低性能设备"
+
+msgid "Low-End"
+msgstr "低性能设备"
+
+msgid "15 minutes"
+msgstr "15 分钟"
+
+msgid "30 minutes"
+msgstr "30 分钟"
+
+msgid "60 minutes"
+msgstr "60 分钟"
+
+msgid "120 minutes"
+msgstr "120 分钟"
+
+msgid "Sun times (sunrise / sunset)"
+msgstr "太阳时间（日出 / 日落）"
+
+msgid "Moon times (moonrise / moonset)"
+msgstr "月亮时间（月出 / 月落）"
+
+msgid "Performance:"
+msgstr "性能："
+
+msgid "Weather refresh interval:"
+msgstr "天气刷新间隔："
+
+msgid "Weather warnings:"
+msgstr "天气预警："
+
+msgid "Rain warning from probability:"
+msgstr "降雨预警概率阈值："
+
+msgid "Sunrise / sunset backgrounds:"
+msgstr "日出 / 日落背景："
+
+msgid "Could not open the sun/moon color settings."
+msgstr "无法打开太阳和月亮颜色设置。"
+
+msgid "Sonne / Mond Farben einstellen:"
+msgstr "设置太阳 / 月亮颜色："
+
+msgid "Öffnet die gemeinsamen Farbeinstellungen für Sonnen- und Mondzeiten."
+msgstr "打开太阳和月亮时间的共用颜色设置。"
+
+msgid "Solar time - Panel background"
+msgstr "太阳时间 - 面板背景"
+
+msgid "Solar time - Heading"
+msgstr "太阳时间 - 标题"
+
+msgid "Solar time - Text"
+msgstr "太阳时间 - 文本"
+
+msgid "Solar time - Hint"
+msgstr "太阳时间 - 提示"
+
+msgid "Lunar time - Panel background"
+msgstr "月亮时间 - 面板背景"
+
+msgid "Lunar time - Heading"
+msgstr "月亮时间 - 标题"
+
+msgid "Lunar time - Text"
+msgstr "月亮时间 - 文本"
+
+msgid "Lunar time - Hint"
+msgstr "月亮时间 - 提示"
+
+msgid "Automatic (receiver resolution)"
+msgstr "自动（接收机分辨率）"
+
+msgid "Plugin layout resolution:"
+msgstr "插件界面分辨率："
+
+msgid "Rain expected soon!"
+msgstr "预计即将降雨！"
+
+msgid "Live weather cams"
+msgstr "实时天气摄像头"
+
+msgid "Open international live weather cams."
+msgstr "打开全球实时天气摄像头。"
+
+msgid "Webcam module unavailable"
+msgstr "网络摄像头模块不可用"
+
+msgid "Select country"
+msgstr "选择国家"
+
+msgid "Select webcam"
+msgstr "选择摄像头"
+
+msgid "Germany"
+msgstr "德国"
+
+msgid "Italy"
+msgstr "意大利"
+
+msgid "Austria"
+msgstr "奥地利"
+
+msgid "Poland"
+msgstr "波兰"
+
+msgid "Turkey"
+msgstr "土耳其"
+
+msgid "Source"
+msgstr "来源"
+
+msgid "Loading webcam..."
+msgstr "正在加载摄像头..."
+
+msgid "Webcam unavailable"
+msgstr "摄像头不可用"
+
+msgid "Last updated"
+msgstr "最后更新"
+
+msgid "Green: Favorites | Blue: Refresh interval"
+msgstr "绿键：收藏夹 | 蓝键：刷新间隔"
+
+msgid "No favorites yet"
+msgstr "暂无收藏"
+
+msgid "Refresh interval"
+msgstr "刷新间隔"
+
+msgid "Cannot save webcam settings"
+msgstr "无法保存摄像头设置"
+
+msgid "Red: Favorite | Green: Refresh | Yellow: Slideshow | Blue: Interval"
+msgstr "红键：收藏 | 绿键：刷新 | 黄键：幻灯片播放 | 蓝键：间隔"
+
+msgid "Favorite removed"
+msgstr "已取消收藏"
+
+msgid "Favorite added"
+msgstr "已添加收藏"
+
+msgid "Slideshow on"
+msgstr "幻灯片播放已开启"
+
+msgid "Slideshow off"
+msgstr "幻灯片播放已关闭"
+
+msgid "Favorites"
+msgstr "收藏夹"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Slideshow"
+msgstr "幻灯片播放"
+
+msgid "Interval"
+msgstr "间隔"
+
+msgid "Live stream test"
+msgstr "直播流测试"
+
+msgid "Live stream requested"
+msgstr "已请求直播流"
+
+msgid "Video requested"
+msgstr "已请求视频"
+
+
+#: plugin.py:103
+msgid "Show message when version is up to date"
+msgstr "使用最新版本时显示提示"
+
+msgid "=== Standort 1 Farben ==="
+msgstr "=== 地点 1 的颜色 ==="
+
+msgid "=== Standort 2 Farben ==="
+msgstr "=== 地点 2 的颜色 ==="
+
+msgid "Aktuelle Temperatur"
+msgstr "当前温度"
+
+msgid "Datum"
+msgstr "日期"
+
+msgid "Gefühlte Temperatur"
+msgstr "体感温度"
+
+msgid "Höchsttemperatur"
+msgstr "最高温度"
+
+msgid "Luftfeuchtigkeit"
+msgstr "空气湿度"
+
+msgid "Mond"
+msgstr "月亮"
+
+msgid "Mondaufgang"
+msgstr "月出"
+
+msgid "Monduntergang"
+msgstr "月落"
+
+msgid "Regen"
+msgstr "降雨"
+
+msgid "Sonne"
+msgstr "太阳"
+
+msgid "Sonnenaufgang"
+msgstr "日出"
+
+msgid "Sonnenuntergang"
+msgstr "日落"
+
+msgid "Sonnenwahrscheinlichkeit"
+msgstr "日照概率"
+
+msgid "Stadt / Ort"
+msgstr "城市 / 地点"
+
+msgid "Stunde / Uhrzeit"
+msgstr "小时 / 时间"
+
+msgid "Stundentemperatur"
+msgstr "逐小时温度"
+
+msgid "Tages-Wettertext"
+msgstr "当日天气描述"
+
+msgid "Tiefsttemperatur"
+msgstr "最低温度"
+
+msgid "Trennzeichen Sonne / Mond"
+msgstr "日月分隔符"
+
+msgid "Uhr"
+msgstr "时钟"
+
+msgid "Wetterbeschreibung"
+msgstr "天气描述"
+
+msgid "Wetterwarnung"
+msgstr "天气预警"
+
+msgid "Wind"
+msgstr "风"
+
+msgid "Windgeschwindigkeit"
+msgstr "风速"
+
+msgid "Windrichtung"
+msgstr "风向"
+
+msgid "Wochentag"
+msgstr "星期"
+
+msgid "SevenDay Colors"
+msgstr "七日预报配色"
+
+msgid "Two Locations Colors"
+msgstr "双地点配色"

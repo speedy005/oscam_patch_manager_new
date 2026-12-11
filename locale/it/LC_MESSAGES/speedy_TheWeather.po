@@ -1,0 +1,1433 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: hetweer\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-07 13:57+0200\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;\n"
+"X-Poedit-Basepath: ../ me/..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "Mo"
+msgstr "Lu"
+
+msgid "Tu"
+msgstr "Mar"
+
+msgid "We"
+msgstr "Mer"
+
+msgid "Th"
+msgstr "Gio"
+
+msgid "Fr"
+msgstr "Ven"
+
+msgid "Sa"
+msgstr "Sab"
+
+msgid "Su"
+msgstr "Dom"
+
+msgid "Monday"
+msgstr "Lunedì"
+
+msgid "Tuesday"
+msgstr "Martedì"
+
+msgid "Wednesday"
+msgstr "Mercoledì"
+
+msgid "Thursday"
+msgstr "Giovedì"
+
+msgid "Friday"
+msgstr "Venerdì"
+
+msgid "Saturday"
+msgstr "Sabato"
+
+msgid "Sunday"
+msgstr "Domenica"
+
+msgid "Belgium"
+msgstr "Belgio"
+
+msgid "Changeable and chance of mist"
+msgstr "Variabile con possibilità di foschia"
+
+msgid "Tip!\nPress the hidden Yellow button in the main menu to open the RainRadar.\n\nPress the hidden Green button in the main menu to change the hour interval.\n\nPress the hidden Blue button in the main menu to compare two cities.\n\nPress OK here to toggle the temperature overlay: %s"
+msgstr "Consiglio!\nPremi il tasto Giallo nascosto nel menu principale per aprire il radar pioggia.\n\nPremi il tasto Verde nascosto nel menu principale per cambiare l'intervallo di ore.\n\nPremi il tasto Blu nascosto nel menu principale per confrontare due città.\n\nPremi OK qui per attivare/disattivare la sovrapposizione della temperatura: %s"
+
+msgid "Changeable cloudy light snowfall"
+msgstr "Variabile nuvoloso con debole nevicata"
+
+msgid "Clear and chance of mist"
+msgstr "Sereno con possibilità di foschia"
+
+msgid "Clear night"
+msgstr "Notte serena"
+
+msgid "Clouds radar"
+msgstr "Radar nuvole"
+
+msgid "Cloudy"
+msgstr "Nuvoloso"
+
+msgid "Cloudy and chance of showers"
+msgstr "Nuvoloso con probabilità di rovesci"
+
+msgid "Download error: Check spelling."
+msgstr "Errore di download: controlla l'ortografia."
+
+msgid "Drizzle"
+msgstr "Pioviggine"
+
+msgid "E"
+msgstr "E"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Exit"
+msgstr "Esci"
+
+msgid "Favorite Locations"
+msgstr "Località preferite"
+
+msgid "Feels Like: "
+msgstr "Percepita: "
+
+msgid "Feels like: "
+msgstr "Percepita: "
+
+msgid "Hail radar"
+msgstr "Radar grandine"
+
+msgid "Heavy clouds"
+msgstr "Nvoluto fitto / Molto nuvoloso"
+
+msgid "Heavy clouds  heavy showers"
+msgstr "Molto nuvoloso con forti rovesci"
+
+msgid "Heavy clouds  thundershowers"
+msgstr "Molto nuvoloso con temporali"
+
+msgid "Heavy clouds and heavy snowfall"
+msgstr "Molto nuvoloso con forte nevicata"
+
+msgid "Heavy clouds light snowfall"
+msgstr "Molto nuvoloso con debole nevicata"
+
+msgid "Heavy clouds showers possible"
+msgstr "Molto nuvoloso con possibili rovesci"
+
+msgid "Heavy clouds winter rainfall"
+msgstr "Molto nuvoloso con pioggia invernale"
+
+msgid "Help"
+msgstr "Aiuto"
+
+msgid "Km/h"
+msgstr "Km/h"
+
+msgid "Light cloudy"
+msgstr "Poco nuvoloso"
+
+msgid "Local Weather"
+msgstr "Meteo locale"
+
+msgid "Location +"
+msgstr "Località +"
+
+msgid "Location -"
+msgstr "Località -"
+
+msgid "Location:"
+msgstr "Località:"
+
+msgid "Mist radar"
+msgstr "Radar foschia"
+
+msgid "Mostly clear"
+msgstr "Prevalentemente sereno"
+
+msgid "Mostly sunny"
+msgstr "Prevalentemente soleggiato"
+
+msgid "N"
+msgstr "N"
+
+msgid "NE"
+msgstr "NE"
+
+msgid "NW"
+msgstr "NO"
+
+msgid "Rainfall radar"
+msgstr "Radar precipitazioni"
+
+msgid "WeatherInfo"
+msgstr "Informazioni meteo"
+
+msgid "S"
+msgstr "S"
+
+msgid "SE"
+msgstr "SE"
+
+msgid "SW"
+msgstr "SO"
+
+msgid "Satellite"
+msgstr "Satellite"
+
+msgid "Showers and chance of thunder"
+msgstr "Rovesci con possibilità di temporali"
+
+msgid "Snow radar"
+msgstr "Radar neve"
+
+msgid "Sun radar"
+msgstr "Radar sole"
+
+msgid "Sunny / Clear"
+msgstr "Soleggiato / Sereno"
+
+msgid "Sunny and chance of mist"
+msgstr "Soleggiato con possibilità di foschia"
+
+msgid "Sunny and chance of showers"
+msgstr "Soleggiato con probabilità di rovesci"
+
+msgid "Sunny and chance of thundershowers"
+msgstr "Soleggiato con probabilità di temporali"
+
+msgid "Sunny few clouds"
+msgstr "Soleggiato con poche nuvole"
+
+msgid "Sunpower-UV"
+msgstr "Indice UV"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "The Netherlands"
+msgstr "Paesi Bassi"
+
+msgid "TheWeather"
+msgstr "TheWeather"
+
+msgid "Thunder radar"
+msgstr "Radar temporali"
+
+msgid "W"
+msgstr "O"
+
+msgid "Weather forecast-nl"
+msgstr "Previsioni meteo-NL"
+
+msgid "Wind direction: "
+msgstr "Direzione vento: "
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Background"
+msgstr "Sfondo"
+
+msgid "Background reset to standard."
+msgstr "Sfondo ripristinato allo standard."
+
+msgid "Choose 2nd location"
+msgstr "Scegli 2ª località"
+
+msgid "Choose 2nd location:"
+msgstr "Scegli 2ª località:"
+
+msgid "Choose background:"
+msgstr "Scegli sfondo:"
+
+msgid "City not found. Press YELLOW to change."
+msgstr "Città non trovata. Premi GIALLO per cambiare."
+
+msgid "Compare Two Locations"
+msgstr "Confronta due località"
+
+msgid "Compare Locations"
+msgstr "Confronta località"
+
+msgid "Data error"
+msgstr "Errore dati"
+
+msgid "Download error: No response try again"
+msgstr "Errore di download: nessuna risposta, riprova"
+
+msgid "Error fetching data."
+msgstr "Errore durante il recupero dei dati."
+
+msgid "Error loading"
+msgstr "Errore durante il caricamento"
+
+msgid "Extra Icons "
+msgstr "Icone extra "
+
+msgid "Extreme cold!"
+msgstr "Freddo estremo!"
+
+msgid "Extreme heat!"
+msgstr "Caldo estremo!"
+
+msgid "h"
+msgstr "h"
+
+msgid "Heavy rain!"
+msgstr "Pioggia forte!"
+
+msgid "Heavy storm!"
+msgstr "Burrasca forte!"
+
+msgid "Icon pack changed.\nThe plugin will restart..."
+msgstr "Pacchetto icone modificato.\nIl plugin si riavvierà..."
+
+msgid "Loading background image, please wait..."
+msgstr "Caricamento immagine di sfondo in corso..."
+
+msgid "Loading standard icons, please wait..."
+msgstr "Caricamento icone standard in corso..."
+
+msgid "Loading extra icons, please wait..."
+msgstr "Caricamento icone extra in corso..."
+
+msgid "Loading..."
+msgstr "Caricamento in corso..."
+
+msgid "No 2nd location"
+msgstr "Nessuna 2ª località"
+
+msgid "No info"
+msgstr "Nessuna informazione"
+
+msgid "No saved cities found.\nFirst add cities via the location screen."
+msgstr "Nessuna città salvata trovata.\nAggiungi prima le città tramite la schermata delle località."
+
+msgid "Not found"
+msgstr "Non trovato"
+
+msgid "Press YELLOW to choose a 2nd location."
+msgstr "Premi GIALLO per scegliere una 2ª località."
+
+msgid "Rain: "
+msgstr "Pioggia: "
+
+msgid "Select"
+msgstr "Seleziona"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Severe cold!"
+msgstr "Freddo intenso!"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Standard (iconpack)"
+msgstr "Standard (pacchetto icone)"
+
+msgid "Standard Icons"
+msgstr "Icone standard"
+
+msgid "Strong wind!"
+msgstr "Vento forte!"
+
+msgid "Sun: "
+msgstr "Sole: "
+
+msgid "Very heavy rain!"
+msgstr "Pioggia molto intensa!"
+
+msgid "Warm weather!"
+msgstr "Tempo mite/caldo!"
+
+msgid "Whoops!\nSlow or no Internet connection\nPlease try again"
+msgstr "Ops!\nConnessione Internet assente o lenta\nRiprova"
+
+msgid "Wind: "
+msgstr "Vento: "
+
+msgid "ON"
+msgstr "ATTIVO"
+
+msgid "OFF"
+msgstr "DISATTIVO"
+
+msgid "Wind speed:"
+msgstr "Velocità del vento:"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Show 2 locations"
+msgstr "Mostra 2 località"
+
+msgid "Radar default zoom:"
+msgstr "Zoom predefinito del radar:"
+
+msgid "Date format:"
+msgstr "Formato data:"
+
+msgid "Loading radar..."
+msgstr "Caricamento radar in corso..."
+
+msgid "Please wait..."
+msgstr "Attendere prego..."
+
+msgid "Map zoom: %s"
+msgstr "Zoom mappa: %s"
+
+msgid "Select city and:"
+msgstr "Seleziona la città e:"
+
+msgid "- Press Ok for Weather info"
+msgstr "- Premi OK per le informazioni meteo"
+
+msgid "- Press Menu for RainRadar"
+msgstr "- Premi Menu per il radar pioggia"
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+# ============================================================
+# SevenDay Colors
+# ============================================================
+
+msgid "City / Location"
+msgstr "Città / Località"
+
+msgid "Current temperature"
+msgstr "Temperatura attuale"
+
+msgid "Weather description"
+msgstr "Descrizione meteo"
+
+msgid "Feels like temperature"
+msgstr "Temperatura percepita"
+
+msgid "Wind direction"
+msgstr "Direzione vento"
+
+msgid "Day of the week"
+msgstr "Giorno della settimana"
+
+msgid "Maximum temperature"
+msgstr "Temperatura massima"
+
+msgid "Minimum temperature"
+msgstr "Temperatura minima"
+
+msgid "Daily weather text"
+msgstr "Testo meteo giornaliero"
+
+msgid "Sunrise / Sunset"
+msgstr "Alba / Tramonto"
+
+msgid "Hour / Time"
+msgstr "Ora / Orario"
+
+msgid "Hourly temperature"
+msgstr "Temperatura oraria"
+
+msgid "Rain"
+msgstr "Pioggia"
+
+msgid "Sunshine probability"
+msgstr "Probabilità di sole"
+
+msgid "Humidity"
+msgstr "Umidità"
+
+msgid "Wind speed"
+msgstr "Velocità del vento"
+
+msgid "Clock"
+msgstr "Orologio"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Weather warning"
+msgstr "Avviso meteo"
+
+msgid "Default colors"
+msgstr "Colori predefiniti"
+
+msgid "Save & exit"
+msgstr "Salva ed esci"
+
+# ============================================================
+# Update
+# ============================================================
+
+msgid "TheWeather update"
+msgstr "Aggiornamento TheWeather"
+
+msgid "Search for update"
+msgstr "Cerca aggiornamenti"
+
+msgid ""
+"The plugin is already up to date.\n"
+"\n"
+"Version: %s"
+msgstr "Il plugin è già aggiornato.\n\nVersione: %s"
+
+msgid "Update check failed."
+msgstr "Controllo aggiornamenti non riuscito."
+
+msgid "Changes:"
+msgstr "Modifiche:"
+
+msgid "Installer version: %s"
+msgstr "Versione programma di installazione: %s"
+
+msgid "Update information is incomplete."
+msgstr "Le informazioni sull'aggiornamento sono incomplete."
+
+msgid "No changes available."
+msgstr "Nessuna modifica disponibile."
+
+msgid "A new version of speedy_TheWeather is available."
+msgstr "È disponibile una nuova versione di speedy_TheWeather."
+
+msgid "Installed version: %s"
+msgstr "Versione installata: %s"
+
+msgid "New version: %s"
+msgstr "Nuova versione: %s"
+
+msgid "Do you want to install the update?"
+msgstr "Vuoi installare l'aggiornamento?"
+
+msgid ""
+"The update is being installed.\n"
+"\n"
+"Please wait."
+msgstr "Installazione dell'aggiornamento in corso.\n\nAttendere prego."
+
+msgid ""
+"The update could not be installed.\n"
+"\n"
+"Please check the Internet connection and try again."
+msgstr "Impossibile installare l'aggiornamento.\n\nVerifica la connessione Internet e riprova."
+
+msgid "Updating..."
+msgstr "Aggiornamento in corso..."
+
+msgid ""
+"The update has been installed successfully.\n"
+"\n"
+"Would you like to restart the Enigma2 GUI now?"
+msgstr "Aggiornamento installato con successo.\n\nVuoi riavviare l'interfaccia grafica (GUI) di Enigma2 adesso?"
+
+msgid "Hours"
+msgstr "Ore"
+
+msgid "Radar"
+msgstr "Radar"
+
+msgid "Locations"
+msgstr "Località"
+
+msgid "RainViewer"
+msgstr "RainViewer"
+
+msgid "speedy_TheWeather Settings"
+msgstr "Impostazioni speedy_TheWeather"
+
+msgid "Infoscreen"
+msgstr "Schermata informativa"
+
+msgid "Auto weather backgrounds:"
+msgstr "Sfondi meteo automatici:"
+
+msgid "Holiday backgrounds:"
+msgstr "Sfondi festivi:"
+
+msgid "Download weather backgrounds"
+msgstr "Scarica sfondi meteo"
+
+msgid "Do you want to download the weather backgrounds now?"
+msgstr "Vuoi scaricare gli sfondi meteo adesso?"
+
+msgid "The weather backgrounds were downloaded successfully."
+msgstr "Sfondi meteo scaricati con successo."
+
+msgid "The weather backgrounds could not be downloaded."
+msgstr "Impossibile scaricare gli sfondi meteo."
+
+msgid "You are already using the latest version (%s)."
+msgstr "Stai già utilizzando la versione più recente (%s)."
+
+msgid "Sunrise"
+msgstr "Alba"
+
+msgid "Sunset"
+msgstr "Tramonto"
+
+msgid "Moonrise"
+msgstr "Sorgere della luna"
+
+msgid "Moonset"
+msgstr "Tramonto della luna"
+
+msgid "Moon :"
+msgstr "Luna :"
+
+msgid "Sun :"
+msgstr "Sole :"
+
+msgid "No matching cities found."
+msgstr "Nessuna città corrispondente trovata."
+
+msgid "Could not save the selected location."
+msgstr "Impossibile salvare la località selezionata."
+
+msgid "Choose a match:"
+msgstr "Scegli una corrispondenza:"
+
+msgid "speedy_TheWeather - Auto Backgrounds"
+msgstr "speedy_TheWeather - Sfondi automatici"
+
+msgid "Download is preparing..."
+msgstr "Preparazione download in corso..."
+
+msgid "Installing automatic backgrounds..."
+msgstr "Installazione sfondi automatici in corso..."
+
+msgid "[SCREEN] Automatic background installation"
+msgstr "[SCHERMATA] Installazione sfondi automatici"
+
+msgid "[SCREEN] Resolution: %sx%s"
+msgstr "[SCHERMATA] Risoluzione: %sx%s"
+
+msgid "[SCREEN] Installation is starting..."
+msgstr "[SCHERMATA] Avvio installazione in corso..."
+
+msgid "Error starting the download"
+msgstr "Errore durante l'avvio del download"
+
+msgid "[ERROR] Worker could not be started: %s"
+msgstr "[ERRORE] Impossibile avviare il processo di lavoro: %s"
+
+msgid "[ERROR] Worker exception: %s"
+msgstr "[ERRORE] Eccezione del processo di lavoro: %s"
+
+msgid "[OK] Automatic backgrounds installed successfully"
+msgstr "[OK] Sfondi automatici installati con successo"
+
+msgid "[SUCCESS] Installation completed successfully."
+msgstr "[SUCCESSO] Installazione completata con successo."
+
+msgid "[SUCCESS] All AUTO and EXTRA images were processed."
+msgstr "[SUCCESSO] Tutte le immagini AUTO ed EXTRA sono state elaborate."
+
+msgid "[SCREEN] Press OK or EXIT to close."
+msgstr "[SCHERMATA] Premi OK o EXIT per chiudere."
+
+msgid "[ERROR] Installation failed"
+msgstr "[ERRORE] Installazione non riuscita"
+
+msgid "[ERROR] Installation was completed with errors."
+msgstr "[ERRORE] Installazione completata con errori."
+
+msgid "[ERROR] See the log above for details."
+msgstr "[ERRORE] Vedi il registro sopra per i dettagli."
+
+msgid "AUTO BACKGROUND INSTALLATION START"
+msgstr "INIZIO INSTALLAZIONE SFONDI AUTOMATICI"
+
+msgid "Log file: %s"
+msgstr "File di registro: %s"
+
+msgid "[INFO] Automatic backgrounds are disabled"
+msgstr "[INFO] Gli sfondi automatici sono disabilitati"
+
+msgid "AUTO BACKGROUND CHECK"
+msgstr "CONTROLLO SFONDO AUTOMATICO"
+
+msgid "[STEP] Checking background directories"
+msgstr "[PASSO] Controllo cartelle degli sfondi"
+
+msgid "[CREATE] Background root: %s"
+msgstr "[CREAZIONE] Cartella principale sfondi: %s"
+
+msgid "[OK] Background root exists: %s"
+msgstr "[OK] La cartella principale degli sfondi esiste: %s"
+
+msgid "[CREATE] Auto directory: %s"
+msgstr "[CREAZIONE] Cartella Auto: %s"
+
+msgid "[OK] Auto directory exists: %s"
+msgstr "[OK] La cartella Auto esiste: %s"
+
+msgid "Background root: %s"
+msgstr "Cartella principale sfondi: %s"
+
+msgid "Auto directory: %s"
+msgstr "Cartella Auto: %s"
+
+msgid "[INFO] Installation marker exists: %s"
+msgstr "[INFO] Il marcatore di installazione esiste: %s"
+
+msgid "[INFO] No installation marker found"
+msgstr "[INFO] Nessun marcatore di installazione trovato"
+
+msgid "[STEP] Checking old ZIP: %s"
+msgstr "[PASSO] Controllo vecchio file ZIP: %s"
+
+msgid "[DELETE] Old ZIP will be deleted"
+msgstr "[ELIMINAZIONE] Il vecchio ZIP verrà eliminato"
+
+msgid "[OK] Old ZIP deleted"
+msgstr "[OK] Vecchio ZIP eliminato"
+
+msgid "[INFO] No old ZIP found"
+msgstr "[INFO] Nessun vecchio ZIP trovato"
+
+msgid "[WARNING] Old ZIP could not be deleted: %s"
+msgstr "[AVVISO] Impossibile eliminare il vecchio ZIP: %s"
+
+msgid "[DOWNLOAD] DOWNLOAD START"
+msgstr "[DOWNLOAD] INIZIO DOWNLOAD"
+
+msgid "[DOWNLOAD] URL: %s"
+msgstr "[DOWNLOAD] URL: %s"
+
+msgid "[DOWNLOAD] Target: %s"
+msgstr "[DOWNLOAD] Destinazione: %s"
+
+msgid "[ERROR] wget was not found!"
+msgstr "[ERRORE] wget non è stato trovato!"
+
+msgid "[DOWNLOAD] wget: %s"
+msgstr "[DOWNLOAD] wget: %s"
+
+msgid "[DOWNLOAD] Running wget..."
+msgstr "[DOWNLOAD] Esecuzione di wget in corso..."
+
+msgid "[DOWNLOAD] wget return code: %s"
+msgstr "[DOWNLOAD] Codice di ritorno wget: %s"
+
+msgid "[ERROR] DOWNLOAD FAILED"
+msgstr "[ERRORE] DOWNLOAD FALLITO"
+
+msgid "[CLEANUP] Invalid ZIP deleted"
+msgstr "[PULIZIA] ZIP non valido eliminato"
+
+msgid "[OK] DOWNLOAD SUCCESSFUL"
+msgstr "[OK] DOWNLOAD RIUSCITO"
+
+msgid "[STEP] Checking downloaded ZIP"
+msgstr "[PASSO] Controllo file ZIP scaricato"
+
+msgid "[ERROR] ZIP was not created!"
+msgstr "[ERRORE] Il file ZIP non è stato creato!"
+
+msgid "[ZIP] Size: %s bytes"
+msgstr "[ZIP] Dimensioni: %s byte"
+
+msgid "[ERROR] ZIP is empty!"
+msgstr "[ERRORE] Il file ZIP è vuoto!"
+
+msgid "[OK] ZIP file exists"
+msgstr "[OK] Il file ZIP esiste"
+
+msgid "[ZIP] Checking ZIP format..."
+msgstr "[ZIP] Controllo formato ZIP in corso..."
+
+msgid "[ERROR] Invalid ZIP file!"
+msgstr "[ERRORE] File ZIP non valido!"
+
+msgid "[OK] ZIP is valid"
+msgstr "[OK] Il file ZIP è valido"
+
+msgid "[ZIP] Opening ZIP..."
+msgstr "[ZIP] Apertura file ZIP in corso..."
+
+msgid "[ZIP] Files in ZIP: %s"
+msgstr "[ZIP] File nel file ZIP: %s"
+
+msgid "[ZIP] %s"
+msgstr "[ZIP] %s"
+
+msgid "[SKIP] AUTO is not a JPG file: %s"
+msgstr "[SALTATO] AUTO non è un file JPG: %s"
+
+msgid "[SKIP] EXTRA is not a JPG file: %s"
+msgstr "[SALTATO] EXTRA non è un file JPG: %s"
+
+msgid "[FOUND] AUTO JPG files in ZIP: %s"
+msgstr "[TROVATO] File JPG AUTO nel file ZIP: %s"
+
+msgid "[FOUND] EXTRA JPG files in ZIP: %s"
+msgstr "[TROVATO] File JPG EXTRA nel file ZIP: %s"
+
+msgid "[ERROR] No AUTO JPG files found in ZIP!"
+msgstr "[ERRORE] Nessun file JPG AUTO trovato nel file ZIP!"
+
+msgid "No AUTO files found"
+msgstr "Nessun file AUTO trovato"
+
+msgid "[WARNING] No EXTRA JPG files found in ZIP!"
+msgstr "[AVVISO] Nessun file JPG EXTRA trovato nel file ZIP!"
+
+msgid "[INSTALL] AUTO INSTALLATION START"
+msgstr "[INSTALLAZIONE] INIZIO INSTALLAZIONE AUTO"
+
+msgid "[INSTALL] AUTO files: %s"
+msgstr "[INSTALLAZIONE] File AUTO: %s"
+
+msgid "[INSTALL] AUTO source: %s"
+msgstr "[INSTALLAZIONE] Origine AUTO: %s"
+
+msgid "[INSTALL] AUTO target: %s"
+msgstr "[INSTALLAZIONE] Destinazione AUTO: %s"
+
+msgid "[INSTALL] AUTO read: %s bytes"
+msgstr "[INSTALLAZIONE] AUTO letto: %s byte"
+
+msgid "[ERROR] AUTO file is empty: %s"
+msgstr "[ERRORE] Il file AUTO è vuoto: %s"
+
+msgid "[ERROR] AUTO temporary file is empty: %s"
+msgstr "[ERRORE] Il file temporaneo AUTO è vuoto: %s"
+
+msgid "[INSTALL] Replacing old AUTO file: %s"
+msgstr "[INSTALLAZIONE] Sostituzione del vecchio file AUTO: %s"
+
+msgid "[ERROR] AUTO target does not exist: %s"
+msgstr "[ERRORE] La destinazione AUTO non esiste: %s"
+
+msgid "[ERROR] AUTO target is empty: %s"
+msgstr "[ERRORE] La destinazione AUTO è vuota: %s"
+
+msgid "[OK] AUTO INSTALLED: %s (%s bytes)"
+msgstr "[OK] AUTO INSTALLATO: %s (%s byte)"
+
+msgid "[ERROR] AUTO error %s: %s"
+msgstr "[ERRORE] Errore AUTO %s: %s"
+
+msgid "[INSTALL] AUTO FINISHED: %s/%s"
+msgstr "[INSTALLAZIONE] AUTO TERMINATO: %s/%s"
+
+msgid "[INSTALL] EXTRA INSTALLATION START"
+msgstr "[INSTALLAZIONE] INIZIO INSTALLAZIONE EXTRA"
+
+msgid "[INSTALL] EXTRA files: %s"
+msgstr "[INSTALLAZIONE] File EXTRA: %s"
+
+msgid "[INSTALL] EXTRA source: %s"
+msgstr "[INSTALLAZIONE] Origine EXTRA: %s"
+
+msgid "[INSTALL] EXTRA target: %s"
+msgstr "[INSTALLAZIONE] Destinazione EXTRA: %s"
+
+msgid "[INSTALL] EXTRA read: %s bytes"
+msgstr "[INSTALLAZIONE] EXTRA letto: %s byte"
+
+msgid "[ERROR] EXTRA file is empty: %s"
+msgstr "[ERRORE] Il file EXTRA è vuoto: %s"
+
+msgid "[ERROR] EXTRA temporary file is empty: %s"
+msgstr "[ERRORE] Il file temporaneo EXTRA è vuoto: %s"
+
+msgid "[INSTALL] Replacing old EXTRA file: %s"
+msgstr "[INSTALLAZIONE] Sostituzione del vecchio file EXTRA: %s"
+
+msgid "[ERROR] EXTRA target does not exist: %s"
+msgstr "[ERRORE] La destinazione EXTRA non esiste: %s"
+
+msgid "[ERROR] EXTRA target is empty: %s"
+msgstr "[ERRORE] La destinazione EXTRA è vuota: %s"
+
+msgid "[OK] EXTRA INSTALLED: %s (%s bytes)"
+msgstr "[OK] EXTRA INSTALLATO: %s (%s byte)"
+
+msgid "[ERROR] EXTRA error %s: %s"
+msgstr "[ERRORE] Errore EXTRA %s: %s"
+
+msgid "[INSTALL] EXTRA FINISHED: %s/%s"
+msgstr "[INSTALLAZIONE] EXTRA TERMINATO: %s/%s"
+
+msgid "[ZIP] ZIP closed"
+msgstr "[ZIP] File ZIP chiuso"
+
+msgid "[VERIFY] FINAL VERIFICATION"
+msgstr "[VERIFICA] VERIFICA FINALE"
+
+msgid "[VERIFY] AUTO: %s/%s"
+msgstr "[VERIFICA] AUTO: %s/%s"
+
+msgid "[FAIL] AUTO MISSING: %s"
+msgstr "[FALLITO] AUTO MANCANTE: %s"
+
+msgid "[FAIL] AUTO EMPTY: %s"
+msgstr "[FALLITO] AUTO VUOTO: %s"
+
+msgid "[OK] AUTO VERIFIED: %s (%s bytes)"
+msgstr "[OK] AUTO VERIFICATO: %s (%s byte)"
+
+msgid "[VERIFY] EXTRA: %s/%s"
+msgstr "[VERIFICA] EXTRA: %s/%s"
+
+msgid "[FAIL] EXTRA MISSING: %s"
+msgstr "[FALLITO] EXTRA MANCANTE: %s"
+
+msgid "[FAIL] EXTRA EMPTY: %s"
+msgstr "[FALLITO] EXTRA VUOTO: %s"
+
+msgid "[OK] EXTRA VERIFIED: %s (%s bytes)"
+msgstr "[OK] EXTRA VERIFICATO: %s (%s byte)"
+
+msgid "[RESULT] AUTO: %s/%s"
+msgstr "[RISULTATO] AUTO: %s/%s"
+
+msgid "[RESULT] EXTRA: %s/%s"
+msgstr "[RISULTATO] EXTRA: %s/%s"
+
+msgid "[RESULT] AUTO errors: %s"
+msgstr "[RISULTATO] Errori AUTO: %s"
+
+msgid "[RESULT] EXTRA errors: %s"
+msgstr "[RISULTATO] Errori EXTRA: %s"
+
+msgid "[RESULT] Verification errors: %s"
+msgstr "[RISULTATO] Errori di verifica: %s"
+
+msgid "[ERROR] No AUTO files found!"
+msgstr "[ERRORE] Nessun file AUTO trovato!"
+
+msgid "[ERROR] AUTO INSTALLATION INCOMPLETE"
+msgstr "[ERRORE] INSTALLAZIONE AUTO INCOMPLETA"
+
+msgid "[ERROR] AUTO: %s/%s"
+msgstr "[ERRORE] AUTO: %s/%s"
+
+msgid "[CLEANUP] Old marker removed"
+msgstr "[PULIZIA] Vecchio marcatore rimosso"
+
+msgid "[WARNING] Marker could not be removed: %s"
+msgstr "[AVVISO] Impossibile rimuovere il marcatore: %s"
+
+msgid "[ERROR] EXTRA INSTALLATION INCOMPLETE"
+msgstr "[ERRORE] INSTALLAZIONE EXTRA INCOMPLETA"
+
+msgid "[ERROR] EXTRA: %s/%s"
+msgstr "[ERRORE] EXTRA: %s/%s"
+
+msgid "[ERROR] FINAL VERIFICATION FAILED"
+msgstr "[ERRORE] VERIFICA FINALE FALLITA"
+
+msgid "[ERROR] %s"
+msgstr "[ERRORE] %s"
+
+msgid "[MARKER] Writing installation marker..."
+msgstr "[MARCATORE] Scrittura marcatore di installazione in corso..."
+
+msgid "[OK] Marker written: %s"
+msgstr "[OK] Marcatore scritto: %s"
+
+msgid "[ERROR] Marker error: %s"
+msgstr "[ERRORE] Errore del marcatore: %s"
+
+msgid "[CLEANUP] Checking ZIP for deletion..."
+msgstr "[PULIZIA] Controllo file ZIP per l'eliminazione..."
+
+msgid "[OK] ZIP deleted: %s"
+msgstr "[OK] File ZIP eliminato: %s"
+
+msgid "[INFO] ZIP is already absent"
+msgstr "[INFO] Il file ZIP è già assente"
+
+msgid "[WARNING] ZIP could not be deleted: %s"
+msgstr "[AVVISO] Impossibile eliminare il file ZIP: %s"
+
+msgid "[SUCCESS] AUTO BACKGROUNDS INSTALLED SUCCESSFULLY"
+msgstr "[SUCCESSO] SFONDI AUTO INSTALLATI CON SUCCESSO"
+
+msgid "[SUCCESS] AUTO: %s/%s"
+msgstr "[SUCCESSO] AUTO: %s/%s"
+
+msgid "[SUCCESS] EXTRA: %s/%s"
+msgstr "[SUCCESSO] EXTRA: %s/%s"
+
+msgid "[SUCCESS] INSTALLATION COMPLETED"
+msgstr "[SUCCESSO] INSTALLAZIONE COMPLETATA"
+
+msgid "[FATAL ERROR] ensureAutoBackgrounds: %s"
+msgstr "[ERRORE FATALE] ensureAutoBackgrounds: %s"
+
+msgid "[CLEANUP] ZIP deleted after error"
+msgstr "[PULIZIA] ZIP eliminato dopo l'errore"
+
+msgid "[CLEANUP] Marker removed after error"
+msgstr "[PULIZIA] Marcatore rimosso dopo l'errore"
+
+msgid "Location 1 - Weather description"
+msgstr "Località 1 - Descrizione meteo"
+
+msgid "Location 1 - Feels like temperature"
+msgstr "Località 1 - Temperatura percepita"
+
+msgid "Location 1 - Wind"
+msgstr "Località 1 - Vento"
+
+msgid "Location 1 - Rain"
+msgstr "Località 1 - Pioggia"
+
+msgid "Location 1 - Sun :"
+msgstr "Località 1 - Sole :"
+
+msgid "Location 1 - Moon :"
+msgstr "Località 1 - Luna :"
+
+msgid "Location 2 - Weather description"
+msgstr "Località 2 - Descrizione meteo"
+
+msgid "Location 2 - Feels like temperature"
+msgstr "Località 2 - Temperatura percepita"
+
+msgid "Location 2 - Wind"
+msgstr "Località 2 - Vento"
+
+msgid "Location 2 - Rain"
+msgstr "Località 2 - Pioggia"
+
+msgid "Location 2 - Sun :"
+msgstr "Località 2 - Sole :"
+
+msgid "Location 2 - Moon :"
+msgstr "Località 2 - Luna :"
+
+msgid "Updated: "
+msgstr "Aggiornato: "
+
+msgid "Updated: --:--"
+msgstr "Aggiornato: --:--"
+
+msgid "Install update"
+msgstr "Installa aggiornamento"
+
+msgid "Federal state for holiday backgrounds:"
+msgstr "Stato federato per gli sfondi festivi:"
+
+msgid "No federal state"
+msgstr "Nessuno stato federato"
+
+msgid "Baden-Württemberg"
+msgstr "Baden-Württemberg"
+
+msgid "Bavaria"
+msgstr "Baviera"
+
+msgid "Berlin"
+msgstr "Berlino"
+
+msgid "Brandenburg"
+msgstr "Brandeburgo"
+
+msgid "Bremen"
+msgstr "Brema"
+
+msgid "Hamburg"
+msgstr "Amburgo"
+
+msgid "Hesse"
+msgstr "Assia"
+
+msgid "Mecklenburg-Western Pomerania"
+msgstr "Meclemburgo-Pomerania Anteriore"
+
+msgid "Lower Saxony"
+msgstr "Bassa Sassonia"
+
+msgid "North Rhine-Westphalia"
+msgstr "Renania Settentrionale-Vestfalia"
+
+msgid "Rhineland-Palatinate"
+msgstr "Renania-Palatinato"
+
+msgid "Saarland"
+msgstr "Saarland"
+
+msgid "Saxony"
+msgstr "Sassonia"
+
+msgid "Saxony-Anhalt"
+msgstr "Sassonia-Anhalt"
+
+msgid "Schleswig-Holstein"
+msgstr "Schleswig-Holstein"
+
+msgid "Thuringia"
+msgstr "Turingia"
+
+# ============================================================
+# Sun and Moon times screens
+# ============================================================
+
+msgid "EXIT: Close"
+msgstr "EXIT: Chiudi"
+
+msgid "Sun times"
+msgstr "Orari del sole"
+
+msgid "SUN PATH"
+msgstr "PERCORSO DEL SOLE"
+
+msgid "Selected location: %s"
+msgstr "Località selezionata: %s"
+
+msgid "Sunrise: %s"
+msgstr "Alba: %s"
+
+msgid "Sunset: %s"
+msgstr "Tramonto: %s"
+
+msgid "Sunset has passed"
+msgstr "Il sole è già tramontato"
+
+msgid "Day length: %s"
+msgstr "Durata del giorno: %s"
+
+msgid "Time until sunset: %s"
+msgstr "Tempo fino al tramonto: %s"
+
+msgid "%d h %02d min"
+msgstr "%d h %02d min"
+
+msgid "No solar data available for the selected location."
+msgstr "Nessun dato solare disponibile per la località selezionata."
+
+msgid "Moon times"
+msgstr "Orari della luna"
+
+msgid "Moonrise: %s"
+msgstr "Sorgere della luna: %s"
+
+msgid "Moonset: %s"
+msgstr "Tramonto della luna: %s"
+
+msgid "Illumination: %d%%"
+msgstr "Illuminazione: %d%%"
+
+msgid "New moon"
+msgstr "Luna nuova"
+
+msgid "Waxing crescent"
+msgstr "Falce crescente"
+
+msgid "First quarter"
+msgstr "Primo quarto"
+
+msgid "Waxing gibbous"
+msgstr "Gibbosa crescente"
+
+msgid "Full moon"
+msgstr "Luna piena"
+
+msgid "Waning gibbous"
+msgstr "Gibbosa calante"
+
+msgid "Last quarter"
+msgstr "Ultimo quarto"
+
+msgid "Waning crescent"
+msgstr "Falce calante"
+
+# ============================================================
+# Settings: Sun/Moon, performance and weather alerts
+# ============================================================
+
+msgid "Auto"
+msgstr "Automatico"
+
+msgid "Ultra Low-End"
+msgstr "Dispositivi a prestazioni molto basse"
+
+msgid "Low-End"
+msgstr "Dispositivi a basse prestazioni"
+
+msgid "15 minutes"
+msgstr "15 minuti"
+
+msgid "30 minutes"
+msgstr "30 minuti"
+
+msgid "60 minutes"
+msgstr "60 minuti"
+
+msgid "120 minutes"
+msgstr "120 minuti"
+
+msgid "Sun times (sunrise / sunset)"
+msgstr "Orari del sole (alba / tramonto)"
+
+msgid "Moon times (moonrise / moonset)"
+msgstr "Orari della luna (sorgere / tramonto)"
+
+msgid "Performance:"
+msgstr "Prestazioni:"
+
+msgid "Weather refresh interval:"
+msgstr "Intervallo di aggiornamento meteo:"
+
+msgid "Weather warnings:"
+msgstr "Avvisi meteo:"
+
+msgid "Rain warning from probability:"
+msgstr "Avviso di pioggia a partire dalla probabilità di precipitazioni:"
+
+msgid "Sunrise / sunset backgrounds:"
+msgstr "Sfondi per alba / tramonto:"
+
+msgid "Could not open the sun/moon color settings."
+msgstr "Impossibile aprire le impostazioni dei colori del sole e della luna."
+
+msgid "Sonne / Mond Farben einstellen:"
+msgstr "Imposta i colori degli orari del sole e della luna:"
+
+msgid "Öffnet die gemeinsamen Farbeinstellungen für Sonnen- und Mondzeiten."
+msgstr "Apre le impostazioni comuni dei colori per gli orari del sole e della luna."
+
+msgid "Solar time - Panel background"
+msgstr "Orari del sole - Sfondo del pannello"
+
+msgid "Solar time - Heading"
+msgstr "Orari del sole - Titolo"
+
+msgid "Solar time - Text"
+msgstr "Orari del sole - Testo"
+
+msgid "Solar time - Hint"
+msgstr "Orari del sole - Suggerimento"
+
+msgid "Lunar time - Panel background"
+msgstr "Orari della luna - Sfondo del pannello"
+
+msgid "Lunar time - Heading"
+msgstr "Orari della luna - Titolo"
+
+msgid "Lunar time - Text"
+msgstr "Orari della luna - Testo"
+
+msgid "Lunar time - Hint"
+msgstr "Orari della luna - Suggerimento"
+
+msgid "Automatic (receiver resolution)"
+msgstr "Automatico (risoluzione del ricevitore)"
+
+msgid "Plugin layout resolution:"
+msgstr "Risoluzione del layout del plugin:"
+
+msgid "Rain expected soon!"
+msgstr "Pioggia prevista a breve!"
+
+msgid "Live weather cams"
+msgstr "Webcam meteo in diretta"
+
+msgid "Open international live weather cams."
+msgstr "Apre le webcam meteo internazionali in diretta."
+
+msgid "Webcam module unavailable"
+msgstr "Modulo webcam non disponibile"
+
+msgid "Select country"
+msgstr "Seleziona paese"
+
+msgid "Select webcam"
+msgstr "Seleziona webcam"
+
+msgid "Germany"
+msgstr "Germania"
+
+msgid "Italy"
+msgstr "Italia"
+
+msgid "Austria"
+msgstr "Austria"
+
+msgid "Poland"
+msgstr "Polonia"
+
+msgid "Turkey"
+msgstr "Turchia"
+
+msgid "Source"
+msgstr "Fonte"
+
+msgid "Loading webcam..."
+msgstr "Caricamento webcam..."
+
+msgid "Webcam unavailable"
+msgstr "Webcam non disponibile"
+
+msgid "Last updated"
+msgstr "Ultimo aggiornamento"
+
+msgid "Green: Favorites | Blue: Refresh interval"
+msgstr "Verde: Preferiti | Blu: Intervallo di aggiornamento"
+
+msgid "No favorites yet"
+msgstr "Nessun preferito"
+
+msgid "Refresh interval"
+msgstr "Intervallo di aggiornamento"
+
+msgid "Cannot save webcam settings"
+msgstr "Impossibile salvare le impostazioni della webcam"
+
+msgid "Red: Favorite | Green: Refresh | Yellow: Slideshow | Blue: Interval"
+msgstr "Rosso: Preferito | Verde: Aggiorna | Giallo: Presentazione | Blu: Intervallo"
+
+msgid "Favorite removed"
+msgstr "Preferito rimosso"
+
+msgid "Favorite added"
+msgstr "Preferito aggiunto"
+
+msgid "Slideshow on"
+msgstr "Presentazione attivata"
+
+msgid "Slideshow off"
+msgstr "Presentazione disattivata"
+
+msgid "Favorites"
+msgstr "Preferiti"
+
+msgid "Favorite"
+msgstr "Preferito"
+
+msgid "Refresh"
+msgstr "Aggiorna"
+
+msgid "Slideshow"
+msgstr "Presentazione"
+
+msgid "Interval"
+msgstr "Intervallo"
+
+msgid "Live stream test"
+msgstr "Test streaming in diretta"
+
+msgid "Live stream requested"
+msgstr "Streaming in diretta richiesto"
+
+msgid "Video requested"
+msgstr "Video richiesto"
+
+#: plugin.py:103
+msgid "Show message when version is up to date"
+msgstr "Mostra un messaggio se la versione è aggiornata"
+
+msgid "=== Standort 1 Farben ==="
+msgstr "=== Colori della località 1 ==="
+
+msgid "=== Standort 2 Farben ==="
+msgstr "=== Colori della località 2 ==="
+
+msgid "Aktuelle Temperatur"
+msgstr "Temperatura attuale"
+
+msgid "Datum"
+msgstr "Data"
+
+msgid "Gefühlte Temperatur"
+msgstr "Temperatura percepita"
+
+msgid "Höchsttemperatur"
+msgstr "Temperatura massima"
+
+msgid "Luftfeuchtigkeit"
+msgstr "Umidità"
+
+msgid "Mond"
+msgstr "Luna"
+
+msgid "Mondaufgang"
+msgstr "Sorgere della luna"
+
+msgid "Monduntergang"
+msgstr "Tramonto della luna"
+
+msgid "Regen"
+msgstr "Pioggia"
+
+msgid "Sonne"
+msgstr "Sole"
+
+msgid "Sonnenaufgang"
+msgstr "Alba"
+
+msgid "Sonnenuntergang"
+msgstr "Tramonto"
+
+msgid "Sonnenwahrscheinlichkeit"
+msgstr "Probabilità di sole"
+
+msgid "Stadt / Ort"
+msgstr "Città / località"
+
+msgid "Stunde / Uhrzeit"
+msgstr "Ora"
+
+msgid "Stundentemperatur"
+msgstr "Temperatura oraria"
+
+msgid "Tages-Wettertext"
+msgstr "Descrizione meteo giornaliera"
+
+msgid "Tiefsttemperatur"
+msgstr "Temperatura minima"
+
+msgid "Trennzeichen Sonne / Mond"
+msgstr "Separatore sole / luna"
+
+msgid "Uhr"
+msgstr "Orologio"
+
+msgid "Wetterbeschreibung"
+msgstr "Descrizione meteo"
+
+msgid "Wetterwarnung"
+msgstr "Allerta meteo"
+
+msgid "Wind"
+msgstr "Vento"
+
+msgid "Windgeschwindigkeit"
+msgstr "Velocità del vento"
+
+msgid "Windrichtung"
+msgstr "Direzione del vento"
+
+msgid "Wochentag"
+msgstr "Giorno della settimana"
+
+msgid "SevenDay Colors"
+msgstr "Colori delle previsioni a sette giorni"
+
+msgid "Two Locations Colors"
+msgstr "Colori delle due località"

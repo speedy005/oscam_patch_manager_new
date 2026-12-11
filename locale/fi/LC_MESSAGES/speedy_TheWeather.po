@@ -1,0 +1,1434 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: hetweer\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-07 13:57+0200\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;\n"
+"X-Poedit-Basepath: ../ me/..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "Mo"
+msgstr "Ma"
+
+msgid "Tu"
+msgstr "Ti"
+
+msgid "We"
+msgstr "Ke"
+
+msgid "Th"
+msgstr "To"
+
+msgid "Fr"
+msgstr "Pe"
+
+msgid "Sa"
+msgstr "La"
+
+msgid "Su"
+msgstr "Su"
+
+msgid "Monday"
+msgstr "Maanantai"
+
+msgid "Tuesday"
+msgstr "Tiistai"
+
+msgid "Wednesday"
+msgstr "Keskiviikko"
+
+msgid "Thursday"
+msgstr "Torstai"
+
+msgid "Friday"
+msgstr "Perjantai"
+
+msgid "Saturday"
+msgstr "Lauantai"
+
+msgid "Sunday"
+msgstr "Sunnuntai"
+
+msgid "Belgium"
+msgstr "Belgia"
+
+msgid "Changeable and chance of mist"
+msgstr "Vaihtelevaa ja sumun mahdollisuus"
+
+msgid "Tip!\nPress the hidden Yellow button in the main menu to open the RainRadar.\n\nPress the hidden Green button in the main menu to change the hour interval.\n\nPress the hidden Blue button in the main menu to compare two cities.\n\nPress OK here to toggle the temperature overlay: %s"
+msgstr "Vinkki!\nPaina päävalikon piilotettua keltaista painiketta avataksesi sadetutkan.\n\nPaina päävalikon piilotettua vihreätä painiketta muuttaaksesi tuntiväliä.\n\nPaina päävalikon piilotettua sinistä painiketta vertaillaksesi kahta kaupunkia.\n\nPaina tässä OK vaihtaaksesi lämpötilapeitettä: %s"
+
+msgid "Changeable cloudy light snowfall"
+msgstr "Vaihtelevasti pilvistä, kevyttä lumisadetta"
+
+msgid "Clear and chance of mist"
+msgstr "Selkeää ja sumun mahdollisuus"
+
+msgid "Clear night"
+msgstr "Selkeä yö"
+
+msgid "Clouds radar"
+msgstr "Pilvitutka"
+
+msgid "Cloudy"
+msgstr "Pilvistä"
+
+msgid "Cloudy and chance of showers"
+msgstr "Pilvistä ja sadekuurojen mahdollisuus"
+
+msgid "Download error: Check spelling."
+msgstr "Latausvirhe: Tarkista kirjoitusasu."
+
+msgid "Drizzle"
+msgstr "Tihkusadetta"
+
+msgid "E"
+msgstr "I"
+
+msgid "Europe"
+msgstr "Eurooppa"
+
+msgid "Exit"
+msgstr "Poistu"
+
+msgid "Favorite Locations"
+msgstr "Suosikkipaikat"
+
+msgid "Feels Like: "
+msgstr "Tuntuu kuin: "
+
+msgid "Feels like: "
+msgstr "Tuntuu kuin: "
+
+msgid "Hail radar"
+msgstr "Raetutka"
+
+msgid "Heavy clouds"
+msgstr "Runsaasti pilviä"
+
+msgid "Heavy clouds  heavy showers"
+msgstr "Runsaasti pilviä, voimakkaita kuuroja"
+
+msgid "Heavy clouds  thundershowers"
+msgstr "Runsaasti pilviä, ukkoskuuroja"
+
+msgid "Heavy clouds and heavy snowfall"
+msgstr "Runsaasti pilviä ja runsasta lumisadetta"
+
+msgid "Heavy clouds light snowfall"
+msgstr "Runsaasti pilviä, kevyttä lumisadetta"
+
+msgid "Heavy clouds showers possible"
+msgstr "Runsaasti pilviä, kuuroja mahdollisia"
+
+msgid "Heavy clouds winter rainfall"
+msgstr "Runsaasti pilviä, talvista vesisadetta"
+
+msgid "Help"
+msgstr "Ohje"
+
+msgid "Km/h"
+msgstr "km/h"
+
+msgid "Light cloudy"
+msgstr "Kevyesti pilvistä"
+
+msgid "Local Weather"
+msgstr "Paikallissää"
+
+msgid "Location +"
+msgstr "Sijainti +"
+
+msgid "Location -"
+msgstr "Sijainti -"
+
+msgid "Location:"
+msgstr "Sijainti:"
+
+msgid "Mist radar"
+msgstr "Sumututka"
+
+msgid "Mostly clear"
+msgstr "Pääosin selkeää"
+
+msgid "Mostly sunny"
+msgstr "Pääosin aurinkoista"
+
+msgid "N"
+msgstr "P"
+
+msgid "NE"
+msgstr "IP"
+
+msgid "NW"
+msgstr "PL"
+
+msgid "Rainfall radar"
+msgstr "Sadetutka"
+
+msgid "WeatherInfo"
+msgstr "Säätiedot"
+
+msgid "S"
+msgstr "E"
+
+msgid "SE"
+msgstr "IE"
+
+msgid "SW"
+msgstr "EL"
+
+msgid "Satellite"
+msgstr "Satelliitti"
+
+msgid "Showers and chance of thunder"
+msgstr "Kuuroja ja ukkosen mahdollisuus"
+
+msgid "Snow radar"
+msgstr "Lumitutka"
+
+msgid "Sun radar"
+msgstr "Aurinkotutka"
+
+msgid "Sunny / Clear"
+msgstr "Aurinkoista / Selkeää"
+
+msgid "Sunny and chance of mist"
+msgstr "Aurinkoista ja sumun mahdollisuus"
+
+msgid "Sunny and chance of showers"
+msgstr "Aurinkoista ja sadekuurojen mahdollisuus"
+
+msgid "Sunny and chance of thundershowers"
+msgstr "Aurinkoista ja ukkoskuurojen mahdollisuus"
+
+msgid "Sunny few clouds"
+msgstr "Aurinkoista, vähän pilviä"
+
+msgid "Sunpower-UV"
+msgstr "UV-indeksi"
+
+msgid "Temperature"
+msgstr "Lämpötila"
+
+msgid "The Netherlands"
+msgstr "Alankomaat"
+
+msgid "TheWeather"
+msgstr "TheWeather"
+
+msgid "Thunder radar"
+msgstr "Ukkostutka"
+
+msgid "W"
+msgstr "L"
+
+msgid "Weather forecast-nl"
+msgstr "Sääennuste-NL"
+
+msgid "Wind direction: "
+msgstr "Tuulen suunta: "
+
+msgid "Back"
+msgstr "Takaisin"
+
+msgid "Background"
+msgstr "Tausta"
+
+msgid "Background reset to standard."
+msgstr "Tausta palautettu oletukseksi."
+
+msgid "Choose 2nd location"
+msgstr "Valitse 2. sijainti"
+
+msgid "Choose 2nd location:"
+msgstr "Valitse 2. sijainti:"
+
+msgid "Choose background:"
+msgstr "Valitse tausta:"
+
+msgid "City not found. Press YELLOW to change."
+msgstr "Kaupunkia ei löytynyt. Paina KELTAISTA vaihtaaksesi."
+
+msgid "Compare Two Locations"
+msgstr "Vertaile kahta sijaintia"
+
+msgid "Compare Locations"
+msgstr "Vertaile sijainteja"
+
+msgid "Data error"
+msgstr "Datavirhe"
+
+msgid "Download error: No response try again"
+msgstr "Latausvirhe: Ei vastausta, yritä uudelleen"
+
+msgid "Error fetching data."
+msgstr "Virhe haettaessa tietoja."
+
+msgid "Error loading"
+msgstr "Virhe ladattaessa"
+
+msgid "Extra Icons "
+msgstr "Lisäkuvakkeet "
+
+msgid "Extreme cold!"
+msgstr "Äärimmäinen pakkanen!"
+
+msgid "Extreme heat!"
+msgstr "Äärimmäinen helle!"
+
+msgid "h"
+msgstr "t"
+
+msgid "Heavy rain!"
+msgstr "Rankkasadetta!"
+
+msgid "Heavy storm!"
+msgstr "Ankara myrsky!"
+
+msgid "Icon pack changed.\nThe plugin will restart..."
+msgstr "Kuvakepaketti vaihdettu.\nLiitännäinen käynnistyy uudelleen..."
+
+msgid "Loading background image, please wait..."
+msgstr "Ladataan taustakuvaa, odota..."
+
+msgid "Loading standard icons, please wait..."
+msgstr "Ladataan vakiokuvakkeita, odota..."
+
+msgid "Loading extra icons, please wait..."
+msgstr "Ladataan lisäkuvakkeita, odota..."
+
+msgid "Loading..."
+msgstr "Ladataan..."
+
+msgid "No 2nd location"
+msgstr "Ei 2. sijaintia"
+
+msgid "No info"
+msgstr "Ei tietoja"
+
+msgid "No saved cities found.\nFirst add cities via the location screen."
+msgstr "Tallennettuja kaupunkeja ei löytynyt.\nLisää ensin kaupunkeja sijaintinäytön kautta."
+
+msgid "Not found"
+msgstr "Ei löytynyt"
+
+msgid "Press YELLOW to choose a 2nd location."
+msgstr "Paina KELTAISTA valitaksesi 2. sijainnin."
+
+msgid "Rain: "
+msgstr "Sade: "
+
+msgid "Select"
+msgstr "Valitse"
+
+msgid "Settings"
+msgstr "Asetukset"
+
+msgid "Severe cold!"
+msgstr "Kova pakkanen!"
+
+msgid "Standard"
+msgstr "Oletus"
+
+msgid "Standard (iconpack)"
+msgstr "Oletus (kuvakepaketti)"
+
+msgid "Standard Icons"
+msgstr "Vakiokuvakkeet"
+
+msgid "Strong wind!"
+msgstr "Kova tuuli!"
+
+msgid "Sun: "
+msgstr "Aurinko: "
+
+msgid "Very heavy rain!"
+msgstr "Erittäin voimakasta sadetta!"
+
+msgid "Warm weather!"
+msgstr "Lämmin sää!"
+
+msgid "Whoops!\nSlow or no Internet connection\nPlease try again"
+msgstr "Hups!\nHidas tai puuttuva internetyhteys\nYritä uudelleen"
+
+msgid "Wind: "
+msgstr "Tuuli: "
+
+msgid "ON"
+msgstr "PÄÄLLÄ"
+
+msgid "OFF"
+msgstr "POIS"
+
+msgid "Wind speed:"
+msgstr "Tuulen nopeus:"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Show 2 locations"
+msgstr "Näytä 2 sijaintia"
+
+msgid "Radar default zoom:"
+msgstr "Tutkan oletustarkennus:"
+
+msgid "Date format:"
+msgstr "Päivämäärämuoto:"
+
+msgid "Loading radar..."
+msgstr "Ladataan tutkaa..."
+
+msgid "Please wait..."
+msgstr "Odota..."
+
+msgid "Map zoom: %s"
+msgstr "Kartan zoom: %s"
+
+msgid "Select city and:"
+msgstr "Valitse kaupunki ja:"
+
+msgid "- Press Ok for Weather info"
+msgstr "- Paina OK nähdäksesi säätiedot"
+
+msgid "- Press Menu for RainRadar"
+msgstr "- Paina Valikko nähdäksesi sadetutkan"
+
+msgid "Appearance"
+msgstr "Ulkoasu"
+
+# ============================================================
+# SevenDay Colors
+# ============================================================
+
+msgid "City / Location"
+msgstr "Kaupunki / Sijainti"
+
+msgid "Current temperature"
+msgstr "Nykyinen lämpötila"
+
+msgid "Weather description"
+msgstr "Sääkuvaus"
+
+msgid "Feels like temperature"
+msgstr "Tuntuu kuin -lämpötila"
+
+msgid "Wind direction"
+msgstr "Tuulen suunta"
+
+msgid "Day of the week"
+msgstr "Viikonpäivä"
+
+msgid "Maximum temperature"
+msgstr "Korkein lämpötila"
+
+msgid "Minimum temperature"
+msgstr "Alin lämpötila"
+
+msgid "Daily weather text"
+msgstr "Päivittäinen sääteksti"
+
+msgid "Sunrise / Sunset"
+msgstr "Auringonnousu / Auringonlasku"
+
+msgid "Hour / Time"
+msgstr "Tunti / Aika"
+
+msgid "Hourly temperature"
+msgstr "Tuntikohtainen lämpötila"
+
+msgid "Rain"
+msgstr "Sade"
+
+msgid "Sunshine probability"
+msgstr "Auringonpaisteen todennäköisyys"
+
+msgid "Humidity"
+msgstr "Kosteus"
+
+msgid "Wind speed"
+msgstr "Tuulen nopeus"
+
+msgid "Clock"
+msgstr "Kello"
+
+msgid "Date"
+msgstr "Päivämäärä"
+
+msgid "Weather warning"
+msgstr "Säävaroitus"
+
+msgid "Default colors"
+msgstr "Oletusvärit"
+
+msgid "Save & exit"
+msgstr "Tallenna ja poistu"
+
+# ============================================================
+# Update
+# ============================================================
+
+msgid "TheWeather update"
+msgstr "TheWeather-päivitys"
+
+msgid "Search for update"
+msgstr "Etsi päivitystä"
+
+msgid ""
+"The plugin is already up to date.\n"
+"\n"
+"Version: %s"
+msgstr "Liitännäinen on jo ajan tasalla.\n\nVersio: %s"
+
+msgid "Update check failed."
+msgstr "Päivityksen tarkistus epäonnistui."
+
+msgid "Changes:"
+msgstr "Muutokset:"
+
+msgid "Installer version: %s"
+msgstr "Asennusohjelman versio: %s"
+
+msgid "Update information is incomplete."
+msgstr "Päivitystiedot ovat puutteelliset."
+
+msgid "No changes available."
+msgstr "Ei muutoksia saatavilla."
+
+msgid "A new version of speedy_TheWeather is available."
+msgstr "Uusi versio ohjelmasta speedy_TheWeather on saatavilla."
+
+msgid "Installed version: %s"
+msgstr "Asennettu versio: %s"
+
+msgid "New version: %s"
+msgstr "Uusi versio: %s"
+
+msgid "Do you want to install the update?"
+msgstr "Haluatko asentaa päivityksen?"
+
+msgid ""
+"The update is being installed.\n"
+"\n"
+"Please wait."
+msgstr "Päivitystä asennetaan.\n\nOdota."
+
+msgid ""
+"The update could not be installed.\n"
+"\n"
+"Please check the Internet connection and try again."
+msgstr "Päivitystä ei voitu asentaa.\n\nTarkista internetyhteys ja yritä uudelleen."
+
+msgid "Updating..."
+msgstr "Päivitetään..."
+
+msgid ""
+"The update has been installed successfully.\n"
+"\n"
+"Would you like to restart the Enigma2 GUI now?"
+msgstr "Päivitys on asennettu onnistuneesti.\n\nHaluatko käynnistää Enigma2-käyttöliittymän uudelleen nyt?"
+
+msgid "Hours"
+msgstr "Tuntia"
+
+msgid "Radar"
+msgstr "Sadetutka"
+
+msgid "Locations"
+msgstr "Sijainnit"
+
+msgid "RainViewer"
+msgstr "RainViewer"
+
+msgid "speedy_TheWeather Settings"
+msgstr "speedy_TheWeather-asetukset"
+
+msgid "Infoscreen"
+msgstr "Tietoruutu"
+
+msgid "Auto weather backgrounds:"
+msgstr "Automaattiset säätustat:"
+
+msgid "Holiday backgrounds:"
+msgstr "Lomataustat:"
+
+msgid "Download weather backgrounds"
+msgstr "Lataa säätustat"
+
+msgid "Do you want to download the weather backgrounds now?"
+msgstr "Haluatko ladata säätustat nyt?"
+
+msgid "The weather backgrounds were downloaded successfully."
+msgstr "Säätustat ladattiin onnistuneesti."
+
+msgid "The weather backgrounds could not be downloaded."
+msgstr "Säätustojen lataaminen epäonnistui."
+
+msgid "You are already using the latest version (%s)."
+msgstr "Käytät jo uusinta versiota (%s)."
+
+msgid "Sunrise"
+msgstr "Auringonnousu"
+
+msgid "Sunset"
+msgstr "Auringonlasku"
+
+msgid "Moonrise"
+msgstr "Kuunnousu"
+
+msgid "Moonset"
+msgstr "Kuunlasku"
+
+msgid "Moon :"
+msgstr "Kuu :"
+
+msgid "Sun :"
+msgstr "Aurinko :"
+
+msgid "No matching cities found."
+msgstr "Vastaavia kaupunkeja ei löytynyt."
+
+msgid "Could not save the selected location."
+msgstr "Valitun sijainnin tallentaminen epäonnistui."
+
+msgid "Choose a match:"
+msgstr "Valitse vaihtoehto:"
+
+msgid "speedy_TheWeather - Auto Backgrounds"
+msgstr "speedy_TheWeather - Automaattiset taustat"
+
+msgid "Download is preparing..."
+msgstr "Latausta valmistellaan..."
+
+msgid "Installing automatic backgrounds..."
+msgstr "Asennetaan automaattisia taustoja..."
+
+msgid "[SCREEN] Automatic background installation"
+msgstr "[NÄYTTÖ] Automaattinen taustojen asennus"
+
+msgid "[SCREEN] Resolution: %sx%s"
+msgstr "[NÄYTTÖ] Resoluutio: %sx%s"
+
+msgid "[SCREEN] Installation is starting..."
+msgstr "[NÄYTTÖ] Asennus alkaa..."
+
+msgid "Error starting the download"
+msgstr "Virhe latauksen käynnistämisessä"
+
+msgid "[ERROR] Worker could not be started: %s"
+msgstr "[VIRHE] Taustaprosessia ei voitu käynnistää: %s"
+
+msgid "[ERROR] Worker exception: %s"
+msgstr "[VIRHE] Taustaprosessin poikkeus: %s"
+
+msgid "[OK] Automatic backgrounds installed successfully"
+msgstr "[OK] Automaattiset taustat asennettu onnistuneesti"
+
+msgid "[SUCCESS] Installation completed successfully."
+msgstr "[ONNISTUI] Asennus valmistui onnistuneesti."
+
+msgid "[SUCCESS] All AUTO and EXTRA images were processed."
+msgstr "[ONNISTUI] Kaikki AUTO- ja EXTRA-kuvat käsiteltiin."
+
+msgid "[SCREEN] Press OK or EXIT to close."
+msgstr "[NÄYTTÖ] Paina OK tai POISTU sulkeaksesi."
+
+msgid "[ERROR] Installation failed"
+msgstr "[VIRHE] Asennus epäonnistui"
+
+msgid "[ERROR] Installation was completed with errors."
+msgstr "[VIRHE] Asennus valmistui virheiden kera."
+
+msgid "[ERROR] See the log above for details."
+msgstr "[VIRHE] Katso lisätiedot yllä olevasta lokista."
+
+msgid "AUTO BACKGROUND INSTALLATION START"
+msgstr "AUTOMAATTISTEN TAUSTOJEN ASENNUS ALKAA"
+
+msgid "Log file: %s"
+msgstr "Lokitiedosto: %s"
+
+msgid "[INFO] Automatic backgrounds are disabled"
+msgstr "[TIETO] Automaattiset taustat on poistettu käytöstä"
+
+msgid "AUTO BACKGROUND CHECK"
+msgstr "AUTOMAATTISTEN TAUSTOJEN TARKISTUS"
+
+msgid "[STEP] Checking background directories"
+msgstr "[VAIHE] Tarkistetaan taustahakemistoja"
+
+msgid "[CREATE] Background root: %s"
+msgstr "[LUODAAN] Taustojen juurihakemisto: %s"
+
+msgid "[OK] Background root exists: %s"
+msgstr "[OK] Taustojen juurihakemisto on olemassa: %s"
+
+msgid "[CREATE] Auto directory: %s"
+msgstr "[LUODAAN] Auto-hakemisto: %s"
+
+msgid "[OK] Auto directory exists: %s"
+msgstr "[OK] Auto-hakemisto on olemassa: %s"
+
+msgid "Background root: %s"
+msgstr "Taustojen juurihakemisto: %s"
+
+msgid "Auto directory: %s"
+msgstr "Auto-hakemisto: %s"
+
+msgid "[INFO] Installation marker exists: %s"
+msgstr "[TIETO] Asennusmerkki on olemassa: %s"
+
+msgid "[INFO] No installation marker found"
+msgstr "[TIETO] Asennusmerkkiä ei löytynyt"
+
+msgid "[STEP] Checking old ZIP: %s"
+msgstr "[VAIHE] Tarkistetaan vanhaa ZIP-tiedostoa: %s"
+
+msgid "[DELETE] Old ZIP will be deleted"
+msgstr "[POISTETAAN] Vanha ZIP poistetaan"
+
+msgid "[OK] Old ZIP deleted"
+msgstr "[OK] Vanha ZIP poistettu"
+
+msgid "[INFO] No old ZIP found"
+msgstr "[TIETO] Vanhaa ZIP-tiedostoa ei löytynyt"
+
+msgid "[WARNING] Old ZIP could not be deleted: %s"
+msgstr "[VAROITUS] Vanhaa ZIP-tiedostoa ei voitu poistaa: %s"
+
+msgid "[DOWNLOAD] DOWNLOAD START"
+msgstr "[LATAUS] LATAUS ALKAA"
+
+msgid "[DOWNLOAD] URL: %s"
+msgstr "[LATAUS] URL: %s"
+
+msgid "[DOWNLOAD] Target: %s"
+msgstr "[LATAUS] Kohde: %s"
+
+msgid "[ERROR] wget was not found!"
+msgstr "[VIRHE] wget-komentoa ei löytynyt!"
+
+msgid "[DOWNLOAD] wget: %s"
+msgstr "[LATAUS] wget: %s"
+
+msgid "[DOWNLOAD] Running wget..."
+msgstr "[LATAUS] Suoritetaan wget..."
+
+msgid "[DOWNLOAD] wget return code: %s"
+msgstr "[LATAUS] wget paluukoodi: %s"
+
+msgid "[ERROR] DOWNLOAD FAILED"
+msgstr "[VIRHE] LATAUS EPÄONNISTUI"
+
+msgid "[CLEANUP] Invalid ZIP deleted"
+msgstr "[SIIVOUS] Virheellinen ZIP poistettu"
+
+msgid "[OK] DOWNLOAD SUCCESSFUL"
+msgstr "[OK] LATAUS ONNISTUI"
+
+msgid "[STEP] Checking downloaded ZIP"
+msgstr "[VAIHE] Tarkistetaan ladattua ZIP-tiedostoa"
+
+msgid "[ERROR] ZIP was not created!"
+msgstr "[VIRHE] ZIP-tiedostoa ei luotu!"
+
+msgid "[ZIP] Size: %s bytes"
+msgstr "[ZIP] Koko: %s tavua"
+
+msgid "[ERROR] ZIP is empty!"
+msgstr "[VIRHE] ZIP on tyhjä!"
+
+msgid "[OK] ZIP file exists"
+msgstr "[OK] ZIP-tiedosto on olemassa"
+
+msgid "[ZIP] Checking ZIP format..."
+msgstr "[ZIP] Tarkistetaan ZIP-muotoa..."
+
+msgid "[ERROR] Invalid ZIP file!"
+msgstr "[VIRHE] Virheellinen ZIP-tiedosto!"
+
+msgid "[OK] ZIP is valid"
+msgstr "[OK] ZIP on kelvollinen"
+
+msgid "[ZIP] Opening ZIP..."
+msgstr "[ZIP] Avataan ZIP-tiedostoa..."
+
+msgid "[ZIP] Files in ZIP: %s"
+msgstr "[ZIP] Tiedostoja ZIPissä: %s"
+
+msgid "[ZIP] %s"
+msgstr "[ZIP] %s"
+
+msgid "[SKIP] AUTO is not a JPG file: %s"
+msgstr "[OHITETAKAAN] AUTO ei ole JPG-tiedosto: %s"
+
+msgid "[SKIP] EXTRA is not a JPG file: %s"
+msgstr "[OHITETAKAAN] EXTRA ei ole JPG-tiedosto: %s"
+
+msgid "[FOUND] AUTO JPG files in ZIP: %s"
+msgstr "[LÖYTYI] AUTO JPG-tiedostoja ZIPissä: %s"
+
+msgid "[FOUND] EXTRA JPG files in ZIP: %s"
+msgstr "[LÖYTYI] EXTRA JPG-tiedostoja ZIPissä: %s"
+
+msgid "[ERROR] No AUTO JPG files found in ZIP!"
+msgstr "[VIRHE] AUTO JPG-tiedostoja ei löytynyt ZIPistä!"
+
+msgid "No AUTO files found"
+msgstr "AUTO-tiedostoja ei löytynyt"
+
+msgid "[WARNING] No EXTRA JPG files found in ZIP!"
+msgstr "[VAROITUS] EXTRA JPG-tiedostoja ei löytynyt ZIPistä!"
+
+msgid "[INSTALL] AUTO INSTALLATION START"
+msgstr "[ASENNUS] AUTO-ASENNUS ALKAA"
+
+msgid "[INSTALL] AUTO files: %s"
+msgstr "[ASENNUS] AUTO-tiedostot: %s"
+
+msgid "[INSTALL] AUTO source: %s"
+msgstr "[ASENNUS] AUTO-lähde: %s"
+
+msgid "[INSTALL] AUTO target: %s"
+msgstr "[ASENNUS] AUTO-kohde: %s"
+
+msgid "[INSTALL] AUTO read: %s bytes"
+msgstr "[ASENNUS] AUTO luettu: %s tavua"
+
+msgid "[ERROR] AUTO file is empty: %s"
+msgstr "[VIRHE] AUTO-tiedosto on tyhjä: %s"
+
+msgid "[ERROR] AUTO temporary file is empty: %s"
+msgstr "[VIRHE] AUTO-väliaikaistiedosto on tyhjä: %s"
+
+msgid "[INSTALL] Replacing old AUTO file: %s"
+msgstr "[ASENNUS] Korvataan vanha AUTO-tiedosto: %s"
+
+msgid "[ERROR] AUTO target does not exist: %s"
+msgstr "[VIRHE] AUTO-kohdetta ei ole olemassa: %s"
+
+msgid "[ERROR] AUTO target is empty: %s"
+msgstr "[VIRHE] AUTO-kohde on tyhjä: %s"
+
+msgid "[OK] AUTO INSTALLED: %s (%s bytes)"
+msgstr "[OK] AUTO ASENNETTU: %s (%s tavua)"
+
+msgid "[ERROR] AUTO error %s: %s"
+msgstr "[VIRHE] AUTO virhe %s: %s"
+
+msgid "[INSTALL] AUTO FINISHED: %s/%s"
+msgstr "[ASENNUS] AUTO VALMIS: %s/%s"
+
+msgid "[INSTALL] EXTRA INSTALLATION START"
+msgstr "[ASENNUS] EXTRA-ASENNUS ALKAA"
+
+msgid "[INSTALL] EXTRA files: %s"
+msgstr "[ASENNUS] EXTRA-tiedostot: %s"
+
+msgid "[INSTALL] EXTRA source: %s"
+msgstr "[ASENNUS] EXTRA-lähde: %s"
+
+msgid "[INSTALL] EXTRA target: %s"
+msgstr "[ASENNUS] EXTRA-kohde: %s"
+
+msgid "[INSTALL] EXTRA read: %s bytes"
+msgstr "[ASENNUS] EXTRA luettu: %s tavua"
+
+msgid "[ERROR] EXTRA file is empty: %s"
+msgstr "[VIRHE] EXTRA-tiedosto on tyhjä: %s"
+
+msgid "[ERROR] EXTRA temporary file is empty: %s"
+msgstr "[VIRHE] EXTRA-väliaikaistiedosto on tyhjä: %s"
+
+msgid "[INSTALL] Replacing old EXTRA file: %s"
+msgstr "[ASENNUS] Korvataan vanha EXTRA-tiedosto: %s"
+
+msgid "[ERROR] EXTRA target does not exist: %s"
+msgstr "[VIRHE] EXTRA-kohdetta ei ole olemassa: %s"
+
+msgid "[ERROR] EXTRA target is empty: %s"
+msgstr "[VIRHE] EXTRA-kohde on tyhjä: %s"
+
+msgid "[OK] EXTRA INSTALLED: %s (%s bytes)"
+msgstr "[OK] EXTRA ASENNETTU: %s (%s tavua)"
+
+msgid "[ERROR] EXTRA error %s: %s"
+msgstr "[VIRHE] EXTRA virhe %s: %s"
+
+msgid "[INSTALL] EXTRA FINISHED: %s/%s"
+msgstr "[ASENNUS] EXTRA VALMIS: %s/%s"
+
+msgid "[ZIP] ZIP closed"
+msgstr "[ZIP] ZIP suljettu"
+
+msgid "[VERIFY] FINAL VERIFICATION"
+msgstr "[TARKISTUS] LOPULLINEN TARKISTUS"
+
+msgid "[VERIFY] AUTO: %s/%s"
+msgstr "[TARKISTUS] AUTO: %s/%s"
+
+msgid "[FAIL] AUTO MISSING: %s"
+msgstr "[EPÄONNISTUI] AUTO PUUTTUU: %s"
+
+msgid "[FAIL] AUTO EMPTY: %s"
+msgstr "[EPÄONNISTUI] AUTO TYHJÄ: %s"
+
+msgid "[OK] AUTO VERIFIED: %s (%s bytes)"
+msgstr "[OK] AUTO TARKISTETTU: %s (%s tavua)"
+
+msgid "[VERIFY] EXTRA: %s/%s"
+msgstr "[TARKISTUS] EXTRA: %s/%s"
+
+msgid "[FAIL] EXTRA MISSING: %s"
+msgstr "[EPÄONNISTUI] EXTRA PUUTTUU: %s"
+
+msgid "[FAIL] EXTRA EMPTY: %s"
+msgstr "[EPÄONNISTUI] EXTRA TYHJÄ: %s"
+
+msgid "[OK] EXTRA VERIFIED: %s (%s bytes)"
+msgstr "[OK] EXTRA TARKISTETTU: %s (%s tavua)"
+
+msgid "[RESULT] AUTO: %s/%s"
+msgstr "[TULOS] AUTO: %s/%s"
+
+msgid "[RESULT] EXTRA: %s/%s"
+msgstr "[TULOS] EXTRA: %s/%s"
+
+msgid "[RESULT] AUTO errors: %s"
+msgstr "[TULOS] AUTO-virheet: %s"
+
+msgid "[RESULT] EXTRA errors: %s"
+msgstr "[TULOS] EXTRA-virheet: %s"
+
+msgid "[RESULT] Verification errors: %s"
+msgstr "[TULOS] Tarkistusvirheet: %s"
+
+msgid "[ERROR] No AUTO files found!"
+msgstr "[VIRHE] AUTO-tiedostoja ei löytynyt!"
+
+msgid "[ERROR] AUTO INSTALLATION INCOMPLETE"
+msgstr "[VIRHE] AUTO-ASENNUS KESKEN"
+
+msgid "[ERROR] AUTO: %s/%s"
+msgstr "[VIRHE] AUTO: %s/%s"
+
+msgid "[CLEANUP] Old marker removed"
+msgstr "[SIIVOUS] Vanha merkki poistettu"
+
+msgid "[WARNING] Marker could not be removed: %s"
+msgstr "[VAROITUS] Merkin poistaminen epäonnistui: %s"
+
+msgid "[ERROR] EXTRA INSTALLATION INCOMPLETE"
+msgstr "[VIRHE] EXTRA-ASENNUS KESKEN"
+
+msgid "[ERROR] EXTRA: %s/%s"
+msgstr "[VIRHE] EXTRA: %s/%s"
+
+msgid "[ERROR] FINAL VERIFICATION FAILED"
+msgstr "[VIRHE] LOPULLINEN TARKISTUS EPÄONNISTUI"
+
+msgid "[ERROR] %s"
+msgstr "[VIRHE] %s"
+
+msgid "[MARKER] Writing installation marker..."
+msgstr "[MERKKI] Kirjoitetaan asennusmerkkiä..."
+
+msgid "[OK] Marker written: %s"
+msgstr "[OK] Merkki kirjoitettu: %s"
+
+msgid "[ERROR] Marker error: %s"
+msgstr "[VIRHE] Merkki-virhe: %s"
+
+msgid "[CLEANUP] Checking ZIP for deletion..."
+msgstr "[SIIVOUS] Tarkistetaan ZIP-tiedostoa poistettavaksi..."
+
+msgid "[OK] ZIP deleted: %s"
+msgstr "[OK] ZIP poistettu: %s"
+
+msgid "[INFO] ZIP is already absent"
+msgstr "[TIETO] ZIP ei ole enää olemassa"
+
+msgid "[WARNING] ZIP could not be deleted: %s"
+msgstr "[VAROITUS] ZIP-tiedoston poistaminen epäonnistui: %s"
+
+msgid "[SUCCESS] AUTO BACKGROUNDS INSTALLED SUCCESSFULLY"
+msgstr "[ONNISTUI] AUTO-TAUSTAT ASENNETTU ONNISTUNEESTI"
+
+msgid "[SUCCESS] AUTO: %s/%s"
+msgstr "[ONNISTUI] AUTO: %s/%s"
+
+msgid "[SUCCESS] EXTRA: %s/%s"
+msgstr "[ONNISTUI] EXTRA: %s/%s"
+
+msgid "[SUCCESS] INSTALLATION COMPLETED"
+msgstr "[ONNISTUI] ASENNUS VALMIS"
+
+msgid "[FATAL ERROR] ensureAutoBackgrounds: %s"
+msgstr "[VAKAVA VIRHE] ensureAutoBackgrounds: %s"
+
+msgid "[CLEANUP] ZIP deleted after error"
+msgstr "[SIIVOUS] ZIP poistettu virheen jälkeen"
+
+msgid "[CLEANUP] Marker removed after error"
+msgstr "[SIIVOUS] Merkki poistettu virheen jälkeen"
+
+msgid "Location 1 - Weather description"
+msgstr "Sijainti 1 - Sääkuvaus"
+
+msgid "Location 1 - Feels like temperature"
+msgstr "Sijainti 1 - Tuntuu kuin -lämpötila"
+
+msgid "Location 1 - Wind"
+msgstr "Sijainti 1 - Tuuli"
+
+msgid "Location 1 - Rain"
+msgstr "Sade"
+
+msgid "Location 1 - Sun :"
+msgstr "Sijainti 1 - Aurinko :"
+
+msgid "Location 1 - Moon :"
+msgstr "Sijainti 1 - Kuu :"
+
+msgid "Location 2 - Weather description"
+msgstr "Sijainti 2 - Sääkuvaus"
+
+msgid "Location 2 - Feels like temperature"
+msgstr "Sijainti 2 - Tuntuu kuin -lämpötila"
+
+msgid "Location 2 - Wind"
+msgstr "Sijainti 2 - Tuuli"
+
+msgid "Location 2 - Rain"
+msgstr "Sade"
+
+msgid "Location 2 - Sun :"
+msgstr "Sijainti 2 - Aurinko :"
+
+msgid "Location 2 - Moon :"
+msgstr "Sijainti 2 - Kuu :"
+
+msgid "Updated: "
+msgstr "Päivitetty: "
+
+msgid "Updated: --:--"
+msgstr "Päivitetty: --:--"
+
+msgid "Install update"
+msgstr "Asenna päivitys"
+
+msgid "Federal state for holiday backgrounds:"
+msgstr "Osavaltio juhlapäivien taustakuvia varten:"
+
+msgid "No federal state"
+msgstr "Ei osavaltiota"
+
+msgid "Baden-Württemberg"
+msgstr "Baden-Württemberg"
+
+msgid "Bavaria"
+msgstr "Baijeri"
+
+msgid "Berlin"
+msgstr "Berliini"
+
+msgid "Brandenburg"
+msgstr "Brandenburg"
+
+msgid "Bremen"
+msgstr "Bremen"
+
+msgid "Hamburg"
+msgstr "Hampuri"
+
+msgid "Hesse"
+msgstr "Hessen"
+
+msgid "Mecklenburg-Western Pomerania"
+msgstr "Mecklenburg-Etu-Pommeri"
+
+msgid "Lower Saxony"
+msgstr "Ala-Saksi"
+
+msgid "North Rhine-Westphalia"
+msgstr "Nordrhein-Westfalen"
+
+msgid "Rhineland-Palatinate"
+msgstr "Rheinland-Pfalz"
+
+msgid "Saarland"
+msgstr "Saarland"
+
+msgid "Saxony"
+msgstr "Saksi"
+
+msgid "Saxony-Anhalt"
+msgstr "Saksi-Anhalt"
+
+msgid "Schleswig-Holstein"
+msgstr "Schleswig-Holstein"
+
+msgid "Thuringia"
+msgstr "Thüringen"
+
+# ============================================================
+# Sun and Moon times screens
+# ============================================================
+
+msgid "EXIT: Close"
+msgstr "EXIT: Sulje"
+
+msgid "Sun times"
+msgstr "Auringon nousu- ja laskuajat"
+
+msgid "SUN PATH"
+msgstr "AURINGON KULKU"
+
+msgid "Selected location: %s"
+msgstr "Valittu sijainti: %s"
+
+msgid "Sunrise: %s"
+msgstr "Auringonnousu: %s"
+
+msgid "Sunset: %s"
+msgstr "Auringonlasku: %s"
+
+msgid "Sunset has passed"
+msgstr "Aurinko on jo laskenut"
+
+msgid "Day length: %s"
+msgstr "Päivän pituus: %s"
+
+msgid "Time until sunset: %s"
+msgstr "Aikaa auringonlaskuun: %s"
+
+msgid "%d h %02d min"
+msgstr "%d h %02d min"
+
+msgid "No solar data available for the selected location."
+msgstr "Valitulle sijainnille ei ole saatavilla aurinkotietoja."
+
+msgid "Moon times"
+msgstr "Kuun nousu- ja laskuajat"
+
+msgid "Moonrise: %s"
+msgstr "Kuunnousu: %s"
+
+msgid "Moonset: %s"
+msgstr "Kuunlasku: %s"
+
+msgid "Illumination: %d%%"
+msgstr "Valaistus: %d%%"
+
+msgid "New moon"
+msgstr "Uusikuu"
+
+msgid "Waxing crescent"
+msgstr "Kasvava kuunsirppi"
+
+msgid "First quarter"
+msgstr "Ensimmäinen neljännes"
+
+msgid "Waxing gibbous"
+msgstr "Kasvava kupera kuu"
+
+msgid "Full moon"
+msgstr "Täysikuu"
+
+msgid "Waning gibbous"
+msgstr "Vähenevä kupera kuu"
+
+msgid "Last quarter"
+msgstr "Viimeinen neljännes"
+
+msgid "Waning crescent"
+msgstr "Vähenevä kuunsirppi"
+
+# ============================================================
+# Settings: Sun/Moon, performance and weather alerts
+# ============================================================
+
+msgid "Auto"
+msgstr "Automaattinen"
+
+msgid "Ultra Low-End"
+msgstr "Erittäin heikkotehoiset laitteet"
+
+msgid "Low-End"
+msgstr "Heikkotehoiset laitteet"
+
+msgid "15 minutes"
+msgstr "15 minuuttia"
+
+msgid "30 minutes"
+msgstr "30 minuuttia"
+
+msgid "60 minutes"
+msgstr "60 minuuttia"
+
+msgid "120 minutes"
+msgstr "120 minuuttia"
+
+msgid "Sun times (sunrise / sunset)"
+msgstr "Auringon ajat (nousu / lasku)"
+
+msgid "Moon times (moonrise / moonset)"
+msgstr "Kuun ajat (nousu / lasku)"
+
+msgid "Performance:"
+msgstr "Suorituskyky:"
+
+msgid "Weather refresh interval:"
+msgstr "Säätietojen päivitysväli:"
+
+msgid "Weather warnings:"
+msgstr "Säävaroitukset:"
+
+msgid "Rain warning from probability:"
+msgstr "Sadevaroituksen todennäköisyysraja:"
+
+msgid "Sunrise / sunset backgrounds:"
+msgstr "Auringonnousun ja -laskun taustakuvat:"
+
+msgid "Could not open the sun/moon color settings."
+msgstr "Auringon ja kuun väriasetuksia ei voitu avata."
+
+msgid "Sonne / Mond Farben einstellen:"
+msgstr "Aseta auringon ja kuun aikojen värit:"
+
+msgid "Öffnet die gemeinsamen Farbeinstellungen für Sonnen- und Mondzeiten."
+msgstr "Avaa auringon ja kuun aikojen yhteiset väriasetukset."
+
+msgid "Solar time - Panel background"
+msgstr "Auringon ajat – paneelin tausta"
+
+msgid "Solar time - Heading"
+msgstr "Auringon ajat – otsikko"
+
+msgid "Solar time - Text"
+msgstr "Auringon ajat – teksti"
+
+msgid "Solar time - Hint"
+msgstr "Auringon ajat – ohjeteksti"
+
+msgid "Lunar time - Panel background"
+msgstr "Kuun ajat – paneelin tausta"
+
+msgid "Lunar time - Heading"
+msgstr "Kuun ajat – otsikko"
+
+msgid "Lunar time - Text"
+msgstr "Kuun ajat – teksti"
+
+msgid "Lunar time - Hint"
+msgstr "Kuun ajat – ohjeteksti"
+
+msgid "Automatic (receiver resolution)"
+msgstr "Automaattinen (vastaanottimen resoluutio)"
+
+msgid "Plugin layout resolution:"
+msgstr "Lisäosan resoluutio:"
+
+msgid "Rain expected soon!"
+msgstr "Sadetta odotettavissa pian!"
+
+msgid "Live weather cams"
+msgstr "Reaaliaikaiset sääkamerat"
+
+msgid "Open international live weather cams."
+msgstr "Avaa kansainväliset reaaliaikaiset sääkamerat."
+
+msgid "Webcam module unavailable"
+msgstr "Verkkokameramoduuli ei ole käytettävissä"
+
+msgid "Select country"
+msgstr "Valitse maa"
+
+msgid "Select webcam"
+msgstr "Valitse verkkokamera"
+
+msgid "Germany"
+msgstr "Saksa"
+
+msgid "Italy"
+msgstr "Italia"
+
+msgid "Austria"
+msgstr "Itävalta"
+
+msgid "Poland"
+msgstr "Puola"
+
+msgid "Turkey"
+msgstr "Turkki"
+
+msgid "Source"
+msgstr "Lähde"
+
+msgid "Loading webcam..."
+msgstr "Ladataan verkkokameraa..."
+
+msgid "Webcam unavailable"
+msgstr "Verkkokamera ei ole käytettävissä"
+
+msgid "Last updated"
+msgstr "Viimeksi päivitetty"
+
+msgid "Green: Favorites | Blue: Refresh interval"
+msgstr "Vihreä: Suosikit | Sininen: Päivitysväli"
+
+msgid "No favorites yet"
+msgstr "Ei vielä suosikkeja"
+
+msgid "Refresh interval"
+msgstr "Päivitysväli"
+
+msgid "Cannot save webcam settings"
+msgstr "Verkkokameran asetuksia ei voitu tallentaa"
+
+msgid "Red: Favorite | Green: Refresh | Yellow: Slideshow | Blue: Interval"
+msgstr "Punainen: Suosikki | Vihreä: Päivitä | Keltainen: Diaesitys | Sininen: Väli"
+
+msgid "Favorite removed"
+msgstr "Suosikki poistettu"
+
+msgid "Favorite added"
+msgstr "Suosikki lisätty"
+
+msgid "Slideshow on"
+msgstr "Diaesitys käytössä"
+
+msgid "Slideshow off"
+msgstr "Diaesitys pois käytöstä"
+
+msgid "Favorites"
+msgstr "Suosikit"
+
+msgid "Favorite"
+msgstr "Suosikki"
+
+msgid "Refresh"
+msgstr "Päivitä"
+
+msgid "Slideshow"
+msgstr "Diaesitys"
+
+msgid "Interval"
+msgstr "Väli"
+
+msgid "Live stream test"
+msgstr "Suoran lähetyksen testi"
+
+msgid "Live stream requested"
+msgstr "Suoraa lähetystä pyydetty"
+
+msgid "Video requested"
+msgstr "Videota pyydetty"
+
+
+#: plugin.py:103
+msgid "Show message when version is up to date"
+msgstr "Näytä ilmoitus, kun käytössä on uusin versio"
+
+msgid "=== Standort 1 Farben ==="
+msgstr "=== Sijainnin 1 värit ==="
+
+msgid "=== Standort 2 Farben ==="
+msgstr "=== Sijainnin 2 värit ==="
+
+msgid "Aktuelle Temperatur"
+msgstr "Nykyinen lämpötila"
+
+msgid "Datum"
+msgstr "Päivämäärä"
+
+msgid "Gefühlte Temperatur"
+msgstr "Tuntuu kuin"
+
+msgid "Höchsttemperatur"
+msgstr "Ylin lämpötila"
+
+msgid "Luftfeuchtigkeit"
+msgstr "Ilmankosteus"
+
+msgid "Mond"
+msgstr "Kuu"
+
+msgid "Mondaufgang"
+msgstr "Kuunnousu"
+
+msgid "Monduntergang"
+msgstr "Kuunlasku"
+
+msgid "Regen"
+msgstr "Sade"
+
+msgid "Sonne"
+msgstr "Aurinko"
+
+msgid "Sonnenaufgang"
+msgstr "Auringonnousu"
+
+msgid "Sonnenuntergang"
+msgstr "Auringonlasku"
+
+msgid "Sonnenwahrscheinlichkeit"
+msgstr "Auringonpaisteen todennäköisyys"
+
+msgid "Stadt / Ort"
+msgstr "Kaupunki / paikka"
+
+msgid "Stunde / Uhrzeit"
+msgstr "Tunti / aika"
+
+msgid "Stundentemperatur"
+msgstr "Tuntilämpötila"
+
+msgid "Tages-Wettertext"
+msgstr "Päivän sääkuvaus"
+
+msgid "Tiefsttemperatur"
+msgstr "Alin lämpötila"
+
+msgid "Trennzeichen Sonne / Mond"
+msgstr "Auringon ja kuun erotin"
+
+msgid "Uhr"
+msgstr "Kello"
+
+msgid "Wetterbeschreibung"
+msgstr "Sääkuvaus"
+
+msgid "Wetterwarnung"
+msgstr "Säävaroitus"
+
+msgid "Wind"
+msgstr "Tuuli"
+
+msgid "Windgeschwindigkeit"
+msgstr "Tuulen nopeus"
+
+msgid "Windrichtung"
+msgstr "Tuulen suunta"
+
+msgid "Wochentag"
+msgstr "Viikonpäivä"
+
+msgid "SevenDay Colors"
+msgstr "Seitsemän päivän ennusteen värit"
+
+msgid "Two Locations Colors"
+msgstr "Kahden sijainnin värit"
