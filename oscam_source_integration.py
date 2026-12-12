@@ -201,7 +201,7 @@ def _read_verified_addons(run, version):
     return False
 
 
-def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True):
+def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None):
     """Apply the local source additions without touching a checkout or its index."""
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
@@ -211,7 +211,8 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
         raise ValueError(f"Unsupported EMU selection: {emu_version}")
 
     with tempfile.TemporaryDirectory(prefix="oscam-addon-index-") as directory:
-        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"))
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(directory, "index"),
+                   GIT_NO_REPLACE_OBJECTS="1")
 
         def run(*args, data=None, check=True):
             result = subprocess.run(
@@ -239,7 +240,8 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
 
                 try:
                     resolved = resolve_signed_addon_conflict(
-                        checked, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, Path(path).name, data
+                        checked, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, Path(path).name, data,
+                        repo=repo_dir, git=git, source_commits=source_commits, integrated_tree=tree
                     )
                 except Exception as error:
                     raise IntegrationError(
@@ -521,7 +523,8 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
 
         try:
             tree = resolve_signed_conflict(
-                merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree
+                merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree,
+                source_commits=(emu_commit, stream_commit)
             )
         except Exception as error:
             raise IntegrationConflictError("Signed conflict rule verification or application failed.", **context) from error

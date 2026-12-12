@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Naprawiono awarię podczas uruchamiania w systemie Windows po samodzielnej instalacji z pełnego ZIP-a. Przy braku opcjonalnej lokalnej Build Station przycisk Build Tool używa dołączonego programu uruchamiającego.
+- Trzy projekty reguł obejmują odtworzony konflikt przy scalaniu importu EMU z mirrora OSCam r12049 z r12073. Weryfikują dokładne commity, drzewa źródłowe, bazę scalania, etapy Git i wyniki.
+- Zgłoszony konflikt odtworzono dokładnie dla commitu bcce1a42 z gałęzi master mirrora. Zgodne są całe drzewo konfliktu i wszystkie trzy etapy Git. Inne commity są odrzucane nawet przy identycznych etapach Git.
+
 # OSCam Patch-Manager 2.5.5 (2026-12-12)
 
 - Live Auto-Fix obsługuje dwa zweryfikowane historyczne wzorce konfliktów WebIF dla EMU 802 i 803. Nieznane konflikty nadal przerywają tworzenie patcha.

@@ -1,4 +1,5 @@
 {
+  "version": 3,
   "rules": [
     {
       "id": "oscam-r12049-index-resolution",
@@ -170,7 +171,89 @@
         "100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 3\toscam.c"
       ],
       "validation": "Companion repair for the historical WebIF integrations. Exact add-on digest, Git stages and result blobs. Preserves the date-coded BISS checkbox with the verified r12073 WebIF-only form."
+    },
+    {
+      "id": "oscam-r12049-mirror-to-r12073-webif",
+      "stages": [
+        "100644 a400a5ee8dc9da832eb8f05f9c89db4251bc96d3 1\tmodule-webif.c",
+        "100644 02504d2f388a0f063e2036780955cc572f796461 2\tmodule-webif.c",
+        "100644 40efffc38c6fe5b22ba2173fed8c5c7091a546c6 3\tmodule-webif.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 c99efa8a7b5965da7d9dcca7a2f0f5929b09f5e7"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "patch": "oscam_patch_addons/oscam-r12049-mirror-to-r12073-webif.patch",
+      "sha256": "273930501fc8ca3020718193bdd5cbe3e59b5184bea3e24d108daa74ca624445",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "a58b3800edc342b9982127b678c325cbde5b0d2f",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "9d8bf10adac16ec5abec95ffa7f8d03eef31b4f1",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "ea1017b2b868e54183a84dea900cc16cac4c8dae"
+      }
+    },
+    {
+      "id": "oscam-r12073-mirror-cccam-webif-addon",
+      "stages": [
+        "100644 4159f473451a42250cbb96c45bcd0f52b2679a01 1\tmodule-webif.c",
+        "100644 c953c88e97d7c8997d9e39bb29a01a6aa1eb39ea 2\tmodule-webif.c",
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 3\tmodule-webif.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 9522740b945c5cdf9a74a75e04c49bf2538a1022"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "patch": "oscam_patch_addons/oscam-r12073-mirror-cccam-webif-addon.patch",
+      "sha256": "3166cf5574afca4d3a458b8cfc9579d77eb812d06bbbb8c8496a9b13f89a70a7",
+      "addon": "oscam-cccam-webif.patch",
+      "addon_sha256": "3656bab26afd6a815337f1724233d6ca1be797ee1fe76b58bae191eb58d5e823",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "a58b3800edc342b9982127b678c325cbde5b0d2f",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "9d8bf10adac16ec5abec95ffa7f8d03eef31b4f1",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "ea1017b2b868e54183a84dea900cc16cac4c8dae"
+      }
+    },
+    {
+      "id": "oscam-r12073-mirror-ecm-logging-addon",
+      "stages": [
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 1\tmodule-webif.c",
+        "100644 9522740b945c5cdf9a74a75e04c49bf2538a1022 2\tmodule-webif.c",
+        "100644 1e96d8b34a8ccd5b6e80b57014bb981b755e32b3 3\tmodule-webif.c",
+        "100644 74abe1d04d9a09c39fafcc24534e62c6e9408ff2 1\toscam.c",
+        "100644 7b2a9dad0d38d60175ddb609f12e97851e131c58 2\toscam.c",
+        "100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 3\toscam.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 cfcfa2923869c025a1411d1c3417f7bf2478c50f",
+        "oscam.c": "100644 099964cac8cba70797adfb31734a106a4387c7bd"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "patch": "oscam_patch_addons/oscam-r12073-mirror-ecm-logging-addon.patch",
+      "sha256": "c5ae1f4c41ef11843cf07cad7db418543275493a696fc1c86044a93aa91d9699",
+      "addon": "oscam-cccam-ecm-logging.patch",
+      "addon_sha256": "dfd818f4e29b1afa92756c6406b96651241329ce09a52b0057a9b1533893811c",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "a58b3800edc342b9982127b678c325cbde5b0d2f",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "9d8bf10adac16ec5abec95ffa7f8d03eef31b4f1",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "ea1017b2b868e54183a84dea900cc16cac4c8dae"
+      }
     }
-  ],
-  "version": 2
+  ]
 }

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Windows’ta bağımsız tam ZIP kurulumlarında açılış çökmesi giderildi. İsteğe bağlı yerel Build Station yoksa Build Tool düğmesi paketle gelen başlatıcıyı kullanır.
+- Üç çatışma kuralı taslağı, OSCam r12049 EMU aynası içe aktarımının r12073 ile birleştirilmesinde yeniden üretilen çatışmayı kapsar. Kesin commitleri, kaynak ağaçlarını, birleştirme tabanını, Git aşamalarını ve sonuçları doğrular.
+- Bildirilen çatışma, aynanın master dalındaki bcce1a42 commitiyle birebir yeniden üretildi. Çatışma ağacının tamamı ve üç Git aşaması eşleşiyor. Diğer kaynak commitleri, Git aşamaları aynı olsa bile reddediliyor.
+
 # OSCam Patch-Manager 2.5.5 (2026-12-12)
 
 - Live Auto-Fix, EMU 802 ve 803 için doğrulanmış iki geçmiş WebIF çakışma örüntüsünü destekler. Bilinmeyen çakışmalar yama oluşturmayı durdurmaya devam eder.

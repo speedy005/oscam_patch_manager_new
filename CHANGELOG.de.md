@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Startabsturz unter Windows bei eigenständigen Voll-ZIP-Installationen behoben. Ohne optionale lokale Build Station verwendet der Build-Tool-Button den mitgelieferten Starter.
+- Drei Konfliktregelentwürfe decken den reproduzierten EMU-Mirror-Import von OSCam r12049 beim Merge mit r12073 ab. Sie verlangen exakte Commits, Quell-Trees, Merge-Basis, Git-Stufen und erwartete Ergebnisse.
+- Der gemeldete Konflikt wurde mit dem Mirror-Master-Commit bcce1a42 exakt reproduziert. Der vollständige Konflikt-Tree und alle drei Git-Stufen stimmen überein. Andere Quellcommits werden auch bei identischen Git-Stufen abgewiesen.
+
 # OSCam Patch-Manager 2.5.5 (2026-12-12)
 
 - Live Auto-Fix unterstützt zwei verifizierte historische WebIF-Konfliktmuster für EMU 802 und 803. Unbekannte Konflikte brechen die Patcherstellung weiterhin ab.

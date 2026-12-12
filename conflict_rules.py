@@ -16,6 +16,10 @@ DRAFT = "oscam_patch_addons/conflict-rules.source"
 DOMAIN = b"OSCam Patch Manager conflict rules v1\0"
 HEX40 = r"[0-9a-f]{40}"
 PATH = r"[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*"
+SOURCE_SCOPE_KEYS = {
+    "emu_commit", "stream_commit", "merge_base", "emu_commit_tree",
+    "stream_commit_tree", "merge_base_tree", "integrated_tree",
+}
 STAGE = re.compile(rf"(100644|100755) ({HEX40}) ([123])\t({PATH})")
 
 
@@ -58,6 +62,12 @@ def validated_rules(content, read_patch, *, signature=None, public_key=None):
                 raise ValueError("Missing conflict stage or invalid result")
         if rule["patch"] != "oscam_patch_addons/" + identity + ".patch":
             raise ValueError("Invalid conflict patch path")
+        scope = rule.get("source_scope")
+        if "source_scope" in rule and (
+            not isinstance(scope, dict) or set(scope) != SOURCE_SCOPE_KEYS
+            or any(not isinstance(value, str) or not re.fullmatch(HEX40, value) for value in scope.values())
+        ):
+            raise ValueError("Invalid source scope")
         addon = rule.get("addon")
         if addon is not None and (
             not re.fullmatch(r"oscam-[a-z0-9-]+\.patch", addon)
@@ -66,7 +76,7 @@ def validated_rules(content, read_patch, *, signature=None, public_key=None):
             raise ValueError("Invalid conflict add-on scope")
         states = rule.get("integrated_states")
         if states is not None and (
-            addon is None or not isinstance(states, dict)
+            addon is None or scope is not None or not isinstance(states, dict)
             or set(states) != {"802", "803"}
             or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in states.values())
         ):
@@ -109,15 +119,40 @@ def _apply_rule(run, root, rule):
         raise ValueError("Unresolved paths remain after applying a signed conflict rule")
 
 
-def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree):
+def _matches_source_scope(rule, repo, git, source_commits, integrated_tree=None):
+    scope = rule.get("source_scope")
+    if scope is None:
+        return True
+    if source_commits != (scope["emu_commit"], scope["stream_commit"]):
+        return False
+    if integrated_tree is not None and integrated_tree != scope["integrated_tree"]:
+        return False
+
+    env = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1")
+
+    def read_git(*args):
+        result = subprocess.run([git, *args], cwd=repo, env=env, capture_output=True,
+                                text=True, timeout=60, check=False)
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    for key in ("emu_commit", "stream_commit", "merge_base"):
+        commit = scope[key]
+        if (read_git("rev-parse", "--verify", commit + "^{commit}") != commit
+                or read_git("rev-parse", "--verify", commit + "^{tree}") != scope[key + "_tree"]):
+            return False
+    return read_git("merge-base", "--all", *source_commits) == scope["merge_base"]
+
+
+def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, source_commits=None):
     for rule in _read_signed_rules(root, public_key):
         if rule.get("addon") is not None:
             continue
         tree = match_tree(merge, tuple(rule["stages"]))
-        if tree is None:
+        if tree is None or not _matches_source_scope(rule, repo, git, source_commits):
             continue
         with tempfile.TemporaryDirectory(prefix="oscam-signed-merge-") as directory:
-            env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / "index"))
+            env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / "index"),
+                       GIT_NO_REPLACE_OBJECTS="1")
 
             def run(*args, data=None):
                 outcome = subprocess.run([git, *args], cwd=repo, env=env, input=data,
@@ -126,7 +161,10 @@ def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree):
 
             run("read-tree", tree)
             _apply_rule(run, root, rule)
-            return run("write-tree")
+            resolved = run("write-tree")
+            if rule.get("source_scope") and resolved != rule["source_scope"]["integrated_tree"]:
+                raise ValueError("Unexpected integrated tree for scoped conflict rule")
+            return resolved
     return None
 
 
@@ -135,13 +173,18 @@ def verified_signed_addon_state(root, public_key, version, digest):
                for rule in _read_signed_rules(root, public_key))
 
 
-def resolve_signed_addon_conflict(run, root, public_key, addon, addon_data):
+def resolve_signed_addon_conflict(run, root, public_key, addon, addon_data, *,
+                                  repo=None, git="git", source_commits=None, integrated_tree=None):
     stages = run("ls-files", "--unmerged").splitlines()
     if not stages:
         return False
     for rule in _read_signed_rules(root, public_key):
         if (rule.get("addon") == addon and rule["stages"] == stages
-                and rule["addon_sha256"] == sha256(addon_data).hexdigest()):
+                and rule["addon_sha256"] == sha256(addon_data).hexdigest()
+                and ("source_scope" not in rule or (
+                    repo is not None and integrated_tree is not None
+                    and _matches_source_scope(rule, repo, git, source_commits, integrated_tree)
+                ))):
             _apply_rule(run, root, rule)
             return True
     return False

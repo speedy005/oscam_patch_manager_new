@@ -4064,7 +4064,8 @@ def create_patch(
         messages = TEXTS.get(current_lang, TEXTS["en"])
         try:
             integration["tree"] = integrate_addons(
-                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version, auto_fix=auto_fix
+                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version, auto_fix=auto_fix,
+                source_commits=(emu_commit, stream_commit)
             )
         except IntegrationError as exc:
             if not isinstance(exc, EmuVersionError):

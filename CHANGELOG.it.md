@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Corretto un arresto all’avvio su Windows nelle installazioni autonome dal pacchetto completo. Il pulsante Build Tool usa il programma di avvio incluso se manca la Build Station locale opzionale.
+- Tre bozze di regole coprono il conflitto riprodotto durante l’unione dell’importazione EMU dal mirror OSCam r12049 con r12073. Verificano commit, alberi sorgente, base di merge, stadi Git e risultati esatti.
+- Il conflitto segnalato è stato riprodotto esattamente con il commit bcce1a42 del ramo master del mirror. L’albero completo del conflitto e tutti e tre gli stadi Git coincidono. Gli altri commit sorgente vengono rifiutati anche quando gli stadi coincidono.
+
 # OSCam Patch-Manager 2.5.5 (2026-12-12)
 
 - Live Auto-Fix supporta due schemi storici di conflitto WebIF verificati per EMU 802 e 803. I conflitti sconosciuti interrompono ancora la creazione della patch.

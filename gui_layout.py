@@ -1455,14 +1455,20 @@ class PatchManagerLayoutMixin:
             speedy_operation = None
             if key == "speedy_oscam_build":
                 from pathlib import Path
-                from oscam_build_station.updater.wsl_button_operation import button_operation
 
-                config = self.current_config or {}
-                speedy_operation = button_operation(
-                    Path(__file__).resolve().parent / "oscam_build_station",
-                    config.get("speedy_wsl_distribution"),
-                    config.get("speedy_wsl_user"),
-                )
+                station = Path(__file__).resolve().parent / "oscam_build_station"
+                updater = station / "updater"
+                # Release ZIPs include the standalone Build Tool launcher.
+                # The local managed-update bridge is available separately.
+                if (updater / "wsl_button_operation.py").is_file() and (updater / "speedy_button.py").is_file():
+                    from oscam_build_station.updater.wsl_button_operation import button_operation
+
+                    config = self.current_config or {}
+                    speedy_operation = button_operation(
+                        station,
+                        config.get("speedy_wsl_distribution"),
+                        config.get("speedy_wsl_user"),
+                    )
 
             btn = self.create_action_button(
                 parent=self,
