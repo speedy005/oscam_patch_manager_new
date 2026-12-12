@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.5 (2026-12-12)
+
+- Live Auto-Fix unterstützt zwei verifizierte historische WebIF-Konfliktmuster für EMU 802 und 803. Unbekannte Konflikte brechen die Patcherstellung weiterhin ab.
+- Das Konfliktprotokoll nennt Quell-URL ohne Zugangsdaten, Branch, gewählten Commit und Git-Merge-Basis.
+- Die unabhängig geprüften EMU-802- und EMU-803-Branch-Stände auf r12073 lassen sich direkt auswählen. Die Herkunftsprüfung lehnt ungeprüfte Commits weiterhin ab.
+
 # OSCam Patch-Manager 2.5.4 (2026-12-11)
 
 - Der Patch Manager verlangt Git 2.40 oder neuer und prüft beide benötigten Merge-Verfahren. Kompatible Installationen werden automatisch ausgewählt. Falls keine vorhanden ist, bietet der Starter nach Bestätigung eine Git-Installation oder ein Update an.

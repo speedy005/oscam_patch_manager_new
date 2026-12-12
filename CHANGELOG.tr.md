@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.5 (2026-12-12)
+
+- Live Auto-Fix, EMU 802 ve 803 için doğrulanmış iki geçmiş WebIF çakışma örüntüsünü destekler. Bilinmeyen çakışmalar yama oluşturmayı durdurmaya devam eder.
+- Çakışma günlüğü, kimlik bilgileri içermeyen kaynak URL’sini, dalı, seçilen commit’i ve Git birleştirme tabanını gösterir.
+- Bağımsız olarak doğrulanan r12073 tabanlı EMU 802 ve 803 dal durumları doğrudan seçilebilir. Kaynak doğrulaması, doğrulanmamış commit’leri reddetmeye devam eder.
+
 # OSCam Patch-Manager 2.5.4 (2026-12-11)
 
 - Patch Manager, Git 2.40 veya daha yeni bir sürüm gerektirir ve gerekli iki birleştirme kipini de sınar. Uyumlu kurulumu otomatik seçer. Böyle bir kurulum yoksa başlatıcı, onaydan sonra Git kurmayı veya güncellemeyi önerir.

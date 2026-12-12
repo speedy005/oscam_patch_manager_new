@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.5.5 (2026-12-12)
+
+- Live Auto-Fix supporta due schemi storici di conflitto WebIF verificati per EMU 802 e 803. I conflitti sconosciuti interrompono ancora la creazione della patch.
+- Il registro dei conflitti indica l’URL della sorgente senza credenziali, il ramo, il commit selezionato e la base di merge Git.
+- È possibile selezionare direttamente i due stati dei rami EMU 802 e 803 su r12073 verificati in modo indipendente. Il controllo della provenienza continua a rifiutare i commit non verificati.
+
 # OSCam Patch-Manager 2.5.4 (2026-12-11)
 
 - Patch Manager richiede Git 2.40 o successivo e verifica entrambe le modalità di merge necessarie. Seleziona automaticamente una versione compatibile. Se non è disponibile, il programma di avvio propone di installare o aggiornare Git dopo conferma.

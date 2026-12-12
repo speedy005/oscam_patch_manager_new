@@ -12,6 +12,14 @@ class IntegrationError(RuntimeError):
     pass
 
 
+class IntegrationConflictError(IntegrationError):
+    def __init__(self, message, *, merge_base, emu_commit, stream_commit):
+        super().__init__(message)
+        self.merge_base = merge_base
+        self.emu_commit = emu_commit
+        self.stream_commit = stream_commit
+
+
 EMU_VERSIONS = (802, 803)
 DEFAULT_EMU_VERSION = 803
 ADDON_DIR = Path(__file__).resolve().with_name("oscam_patch_addons")
@@ -66,6 +74,13 @@ REVIEWED_WEBIF = {
     R12073_FILES["module-webif.c"][0]: R12073_FILES["module-webif.c"][1],
     "a400a5ee8dc9da832eb8f05f9c89db4251bc96d3": R12049_WEBIF,
     R12064_WEBIF_PREIMAGE: R12064_WEBIF,
+}
+# Both complete source trees were reproduced independently from the verified
+# OSCam base, the older EMU master and the existing signed r12073 rules.
+_VERIFIED_BRANCH_BASE = "a58b3800edc342b9982127b678c325cbde5b0d2f"
+_VERIFIED_BRANCH_TREES = {
+    "22ccbf7d8b9f1a5c576d1940d0baeb74a4445bac": "eb8af165f0e7fefd6791b863b32f5aa3b7a5be81",
+    "916db3e586fd3ead3f9995602aca60abbffffea9": "902cf2a1a1cbf18a3de77f399bc304a03d01206b",
 }
 OSCAM_UPSTREAMS = (
     "https://git.streamboard.tv/common/oscam.git",
@@ -150,8 +165,18 @@ def _read_verified_addons(run, version):
             return False
         names.update(path.decode("utf-8") for path in paths)
     entries = run("ls-files", "--stage", "-z", "--", *sorted(names)).stdout
-    if sha256(entries).hexdigest() in accepted:
+    digest = sha256(entries).hexdigest()
+    if digest in accepted:
         return True
+    if entries.count(b"\0") == len(names):
+        from conflict_rules import verified_signed_addon_state
+        from signed_updates import RELEASE_PUBLIC_KEY
+
+        try:
+            if verified_signed_addon_state(ADDON_DIR.parent, RELEASE_PUBLIC_KEY, version, digest):
+                return True
+        except Exception as error:
+            raise IntegrationError("Signed add-on state verification failed.") from error
 
     # CS_VERSION is metadata and the patch generator sets it from the
     # verified upstream base. Every other byte and mode stays in the check.
@@ -176,7 +201,7 @@ def _read_verified_addons(run, version):
     return False
 
 
-def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
+def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True):
     """Apply the local source additions without touching a checkout or its index."""
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
@@ -197,6 +222,34 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
                 details = (result.stdout + result.stderr).decode("utf-8", "replace")
                 raise IntegrationError(f"{' '.join(args)}\n{details}")
             return result
+
+        def apply_addon(path):
+            data = Path(path).read_bytes()
+            args = ("apply", "--cached", "--3way", "--whitespace=nowarn", "-")
+            attempt = run(*args, data=data, check=False)
+            if attempt.returncode == 0:
+                return
+            details = (attempt.stdout + attempt.stderr).decode("utf-8", "replace")
+            if auto_fix and attempt.returncode == 1 and not re.search(r"(?m)^(?:error|fatal):", details):
+                from conflict_rules import resolve_signed_addon_conflict
+                from signed_updates import RELEASE_PUBLIC_KEY
+
+                def checked(*args, data=None):
+                    return run(*args, data=data).stdout.decode("utf-8").rstrip("\n")
+
+                try:
+                    resolved = resolve_signed_addon_conflict(
+                        checked, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, Path(path).name, data
+                    )
+                except Exception as error:
+                    raise IntegrationError(
+                        "Signed add-on conflict rule verification or application failed: "
+                        + Path(path).name
+                    ) from error
+                if resolved:
+                    return
+            stages = run("ls-files", "--unmerged").stdout.decode("utf-8", "replace")
+            raise IntegrationError("Add-on integration failed: " + Path(path).name + "\n" + details + stages)
 
         # Full-index patches can be merged even after the upstream history
         # that contained their preimages has been replaced or pruned.
@@ -231,9 +284,9 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None):
                 if run("apply", "--cached", "--reverse", "--check", patch,
                        check=False).returncode == 0:
                     continue
-                run("apply", "--cached", "--3way", "--whitespace=nowarn", patch)
+                apply_addon(patch)
             for name in FOLLOWUP_ADDONS:
-                run("apply", "--cached", "--3way", "--whitespace=nowarn", str(addons / name))
+                apply_addon(str(addons / name))
 
         content = run("show", ":" + header).stdout
         versions = list(re.finditer(pattern, content))
@@ -349,6 +402,7 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         return subprocess.run(
             [git, *args],
             cwd=repo_dir,
+            env=dict(os.environ, GIT_NO_REPLACE_OBJECTS="1"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -397,9 +451,20 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
 
         verified_base = None
 
-        if parent_list == [stream_commit]:
+        if integration_commit in _VERIFIED_BRANCH_TREES:
+            # The uploader records the OSCam base as its second parent. Its
+            # parent is never an alternate valid base for these snapshots.
+            if len(parent_list) == 2 and parent_list[1] == stream_commit == _VERIFIED_BRANCH_BASE:
+                snapshot_tree = run("rev-parse", integration_commit + "^{tree}")
+                if (snapshot_tree.returncode == 0
+                        and snapshot_tree.stdout.strip() == _VERIFIED_BRANCH_TREES[integration_commit]):
+                    verified_base = stream_commit
+        elif parent_list == [stream_commit]:
             verified_base = stream_commit
         elif len(parent_list) == 2:
+            recorded_base = run("show", "-s", "--format=%(trailers:key=OSCam-Base,valueonly)", integration_commit)
+            if recorded_base.returncode or recorded_base.stdout.strip() not in ("", stream_commit):
+                raise IntegrationError("Cannot verify exact provenance. The recorded OSCam base differs from the requested base.")
             patch_parent = run(
                 "show", "-s", "--format=%P", parent_list[1]
             )
@@ -448,8 +513,9 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
     if merged.returncode not in (0, 1):
         raise IntegrationError("Git merge preparation failed:\n" + merged.stderr)
     if merged.returncode == 1:
+        context = dict(merge_base=bases[0], emu_commit=emu_commit, stream_commit=stream_commit)
         if not auto_fix:
-            raise IntegrationError("Conflict resolution is disabled.\n" + merged.stdout)
+            raise IntegrationConflictError("Conflict resolution is disabled.\n" + merged.stdout, **context)
         from conflict_rules import resolve_signed_conflict
         from signed_updates import RELEASE_PUBLIC_KEY
 
@@ -458,7 +524,7 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
                 merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree
             )
         except Exception as error:
-            raise IntegrationError("Signed conflict rule verification or application failed.") from error
+            raise IntegrationConflictError("Signed conflict rule verification or application failed.", **context) from error
         if tree is None:
             tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
         if tree is None:
@@ -466,9 +532,8 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         if tree is None:
             tree = _resolve_r12073(repo_dir, git, merged)
         if tree is None:
-            raise IntegrationError(
-                "Source integration failed:\n"
-                + merged.stdout + merged.stderr
+            raise IntegrationConflictError(
+                "Source integration failed:\n" + merged.stdout + merged.stderr, **context
             )
     else:
         tree = merged.stdout.splitlines()[0].strip()
@@ -562,16 +627,21 @@ def integrate_with_reference(
             != f"{integrated_tree} {reference_emu_commit}"):
         raise IntegrationError("Reference merge input verification failed.")
 
-    merged = run(
-        "merge-tree",
-        "--write-tree",
-        "--allow-unrelated-histories",
-        "--merge-base=" + reference_emu_commit,
-        emu_commit,
-        merge_input
+    merged = subprocess.run(
+        [git, "merge-tree", "--write-tree", "--allow-unrelated-histories",
+         "--merge-base=" + reference_emu_commit, emu_commit, merge_input],
+        cwd=repo_dir, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=1200
     )
+    if merged.returncode == 1:
+        raise IntegrationConflictError(
+            "Source integration failed:\n" + merged.stdout + merged.stderr,
+            merge_base=reference_emu_commit, emu_commit=emu_commit, stream_commit=stream_commit
+        )
+    if merged.returncode:
+        raise IntegrationError(merged.stdout + merged.stderr)
 
-    tree = merged.splitlines()[0].strip()
+    tree = merged.stdout.splitlines()[0].strip()
 
     if not re.fullmatch(r"[0-9a-f]{40}", tree):
         raise IntegrationError("Invalid integrated tree.")

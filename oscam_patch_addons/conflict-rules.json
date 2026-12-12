@@ -59,7 +59,118 @@
         "100644 5caf71f2fd4580bb486ac2101e580ba42e706ded 3\toscam.c"
       ],
       "validation": "Exact Git stages and result blobs. EMU 802 and 803 build matrix."
+    },
+    {
+      "id": "oscam-r12033-to-r12073-webif-resolution",
+      "merge_base": "b5c452fa47c82bf165fa4c2bffce0dbb766e89b8",
+      "patch": "oscam_patch_addons/oscam-r12033-to-r12073-webif-resolution.patch",
+      "results": {
+        "module-webif.c": "100644 6353d699aeed3e10d272f102c79ab30670c78f97"
+      },
+      "revisions": [
+        "r12033",
+        "r12073"
+      ],
+      "sha256": "3127cc99ea208f70710dd080b48ee9c85e0c750fb102bcffa34fb6933d7be915",
+      "source_commits": [
+        "983f9e642d46cd18bd3531aebf009d8490e35c77",
+        "d95bc30c2eccb345ec8aff39d2b60308f5a8172c"
+      ],
+      "stages": [
+        "100644 588d27a538b3d54c3ca5c0058a0e4184fabd7035 1\tmodule-webif.c",
+        "100644 b1be2f0400d43f07ddf3c2c00c31ca7a70ddea22 2\tmodule-webif.c",
+        "100644 40efffc38c6fe5b22ba2173fed8c5c7091a546c6 3\tmodule-webif.c"
+      ],
+      "validation": "Exact historical Git stages. Preserves upstream save result and existing EMU reader restart."
+    },
+    {
+      "id": "oscam-r12034-to-r12073-webif-resolution",
+      "merge_base": "029e881867d08d07c19886f6502ec4fb7ebc7f25",
+      "patch": "oscam_patch_addons/oscam-r12034-to-r12073-webif-resolution.patch",
+      "results": {
+        "module-webif.c": "100644 6353d699aeed3e10d272f102c79ab30670c78f97"
+      },
+      "revisions": [
+        "r12034",
+        "r12073"
+      ],
+      "sha256": "3127cc99ea208f70710dd080b48ee9c85e0c750fb102bcffa34fb6933d7be915",
+      "source_commits": [
+        "55e10fe47a259812c4e41d5adcd9018d667aac17",
+        "ab2d879187566fd18edb9a4183f9cc53a99f2f12"
+      ],
+      "stages": [
+        "100644 1a5f7a861aa651f1ea81ff8a509c80d932b7d8dd 1\tmodule-webif.c",
+        "100644 af5039dfa46248101ec5b6f87c8b7bf49a5ec7b8 2\tmodule-webif.c",
+        "100644 40efffc38c6fe5b22ba2173fed8c5c7091a546c6 3\tmodule-webif.c"
+      ],
+      "validation": "Exact historical Git stages. Preserves upstream save result and existing EMU reader restart."
+    },
+    {
+      "addon": "oscam-cccam-emu.patch",
+      "addon_sha256": "60844515d8f6720d30264520337c3df7d8549dfb53191561624fc0903837eabb",
+      "id": "oscam-r12073-historical-cccam-emu-addon",
+      "patch": "oscam_patch_addons/oscam-r12073-historical-cccam-emu-addon.patch",
+      "results": {
+        "oscam-config.h": "100644 f57a42e6f503e1742d9edc7c70518dac4ea9864e"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "sha256": "d505cef59bbff62b6b1044f936c5a90319b46f6ec2471ed8f8170f9a800324f9",
+      "stages": [
+        "100644 5a4d5db0d42301dd5e0a5f60361edf20feae1aa8 1\toscam-config.h",
+        "100644 c476275c771d5da1c9c3cc890b3347a8c39b1200 2\toscam-config.h",
+        "100644 d70378754de296e165286f793d95e3936a449353 3\toscam-config.h"
+      ],
+      "validation": "Companion repair for the historical WebIF integrations. Exact add-on digest, Git stages and result blobs."
+    },
+    {
+      "addon": "oscam-cccam-webif.patch",
+      "addon_sha256": "3656bab26afd6a815337f1724233d6ca1be797ee1fe76b58bae191eb58d5e823",
+      "id": "oscam-r12073-historical-cccam-webif-addon",
+      "patch": "oscam_patch_addons/oscam-r12073-historical-cccam-webif-addon.patch",
+      "results": {
+        "module-webif.c": "100644 30786d98f6e48d1284cdce09fdce09fdc89842de"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "sha256": "09067ca65b45e1f4e053cecb751f21db7b1158f90656f0a8c28832fb04c98a14",
+      "stages": [
+        "100644 4159f473451a42250cbb96c45bcd0f52b2679a01 1\tmodule-webif.c",
+        "100644 a0c7a17bb770d7727e5435e7ee5fee89aaee8e9d 2\tmodule-webif.c",
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 3\tmodule-webif.c"
+      ],
+      "validation": "Companion repair for the historical WebIF integrations. Exact add-on digest, Git stages and result blobs."
+    },
+    {
+      "addon": "oscam-cccam-ecm-logging.patch",
+      "addon_sha256": "dfd818f4e29b1afa92756c6406b96651241329ce09a52b0057a9b1533893811c",
+      "id": "oscam-r12073-historical-cccam-ecm-logging-addon",
+      "integrated_states": {
+        "802": "3bd5fbce127af587781e7f59b72e61711b41baa264c8e6479d0d804e811aa1fd",
+        "803": "e91508bab715b4e44abdefc1d099157e9f4fec1b1f294e1d1fd8c2af36290aee"
+      },
+      "patch": "oscam_patch_addons/oscam-r12073-historical-cccam-ecm-logging-addon.patch",
+      "results": {
+        "module-webif.c": "100644 19949d879478793fabaf6ace5004067909d51530",
+        "oscam.c": "100644 f246a5d5151f9407b0bb12f3372aca858ebc4e54"
+      },
+      "revisions": [
+        "r12073"
+      ],
+      "sha256": "9039098855179be9d2ff395dc671f41c9611f4bd56b016dc631b9bd4c8d7f686",
+      "stages": [
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 1\tmodule-webif.c",
+        "100644 30786d98f6e48d1284cdce09fdce09fdc89842de 2\tmodule-webif.c",
+        "100644 1e96d8b34a8ccd5b6e80b57014bb981b755e32b3 3\tmodule-webif.c",
+        "100644 74abe1d04d9a09c39fafcc24534e62c6e9408ff2 1\toscam.c",
+        "100644 7b2a9dad0d38d60175ddb609f12e97851e131c58 2\toscam.c",
+        "100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 3\toscam.c"
+      ],
+      "validation": "Companion repair for the historical WebIF integrations. Exact add-on digest, Git stages and result blobs. Preserves the date-coded BISS checkbox with the verified r12073 WebIF-only form."
     }
   ],
-  "version": 1
+  "version": 2
 }

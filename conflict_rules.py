@@ -58,25 +58,61 @@ def validated_rules(content, read_patch, *, signature=None, public_key=None):
                 raise ValueError("Missing conflict stage or invalid result")
         if rule["patch"] != "oscam_patch_addons/" + identity + ".patch":
             raise ValueError("Invalid conflict patch path")
+        addon = rule.get("addon")
+        if addon is not None and (
+            not re.fullmatch(r"oscam-[a-z0-9-]+\.patch", addon)
+            or not re.fullmatch(r"[a-f0-9]{64}", rule.get("addon_sha256", ""))
+        ):
+            raise ValueError("Invalid conflict add-on scope")
+        states = rule.get("integrated_states")
+        if states is not None and (
+            addon is None or not isinstance(states, dict)
+            or set(states) != {"802", "803"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in states.values())
+        ):
+            raise ValueError("Invalid reviewed add-on state")
         data = read_patch(rule["patch"])
         if len(data) > 1024 * 1024 or sha256(data).hexdigest() != rule["sha256"]:
             raise ValueError("Conflict patch SHA256 mismatch")
     return catalog
 
 
-def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree):
+def _read_signed_rules(root, public_key):
     manifest = root / RULES
     signature = root / SIGNATURE
     if not manifest.exists() and not signature.exists():
-        return None
+        return ()
+
     if public_key is None:
         raise ValueError("Conflict rule verification key is missing")
 
     def read(name):
         return (root / name).read_bytes()
 
-    rules = validated_rules(read(RULES), read, signature=read(SIGNATURE), public_key=public_key)
-    for rule in rules["rules"]:
+    return validated_rules(read(RULES), read, signature=read(SIGNATURE), public_key=public_key)["rules"]
+
+
+def _apply_rule(run, root, rule):
+    for stage in rule["stages"]:
+        mode, blob, number, name = STAGE.fullmatch(stage).groups()
+        if number == "3":
+            run("update-index", "--cacheinfo", f"{mode},{blob},{name}")
+    changed_paths = [f"--include={name}" for name in rule["results"]]
+    data = (root / rule["patch"]).read_bytes()
+    if sha256(data).hexdigest() != rule["sha256"]:
+        raise ValueError("Conflict patch changed during verification")
+    run("apply", "--cached", *changed_paths, "-", data=data)
+    for name, output in rule["results"].items():
+        if run("ls-files", "--stage", "--", name) != f"{output} 0\t{name}":
+            raise ValueError(f"Unexpected result of signed conflict rule: {name}")
+    if run("ls-files", "--unmerged"):
+        raise ValueError("Unresolved paths remain after applying a signed conflict rule")
+
+
+def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree):
+    for rule in _read_signed_rules(root, public_key):
+        if rule.get("addon") is not None:
+            continue
         tree = match_tree(merge, tuple(rule["stages"]))
         if tree is None:
             continue
@@ -86,23 +122,29 @@ def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree):
             def run(*args, data=None):
                 outcome = subprocess.run([git, *args], cwd=repo, env=env, input=data,
                                          capture_output=True, check=True, timeout=60)
-                return outcome.stdout.decode("utf-8").strip()
+                return outcome.stdout.decode("utf-8").rstrip("\n")
 
             run("read-tree", tree)
-            for stage in rule["stages"]:
-                mode, blob, number, name = STAGE.fullmatch(stage).groups()
-                if number == "3":
-                    run("update-index", "--cacheinfo", f"{mode},{blob},{name}")
-            changed_paths = [f"--include={name}" for name in rule["results"]]
-            patch = read(rule["patch"])
-            if sha256(patch).hexdigest() != rule["sha256"]:
-                raise ValueError("Conflict patch changed during verification")
-            run("apply", "--cached", *changed_paths, "-", data=patch)
-            for name, output in rule["results"].items():
-                if run("ls-files", "--stage", "--", name) != f"{output} 0\t{name}":
-                    raise ValueError(f"Unexpected result of signed conflict rule: {name}")
+            _apply_rule(run, root, rule)
             return run("write-tree")
     return None
+
+
+def verified_signed_addon_state(root, public_key, version, digest):
+    return any(rule.get("integrated_states", {}).get(str(version)) == digest
+               for rule in _read_signed_rules(root, public_key))
+
+
+def resolve_signed_addon_conflict(run, root, public_key, addon, addon_data):
+    stages = run("ls-files", "--unmerged").splitlines()
+    if not stages:
+        return False
+    for rule in _read_signed_rules(root, public_key):
+        if (rule.get("addon") == addon and rule["stages"] == stages
+                and rule["addon_sha256"] == sha256(addon_data).hexdigest()):
+            _apply_rule(run, root, rule)
+            return True
+    return False
 
 
 def verify_update_rules(project, archive, prefix, deletions, public_key):

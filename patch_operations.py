@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from urllib.parse import urlsplit, urlunsplit
 from PyQt6.QtCore import QDateTime, QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, QSize, QThread, QTime, QTimer, QUrl, Qt, pyqtProperty, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCursor
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
@@ -1619,6 +1620,32 @@ def _patch_operation_text(language, text_key):
         lang = "en"
 
     return _PATCH_OPERATION_TEXTS[lang][text_key]
+
+
+def _safe_conflict_source_url(url):
+    """Report source provenance without transport credentials or query values."""
+    url = re.sub(r"[\x00-\x20\x7f]", "", str(url))
+    try:
+        parts = urlsplit(url)
+        if parts.scheme in {"http", "https", "ssh", "git", "file"}:
+            host = parts.netloc.rsplit("@", 1)[-1]
+            return urlunsplit((parts.scheme, host, parts.path, "", ""))
+    except ValueError:
+        return "(unavailable)"
+    clean = url.split("?", 1)[0].split("#", 1)[0]
+    scp = re.fullmatch(r"(?:[^/@:]+@)?([A-Za-z0-9.-]+:.+)", clean)
+    return scp[1] if scp and "://" not in clean else "(local source)"
+
+
+def _conflict_diagnostics(url, branch, selection, error):
+    return (
+        f"EMU source URL: {_safe_conflict_source_url(url)}\n"
+        f"EMU source branch: {branch or '(detached)'}\n"
+        f"EMU selected commit: {selection}\n"
+        f"EMU merge commit: {error.emu_commit}\n"
+        f"OSCam base commit: {error.stream_commit}\n"
+        f"Git merge base: {error.merge_base}"
+    )
 
 
 def create_patch(
@@ -3918,7 +3945,8 @@ def create_patch(
             integrate_addons,
             integrate_source,
             integrate_with_reference,
-            IntegrationError
+            IntegrationError,
+            IntegrationConflictError
         )
 
         from patch_automation_text import automation_text
@@ -3949,18 +3977,27 @@ def create_patch(
                 url = url[:-4]
             return url
 
-        try:
-            integration = integrate_source(
-                emu_dir, stream_commit, emu_commit,
-                git=git_exe, auto_fix=auto_fix
-            )
-        except IntegrationError as exc:
+        def report_source_conflict(exc):
             error = str(exc)
             for prefix, message in (("Source integration failed", automation[7]),
                                     ("Signed conflict rule", automation[8]),
                                     ("Conflict resolution is disabled", automation[9])):
                 if error.startswith(prefix):
-                    raise IntegrationError("\n".join(filter(None, (message, error.partition("\n")[2])))) from exc
+                    diagnostics = _conflict_diagnostics(
+                        emu_repo_url, emu_repo_branch, selected_emu_source_commit, exc
+                    )
+                    raise IntegrationError("\n".join(filter(None, (message, diagnostics, error.partition("\n")[2])))) from exc
+
+        try:
+            integration = integrate_source(
+                emu_dir, stream_commit, emu_commit,
+                git=git_exe, auto_fix=auto_fix
+            )
+        except IntegrationConflictError as exc:
+            report_source_conflict(exc)
+            raise
+        except IntegrationError as exc:
+            error = str(exc)
             if "No verified common history" not in error:
                 raise
 
@@ -4007,14 +4044,18 @@ def create_patch(
                     "Die gepruefte Referenzbasis stimmt nicht ueberein."
                 )
 
-            integration = integrate_with_reference(
-                emu_dir,
-                stream_commit,
-                emu_commit,
-                reference["reference_commit"],
-                reference["emu_commit"],
-                git=git_exe, auto_fix=auto_fix
-            )
+            try:
+                integration = integrate_with_reference(
+                    emu_dir,
+                    stream_commit,
+                    emu_commit,
+                    reference["reference_commit"],
+                    reference["emu_commit"],
+                    git=git_exe, auto_fix=auto_fix
+                )
+            except IntegrationConflictError as exc:
+                report_source_conflict(exc)
+                raise
 
         if integration.get("conflict_resolved"):
             log(automation[6])
@@ -4023,9 +4064,14 @@ def create_patch(
         messages = TEXTS.get(current_lang, TEXTS["en"])
         try:
             integration["tree"] = integrate_addons(
-                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version
+                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version, auto_fix=auto_fix
             )
-        except EmuVersionError as exc:
+        except IntegrationError as exc:
+            if not isinstance(exc, EmuVersionError):
+                context = IntegrationConflictError(str(exc), merge_base=integration["base"],
+                                                   emu_commit=emu_commit, stream_commit=stream_commit)
+                diagnostics = _conflict_diagnostics(emu_repo_url, emu_repo_branch, selected_emu_source_commit, context)
+                raise IntegrationError(diagnostics + "\n" + str(exc)) from exc
             raise IntegrationError(messages["emu_version_source_error"].format(
                 source=exc.source_version, version=exc.target_version
             )) from exc
