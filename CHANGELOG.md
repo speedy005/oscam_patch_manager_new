@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.6.0 (2026-12-13)
+
+- Patch creation for r12077 supports speedy005/master, emu-802, emu-803 and oscam-mirror/master. EMU 802 and 803 retain the CacheEx fixes with or without custom WebIF CSS.
+- The Git check distinguishes a delayed sync from divergent histories. Unverified combinations remain blocked.
+- Cleanup identifies affected files and folders, prevents overlapping operations and reports the result once. If regeneration fails, the previous patch and its .alt backup are preserved.
+
+---
+
 # OSCam Patch-Manager 2.5.9 (2026-12-13)
 
 - Patch creation and local Git repository setup now display each log entry once.

@@ -400,6 +400,10 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
+    if key in ("oscam_emu_git_clear", "clean_folder"):
+        from patch_automation_text import message
+        repo = "streamboard-git" if key == "clean_folder" else "oscam-emu-source"
+        return message(owner.LANG, "cleanup_scope").format(repo=repo)
     if key == "seasonal":
         texts = TEXTS[owner.LANG]
         return texts["seasonal_tip"].format(mode=texts["seasonal_" + owner.seasonal.mode])
@@ -1707,6 +1711,10 @@ class PatchManagerLayoutMixin:
         from gui_shutdown import closing
         if closing(self):
             return
+        if getattr(self, "_cleanup_active", False):
+            from patch_automation_text import message
+            self.append_info(self.info_text, message(self.LANG, "cleanup_busy"), "warning")
+            return
         current = getattr(self, "_patch_create_worker", None)
         if current is not None:
             self.append_info(self.info_text, _layout_rest_text(self, "patch_running"), "warning")
@@ -1746,10 +1754,7 @@ class PatchManagerLayoutMixin:
             if verified:
                 bar.setToolTip("")
                 bar.setAccessibleDescription("")
-            lang = str(getattr(self, "LANG", "de")).lower()[:2]
-            text = TEXTS.get(lang, TEXTS.get("de", {}))
-            self.append_info(self.info_text, text.get("patch_creation_finished",
-                             _layout_rest_text(self, "patch_finished")), "success")
+            # create_patch already emitted the completion event. Show its revision once.
             try:
                 import re
                 with open(PATCH_FILE, encoding="utf-8", errors="replace") as handle:
@@ -2162,6 +2167,10 @@ class PatchManagerLayoutMixin:
                 )
 
             def callback_clean_folder():
+                from patch_operations import guarded_cleanup
+                return guarded_cleanup(self, confirm_clean_folder)
+
+            def confirm_clean_folder():
 
                 ui_debug(
                     "[GRID CALLBACK] clean_folder START",
@@ -2174,9 +2183,9 @@ class PatchManagerLayoutMixin:
                 confirm.setWindowTitle(
                     _layout_rest_text(self, "clear_title")
                 )
-                confirm.setText(
-                    _layout_rest_text(self, "clear_warning")
-                )
+                from patch_automation_text import message
+                confirm.setText(message(self.LANG, "cleanup_scope").format(repo="streamboard-git"))
+                confirm.setInformativeText(_layout_rest_text(self, "clear_warning"))
                 confirm.setStandardButtons(
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 )

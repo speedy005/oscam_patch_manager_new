@@ -125,9 +125,6 @@ def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=Non
             raise IntegrationError(f"Cannot verify OSCam ancestry: {result.stderr.strip()}")
         return result.returncode == 0
 
-    from oscam_r12076 import BASE
-    if BASE in heads and heads[0] != heads[1]:
-        raise IntegrationError("OSCam upstream histories diverged: " + " / ".join(heads))
     if heads[0] == heads[1] or is_ancestor(heads[1], heads[0]):
         index = 0
     elif is_ancestor(heads[0], heads[1]):
@@ -135,6 +132,10 @@ def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=Non
     else:
         raise IntegrationError(f"OSCam upstream histories diverged: {heads[0]} / {heads[1]}.")
 
+    # Preserve strict agreement on reviewed bases. Lag is not a fork.
+    from oscam_replay_pins import PINS
+    if heads[0] != heads[1] and any(head in PINS for head in heads):
+        raise IntegrationError("OSCam upstream sync pending: " + " / ".join(heads))
     history = run("rev-list", "--first-parent", heads[index]).stdout.splitlines()
     for candidate in history:
         if all(run("cat-file", "-e", f"{candidate}:{filename}", check=False).returncode == 0

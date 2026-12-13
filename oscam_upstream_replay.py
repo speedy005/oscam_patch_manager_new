@@ -64,6 +64,10 @@ def validate(repo, git, commits, origin):
     for ref in ("HEAD", "refs/remotes/origin/" + branch):
         require(read("rev-parse", "--verify", ref+"^{commit}") == [emu], ref)
     require(read("merge-base", "--all", emu, base) == [common], "merge base")
+    parent = PINS[base].get("parent")
+    if parent:
+        require(read("show", "-s", "--format=%P", base) == [parent], "upstream parent")
+        require(read("rev-parse", parent+"^{tree}") == [PINS[parent]["tree"]], "parent tree")
     for ref, tree in ((emu, source_tree), (base, PINS[base]["tree"]),
                       (common, common_tree), (OLD, current.ANCESTOR_TREE)):
         require(read("rev-parse", "--verify", ref+"^{tree}") == [tree], "tree")
@@ -170,6 +174,9 @@ def addons(repo, git, commits, origin, tree, source, version, folder, auto_fix, 
     require(sha256(run("show", ":globals.h").stdout).hexdigest() == pin["globals"], "globals.h")
     expected = mirror.WEBIF[current.BASE] if emu == mirror.EMU else current.MERGED_WEBIF
     require(run("rev-parse", ":module-webif.c").stdout.decode().strip() == expected, "WebIF")
+    if "cacheex" in PINS[base]:
+        require(sha256(run("show", ":module-cacheex.c").stdout).hexdigest() ==
+                PINS[base]["cacheex"], "module-cacheex.c")
     return result
 
 

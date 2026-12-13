@@ -154,3 +154,34 @@ def message(lang, key):
     return _MESSAGES[key][_LANGS.index("gr" if lang == "el" else lang) if lang in _LANGS + ("el",) else 1]
 
 
+
+_MESSAGES.update({
+    "sync_pending": (
+        "Die OSCam-Quellen sind noch nicht synchron. Bitte später erneut prüfen.",
+        "The OSCam sources are not yet in sync. Check again later.",
+        "Le fonti OSCam non sono ancora sincronizzate. Riprova più tardi.",
+        "Źródła OSCam nie są jeszcze zsynchronizowane. Spróbuj ponownie później.",
+        "OSCam kaynakları henüz eşitlenmedi. Daha sonra tekrar kontrol edin.",
+        "Οι πηγές OSCam δεν έχουν συγχρονιστεί ακόμη. Δοκιμάστε ξανά αργότερα."),
+    "cleanup_busy": (
+        "Patch-Erstellung oder Bereinigung läuft bereits. Bitte warten.",
+        "Patch creation or cleanup is already running. Please wait.",
+        "Creazione della patch o pulizia già in corso. Attendi.",
+        "Trwa tworzenie łatki lub czyszczenie. Poczekaj.",
+        "Yama oluşturma veya temizleme işlemi sürüyor. Lütfen bekleyin.",
+        "Η δημιουργία ενημέρωσης κώδικα ή η εκκαθάριση βρίσκεται σε εξέλιξη. Περιμένετε."),
+    "cleanup_empty": (
+        "Keine Dateien oder Ordner zum Bereinigen vorhanden.",
+        "There are no files or folders to clean up.",
+        "Nessun file o cartella da rimuovere.",
+        "Brak plików lub folderów do usunięcia.",
+        "Temizlenecek dosya veya klasör yok.",
+        "Δεν υπάρχουν αρχεία ή φάκελοι για εκκαθάριση."),
+    "cleanup_scope": (
+        "Löscht den lokalen Patch, seine .alt-Sicherung, Patch-ZIPs und Arbeitsordner einschließlich {repo}.",
+        "Deletes the local patch, its .alt backup, patch ZIPs and working directories including {repo}.",
+        "Elimina la patch locale, la copia .alt, gli ZIP delle patch e le cartelle di lavoro, inclusa {repo}.",
+        "Usuwa lokalną łatkę, jej kopię .alt, archiwa ZIP łatek i katalogi robocze, w tym {repo}.",
+        "Yerel yamayı, .alt yedeğini, yama ZIP dosyalarını ve {repo} dahil çalışma klasörlerini siler.",
+        "Διαγράφει την τοπική ενημέρωση κώδικα, το αντίγραφο .alt, τα ZIP και τους φακέλους εργασίας, μαζί με το {repo}."),
+})

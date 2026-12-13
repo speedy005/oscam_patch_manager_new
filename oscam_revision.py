@@ -34,6 +34,8 @@ def error_kind(exc):
         return "dns"
     if any(v in text for v in ("couldn't connect", "failed to connect", "connection refused", "connection reset", "network is unreachable", "no route to host", "ssl", "tls")):
         return "network"
+    if "oscam upstream sync pending:" in text:
+        return "sync_pending"
     if "diverged" in text:
         return "history"
     if isinstance(exc, ValueError) or "no unique" in text or "no verifiable" in text or "invalid oscam" in text:

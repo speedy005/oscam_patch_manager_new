@@ -944,6 +944,21 @@ def load_github_config(*args, **kwargs):
 
 from paths import TEMP_REPO
 
+def guarded_cleanup(owner, action):
+    """Cover both the confirmation dialog and reentrant Qt events during cleanup."""
+    from patch_automation_text import message
+    if getattr(owner, "_cleanup_active", False):
+        return False
+    if getattr(owner, "_patch_create_worker", None) is not None:
+        owner.append_info(owner.info_text, message(owner.LANG, "cleanup_busy"), "warning")
+        return False
+    owner._cleanup_active = True
+    try:
+        return action()
+    finally:
+        owner._cleanup_active = False
+
+
 def clean_patch_folder(
     gui_instance=None,
     info_widget=None,
@@ -963,8 +978,8 @@ def clean_patch_folder(
         - oscam-emu-source/ (wenn clear_emu_source=True)
         - TEMP_PATCH_GIT/ (falls vorhanden)
 
-    NICHT GELÖSCHT:
-        - streamboard-git/ (geschütztes Repository)
+        - streamboard-git/ (wenn clear_streamboard=True)
+        - oscam-emu-patched/
     """
     import traceback
     if ui_debug_enabled():
@@ -1165,28 +1180,6 @@ def clean_patch_folder(
     # START
     # ---------------------------------------------------------
 
-    start_text = (
-        _clean_text("start")
-    )
-
-    update_progress(5, start_text)
-    log(start_text, "info")
-    # Startsound
-    try:
-        sound_manager = getattr(
-            gui_instance,
-            "sound_manager",
-            None
-        )
-
-        if sound_manager and sound_manager.enabled:
-            sound_manager.play_start()
-    except Exception as exc:
-        print(f"[WARN] clean_patch Startsound fehlgeschlagen: {exc}")
-    # ---------------------------------------------------------
-    # ZU LÖSCHENDE DATEIEN UND ORDNER
-    # ---------------------------------------------------------
-
     targets = []
 
     # ---------------------------------------------------------
@@ -1269,10 +1262,6 @@ def clean_patch_folder(
 
     if clear_streamboard and TEMP_REPO:
         targets.append((TEMP_REPO, "folder"))
-        log(
-            _clean_text("streamboard"),
-            "info"
-        )
 
     # ---------------------------------------------------------
     # TEMP_PATCH_GIT/ (falls vorhanden)
@@ -1306,10 +1295,39 @@ def clean_patch_folder(
         seen.add(normalized_path)
         unique_targets.append((path, target_type))
 
-    targets = unique_targets
+    # Exclude absent paths, including those created later by another process.
+    targets = [(p, kind) for p, kind in unique_targets if os.path.lexists(p)]
+    if not targets:
+        from patch_automation_text import message
+        text = message(lang, "cleanup_empty")
+        log(text, "info")
+        update_progress(100, text)
+        return "not_found"
 
     # ---------------------------------------------------------
     # LÖSCHEN
+    # ---------------------------------------------------------
+
+    start_text = (
+        _clean_text("start")
+    )
+
+    update_progress(5, start_text)
+    log(start_text, "info")
+    # Startsound
+    try:
+        sound_manager = getattr(
+            gui_instance,
+            "sound_manager",
+            None
+        )
+
+        if sound_manager and sound_manager.enabled:
+            sound_manager.play_start()
+    except Exception as exc:
+        print(f"[WARN] clean_patch Startsound fehlgeschlagen: {exc}")
+    # ---------------------------------------------------------
+    # ZU LÖSCHENDE DATEIEN UND ORDNER
     # ---------------------------------------------------------
 
     deleted_count = 0
@@ -1329,10 +1347,6 @@ def clean_patch_folder(
                     "info"
                 )
             else:
-                log(
-                    _clean_text("deleting", name=name),
-                    "info"
-                )
 
                 if target_type == "folder":
                     if os.path.islink(path):
@@ -4371,7 +4385,7 @@ def create_patch(
             def remote_emu():
                 if mirror_source is not None:
                     mirror.validate_origin(emu_dir, git_exe, (mirror_source, stream_commit), origin)
-                elif replay.applicable(selected_emu_source_commit, stream_commit):
+                elif (replay.applicable(selected_emu_source_commit, stream_commit) or stream_commit in replay.BETWEEN):
                     replay.validate(emu_dir, git_exe, (selected_emu_source_commit, stream_commit), origin)
                 ref = "refs/heads/" + emu_repo_branch
                 result = run_git(["ls-remote", "--exit-code", emu_repo_url, ref],
@@ -4420,9 +4434,7 @@ def create_patch(
 
         log("")
         log("========================================")
-        log(
-            ui("success")
-        )
+        log(ui("success"), "success")
         log("========================================")
         log(f"Streamboard Remote-HEAD: {stream_commit}")
         log(f"OSCam-Emu Commit:        {selected_emu_source_commit}")
@@ -4473,7 +4485,10 @@ def create_patch(
 
         error_text = webif_text(current_lang, str(exc)) if isinstance(exc, StyleError) else str(exc).strip()
 
-        if verified:
+        if error_kind(exc) == "sync_pending":
+            if not error_text.startswith(ui("sync_pending")):
+                error_text = ui("sync_pending") + "\n" + error_text
+        elif verified:
             kind = error_kind(exc)
             if kind in ("dns", "network", "timeout") and not error_text.startswith(ui(kind)):
                 error_text = ui(kind) + "\n" + error_text
@@ -4488,8 +4503,6 @@ def create_patch(
             error_text = ui("error")
 
         log("")
-        log("========================================")
-        log(ui("error"))
         log("========================================")
         log("❌ " + error_text, "error")
         log("========================================")

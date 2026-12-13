@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.6.0 (2026-12-13)
+
+- r12077 için yama oluşturma artık speedy005/master, emu-802, emu-803 ve oscam-mirror/master kaynaklarını destekler. Özel WebIF CSS kullanıldığında da EMU 802 ve 803 için CacheEx düzeltmeleri korunur.
+- Git denetimi eşitleme gecikmesini ayrışan geçmişlerden ayırır. Doğrulanmamış birleşimler engellenmeye devam eder.
+- Temizleme işlemi etkilenen dosya ve klasörleri gösterir, eş zamanlı işlemleri önler ve sonucu bir kez bildirir. Yeniden oluşturma başarısız olursa önceki yama ve .alt yedeği korunur.
+
+---
+
 # OSCam Patch-Manager 2.5.9 (2026-12-13)
 
 - Yama ve yerel Git deposu oluşturulurken her günlük iletisi yalnızca bir kez gösterilir.

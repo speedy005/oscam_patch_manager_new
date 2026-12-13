@@ -1053,6 +1053,10 @@ class PatchManagerGitMixin:
                     )
 
     def oscam_emu_git_clear(self, info_widget=None, progress_callback=None):
+        from patch_operations import guarded_cleanup
+        return guarded_cleanup(self, lambda: self._confirmed_emu_clear(info_widget, progress_callback))
+
+    def _confirmed_emu_clear(self, info_widget, progress_callback):
         """Zentrales Logging für die Emu-Git Bereinigung – mit Neon-Regenbogen & Abschluss-Puls."""
 
         from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -1073,7 +1077,9 @@ class PatchManagerGitMixin:
         confirm_text, yes_text, no_text = confirm_translations.get(
             lang_confirm, confirm_translations["en"]
         )
+        from patch_automation_text import message
         confirm_box.setText(confirm_text)
+        confirm_box.setInformativeText(message(lang_confirm, "cleanup_scope").format(repo="oscam-emu-source"))
         yes_button = confirm_box.addButton(
             yes_text,
             QMessageBox.ButtonRole.YesRole,
@@ -1136,13 +1142,6 @@ class PatchManagerGitMixin:
                 except: pass
             QApplication.processEvents()
 
-        # --- Startmeldung ---
-        update_p(10)
-        # Annahme: TEXTS ist global
-        start_msg = TEXTS.get(lang, {}).get("oscam_emu_git_clearing", "🔹 Emu-Git wird geleert...")
-        if hasattr(self, "append_info"):
-            self.append_info(info_widget, start_msg, "info")
-
         try:
             # --- Bereinigung starten ---
             update_p(50)
@@ -1159,10 +1158,6 @@ class PatchManagerGitMixin:
 
             # --- Ergebnis auswerten ---
             if result is True or result == "success":
-                msg = TEXTS.get(lang, {}).get("oscam_emu_git_cleared", "✅ Bereinigung erfolgreich!")
-                if hasattr(self, "append_info"):
-                    self.append_info(info_widget, msg, "success")
-            
                 bar_txt = _git_rest_text(self, "message_871")
 
                 # Sanfter Grüner Puls am Ende
@@ -1187,15 +1182,9 @@ class PatchManagerGitMixin:
                 update_p(100)
 
             elif result == "not_found":
-                msg = "ℹ️ " + (_git_rest_text(self, "message_895"))
-                if hasattr(self, "append_info"):
-                    self.append_info(info_widget, msg, "info")
-            
-                bar_txt = _git_rest_text(self, "message_899")
-                update_p(100, text=bar_txt)
-
+                update_p(100, text=message(lang_confirm, "cleanup_empty"))
             else:
-                raise Exception("Deletion failed")
+                update_p(100, is_err=True, text=_git_rest_text(self, "message_908"))
 
         except Exception as e:
             if hasattr(self, "append_info"):

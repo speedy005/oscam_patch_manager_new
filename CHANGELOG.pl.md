@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.6.0 (2026-12-13)
+
+- Tworzenie łatek dla r12077 obsługuje speedy005/master, emu-802, emu-803 i oscam-mirror/master. EMU 802 i 803 zachowują poprawki CacheEx także z własnym arkuszem CSS WebIF.
+- Kontrola Git odróżnia opóźnienie synchronizacji od rozbieżnych historii. Niezweryfikowane kombinacje pozostają zablokowane.
+- Czyszczenie wskazuje pliki i foldery, blokuje równoczesne operacje i wyświetla wynik tylko raz. Jeśli ponowne utworzenie łatki się nie powiedzie, poprzednia łatka i kopia .alt pozostają bez zmian.
+
+---
+
 # OSCam Patch-Manager 2.5.9 (2026-12-13)
 
 - Podczas tworzenia łatki i lokalnego repozytorium Git każdy wpis dziennika pojawia się tylko raz.

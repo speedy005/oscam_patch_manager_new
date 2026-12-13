@@ -197,7 +197,9 @@ def verify_candidate(repo, git, base, expected, patch, version, css, language, t
         final = resolve()
         head = emu_head()
     except (IntegrationError, OSError, subprocess.SubprocessError, RuntimeError) as exc:
-        raise RuntimeError(message(language, error_kind(exc))) from exc
+        kind = error_kind(exc)
+        detail = "\n" + str(exc) if kind == "sync_pending" else ""
+        raise RuntimeError(message(language, kind) + detail) from exc
     if (final != base or head != selected_emu or snapshot(target) != previous):
         raise RuntimeError(message(language, "changed"))
 

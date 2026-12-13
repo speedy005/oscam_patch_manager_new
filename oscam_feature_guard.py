@@ -49,6 +49,10 @@ def check_inventory(files, version, css, *, base=None, mirror_source=None):
             if data != css:
                 errors.append(path)
             continue
+        if path == "module-cacheex.c" and base in PINS and "cacheex" in PINS[base]:
+            if hashlib.sha256(data).hexdigest() != PINS[base]["cacheex"]:
+                errors.append(path)
+            continue
         if path in pins:
             if hashlib.sha256(data).hexdigest() != pins[path]:
                 errors.append(path)
