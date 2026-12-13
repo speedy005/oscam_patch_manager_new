@@ -1,6 +1,7 @@
 """Live system dashboard for OSCam Patch Manager."""
 
 import platform
+from windows_msys2_setup import display_release
 import psutil
 
 from PyQt6.QtCore import QTimer, Qt
@@ -75,7 +76,7 @@ class SystemDashboardDialog(QDialog):
         details = QGroupBox(self.tr("Systeminformationen", "System information"))
         details_layout = QVBoxLayout(details)
         self.temperature = QLabel()
-        self.platform = QLabel(f"{platform.system()} {platform.release()}")
+        self.platform = QLabel(f"{platform.system()} {display_release()}")
         details_layout.addWidget(self.temperature)
         details_layout.addWidget(self.platform)
         root.addWidget(details)

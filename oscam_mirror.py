@@ -68,6 +68,22 @@ INDEX = {('63dc4e0bd11c0e31e5f8886db809a383aa9f7ca3', 802): '3cf000e100acca167d9
  ('a58b3800edc342b9982127b678c325cbde5b0d2f', 803): '4b00ef959d9f7757afe47e589e96ee86fd3970b0b1ee480fc2d104d15d8ae8b6'}
 
 
+def _register_intermediate_bases():
+    from oscam_replay_pins import PINS
+    for base, spec in PINS.items():
+        if base == BASE:
+            continue
+        pins = spec["mirror"]
+        WEBIF[base] = WEBIF[BASE]
+        INVENTORY[base] = dict(INVENTORY[BASE], **{"globals.h": pins["globals"]})
+        for v in (802, 803):
+            TARGET[base, v] = tuple(pins["target"][v])
+            LAYOUT[base, v] = pins["layout"][v]
+
+
+_register_intermediate_bases()
+
+
 def require(condition, label):
     if not condition:
         raise ValueError("oscam-mirror / " + label)
@@ -76,6 +92,10 @@ def require(condition, label):
 def validate_origin(repo, git, commits, origin):
     """Match the selected URL, actual Git transport URL and local branch tip."""
     from oscam_source_integration import OSCAM_UPSTREAMS
+    import oscam_upstream_replay as replay
+    if commits[0] == EMU and commits[1] in replay.BETWEEN:
+        replay.validate(repo, git, commits, origin)
+        return
     require(commits in ((EMU, BASE), (EMU, OLD)), "commits")
     require(origin and len(origin) == 4 and origin[0] in OSCAM_UPSTREAMS
             and origin[1] in (URL, URL.removesuffix(".git")) and origin[2:] == ("master", EMU),

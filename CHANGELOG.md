@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.8 (2026-12-13)
+
+- Patch creation for EMU 802 and 803 supports the verified speedy005/master and oscam-mirror sources through r12076. The WebIF changes for HTTP keep-alive are preserved. Unknown conflicts stop patch creation.
+- The selected EMU branch is matched to its repository. A conflicting version selection leaves the existing patch and backup intact.
+- The system check and dashboard identify Windows 11 more reliably. The main log hides internal layout and click diagnostics while keeping all Git and compiler output visible.
+
+---
+
 # OSCam Patch-Manager 2.5.7 (2026-12-13)
 
 - Live Auto-Fix now recognizes the verified oscam-mirror/oscam-emu source for r12076. Three new rules resolve WebIF, CCcam and ECM logging conflicts only for verified source revisions. All eleven existing rules remain in place. Unknown conflicts stop patch creation.

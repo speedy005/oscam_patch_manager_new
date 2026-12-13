@@ -12,6 +12,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import QAbstractButton
 from PyQt6.QtMultimedia import QSoundEffect
 from oscam_source_integration import configured_emu_version
+from ui_components import ui_debug_enabled
 
 def fit_revision_label(label, text):
     """Keep the original rich-text colours. Only reduce the font if the badge overflows."""
@@ -298,7 +299,7 @@ class ResponsiveGridReflow(QObject):
 
         self._last_columns = columns
 
-        if self.container.objectName() == "patchBuildPanel":
+        if ui_debug_enabled() and self.container.objectName() == "patchBuildPanel":
             print(f"[PATCH GRID] Spalten: {columns}", flush=True)
             for index in range(self.layout.count()):
                 item = self.layout.itemAt(index)

@@ -5,6 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 
 from button_icons import icon_button
+from windows_msys2_setup import display_platform, display_release
 _LOG_SAVE_TEXTS = {'de': {'message_63_18': 'Log speichern',
         'message_64_19': 'Textdateien (*.txt)',
         'message_104_45': 'Gespeichert!',
@@ -3494,9 +3495,9 @@ class PatchManagerLogsMixin:
             missing_wsl = [name for name, value in wsl_tools.items() if not value]
 
             report["system"] = {
-                "platform": platform.platform(),
+                "platform": display_platform(),
                 "system": platform.system(),
-                "release": platform.release(),
+                "release": display_release(),
                 "python": sys.version,
                 "executable": sys.executable,
                 "cwd": os.getcwd(),

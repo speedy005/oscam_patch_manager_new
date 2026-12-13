@@ -78,14 +78,19 @@ def check_source(run, tree, version, selected, commits, origin, folder):
         require(sha256(run("show", ":" + path).stdout).hexdigest() == digest, path)
 
 
-def check_output(run, tree, version, css):
+def check_output(run, tree, version, css, base=BASE):
     """Match the whole file list. Only a selected stylesheet may vary."""
+    from oscam_replay_pins import PINS
+    layout, target = LAYOUT, TARGET
+    if base != BASE:
+        pins = PINS[base]["speedy"]
+        layout, target = pins["layout"], pins["target"]
     entries = run("ls-tree", "-rz", tree).split(b"\0")
     styles = [e for e in entries if e.endswith(b"\twebif/include/css.css")]
     require(len(styles) == 1 and styles[0].startswith(b"100644 blob "), "CSS mode")
     entries.remove(styles[0])
-    require(sha256(b"\0".join(entries)).hexdigest() == LAYOUT[version], "target entries")
+    require(sha256(b"\0".join(entries)).hexdigest() == layout[version], "target entries")
     if css is not None:
         require(run("show", tree + ":webif/include/css.css") == css, "CSS")
     if css is None or css == TEST_CSS:
-        require(tree == TARGET[version][int(css is not None)], "target tree")
+        require(tree == target[version][int(css is not None)], "target tree")

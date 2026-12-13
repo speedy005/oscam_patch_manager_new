@@ -138,6 +138,16 @@ def ensure_dir(directory):
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
+def ui_debug_enabled():
+    """Only opt in to internal UI tracing. Never filter application streams."""
+    return os.environ.get("OPM_UI_DEBUG") == "1"
+
+
+def ui_debug(*args, **kwargs):
+    if ui_debug_enabled():
+        print(*args, **kwargs)
+
+
 def _write_diagnostic(stream, text):
     """Check representability before writing, even for lossy Windows streams."""
     if stream is None or getattr(stream, "closed", False):

@@ -5,6 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 
 from button_icons import action_icon, icon_button
+from ui_components import ui_debug
 _PATCH_REST_TEXTS = {'de': {'message_400_12': 'Abbrechen',
         'message_807_33': 'Keine Details vom patch-Befehl erhalten.',
         'message_810_24': 'Hinweis: Der Patch könnte bereits angewendet sein oder in umgekehrter '
@@ -2661,7 +2662,7 @@ class PatchManagerPatchMixin:
 
         from PyQt6.QtWidgets import QApplication
 
-        print(
+        ui_debug(
             "[PATCH CHECK] check_patch() START",
             flush=True
         )
@@ -3555,7 +3556,7 @@ class PatchManagerPatchMixin:
                         flush=True
                     )
 
-            print(
+            ui_debug(
                 "[PATCH CHECK] check_patch() ENDE",
                 flush=True
             )

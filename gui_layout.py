@@ -7,6 +7,7 @@ are imported from gui_support to keep behavior consistent across modules.
 from button_icons import action_icon, icon_button
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 from gui_helpers import _PatchCreateWorker
+from ui_components import ui_debug, ui_debug_enabled
 from webif_style_texts import text as webif_style_text
 
 
@@ -1801,7 +1802,7 @@ class PatchManagerLayoutMixin:
             from PyQt6.QtGui import QIcon
             from PyQt6.QtCore import QSize, QTimer
 
-            print(
+            ui_debug(
                 "[GRID SETUP] setup_grid_buttons() START",
                 flush=True
             )
@@ -1846,13 +1847,13 @@ class PatchManagerLayoutMixin:
                     "setup_grid_buttons() nicht erstellt."
                 )
 
-            print(
+            ui_debug(
                 f"[GRID SETUP] Container vorhanden: "
                 f"{grid_container}",
                 flush=True
             )
 
-            print(
+            ui_debug(
                 f"[GRID SETUP] Layout vorhanden: "
                 f"{grid_layout}",
                 flush=True
@@ -1862,7 +1863,7 @@ class PatchManagerLayoutMixin:
             # ALTE BUTTONS ENTFERNEN
             # =========================================================
 
-            print(
+            ui_debug(
                 "[GRID SETUP] Entferne alte Buttons...",
                 flush=True
             )
@@ -1889,31 +1890,31 @@ class PatchManagerLayoutMixin:
             # =========================================================
 
             def callback_patch_create():
-                print("[GRID CALLBACK] patch_create START", flush=True)
+                ui_debug("[GRID CALLBACK] patch_create START", flush=True)
                 return self._start_patch_create()
 
             def callback_patch_renew():
-                print("[GRID CALLBACK] patch_renew START", flush=True)
+                ui_debug("[GRID CALLBACK] patch_renew START", flush=True)
                 return self._start_patch_create()
 
             def callback_patch_check():
 
-                print(
+                ui_debug(
                     "",
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     "==================================================",
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     "[PATCH CHECK BUTTON] CLICK EMPFANGEN",
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     "[PATCH CHECK BUTTON] self.check_patch =",
                     getattr(
                         self,
@@ -1923,7 +1924,7 @@ class PatchManagerLayoutMixin:
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     "[PATCH CHECK BUTTON] info_text =",
                     getattr(
                         self,
@@ -1933,7 +1934,7 @@ class PatchManagerLayoutMixin:
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     "[PATCH CHECK BUTTON] progress_bar =",
                     getattr(
                         self,
@@ -2024,7 +2025,7 @@ class PatchManagerLayoutMixin:
                 # check_patch aufrufen
                 # -----------------------------------------------------
 
-                print(
+                ui_debug(
                     "[PATCH CHECK BUTTON] "
                     "Rufe self.check_patch() auf...",
                     flush=True
@@ -2037,13 +2038,13 @@ class PatchManagerLayoutMixin:
                         progress_callback
                     )
 
-                    print(
+                    ui_debug(
                         "[PATCH CHECK BUTTON] "
                         f"check_patch() Ergebnis: {result!r}",
                         flush=True
                     )
 
-                    print(
+                    ui_debug(
                         "==================================================",
                         flush=True
                     )
@@ -2080,7 +2081,7 @@ class PatchManagerLayoutMixin:
 
             def callback_patch_apply():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] patch_apply START",
                     flush=True
                 )
@@ -2139,7 +2140,7 @@ class PatchManagerLayoutMixin:
 
             def callback_patch_zip():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] patch_zip START",
                     flush=True
                 )
@@ -2151,7 +2152,7 @@ class PatchManagerLayoutMixin:
 
             def callback_backup_old():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] backup_old START",
                     flush=True
                 )
@@ -2165,7 +2166,7 @@ class PatchManagerLayoutMixin:
 
             def callback_clean_folder():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] clean_folder START",
                     flush=True
                 )
@@ -2222,7 +2223,7 @@ class PatchManagerLayoutMixin:
 
             def callback_change_old_dir():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] change_old_dir START",
                     flush=True
                 )
@@ -2233,7 +2234,7 @@ class PatchManagerLayoutMixin:
                 )
 
             def callback_emu_revision():
-                print(
+                ui_debug(
                     "[GRID CALLBACK] oscam_emu_revision START",
                     flush=True
                 )
@@ -2241,7 +2242,7 @@ class PatchManagerLayoutMixin:
 
             def callback_exit():
 
-                print(
+                ui_debug(
                     "[GRID CALLBACK] exit START",
                     flush=True
                 )
@@ -2369,7 +2370,7 @@ class PatchManagerLayoutMixin:
                             _layout_rest_text(self, "clear_folder")
                         )
 
-                print(
+                ui_debug(
                     f"[GRID] Erzeuge {key}: "
                     f"{button_text!r}",
                     flush=True
@@ -2389,27 +2390,27 @@ class PatchManagerLayoutMixin:
                     k=key
                 ):
 
-                    print(
+                    ui_debug(
                         "",
                         flush=True
                     )
 
-                    print(
+                    ui_debug(
                         "--------------------------------------------------",
                         flush=True
                     )
 
-                    print(
+                    ui_debug(
                         f"[GRID SIGNAL] clicked: {k}",
                         flush=True
                     )
 
-                    print(
+                    ui_debug(
                         f"[GRID SIGNAL] checked: {checked}",
                         flush=True
                     )
 
-                    print(
+                    ui_debug(
                         f"[GRID SIGNAL] callback: {f}",
                         flush=True
                     )
@@ -2421,7 +2422,7 @@ class PatchManagerLayoutMixin:
                             f
                         )
 
-                        print(
+                        ui_debug(
                             f"[GRID SIGNAL] "
                             f"{k} Ergebnis: {result!r}",
                             flush=True
@@ -2448,7 +2449,7 @@ class PatchManagerLayoutMixin:
                 # BUTTON ERZEUGEN
                 # -----------------------------------------------------
 
-                print(
+                ui_debug(
                     f"[GRID] create_action_button("
                     f"{key})...",
                     flush=True
@@ -2481,13 +2482,13 @@ class PatchManagerLayoutMixin:
 
                     continue
 
-                print(
+                ui_debug(
                     f"[GRID] Button Objekt: "
                     f"{btn!r}",
                     flush=True
                 )
 
-                print(
+                ui_debug(
                     f"[GRID] enabled={btn.isEnabled()} "
                     f"visible={btn.isVisible()}",
                     flush=True
@@ -2497,7 +2498,7 @@ class PatchManagerLayoutMixin:
                 # SPEZIALBEHANDLUNG PATCH CHECK
                 # =====================================================
 
-                if key == "patch_check":
+                if key == "patch_check" and ui_debug_enabled():
 
                     print(
                         "[PATCH CHECK] QPushButton wurde erzeugt",
@@ -2676,7 +2677,7 @@ class PatchManagerLayoutMixin:
                     key
                 ] = btn
 
-                print(
+                ui_debug(
                     f"[GRID] Button fertig: "
                     f"{key} -> {btn.text()!r}",
                     flush=True
@@ -2711,13 +2712,13 @@ class PatchManagerLayoutMixin:
             # ABSCHLUSS
             # =========================================================
 
-            print(
+            ui_debug(
                 "[GRID SETUP] "
                 f"{len(self.buttons)} Buttons erstellt.",
                 flush=True
             )
 
-            print(
+            ui_debug(
                 "[GRID SETUP] "
                 "Patch-Check Button:",
                 self.buttons.get(
@@ -2726,7 +2727,7 @@ class PatchManagerLayoutMixin:
                 flush=True
             )
 
-            print(
+            ui_debug(
                 "[GRID SETUP] setup_grid_buttons() ENDE",
                 flush=True
             )

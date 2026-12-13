@@ -32,6 +32,7 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 from paths import APP_VERSION
+from windows_msys2_setup import display_release
 
 class SystemCheckWorker(QObject):
     """
@@ -316,6 +317,7 @@ class SystemCheckWorker(QObject):
             )
 
             os_type = platform.system()
+            release = display_release()
 
             if os_type == "Linux":
                 try:
@@ -326,7 +328,7 @@ class SystemCheckWorker(QObject):
                 except Exception:
                     os_name = f"Linux {platform.release()}"
             elif os_type == "Windows":
-                os_name = f"Windows {platform.release()}"
+                os_name = f"Windows {release}"
             else:
                 os_name = f"{os_type} {platform.release()}"
 
@@ -345,7 +347,7 @@ class SystemCheckWorker(QObject):
             system_html += self.row(
                 "⚙️",
                 T["kernel"],
-                f"{platform.system()} {platform.release()}",
+                f"{os_type} {release}",
                 C_GREEN,
                 C_BLUE,
             )

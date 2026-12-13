@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.8 (2026-12-13)
+
+- Tworzenie poprawek dla EMU 802 i 803 obsługuje zweryfikowane źródła speedy005/master i oscam-mirror do rewizji r12076. Zachowano zmiany WebIF dotyczące HTTP keep-alive. Nieznane konflikty przerywają tworzenie poprawki.
+- Wybrana gałąź EMU jest przypisana do właściwego repozytorium. W przypadku niezgodności wersji dotychczasowa poprawka i jej kopia zapasowa pozostają bez zmian.
+- Kontrola systemu i panel monitorowania dokładniej rozpoznają Windows 11. Główne okno dziennika ukrywa wewnętrzne komunikaty diagnostyczne dotyczące układu i kliknięć. Wszystkie komunikaty Git i kompilatora pozostają widoczne.
+
+---
+
 # OSCam Patch-Manager 2.5.7 (2026-12-13)
 
 - Live Auto-Fix rozpoznaje zweryfikowany kod źródłowy oscam-mirror/oscam-emu dla r12076. Trzy nowe reguły rozwiązują konflikty w WebIF, CCcam i rejestrowaniu ECM wyłącznie dla sprawdzonych wersji kodu. Zachowano wszystkie jedenaście dotychczasowych reguł. Nieznane konflikty zatrzymują tworzenie łatki.

@@ -122,7 +122,7 @@ from paths import ALT_PATCH_FILE, APP_VERSION, CONFIG_FILE, OLD_PATCH_DIR, OLD_P
 from system_check import SystemCheckWorker
 from themes import DIFF_COLORS, current_color_name, current_diff_colors
 from translations import LANG, TEXTS
-from ui_components import StreamToGui, layout_line
+from ui_components import StreamToGui, layout_line, ui_debug, ui_debug_enabled
 from workers import NcamBonecrewInstallWorker, OSCamUpdateWorker, S3InstallWorker, S4InstallWorker
 from packaging.version import Version
 
@@ -2840,11 +2840,12 @@ class PatchManagerGUI(
         # Die Auswahl sofort als aktive Patch-Quelle merken.
         # create_patch() darf hier NICHT wieder auf eine alte
         # emu_repo_url aus der geladenen Config zurückfallen.
+        from oscam_upstream_replay import selected_branch
+        previous = getattr(self, "selected_emu_repo_url", None) or getattr(self, "EMUREPO", "")
+        branch = getattr(self, "selected_emu_repo_branch", "") if new_url == previous else ""
         self.EMUREPO = new_url
         self.selected_emu_repo_url = new_url
-        self.selected_emu_repo_branch = str(
-            getattr(self, "selected_emu_repo_branch", "master") or "master"
-        ).strip() or "master"
+        self.selected_emu_repo_branch = selected_branch(new_url, branch, load_github_config() or {})
 
         # Eine OSCam-Emu-Revision gehört immer zu genau EINEM Repository.
         # Wird über "Repo URL" das Repository gewechselt, darf eine zuvor
@@ -3047,7 +3048,7 @@ class PatchManagerGUI(
             settings.setValue("window/geometry", self.saveGeometry())
             settings.setValue("window/maximized", self.isMaximized())
             settings.sync()
-            print("[WINDOW] Fensterzustand gespeichert:", settings.fileName())
+            ui_debug("[WINDOW] Fensterzustand gespeichert:", settings.fileName())
         except Exception as exc:
             print(f"[WINDOW] Speichern fehlgeschlagen: {exc}")
 
@@ -3056,7 +3057,7 @@ class PatchManagerGUI(
         try:
             self.showFullScreen()
             self.updateGeometry()
-            print("[WINDOW] Echtes Vollbild aktiviert.", flush=True)
+            ui_debug("[WINDOW] Echtes Vollbild aktiviert.", flush=True)
         except Exception as exc:
             print(f"[WINDOW] Vollbild fehlgeschlagen: {exc}", flush=True)
 
@@ -5172,23 +5173,24 @@ class PatchManagerGUI(
                 QSizePolicy.Policy.Fixed,
             )
 
-        print("\n[BUTTON WIDTH CHECK]", flush=True)
-        for name, btn in [
-            ("Patch Online", self.btn_patch_online),
-            ("Patch erstellen", self.buttons.get("patch_create")),
-            ("Patch prüfen", self.buttons.get("patch_check")),
-            ("Tools prüfen", self.btn_check_tools),
-            ("Patch Autor", self.btn_modifier),
-        ]:
-            if btn:
-                print(
-                    name,
-                    "Größe:", btn.size(),
-                    "Minimum:", btn.minimumWidth(),
-                    "Maximum:", btn.maximumWidth(),
-                    "Parent:", btn.parent().objectName() if btn.parent() else None,
-                    flush=True,
-                )
+        if ui_debug_enabled():
+            print("\n[BUTTON WIDTH CHECK]", flush=True)
+            for name, btn in [
+                ("Patch Online", self.btn_patch_online),
+                ("Patch erstellen", self.buttons.get("patch_create")),
+                ("Patch prüfen", self.buttons.get("patch_check")),
+                ("Tools prüfen", self.btn_check_tools),
+                ("Patch Autor", self.btn_modifier),
+            ]:
+                if btn:
+                    print(
+                        name,
+                        "Größe:", btn.size(),
+                        "Minimum:", btn.minimumWidth(),
+                        "Maximum:", btn.maximumWidth(),
+                        "Parent:", btn.parent().objectName() if btn.parent() else None,
+                        flush=True,
+                    )
 
         # Weitere Werkzeuge in einer separaten, responsiven Sektion.
 
@@ -5428,7 +5430,8 @@ class PatchManagerGUI(
 
             report("========== ENDE DIAGNOSE ==========\\n")
 
-        QTimer.singleShot(2500, _debug_layout_sizes)
+        if ui_debug_enabled():
+            QTimer.singleShot(2500, _debug_layout_sizes)
 
     # =====================
     # BUTTON & COLOR HANDLING
@@ -5592,6 +5595,11 @@ class PatchManagerGUI(
 
         # --- Dialog ausführen ---
         if dialog.exec():
+            from oscam_upstream_replay import selected_branch
+            saved = load_github_config() or {}
+            active = getattr(self, "selected_emu_repo_url", None) or getattr(self, "EMUREPO", "")
+            if not active or active.removesuffix(".git") == str(saved.get("emu_repo_url", "")).removesuffix(".git"):
+                self.selected_emu_repo_branch = selected_branch(active or saved.get("emu_repo_url"), "", saved)
             msg = get_txt("github_config_saved", "GitHub Konfiguration gespeichert.")
             self.append_info(widget, msg, "success")
             play_sound("save")

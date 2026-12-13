@@ -6,6 +6,7 @@ are imported from gui_support to keep behavior consistent across modules.
 from PyQt6.QtCore import QThread, Qt, pyqtSignal
 
 from gui_shutdown import closing, when_idle, resume, start_owned
+from ui_components import ui_debug
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -716,14 +717,14 @@ class PatchManagerActionsMixin:
     def _run_grid_action(self, key, func):
         """Führt eine Grid-Aktion nach einem echten Button-Klick aus."""
 
-        print(f"[GRID CLICK] START: {key}", flush=True)
+        ui_debug(f"[GRID CLICK] START: {key}", flush=True)
 
         # ---------------------------------------------------------
         # Aktiven Button setzen
         # ---------------------------------------------------------
         try:
             self.set_active_button(key)
-            print(f"[GRID CLICK] set_active_button OK: {key}", flush=True)
+            ui_debug(f"[GRID CLICK] set_active_button OK: {key}", flush=True)
         except Exception as e:
             print(
                 f"[GRID CLICK] set_active_button Fehler bei {key}: {e}",
@@ -740,7 +741,7 @@ class PatchManagerActionsMixin:
             )
             return
 
-        print(
+        ui_debug(
             f"[GRID CLICK] Callback: {getattr(func, '__name__', repr(func))}",
             flush=True
         )
@@ -751,7 +752,7 @@ class PatchManagerActionsMixin:
         try:
             result = func()
 
-            print(
+            ui_debug(
                 f"[GRID CLICK] ENDE: {key} -> {result!r}",
                 flush=True
             )

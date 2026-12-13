@@ -280,6 +280,13 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
         # A reviewed post-merge state contains all five add-ons, with upstream
         # changes overlapping their older diffs. Verify every affected blob.
         from oscam_r12076 import ADDONS, BASE, MERGED, check_source
+        import oscam_upstream_replay as replay
+        if source_commits and (source_commits[1] in replay.BETWEEN or replay.applicable(*source_commits)):
+            try:
+                return replay.addons(repo_dir, git, source_commits, origin, tree, source_version,
+                                     target_version, addons, auto_fix, run)
+            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+                raise IntegrationError("Cannot verify exact provenance: " + str(exc)) from exc
         if scoped:
             try:
                 paths = mirror.check_inputs(repo_dir, git, source_commits, origin, tree,
@@ -566,10 +573,14 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         try:
             if scoped:
                 mirror.check_merge(repo_dir, git, (emu_commit, stream_commit), origin, merged)
-            tree = resolve_signed_conflict(
-                merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree,
-                source_commits=(emu_commit, stream_commit), origin=origin
-            )
+            import oscam_upstream_replay as replay
+            if replay.applicable(emu_commit, stream_commit):
+                tree = replay.resolve(repo_dir, git, (emu_commit, stream_commit), origin, merged, ADDON_DIR)
+            else:
+                tree = resolve_signed_conflict(
+                    merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree,
+                    source_commits=(emu_commit, stream_commit), origin=origin
+                )
             if scoped and tree is not None and tree != mirror.SCOPE["integrated_tree"]:
                 raise ValueError("Unexpected mirror merge")
         except Exception as error:

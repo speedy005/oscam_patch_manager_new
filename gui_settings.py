@@ -5,6 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 
 from button_icons import set_button_icon
+from ui_components import ui_debug
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -1210,7 +1211,7 @@ class PatchManagerSettingsMixin:
         """
         import traceback
 
-        print(
+        ui_debug(
             "DEBUG: toggle_matrix aufgerufen:",
             "force_state =", repr(force_state),
             flush=True
@@ -1285,7 +1286,7 @@ class PatchManagerSettingsMixin:
             )
             return
 
-        print(
+        ui_debug(
             "DEBUG: Zustand vor Umschaltung:",
             "config =", repr(current_mode),
             "| button =", repr(btn.text()),
@@ -1364,7 +1365,7 @@ class PatchManagerSettingsMixin:
                         }
                     """)
 
-                print(
+                ui_debug(
                     "DEBUG: Matrix-Modus AKTIVIERT",
                     "| config =", repr(cfg.get("theme_mode")),
                     "| button =", repr(btn.text()),
@@ -1427,7 +1428,7 @@ class PatchManagerSettingsMixin:
                         self._standard_slider_stylesheet
                     )
 
-                print(
+                ui_debug(
                     "DEBUG: Standard-Modus AKTIVIERT",
                     "| config =", repr(cfg.get("theme_mode")),
                     "| button =", repr(btn.text()),
@@ -1515,7 +1516,7 @@ class PatchManagerSettingsMixin:
                     )
 
         # 12. Endzustand protokollieren
-        print(
+        ui_debug(
             "DEBUG: toggle_matrix abgeschlossen:",
             "theme_mode =", repr(cfg.get("theme_mode")),
             "| button_text =", repr(btn.text()),

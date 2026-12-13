@@ -31,6 +31,7 @@ from __future__ import annotations
 import base64
 import os
 import platform
+import sys
 import re
 import shlex
 import shutil
@@ -45,6 +46,31 @@ from urllib.parse import urlparse
 
 from contextvars import ContextVar
 from functools import wraps
+
+def display_release():
+    """Correct legacy Python's Windows 10 label only on Windows 11 clients."""
+    release = platform.release()
+    if platform.system() != "Windows" or release not in ("10", "11"):
+        return release
+    try:
+        version = sys.getwindowsversion()
+        if version.product_type != 1:  # domain controllers and servers
+            return "Server" if release == "11" else release
+        major, minor, build = version.platform_version
+        if (major, minor) == (10, 0) and build >= 22000:
+            return "11"
+    except (AttributeError, OSError, TypeError, ValueError):
+        pass
+    return release
+
+
+def display_platform():
+    """Keep the original build and architecture suffix in exported reports."""
+    raw = platform.platform()
+    if platform.system() == "Windows" and raw.startswith(("Windows-10-", "Windows-11-")):
+        return "Windows-" + display_release() + "-" + raw.split("-", 2)[2]
+    return raw
+
 
 _LAUNCHER_LANGUAGE = ContextVar('launcher_language', default='de')
 _LAUNCHER_TEXTS = {
@@ -1181,7 +1207,7 @@ def diagnose_system(log=None) -> dict:
     log = _log_func(log)
     report = {
         "timestamp": datetime.now().astimezone().isoformat(),
-        "platform": platform.platform(),
+        "platform": display_platform(),
         "python": platform.python_version(),
         "git": shutil.which("git") or shutil.which("git.exe"),
         "wsl": None,

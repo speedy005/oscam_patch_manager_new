@@ -136,7 +136,8 @@ def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=
         Path(scratch,"objects/info/alternates").write_bytes(obj+b"\n")
         original = run("rev-parse","--verify",base+"^{tree}").strip()
         import oscam_r12076 as current
-        if base == current.BASE and original.decode() != current.BASE_TREE:
+        from oscam_replay_pins import PINS
+        if base in PINS and original.decode() != PINS[base]["tree"]:
             raise ValueError("r12076 / source tree")
         run("read-tree", base)
         run("apply", "--cached", "--binary", "--whitespace=nowarn", "-", data=patch)
@@ -146,8 +147,8 @@ def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=
             import oscam_mirror as mirror
             mirror.require(mirror_source == mirror.EMU, "EMU commit")
             mirror.check_output(run, expected, version, css, base)
-        elif base == current.BASE:
-            current.check_output(run, expected, version, css)
+        elif base in PINS:
+            current.check_output(run, expected, version, css, base)
         check_features(lambda name: run("show", expected+":"+name), version, css)
         run("apply", "--cached", "--binary", "--reverse", "--whitespace=nowarn", "-", data=patch)
         if run("write-tree").strip() != original:

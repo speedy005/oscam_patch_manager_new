@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.8 (2026-12-13)
+
+- EMU 802 ve 803 için yama oluşturma işlemi, r12076 dahil olmak üzere doğrulanmış speedy005/master ve oscam-mirror kaynaklarını destekler. WebIF için HTTP keep-alive değişiklikleri korunur. Bilinmeyen çakışmalar yama oluşturmayı durdurur.
+- Seçilen EMU dalı ilgili depoyla eşleştirilir. Sürüm uyuşmazlığı durumunda mevcut yama ve yedeği korunur.
+- Sistem denetimi ve gösterge paneli Windows 11’i daha güvenilir biçimde tanır. Ana günlük penceresi yerleşim ve tıklamalarla ilgili dahili tanılama iletilerini gizler. Git ve derleyici çıktılarının tamamı görünür kalır.
+
+---
+
 # OSCam Patch-Manager 2.5.7 (2026-12-13)
 
 - Live Auto-Fix artık r12076 için doğrulanmış oscam-mirror/oscam-emu kaynak kodunu tanıyor. Üç yeni kural, WebIF, CCcam ve ECM kaydıyla ilgili çakışmaları yalnızca doğrulanmış kaynak sürümlerinde çözüyor. Önceki on bir kuralın tamamı korundu. Bilinmeyen çakışmalar yama oluşturmayı durduruyor.

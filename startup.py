@@ -25,6 +25,7 @@ from bootstrap import auto_install_emoji_font, _bootstrap_language
 from dialogs_splash import CinematicMatrixSplash
 from gui import PatchManagerGUI
 from paths import CONFIG_FILE
+from ui_components import ui_debug, ui_debug_enabled
 
 
 _STARTUP_TEXTS = {'de': {'windows_elevation': 'Windows konnte die Prozessrechte nicht erhöhen (Fehler {result}).',
@@ -580,25 +581,26 @@ def main():
 
     def actually_start():
         nonlocal main_window
-        print(_startup_text("trace_start"), flush=True)
+        ui_debug(_startup_text("trace_start"), flush=True)
         try:
             main_window = PatchManagerGUI()
 
             main_window.setWindowTitle("OSCam Emu Patch Manager new - by speedy005")
             main_window.show()
-            main_window._debug_timer = QTimer(main_window)
-            main_window._debug_timer.setSingleShot(True)
-            main_window._debug_timer.timeout.connect(
-                lambda: print(_startup_text("persistent_timer"), flush=True)
-            )
-            main_window._debug_timer.start(3000)
-            QTimer.singleShot(3000, lambda: print(_startup_text("timer_test"), flush=True))
+            if ui_debug_enabled():
+                main_window._debug_timer = QTimer(main_window)
+                main_window._debug_timer.setSingleShot(True)
+                main_window._debug_timer.timeout.connect(
+                    lambda: print(_startup_text("persistent_timer"), flush=True)
+                )
+                main_window._debug_timer.start(3000)
+                QTimer.singleShot(3000, lambda: print(_startup_text("timer_test"), flush=True))
             main_window.raise_()
 
             # Fenstergeometrie nach dem Anzeigen wiederherstellen.
 
             def restore_main_window():
-                print(_startup_text("trace_restore"), flush=True)
+                ui_debug(_startup_text("trace_restore"), flush=True)
                 try:
                     main_window._restore_window_state_after_show()
                 except Exception:
@@ -737,7 +739,8 @@ def main():
                         # The optional UTF-8 diagnostic file may be read-only.
                         report(str(exc))
 
-                QTimer.singleShot(1500, debug_layout_sizes)
+                if ui_debug_enabled():
+                    QTimer.singleShot(1500, debug_layout_sizes)
 
             QTimer.singleShot(1000, restore_main_window)
 
