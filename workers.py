@@ -65,7 +65,7 @@ class OSCamUpdateWorker(QThread):
             # 1. Remote HEAD Hash abrufen
             cmd_remote = ["git", "ls-remote", self.remote_url, "HEAD"]
             remote_out = subprocess.check_output(
-                cmd_remote, text=True, stderr=subprocess.DEVNULL
+                cmd_remote, text=True, stderr=subprocess.DEVNULL, timeout=30
             ).split()
             if not remote_out:
                 return
@@ -79,7 +79,7 @@ class OSCamUpdateWorker(QThread):
             ):
                 cmd_local = ["git", "-C", self.local_path, "rev-parse", "HEAD"]
                 local_hash = subprocess.check_output(
-                    cmd_local, text=True, stderr=subprocess.DEVNULL
+                    cmd_local, text=True, stderr=subprocess.DEVNULL, timeout=30
                 ).strip()
             else:
                 # Falls Ordner nicht existiert -> Update (Installation) ist definitiv nötig
@@ -876,56 +876,29 @@ def ensure_executable_self(language=None):
 # OSCam-Startprüfung: Revision ohne vollständigen Git-Clone
 # ============================================================
 
-import urllib.request
-
-
 class OSCamRevisionCheckWorker(QThread):
-    """Liest die OSCam-Revision direkt aus globals.h im Hintergrund."""
+    """Check both upstream Git histories off the GUI thread."""
+    checked = pyqtSignal(object)
+    result_signal = pyqtSignal(str)  # Legacy numeric revision subscribers.
 
-    result_signal = pyqtSignal(str)
-
-    def __init__(self, parent=None, *, language=None):
+    def __init__(self, parent=None, *, language=None, repo=None):
         super().__init__(parent)
         self.language = _worker_dependency_language(language)
-
-    SOURCES = (
-        "https://git.streamboard.tv/common/oscam/-/raw/master/globals.h",
-        "https://raw.githubusercontent.com/speedy005/oscam-git/master/globals.h",
-    )
+        self.repo = repo
 
     def run(self):
-        for url in self.SOURCES:
-            try:
-                request = urllib.request.Request(
-                    url,
-                    headers={"User-Agent": "OSCam-Patch-Manager"},
-                )
-
-                with urllib.request.urlopen(request, timeout=10) as response:
-                    content = response.read(1024 * 1024).decode(
-                        "utf-8", errors="replace"
-                    )
-
-                version = None
-
-                for macro in ("CS_VERSION", "OSCAM_VERSION", "VERSION"):
-                    match = re.search(
-                        r'^\s*#\s*define\s+' + macro
-                        + r'\s+"([^"]+)"',
-                        content,
-                        re.MULTILINE,
-                    )
-                    if match:
-                        version = match.group(1).strip()
-                        break
-
-                if version:
-                    revision = re.search(r"-(\d+)$", version)
-                    if revision:
-                        self.result_signal.emit(revision.group(1))
-                        return
-
-            except Exception as exc:
-                print(_worker_check_text(self.language, "revision_error", url=url, error=exc))
-
-        self.result_signal.emit("")
+        from oscam_revision import RevisionResult, inspect_revision
+        from git_compat import select_git
+        from paths import TEMP_REPO
+        try:
+            if self.isInterruptionRequested():
+                return
+            candidate, _ = select_git()
+            if self.isInterruptionRequested():
+                return
+            result = (inspect_revision(self.repo or TEMP_REPO, candidate.path)
+                      if candidate else RevisionResult("invalid"))
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            result = RevisionResult("fetch")
+        self.checked.emit(result)
+        self.result_signal.emit(result.remote_rev if result.state in ("current", "update", "local") else "")

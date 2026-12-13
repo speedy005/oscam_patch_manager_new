@@ -124,6 +124,8 @@ class SystemCheckWorker(QObject):
         )
 
     def run(self):
+        from PyQt6.QtCore import QThread
+        cancelled = QThread.currentThread().isInterruptionRequested
         import os
         import re
         import shutil
@@ -144,6 +146,8 @@ class SystemCheckWorker(QObject):
 
         try:
             # ============================================================
+            if cancelled():
+                return
             # TEXTE
             # ============================================================
 
@@ -521,6 +525,8 @@ class SystemCheckWorker(QObject):
             total_tools = len(tool_list)
 
             for i, tool_name in enumerate(tool_list):
+                if cancelled():
+                    return
 
                 path = shutil.which(tool_name)
 
@@ -633,6 +639,8 @@ class SystemCheckWorker(QObject):
             package_html = ""
 
             for pkg in ("PyQt6", "requests"):
+                if cancelled():
+                    return
                 try:
                     available = (
                         importlib.util.find_spec(pkg)
@@ -663,6 +671,8 @@ class SystemCheckWorker(QObject):
             ping_html = ""
             network_status_html = ""
 
+            if cancelled():
+                return
             local_ip = None
             ping_ms = None
 
@@ -774,6 +784,8 @@ class SystemCheckWorker(QObject):
             for i, (icon, r_name, host) in enumerate(
                 repo_list
             ):
+                if cancelled():
+                    return
 
                 online = False
 
@@ -879,6 +891,8 @@ class SystemCheckWorker(QObject):
             self.html.emit(repo_html)
 
             # ============================================================
+            if cancelled():
+                return
             # GITHUB STATISTIK
             # ============================================================
 
@@ -1143,6 +1157,8 @@ class SystemCheckWorker(QObject):
             </div>
             """
 
+            if cancelled():
+                return
             self.html.emit(footer)
 
             self.progress.emit(

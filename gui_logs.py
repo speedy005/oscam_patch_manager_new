@@ -1821,6 +1821,87 @@ def _log_analysis_status(owner, status):
 
 
 
+# Keep the original text, rich text and saved log untouched. Only the displayed
+# foreground changes, including lines already present when the palette changes.
+from functools import lru_cache
+from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtGui import QColor, QSyntaxHighlighter, QTextCharFormat
+
+
+def _log_luminance(rgb):
+    def linear(channel):
+        v = channel / 255.0
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+    r, g, b, _ = QColor(rgb).getRgb()
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+
+
+@lru_cache(maxsize=512)
+def _log_foreground(foreground, background):
+    """Retain readable theme colors, otherwise aim for at least 4.5:1."""
+    surface = _log_luminance(background)
+
+    def readable(rgb):
+        ink = _log_luminance(rgb)
+        return (max(ink, surface) + 0.05) >= 4.5 * (min(ink, surface) + 0.05)
+
+    if readable(foreground):
+        return foreground
+    # More distinct hues on light backgrounds than darkened neon yellow/green.
+    alternatives = {
+        0xffff00: (0x164981, 0xfff480),  # information
+        0x00ff00: (0x006433, 0x98ffba),  # success
+        0xffa500: (0x884000, 0xffd18a),  # warning
+        0xff0000: (0xac1728, 0xff9a9a),  # error
+        0xffffff: (0x222930, 0xffffff),
+    }
+    for candidate in alternatives.get(foreground & 0xffffff, ()):
+        if readable(candidate):
+            return QColor(candidate).rgb()
+    return QColor(0 if readable(0) else 0xffffff).rgb()
+
+
+class LiveLogContrast(QSyntaxHighlighter):
+    """Use the console's effective Qt palette, including WSLg and stylesheet changes."""
+
+    def __init__(self, editor):
+        super().__init__(editor)
+        viewport = editor.viewport()
+        self._palette_colors = self._colors(viewport)
+        viewport.installEventFilter(self)
+        self.setDocument(editor.document())
+
+    @staticmethod
+    def _colors(viewport):
+        palette = viewport.palette()
+        return palette.base().color().rgb(), palette.text().color().rgb()
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.PaletteChange:
+            colors = self._colors(watched)
+            if colors != self._palette_colors:
+                self._palette_colors = colors
+                self.rehighlight()
+        return False
+
+    def highlightBlock(self, text):
+        block = self.currentBlock()
+        it = block.begin()
+        while not it.atEnd():
+            fragment = it.fragment()
+            fmt = fragment.charFormat()
+            background, foreground = self._palette_colors
+            if fmt.background().style() == Qt.BrushStyle.SolidPattern:
+                background = fmt.background().color().rgb()
+            if fmt.foreground().style() == Qt.BrushStyle.SolidPattern:
+                foreground = fmt.foreground().color().rgb()
+            adjusted = _log_foreground(foreground, background)
+            if adjusted != foreground:
+                self.setFormat(fragment.position() - block.position(), fragment.length(), QColor(adjusted))
+            it += 1
+
+
 class PatchManagerLogsMixin:
     """Patch Manager Logs"""
 
@@ -2193,82 +2274,35 @@ class PatchManagerLogsMixin:
         }
         lvl_str = str(level).lower()
 
-        # Live-Konsole: technische stdout-Ausgaben filtern.
-        if lvl_str == "stdout":
-            import re
-
-            visible_lines = []
-            suppress_layout = getattr(self, "_live_console_suppress_layout", False)
-
-            for line in str(text).replace("\r", "\n").splitlines():
-                item = line.strip()
-                if not item:
-                    continue
-
-                # Verbliebene MATRIX-Debug-Folgewerte ausblenden.
-                clean_item = item.rstrip("\\\\")
-                debug_values = {
-                    "'standard'", '"standard"',
-                    "'🔙 MATRIX Beenden'", '"🔙 MATRIX Beenden"',
-                    "'📟 MATRIX MODE'", '"📟 MATRIX MODE"',
-                }
-                if clean_item in debug_values:
-                    continue
-
-                # Interne Zustandszuweisungen ausblenden.
-                if re.match(
-                    r"^\\s*\\|?\\s*(?:ziel|config|button_text|button)\\s*=",
-                    item,
-                    re.IGNORECASE,
-                ):
-                    continue
-
-                # Mehrzeilige Layoutdiagnose vollständig unterdrücken.
-                if "OSCAM LAYOUT DIAGNOSE" in item:
-                    suppress_layout = True
-                    continue
-
-                if suppress_layout:
-                    if "ENDE DIAGNOSE" in item:
-                        suppress_layout = False
-                    continue
-
-                # Explizite Debug- und interne Diagnosemeldungen.
-                if re.match(
-                    r"^(?:DEBUG:|TRACE:|\[DEBUG\]|\[TRACE\]|\[GRID|\[PATCH CHECK\]|\[WINDOW\]|\[TIMER-TEST\]|\[PERSISTENT-TIMER\])",
-                    item,
-                    re.IGNORECASE,
-                ):
-                    continue
-
-                # Technische Folgezeilen der Debug-Ausgaben.
-                if re.match(
-                    r"^(?:force_state|config|theme_mode|button_text|ziel)\s*=|^\|\s*button\s*=|^<PyQt6\.|^(?:True|False)$",
-                    item,
-                    re.IGNORECASE,
-                ):
-                    continue
-
-                # Layout- und Qt-Objektdiagnosen.
-                if re.match(
-                    r"^(?:Fenster|Hauptlayout|console_panel|info_text|header_widget|grid_container):\s*height=|^\d+:\s*Q(?:Frame|GroupBox|ProgressBar):|^(?:EXIT BUTTON|EXIT STYLE):|^(?:QObject::|QSocketNotifier:|qt\.)",
-                    item,
-                    re.IGNORECASE,
-                ):
-                    continue
-
-                # Zeitstempel am Anfang entfernen.
-                item = re.sub(r"\[(?:\d{2}:){2}\d{2}\]\s*", "", item)
-
-                if item:
-                    visible_lines.append(item)
-
-            self._live_console_suppress_layout = suppress_layout
-
-            if not visible_lines:
+        # Stream writes can be partial lines. Keep spaces, timestamps, diagnostics
+        # and empty lines. Never turn terminal output into rich text.
+        is_stream = lvl_str in ("stdout", "stderr")
+        event_level = "error" if lvl_str == "stderr" else lvl_str
+        if is_stream:
+            text = str(text)
+            if not text:
                 return
-
-            text = "\n".join(visible_lines)
+            # Qt normalizes CRLF inside a single insertText. Handle split CRLF too.
+            if getattr(widget, "_last_stream_cr", None) == lvl_str and text.startswith("\n"):
+                text = text[1:]
+            widget._last_stream_cr = lvl_str if text.endswith("\r") else None
+            if not text:
+                return
+            cursor = widget.textCursor()
+            cursor.movePosition(QTextCursor.MoveOperation.End)
+            if not getattr(widget, "_in_log_stream", False) and not cursor.atBlockStart():
+                cursor.insertBlock()
+            widget._in_log_stream = True
+            fmt = QTextCharFormat()
+            if lvl_str == "stderr":
+                fmt.setForeground(QColor("red"))
+            cursor.insertText(text, fmt)
+            scrollbar.setValue(scrollbar.maximum())
+            if lvl_str == "stdout" or not text.strip():
+                return
+        else:
+            widget._last_stream_cr = None
+            widget._in_log_stream = False
 
         current_color = colors.get(lvl_str, "white")
         do_newline = kwargs.get("newline", True)
@@ -2276,7 +2310,7 @@ class PatchManagerLogsMixin:
         # Persist only noteworthy events; ordinary build output stays in the live
         # console so the event history remains compact. Logging failures must
         # never interfere with the GUI or the original operation.
-        if lvl_str in ("error", "warning", "success"):
+        if event_level in ("error", "warning", "success"):
             try:
                 import json
                 import os
@@ -2298,7 +2332,7 @@ class PatchManagerLogsMixin:
                         pass
                 event = {
                     "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
-                    "level": lvl_str,
+                    "level": event_level,
                     "message": str(text)[:4000],
                 }
                 with event_file.open("a", encoding="utf-8") as handle:
@@ -2307,6 +2341,9 @@ class PatchManagerLogsMixin:
                 pass
 
         
+        if is_stream:
+            return
+
         # 3. HTML vorbereiten
         from html import escape as _html_escape
 

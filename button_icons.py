@@ -10,6 +10,8 @@ from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QPushBu
 
 # Polylines on a 24 x 24 canvas, shared by every interface theme.
 GLYPHS = {
+    "seasonal": (((12, 3), (14, 9), (21, 9), (16, 13), (18, 20),
+                  (12, 16), (6, 20), (8, 13), (3, 9), (10, 9), (12, 3)),),
     "open": (((5, 18), (5, 7), (10, 7), (12, 9), (19, 9), (19, 11)),
              ((5, 18), (8, 12), (21, 12), (18, 18), (5, 18))),
     "file": (((7, 5), (14, 5), (18, 9), (18, 19), (7, 19), (7, 5)),
@@ -84,6 +86,7 @@ GLYPHS = {
 }
 
 ACTION_ICONS = {
+    "seasonal": "seasonal",
     "patch_create": "new", "patch_renew": "refresh", "patch_check": "check",
     "patch_apply": "play", "patch_zip": "archive", "backup_old": "copy",
     "clean_folder": "trash", "change_old_dir": "open", "exit": "close",

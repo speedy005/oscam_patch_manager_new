@@ -501,7 +501,8 @@ class AIAssistantDialog(QDialog):
         self.test_worker.result_ready.connect(self._on_test_result)
         self.test_worker.failed.connect(self._on_test_error)
         self.test_worker.finished.connect(self._on_test_finished)
-        self.test_worker.start()
+        from gui_shutdown import start_owned
+        start_owned(self, self.test_worker)
 
     def _on_test_result(self, result):
         self.output.append(result.replace("\\n", "<br>"))
@@ -556,7 +557,8 @@ class AIAssistantDialog(QDialog):
         self.worker.result_ready.connect(self._on_result)
         self.worker.failed.connect(self._on_error)
         self.worker.finished.connect(self._on_finished)
-        self.worker.start()
+        from gui_shutdown import start_owned
+        start_owned(self, self.worker)
 
     def _on_result(self, answer):
         self.messages.append({"role": "assistant", "content": answer})

@@ -498,6 +498,8 @@ class WeatherWorker(QThread):
                 + geo_query
             )
 
+            if self.isInterruptionRequested():
+                return
             results = geo.get("results") or []
             if not results:
                 raise ValueError("LOCATION_NOT_FOUND")
@@ -536,10 +538,12 @@ class WeatherWorker(QThread):
 
             data["place_name"] = place.get("name", self.location)
             data["country"] = place.get("country", "")
-            self.loaded.emit(data)
+            if not self.isInterruptionRequested():
+                self.loaded.emit(data)
 
         except Exception as exc:
-            self.failed.emit(str(exc))
+            if not self.isInterruptionRequested():
+                self.failed.emit(str(exc))
 
 
 # ---------------------------------------------------------
@@ -556,6 +560,7 @@ class WeatherWindow(QDialog):
         )
         self.t = WEATHER_TEXT[self.language]
         self._worker = None
+        self._close_pending = False
 
         self.setWindowTitle(self.t["title"])
         self.setMinimumSize(650, 700)
@@ -957,7 +962,24 @@ class WeatherWindow(QDialog):
 
         return None
 
+    def _defer_close(self):
+        # WA_DeleteOnClose must never delete a running child QThread.
+        self._close_pending = True
+        self.refresh_timer.stop()
+        if self._worker is not None:
+            self._worker.requestInterruption()
+            self.setEnabled(False)
+            return True
+        return False
+
+    def reject(self):
+        if not self._defer_close():
+            super().reject()
+
     def closeEvent(self, event):
+        if self._defer_close():
+            event.ignore()
+            return
         self._save_window_size()
         super().closeEvent(event)
 
@@ -1007,7 +1029,8 @@ class WeatherWindow(QDialog):
         if not location:
             return
 
-        if self._worker is not None and self._worker.isRunning():
+        from gui_shutdown import closing
+        if self._close_pending or closing(self.parent()) or self._worker is not None:
             return
 
         self.search_button.setEnabled(False)
@@ -1022,12 +1045,16 @@ class WeatherWindow(QDialog):
         self._worker.loaded.connect(self.show_weather)
         self._worker.failed.connect(self.show_error)
         self._worker.finished.connect(self.worker_finished)
+        self._worker.finished.connect(self._worker.deleteLater)
         self._worker.start()
 
     def worker_finished(self):
+        self._worker = None
+        if self._close_pending:
+            self.close()
+            return
         self.search_button.setEnabled(True)
         self.refresh_button.setEnabled(True)
-        self._worker = None
 
     # -----------------------------------------------------
     # DISPLAY CURRENT WEATHER

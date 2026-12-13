@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.5.7 (2026-12-13)
+
+- Live Auto-Fix artık r12076 için doğrulanmış oscam-mirror/oscam-emu kaynak kodunu tanıyor. Üç yeni kural, WebIF, CCcam ve ECM kaydıyla ilgili çakışmaları yalnızca doğrulanmış kaynak sürümlerinde çözüyor. Önceki on bir kuralın tamamı korundu. Bilinmeyen çakışmalar yama oluşturmayı durduruyor.
+- Otomatik Git denetimi, OSCam revizyonu aynı kalsa bile yeni commit’leri algılar. DNS, ağ, zaman aşımı ve veri alma hatalarını ayrı ayrı bildirir.
+- r12076 için EMU 802 ve 803 yamaları WebIF CSS dosyasıyla veya dosyasız oluşturulabilir ve yenilenebilir. Onaydan sonra yamanın uygulanması, hedef ağaç, geri alma ve deneme derlemesi arka planda denetlenir.
+- İşlevler için gerekli 68 dosya denetlenir. Çakışma, kaynak değişikliği veya başarısız denetim durumunda önceki yama ve yedeği korunur. Güncellemeler özel yamaları ve kişisel ayarları korur. Başlangıçta LED ayarı yeniden yazılmadan okunur.
+- Seasonal Effects & Holiday Edition, özgün çizimler ve çevrilmiş kutlama mesajlarıyla sekiz tema sunar. Tarihe göre otomatik seçim, elle seçim veya kapalı durum kaydedilir. Yama oluşturulurken animasyonlar duraklar.
+- Yüksek kontrastlı günlük renkleri açık ve koyu temalara uyum sağlar. Standart çıktıda ve hata çıktısında zaman damgaları ve boş satırlar korunur. İletişim kutuları, ipuçları ve ilerleme bilgileri altı dilde sunulur. Git ve derleyici tanılama iletileri değişmeden kalır.
+
 # OSCam Patch-Manager 2.5.6 (2026-12-12)
 
 - Windows’ta bağımsız tam ZIP kurulumlarında açılış çökmesi giderildi. İsteğe bağlı yerel Build Station yoksa Build Tool düğmesi paketle gelen başlatıcıyı kullanır.

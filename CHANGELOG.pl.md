@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.5.7 (2026-12-13)
+
+- Live Auto-Fix rozpoznaje zweryfikowany kod źródłowy oscam-mirror/oscam-emu dla r12076. Trzy nowe reguły rozwiązują konflikty w WebIF, CCcam i rejestrowaniu ECM wyłącznie dla sprawdzonych wersji kodu. Zachowano wszystkie jedenaście dotychczasowych reguł. Nieznane konflikty zatrzymują tworzenie łatki.
+- Automatyczna kontrola Git wykrywa nowe zatwierdzenia nawet przy tym samym numerze rewizji OSCam. Rozróżnia błędy DNS, sieci, przekroczenia czasu i pobierania danych.
+- Automatyczne tworzenie i odświeżanie łatek EMU 802 i 803 dla r12076 działa z arkuszem CSS dla WebIF lub bez niego. Po potwierdzeniu program sprawdza w tle zastosowanie łatki, drzewo docelowe, cofnięcie zmian i kompilację próbną.
+- Kontrola obejmuje 68 plików funkcjonalnych. W razie konfliktu, zmiany źródła lub nieudanej weryfikacji poprzednia łatka i kopia zapasowa pozostają nienaruszone. Aktualizacje zachowują własne łatki i ustawienia użytkownika. Przy uruchomieniu ustawienie diod LED jest odczytywane bez ponownego zapisu.
+- Seasonal Effects & Holiday Edition oferuje osiem motywów z autorską grafiką i przetłumaczonymi życzeniami. Program zapamiętuje wybór według daty, wybór ręczny lub wyłączenie efektów. Podczas tworzenia łatki animacje są wstrzymane.
+- Kontrastowe kolory dziennika dostosowują się do jasnych i ciemnych motywów. Komunikaty i błędy zachowują znaczniki czasu i puste wiersze. Okna dialogowe, podpowiedzi i informacje o postępie są dostępne w sześciu językach. Diagnostyka Git i kompilatora pozostaje bez zmian.
+
 # OSCam Patch-Manager 2.5.6 (2026-12-12)
 
 - Naprawiono awarię podczas uruchamiania w systemie Windows po samodzielnej instalacji z pełnego ZIP-a. Przy braku opcjonalnej lokalnej Build Station przycisk Build Tool używa dołączonego programu uruchamiającego.

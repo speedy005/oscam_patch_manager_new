@@ -1542,45 +1542,39 @@ class PatchManagerGitMixin:
     def start_oscam_update_check(self):
         """Startet die OSCam-Revisionsprüfung ohne die GUI zu blockieren."""
 
+        from gui_shutdown import closing
+        if closing(self):
+            return
         worker = getattr(self, "_oscam_revision_worker", None)
 
         if worker is not None and worker.isRunning():
             return
 
-        self.current_rev = self.get_local_revision()
-
-        self._oscam_revision_worker = OSCamRevisionCheckWorker(language=getattr(self, "LANG", "en"))
-        self._oscam_revision_worker.result_signal.connect(
-            self._finish_oscam_update_check
+        self._oscam_revision_worker = OSCamRevisionCheckWorker(
+            parent=self, language=getattr(self, "LANG", "en"), repo=TEMP_REPO
         )
+        self._oscam_revision_worker.setObjectName("oscam-revision-check")
+        self._oscam_revision_worker.checked.connect(self._finish_oscam_update_check)
+        previous = worker
+        if previous is not None:
+            previous.deleteLater()
         self._oscam_revision_worker.start()
 
-        print("[REVISION] Hintergrundprüfung gestartet.", flush=True)
-
-    def _finish_oscam_update_check(self, remote_rev):
-        """Verarbeitet das Ergebnis des Revisions-Workers im GUI-Thread."""
-
-        if remote_rev:
-            try:
-                update_available = int(remote_rev) > int(self.current_rev)
-                self._oscam_update_available = update_available
-                self._oscam_check_completed = True
-
-                print(
-                    f"[REVISION] Lokal: {self.current_rev}, "
-                    f"Remote: {remote_rev}",
-                    flush=True
-                )
-
-                self.on_update_check_finished(update_available, remote_rev)
-                return
-
-            except (ValueError, TypeError):
-                print("[REVISION] Revisionsvergleich nicht möglich.", flush=True)
-
-        self._oscam_update_available = False
+    def _finish_oscam_update_check(self, result):
+        from gui_shutdown import closing
+        if closing(self):
+            return
+        self._oscam_revision_result = result
+        self.current_rev = result.local_rev or "?"
+        self.last_remote_rev = result.remote_rev or None
+        self._oscam_update_available = (result.state == "update"
+                                        if result.state in ("update", "current") else None)
         self._oscam_check_completed = True
-        self.on_update_check_finished(False, self.current_rev)
+        self._last_oscam_info_html = self._pending_oscam_info_html = None
+        self._pending_revision_update_line = None
+        if result.local_rev:
+            self.save_local_revision(result.local_rev)
+        self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
 
     def change_modifier_name(self):
         """Öffnet Autor-Dialog mit Regenbogen-Progress, Sound und DE/EN Support."""

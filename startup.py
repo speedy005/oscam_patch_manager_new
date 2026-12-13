@@ -605,33 +605,33 @@ def main():
                     traceback.print_exc()
 
                 def debug_layout_sizes():
-                    _original_stdout = sys.stdout
-                    sys.stdout = sys.__stderr__
+                    from ui_components import layout_line
+
+                    def report(text):
+                        layout_line(text, sys.__stderr__, getattr(main_window, "stderr_redir", None))
+
                     try:
-                        print("\\n========== OSCAM LAYOUT DIAGNOSE ==========", flush=True)
-                        print(
+                        report("\\n========== OSCAM LAYOUT DIAGNOSE ==========")
+                        report(
                             f"Fenster: {main_window.width()}x{main_window.height()}",
-                            flush=True,
                         )
     
                         layout = main_window.layout()
                         if layout is not None:
-                            print(
+                            report(
                                 f"Hauptlayout: Höhe={layout.geometry().height()}, "
                                 f"sizeHint={layout.sizeHint().height()}",
-                                flush=True,
                             )
                             for i in range(layout.count()):
                                 item = layout.itemAt(i)
                                 widget = item.widget()
                                 if widget is not None:
-                                    print(
+                                    report(
                                         f"{i}: {widget.objectName() or widget.__class__.__name__}: "
                                         f"Höhe={widget.height()}, "
                                         f"sizeHint={widget.sizeHint().height()}, "
                                         f"min={widget.minimumHeight()}, "
                                         f"max={widget.maximumHeight()}",
-                                        flush=True,
                                     )
     
                         for name in (
@@ -640,23 +640,21 @@ def main():
                         ):
                             widget = getattr(main_window, name, None)
                             if widget is not None:
-                                print(
+                                report(
                                     f"{name}: Höhe={widget.height()}, "
                                     f"sizeHint={widget.sizeHint().height()}, "
                                     f"min={widget.minimumHeight()}, "
                                     f"max={widget.maximumHeight()}",
-                                    flush=True,
                                 )
     
-                        print("\\n========== BUTTON SICHTBARKEIT ==========", flush=True)
+                        report("\\n========== BUTTON SICHTBARKEIT ==========")
 
                         container = getattr(main_window, "grid_container", None)
                         if container is not None:
-                            print(
+                            report(
                                 f"GRID CONTAINER: visible={container.isVisible()}, "
                                 f"hidden={container.isHidden()}, "
                                 f"geometry={container.geometry()}",
-                                flush=True,
                             )
 
                         buttons = getattr(main_window, "buttons", {})
@@ -665,12 +663,11 @@ def main():
                                 continue
 
                             parent = button.parentWidget()
-                            print(
+                            report(
                                 f"{key}: visible={button.isVisible()}, "
                                 f"hidden={button.isHidden()}, "
                                 f"parent={parent.objectName() if parent else None}, "
                                 f"geometry={button.geometry()}",
-                                flush=True,
                             )
 
                         for name in (
@@ -682,11 +679,11 @@ def main():
                         ):
                             button = getattr(main_window, name, None)
                             if button is None:
-                                print(f"{name}: NICHT VORHANDEN", flush=True)
+                                report(f"{name}: NICHT VORHANDEN")
                                 continue
 
                             parent = button.parentWidget()
-                            print(
+                            report(
                                 f"{name}: text={button.text()!r}, "
                                 f"visible={button.isVisible()}, "
                                 f"geometry={button.geometry()}, "
@@ -695,10 +692,9 @@ def main():
                                 f"minimum={button.minimumWidth()}, "
                                 f"maximum={button.maximumWidth()}, "
                                 f"parent={parent.objectName() if parent else None}",
-                                flush=True,
                             )
 
-                        print("========== ENDE BUTTON SICHTBARKEIT ==========", flush=True)
+                        report("========== ENDE BUTTON SICHTBARKEIT ==========")
                         
                         from pathlib import Path
 
@@ -736,9 +732,11 @@ def main():
                                     f"geometry={button.geometry()}\n"
                                 )
 
-                        print("========== ENDE DIAGNOSE ==========\\n", flush=True)
-                    finally:
-                        sys.stdout = _original_stdout
+                        report("========== ENDE DIAGNOSE ==========\\n")
+                    except OSError as exc:
+                        # The optional UTF-8 diagnostic file may be read-only.
+                        report(str(exc))
+
                 QTimer.singleShot(1500, debug_layout_sizes)
 
             QTimer.singleShot(1000, restore_main_window)

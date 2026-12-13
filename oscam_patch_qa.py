@@ -1,0 +1,235 @@
+"""Fail closed before replacing an EMU patch. No receiver or upload actions."""
+import hashlib
+import io
+import os
+from pathlib import Path
+import re
+import subprocess
+import tarfile
+import tempfile
+
+from oscam_revision import message
+from oscam_feature_guard import InventoryError, check_inventory
+
+LOG_FIELDS = ("ecmcwlogdir", "record_ecm_start_byte", "record_ecm_end_byte",
+              "ecmbin_folder", "ecmbin_start_byte", "ecmbin_end_byte")
+FEATURES = {
+    "TVCAS/Conax": {
+        "module-emulator-osemu.c": ("module-emulator-tvcas.h", "conax_ecm(", "ConaxKeys"),
+        "module-emulator-tvcas.c": ("conax_ecm(",),
+        "Makefile": ("module-emulator-tvcas.c", "reader-conax.c", "oscam-ecm-logging.c"),
+    },
+    "CCcam.cfg": {
+        "oscam-config-reader.c": ("cccam_cfg_import_line(",),
+        "oscam-config-global.c": ('"cccam_cfg_enabled"', '"cccam_cfg_path"',
+                                 '"cccam_cfg_reconnect_delay"', '"cccam_cfg_reconnect_attempts"'),
+        "module-webif.c": ('"CCcam.cfg"', "FTYPE_CCCAMCFG", "cccam_cfg_authenticated"),
+    },
+    "ECM/CW + ECMBIN + EMM": {
+        "oscam-config-global.c": tuple('"' + field + '"' for field in (*LOG_FIELDS, "emmlogdir")),
+        "webif/config/global.html": tuple('name="' + field + '"' for field in LOG_FIELDS),
+        "module-webif.c": ("ECMCWLOGDIR", "RECORDECMSTART", "RECORDECMEND", "ECMBINFOLDER",
+                           "ECMBINSTART", "ECMBINEND", "ecm_logging_activate(", "IC_ecmbin_local"),
+        "oscam-ecm.c": ("ecm_logging_record(",),
+        "oscam-ecm-logging.c": ("ecmbin_do_ecm(", "ecm_logging_record("),
+        "oscam-config-reader.c": ("ecmbin_reload(",),
+        "webif/pages_index.txt": ("images/IC_ecmbin_local.tpl",),
+    },
+}
+
+
+def check_features(read, version, css=None):
+    if version not in (802, 803):
+        raise ValueError("EMU")
+    found = re.findall(rb"(?m)^[ \t]*#[ \t]*define[ \t]+EMU_VERSION[ \t]+(\d+)[ \t]*\r?$",
+                       read("module-emulator-osemu.h"))
+    if found != [str(version).encode()]:
+        raise ValueError("EMU_VERSION")
+    for group, files in FEATURES.items():
+        for file, markers in files.items():
+            body = read(file)
+            missing = [m for m in markers if m.encode() not in body]
+            if missing:
+                raise ValueError(f"{group} / {file} / {', '.join(missing)}")
+    if hashlib.sha256(read("webif/images/IC_ecmbin_local.tpl")).hexdigest() != (
+            "17dfbfae4462cd6d538d3a36dccdae6ff202f9a349b69a125e09ac72f6e5049e"):
+        raise ValueError("IC_ecmbin_local.tpl")
+    if css is not None:
+        files = re.findall(rb"(?m)^CSS[ \t]+([^\s]+)[ \t]*\r?$", read("webif/pages_index.txt"))
+        if len(files) != 1 or read("webif/" + files[0].decode()) != css:
+            raise ValueError("WebIF CSS")
+
+
+def checked_archive(run, tree, version, css, *, base=None, mirror_source=None):
+    """Package verified blobs, preserving executable bits and omitting only the wiki gitlink."""
+    entries = {}
+    verified = {}
+    for entry in run("ls-tree", "-rz", tree).split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        name = name.decode("utf-8")
+        if kind == b"commit" and mode == b"160000" and name == "wiki":
+            continue
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            raise ValueError(name)
+        entries[name] = (oid, mode == b"100755")
+    # git archive can silently omit or substitute paths via export attributes.
+    result = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(run("archive", "--format=tar", tree))) as src, \
+            tarfile.open(fileobj=result, mode="w") as dst:
+        for member in src:
+            if member.isdir():
+                continue
+            if not member.isreg() or member.name not in entries:
+                raise ValueError(member.name)
+            data = src.extractfile(member).read()
+            oid, executable = entries.pop(member.name)
+            if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest().encode() != oid:
+                raise ValueError(member.name)
+            verified[member.name] = ("100755" if executable else "100644", data)
+            info = tarfile.TarInfo(member.name)
+            info.mode = 0o755 if executable else 0o644
+            info.size = len(data)
+            dst.addfile(info, io.BytesIO(data))
+    if entries:
+        raise ValueError("Missing source files: " + str(sorted(entries)[:4]))
+    check_inventory(verified, version, css, base=base, mirror_source=mirror_source)
+    return result.getvalue()
+
+
+def compile_candidate(archive):
+    if os.name != "nt":
+        from oscam_build_probe import compile_tree
+        return compile_tree(archive)
+    # Pass bytes to WSL, never interpolate paths or data into a shell command.
+    probe = Path(__file__).with_name("oscam_build_probe.py").read_text(encoding="utf-8")
+    exe = Path(os.environ["SystemRoot"]) / "System32" / "wsl.exe"
+    result = subprocess.run([str(exe), "--exec", "python3", "-IB", "-c", probe],
+                            input=archive, capture_output=True, timeout=660)
+    digest = result.stdout.decode("ascii", "replace").strip()
+    if result.returncode or not re.fullmatch("[a-f0-9]{64}", digest):
+        log = result.stderr.decode(errors="replace")
+        raise RuntimeError("WSL / make " + log.rsplit("RuntimeError: ", 1)[-1][:1800])
+    return digest
+
+
+def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=None):
+    """Reapply to the exact base, compare trees and undo in a disposable index."""
+    if not all(re.fullmatch("[a-f0-9]{40}", oid) for oid in (base, expected)):
+        raise ValueError("Git ID")
+    env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_TERMINAL_PROMPT="0", LC_ALL="C")
+    with tempfile.TemporaryDirectory(prefix="oscam-check-") as scratch:
+        def run(*args, data=None, cwd=scratch):
+            proc = subprocess.run([git, *args], cwd=cwd, input=data, capture_output=True,
+                                  env=env, timeout=90)
+            if proc.returncode:
+                raise RuntimeError(proc.stderr.decode(errors="replace")[-1200:])
+            return proc.stdout
+        run("init", "--bare", "--quiet", "--template=", "--object-format=sha1")
+        obj = run("rev-parse", "--path-format=absolute", "--git-path", "objects", cwd=repo).strip()
+        if b"\n" in obj or b"\r" in obj:
+            raise ValueError("objects")
+        Path(scratch,"objects/info/alternates").write_bytes(obj+b"\n")
+        original = run("rev-parse","--verify",base+"^{tree}").strip()
+        import oscam_r12076 as current
+        if base == current.BASE and original.decode() != current.BASE_TREE:
+            raise ValueError("r12076 / source tree")
+        run("read-tree", base)
+        run("apply", "--cached", "--binary", "--whitespace=nowarn", "-", data=patch)
+        if run("write-tree").strip() != expected.encode():
+            raise ValueError("Git target tree")
+        if mirror_source is not None:
+            import oscam_mirror as mirror
+            mirror.require(mirror_source == mirror.EMU, "EMU commit")
+            mirror.check_output(run, expected, version, css, base)
+        elif base == current.BASE:
+            current.check_output(run, expected, version, css)
+        check_features(lambda name: run("show", expected+":"+name), version, css)
+        run("apply", "--cached", "--binary", "--reverse", "--whitespace=nowarn", "-", data=patch)
+        if run("write-tree").strip() != original:
+            raise ValueError("Git reverse tree")
+        archive = checked_archive(run, expected, version, css, base=base, mirror_source=mirror_source)
+    return compile_candidate(archive)
+
+
+def allowed_sources(stream, emu, branch):
+    from oscam_source_integration import OSCAM_UPSTREAMS
+    allowed = {
+        "https://github.com/speedy005/oscam-emu": ("master", "emu-802", "emu-803"),
+        "https://github.com/oscam-mirror/oscam-emu": ("master",),
+    }
+    def canonical(url):
+        return url.rstrip("/").lower().removesuffix(".git")
+    return (canonical(stream) in {canonical(x) for x in OSCAM_UPSTREAMS}
+            and branch in allowed.get(canonical(emu), ()))
+
+
+def snapshot(path):
+    p = Path(path)
+    if p.is_symlink() or (p.exists() and not p.is_file()):
+        raise ValueError(p.name)
+    return hashlib.sha256(p.read_bytes()).digest() if p.exists() else None
+
+
+def verify_candidate(repo, git, base, expected, patch, version, css, language, target,
+                     previous, resolve, emu_head, selected_emu, log, *, mirror_source=None):
+    from oscam_revision import error_kind
+    from oscam_source_integration import IntegrationError
+    try:
+        log(message(language, "build"))
+        if mirror_source is not None and selected_emu != mirror_source:
+            raise ValueError("Mirror source mismatch")
+        if mirror_source is None:
+            binary = trial(repo, git, base, expected, patch, version, css)
+        else:
+            binary = trial(repo, git, base, expected, patch, version, css, mirror_source=mirror_source)
+    except InventoryError as exc:
+        raise RuntimeError(message(language, "inventory") + " · " + str(exc)) from exc
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, tarfile.TarError) as exc:
+        raise RuntimeError(message(language, "failed") + " · " + str(exc)) from exc
+    log("[QA] EMU %s · ELF SHA256 %s" % (version, binary))
+    try:
+        final = resolve()
+        head = emu_head()
+    except (IntegrationError, OSError, subprocess.SubprocessError, RuntimeError) as exc:
+        raise RuntimeError(message(language, error_kind(exc))) from exc
+    if (final != base or head != selected_emu or snapshot(target) != previous):
+        raise RuntimeError(message(language, "changed"))
+
+
+def replace_candidate(target, staged, data, previous, previous_alt, language):
+    """Replace only after validation, including a rollback of .alt on final rename failure."""
+    import shutil
+    target, staged = Path(target), Path(staged)
+    alt = target.with_name(target.name + ".alt")
+    backup = staged.with_name("previous.patch")
+    saved_alt = staged.with_name("previous.alt")
+
+    def unchanged():
+        if (snapshot(target) != previous or snapshot(alt) != previous_alt or
+                staged.is_symlink() or staged.read_bytes() != data):
+            raise RuntimeError(message(language, "changed"))
+
+    unchanged()
+    if previous is None:
+        os.replace(staged, target)
+        return
+    shutil.copy2(target, backup)
+    if previous_alt is not None:
+        shutil.copy2(alt, saved_alt)
+    if snapshot(backup) != previous or snapshot(saved_alt) != previous_alt:
+        raise RuntimeError(message(language, "changed"))
+    unchanged()
+    os.replace(backup, alt)
+    try:
+        os.replace(staged, target)
+    except OSError:
+        if previous_alt is None:
+            alt.unlink()
+        else:
+            os.replace(saved_alt, alt)
+        raise

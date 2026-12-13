@@ -281,7 +281,11 @@ class PatchManagerSettingsMixin:
             return
         self._block_language_change = True
 
-        pbar = getattr(self, "progress_bar", None)
+        def building_patch():
+            task = getattr(self, "_patch_create_worker", None)
+            return task is not None and getattr(task.bridge, "verified_build", False)
+
+        pbar = None if building_patch() else getattr(self, "progress_bar", None)
         finished = {"value": False}
 
         def log_error(stage, exc):
@@ -291,7 +295,7 @@ class PatchManagerSettingsMixin:
             self._block_language_change = False
 
         def update_pbar(value, text):
-            if pbar is not None:
+            if pbar is not None and not building_patch():
                 pbar.setValue(value)
                 pbar.setFormat(f"{text} %p%")
             QApplication.processEvents()
@@ -392,30 +396,11 @@ class PatchManagerSettingsMixin:
 
                 # OSCam-Status kurz hervorheben
                 status_label = getattr(self, "status_label", None)
-                if status_label:
-                    timestamp = getattr(self, "last_timestamp", "--:--:--")
-                    rev = getattr(self, "current_rev", "----")
-                    msg = lang_dict.get(
-                        "oscam_uptodate",
-                        _settings_rest_text(getattr(self, "LANG", "de"), "oscam_current"),
-                    )
-                    state = {"count": 0}
-
-                    def blink_status():
-                        color = "#FF0000" if state["count"] % 2 == 0 else "#00FF00"
-                        status_label.setText(
-                            f"✅ <span style='font-size:24px;color:#FF0000;font-weight:bold;'>"
-                            f"[{timestamp}]</span> "
-                            f"<span style='font-size:24px;color:#00FF00;font-weight:bold;'>"
-                            f"{msg}</span> "
-                            f"<span style='font-size:24px;color:{color};font-weight:bold;'>"
-                            f"{rev}</span>"
-                        )
-                        state["count"] += 1
-                        if state["count"] < 6:
-                            QTimer.singleShot(300, blink_status)
-
-                    blink_status()
+                result = getattr(self, "_oscam_revision_result", None)
+                if status_label and result:
+                    self.on_update_check_finished(result.state == "update", result.remote_rev, refresh_only=True)
+                    if result.state in ("current", "update"):
+                        blink_widget(status_label, times=3, interval=300)
 
                 # Gruppentitel an die gewählte Sprache anpassen
                 for box in self.findChildren(QGroupBox):
@@ -468,14 +453,21 @@ class PatchManagerSettingsMixin:
                     self.final_label.hide()
 
                 # Systemcheck nach dem Sprachwechsel starten
-                if hasattr(self, "run_full_system_check"):
+                if building_patch():
+                    self._patch_create_worker.refresh_progress_language()
+                if not building_patch() and hasattr(self, "run_full_system_check"):
                     QTimer.singleShot(
                         200,
-                        lambda: self.run_full_system_check(clear_log=True),
+                        lambda: None if building_patch() else self.run_full_system_check(clear_log=True),
                     )
 
                 def final_blink():
                     try:
+                        if building_patch():
+                            self._patch_create_worker.refresh_progress_language()
+                            if hasattr(self, "hide_language_overlay"):
+                                self.hide_language_overlay()
+                            return
                         final_geom = pbar.geometry() if pbar is not None else QRect(20, 20, 400, 40)
                         final_label = getattr(self, "final_label", None)
 
@@ -515,7 +507,7 @@ class PatchManagerSettingsMixin:
                         if pbar is not None:
                             pbar.setValue(100)
                             pbar.setFormat("✅ OK")
-                            QTimer.singleShot(5000, lambda: pbar.setFormat("%p%"))
+                            QTimer.singleShot(5000, lambda: None if building_patch() else pbar.setFormat("%p%"))
 
                         try:
                             if hasattr(self, "hide_language_overlay"):
@@ -746,7 +738,7 @@ class PatchManagerSettingsMixin:
         }
         return flags.get(lang, "🌐")  # Weltkugel als Fallback
 
-    def toggle_leds(self, enable: bool):
+    def toggle_leds(self, enable: bool, *, persist=True):
         """
         User-LEDs an/aus, Timer starten/stoppen, Config speichern.
         System-LEDs bleiben statisch.
@@ -778,7 +770,7 @@ class PatchManagerSettingsMixin:
                     self.force_user_leds_static()
 
         # 3. Permanent speichern (Config-Update)
-        if "save_config" in globals():
+        if persist and "save_config" in globals():
             save_config({"led_enabled": enable}, gui_instance=self, silent=True)
 
 
@@ -2021,6 +2013,11 @@ class PatchManagerSettingsMixin:
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         lang_dict = TEXTS.get(lang, TEXTS.get("en", {}))
         self.TEXT = lang_dict
+        if hasattr(self, "seasonal"):
+            self.seasonal.refresh()
+        running = getattr(self, "_patch_create_worker", None)
+        if running is not None and getattr(running.bridge, "verified_build", False):
+            running.refresh_progress_language()
         sound_status = getattr(self, "sound_status_label", None)
         if sound_status is not None:
             sound_status.setText(lang_dict["sound"])

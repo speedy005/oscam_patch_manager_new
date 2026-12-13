@@ -88,9 +88,9 @@ OSCAM_UPSTREAMS = (
 )
 
 
-def resolve_current_oscam_base(repo_dir, git="git", log=None):
+def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=None):
     """Compare both live HEADs before selecting the newest real OSCam source."""
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    env = dict(os.environ if environment is None else environment, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
 
     def run(*args, timeout=60, check=True):
         try:
@@ -125,6 +125,9 @@ def resolve_current_oscam_base(repo_dir, git="git", log=None):
             raise IntegrationError(f"Cannot verify OSCam ancestry: {result.stderr.strip()}")
         return result.returncode == 0
 
+    from oscam_r12076 import BASE
+    if BASE in heads and heads[0] != heads[1]:
+        raise IntegrationError("OSCam upstream histories diverged: " + " / ".join(heads))
     if heads[0] == heads[1] or is_ancestor(heads[1], heads[0]):
         index = 0
     elif is_ancestor(heads[0], heads[1]):
@@ -201,7 +204,7 @@ def _read_verified_addons(run, version):
     return False
 
 
-def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None):
+def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None, origin=None):
     """Apply the local source additions without touching a checkout or its index."""
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
@@ -226,6 +229,8 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
 
         def apply_addon(path):
             data = Path(path).read_bytes()
+            if scoped and sha256(data).hexdigest() != ADDONS[Path(path).name]:
+                raise IntegrationError("Changed mirror add-on: " + Path(path).name)
             args = ("apply", "--cached", "--3way", "--whitespace=nowarn", "-")
             attempt = run(*args, data=data, check=False)
             if attempt.returncode == 0:
@@ -241,7 +246,7 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
                 try:
                     resolved = resolve_signed_addon_conflict(
                         checked, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, Path(path).name, data,
-                        repo=repo_dir, git=git, source_commits=source_commits, integrated_tree=tree
+                        repo=repo_dir, git=git, source_commits=source_commits, integrated_tree=tree, origin=origin
                     )
                 except Exception as error:
                     raise IntegrationError(
@@ -255,7 +260,14 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
 
         # Full-index patches can be merged even after the upstream history
         # that contained their preimages has been replaced or pruned.
-        run("unpack-objects", "-q", data=(addons / "preimages.pack").read_bytes())
+        import oscam_mirror as mirror
+        scoped = source_commits == (mirror.EMU, mirror.BASE)
+        if tree == mirror.SCOPE["integrated_tree"] and not scoped:
+            raise IntegrationError("Cannot verify exact provenance: mirror")
+        pack = (addons / "preimages.pack").read_bytes()
+        if scoped and (not auto_fix or sha256(pack).hexdigest() != mirror.PREIMAGES):
+            raise IntegrationError("Cannot verify exact provenance: mirror preimages")
+        run("unpack-objects", "-q", data=pack)
         run("read-tree", tree)
         content = run("show", ":" + header).stdout
         versions = list(re.finditer(pattern, content))
@@ -267,7 +279,29 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
             raise EmuVersionError(source_version, target_version)
         # A reviewed post-merge state contains all five add-ons, with upstream
         # changes overlapping their older diffs. Verify every affected blob.
-        verified_port = _read_verified_addons(run, source_version)
+        from oscam_r12076 import ADDONS, BASE, MERGED, check_source
+        if scoped:
+            try:
+                paths = mirror.check_inputs(repo_dir, git, source_commits, origin, tree,
+                                            source_version, target_version, addons, run)
+            except (ValueError, OSError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+                raise IntegrationError("Cannot verify exact provenance: mirror") from exc
+        elif tree in MERGED.values() or (source_commits and BASE in source_commits):
+            try:
+                check_source(run, tree, source_version, target_version, source_commits, origin, addons)
+            except (ValueError, OSError, TypeError, KeyError) as exc:
+                raise IntegrationError("Cannot verify exact provenance: " + str(exc)) from exc
+            # The exact clean merge already contains all five verified add-ons.
+            return tree
+        if scoped:
+            # The exact mirror source requires the entire ordered chain, no auto-detection.
+            for name in (*CORE_ADDONS, *FOLLOWUP_ADDONS):
+                apply_addon(addons / name)
+                if run("write-tree").stdout.decode().strip() != mirror.STEPS[name]:
+                    raise IntegrationError("Unexpected mirror add-on tree: " + name)
+            verified_port = True
+        else:
+            verified_port = _read_verified_addons(run, source_version)
         if source_version == 803 and target_version == 802 and not verified_port:
             # The bundled port is based on 802. Check its complete emulator
             # change before switching an already integrated source to 802.
@@ -301,7 +335,13 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
             mode = run("ls-files", "--stage", "--", header).stdout.split()[0].decode()
             run("update-index", "--cacheinfo", f"{mode},{blob},{header}")
 
-        return run("write-tree").stdout.decode().strip()
+        result = run("write-tree").stdout.decode().strip()
+        if scoped:
+            try:
+                mirror.check_result(run, paths, result, target_version)
+            except ValueError as exc:
+                raise IntegrationError(str(exc)) from exc
+        return result
 
 
 def _conflict_tree(merge, stages):
@@ -399,7 +439,7 @@ def _resolve_r12073(repo_dir, git, merge):
         return run("write-tree")
 
 
-def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix=True):
+def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix=True, origin=None):
     def run(*args):
         return subprocess.run(
             [git, *args],
@@ -521,13 +561,21 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         from conflict_rules import resolve_signed_conflict
         from signed_updates import RELEASE_PUBLIC_KEY
 
+        import oscam_mirror as mirror
+        scoped = (emu_commit, stream_commit) == (mirror.EMU, mirror.BASE)
         try:
+            if scoped:
+                mirror.check_merge(repo_dir, git, (emu_commit, stream_commit), origin, merged)
             tree = resolve_signed_conflict(
                 merged, repo_dir, git, ADDON_DIR.parent, RELEASE_PUBLIC_KEY, _conflict_tree,
-                source_commits=(emu_commit, stream_commit)
+                source_commits=(emu_commit, stream_commit), origin=origin
             )
+            if scoped and tree is not None and tree != mirror.SCOPE["integrated_tree"]:
+                raise ValueError("Unexpected mirror merge")
         except Exception as error:
             raise IntegrationConflictError("Signed conflict rule verification or application failed.", **context) from error
+        if scoped and tree is None:
+            raise IntegrationConflictError("Source integration failed:\n" + merged.stdout, **context)
         if tree is None:
             tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)
         if tree is None:

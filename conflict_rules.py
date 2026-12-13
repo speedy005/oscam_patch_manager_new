@@ -143,13 +143,16 @@ def _matches_source_scope(rule, repo, git, source_commits, integrated_tree=None)
     return read_git("merge-base", "--all", *source_commits) == scope["merge_base"]
 
 
-def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, source_commits=None):
+def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, source_commits=None, origin=None):
     for rule in _read_signed_rules(root, public_key):
         if rule.get("addon") is not None:
             continue
         tree = match_tree(merge, tuple(rule["stages"]))
         if tree is None or not _matches_source_scope(rule, repo, git, source_commits):
             continue
+        if rule["id"] == "oscam-r12049-mirror-to-r12076-webif":
+            from oscam_mirror import check_merge
+            check_merge(repo, git, source_commits, origin, merge)
         with tempfile.TemporaryDirectory(prefix="oscam-signed-merge-") as directory:
             env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / "index"),
                        GIT_NO_REPLACE_OBJECTS="1")
@@ -174,7 +177,7 @@ def verified_signed_addon_state(root, public_key, version, digest):
 
 
 def resolve_signed_addon_conflict(run, root, public_key, addon, addon_data, *,
-                                  repo=None, git="git", source_commits=None, integrated_tree=None):
+                                  repo=None, git="git", source_commits=None, integrated_tree=None, origin=None):
     stages = run("ls-files", "--unmerged").splitlines()
     if not stages:
         return False
@@ -185,6 +188,9 @@ def resolve_signed_addon_conflict(run, root, public_key, addon, addon_data, *,
                     repo is not None and integrated_tree is not None
                     and _matches_source_scope(rule, repo, git, source_commits, integrated_tree)
                 ))):
+            if rule["id"].startswith("oscam-r12076-mirror-"):
+                from oscam_mirror import validate_origin
+                validate_origin(repo, git, source_commits, origin)
             _apply_rule(run, root, rule)
             return True
     return False

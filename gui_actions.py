@@ -5,6 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 from PyQt6.QtCore import QThread, Qt, pyqtSignal
 
+from gui_shutdown import closing, when_idle, resume, start_owned
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
 
@@ -1024,6 +1025,32 @@ class PatchManagerActionsMixin:
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
+            from oscam_revision import message
+            from gui_helpers import fit_revision_label
+            from translations import TEXTS as revision_texts
+            lang = str(getattr(self, "LANG", "en")).lower()[:2]
+            lang = "gr" if lang == "el" else lang
+            if lang not in revision_texts:
+                lang = "en"
+            result = getattr(self, "_oscam_revision_result", None)
+            if result and result.state not in ("current", "update"):
+                reason = message(getattr(self, "LANG", "en"), result.state)
+                text = f"OSCam · {reason}"
+                if result.remote:
+                    text += " · " + result.display()
+                label = getattr(self, "status_label", None)
+                if label is not None:
+                    fit_revision_label(label, f'<span style="color:#ffaa00">⚠ {text}</span>')
+                    label.setToolTip(text)
+                    label.show()
+                self._last_oscam_info_html = f'<div style="color:#ffaa00">⚠ {text}</div>'
+                if not refresh_only:
+                    if getattr(self, "_system_check_display_finished", False):
+                        self.append_info(getattr(self,"info_text",None), text, "warning")
+                    else:
+                        self._pending_oscam_info_html = self._last_oscam_info_html
+                return
+
             # Animationen ausschließlich beim ersten regulären Start-Check ausführen.
             run_startup_animation = (
                 not refresh_only
@@ -1050,7 +1077,7 @@ class PatchManagerActionsMixin:
             elif not refresh_only and hasattr(self, "final_label") and self.final_label:
                 self.final_label.hide()
 
-            txt = getattr(self, "TEXT", {})
+            txt = revision_texts[lang]
             timestamp = datetime.now().strftime("%H:%M:%S")
             self.last_timestamp = timestamp  # Für Sprachwechsel speichern!
 
@@ -1068,8 +1095,11 @@ class PatchManagerActionsMixin:
                     sound_manager.play_revision()
 
             # 2. Die neue Revision für die Zukunft speichern
-            if update_available and new_rev:
+            if update_available and new_rev and not result:
                 self.current_rev = new_rev
+            summary = result.display() if result else f"r{old_rev} → r{new_rev}"
+            if result and getattr(self, "status_label", None) is not None:
+                self.status_label.setToolTip(message(lang, "commits").format(local=result.local, remote=result.remote))
 
             self.last_remote_rev = new_rev
 
@@ -1082,8 +1112,7 @@ class PatchManagerActionsMixin:
                     'font-family:Arial,Segoe UI,sans-serif; '
                     'font-size:26px; font-weight:bold; color:#FFAA00;">'
                     f'🚀 [{html.escape(timestamp)}] {html.escape(_gui_action_text(self, "revision_available"))} '
-                    f'(r{html.escape(str(old_rev))} → '
-                    f'r{html.escape(str(new_rev))})'
+                    f'({html.escape(summary)})'
                     '</div>'
                 )
 
@@ -1137,29 +1166,34 @@ class PatchManagerActionsMixin:
 
             # --- Status Label ---
             status_label = getattr(self, "status_label", None)
-            msg = txt.get("oscam_uptodate", "OSCam ist aktuell.")
+            msg = txt["oscam_uptodate"]
+
+            status_language = getattr(self, "LANG", None)
 
             def set_status_ui(rev_color=C_REV, opacity=1.0):
-                """Aktualisiert Status Label mit Farben, Fonts und optional Blink"""
+                if (result is not getattr(self, "_oscam_revision_result", None)
+                        or status_language != getattr(self, "LANG", None)):
+                    return
+                if status_label and update_available:
+                    fit_revision_label(status_label,
+                        f"🚀 <span style='color:{C_TIME};font-size:{F_TIME_SIZE};'>[{timestamp}]</span> "
+                        f"<span style='color:{MSG_UPDATE_COLOR};font-size:{MSG_UPDATE_SIZE};'><b>{title}</b></span> "
+                        f"<span style='color:{rev_color};font-size:{F_REV_SIZE};'>({summary})</span>")
+                    status_label.show()
+                    return
                 if status_label:
                     html = (
                         f"✅ <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
                         f"<span style='font-size:{MSG_UPTODATE_SIZE}; font-family:{MSG_UPTODATE_FONT}; font-weight:{MSG_UPTODATE_WEIGHT}; color:{MSG_UPTODATE_COLOR};'>{msg}</span> "
                         f"<span style='color:{rev_color}; opacity:{opacity}; font-size:{F_REV_SIZE}; font-family:{F_REV}; font-weight:{F_REV_WEIGHT};'>(r{old_rev})</span>"
                     )
-                    status_label.setText(html)
+                    fit_revision_label(status_label, html)
                     status_label.show()
 
             if update_available:
-                title = txt.get("oscam_update_found", "UPDATE VERFÜGBAR")
+                title = txt["oscam_update_found"]
             
-                if status_label:
-                    html = (
-                        f"🚀 <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
-                        f"<span style='font-size:{MSG_UPDATE_SIZE}; font-family:{MSG_UPDATE_FONT}; font-weight:{MSG_UPDATE_WEIGHT}; color:{MSG_UPDATE_COLOR};'><b>{title}</b></span> "
-                        f"<span style='color:{C_REV}; font-size:{F_REV_SIZE}; font-family:{F_REV}; font-weight:{F_REV_WEIGHT};'>(r{old_rev} ➔ r{new_rev})</span>"
-                    )
-                    status_label.setText(html)
+                set_status_ui()
                 if not refresh_only:
                     play_system_sound("update")
 
@@ -1343,25 +1377,25 @@ class PatchManagerActionsMixin:
                 # Status und aktuell ausgewählte OSCam-Git-URL im großen Infoscreen anzeigen.
                 # Nicht die Origin-URL von TEMP_REPO verwenden: Diese kann von der
                 # in der GUI ausgewählten OSCam-Quelle abweichen.
-                git_url = "unbekannt"
+                git_url = message(lang, "unknown")
 
                 try:
                     selected_url = get_selected_stream_repo_url()
                     if selected_url:
-                        git_url = str(selected_url).strip() or "unbekannt"
+                        git_url = str(selected_url).strip() or message(lang, "unknown")
                 except Exception:
                     pass
 
                 # Fallback: URL des lokalen Streamboard-Repositories, falls die
                 # GUI-Konfiguration keine ausgewählte Quelle liefern konnte.
-                if git_url == "unbekannt":
+                if git_url == message(lang, "unknown"):
                     try:
-                        result = git_command(
+                        origin = git_command(
                             ["remote", "get-url", "origin"],
                             cwd=TEMP_REPO,
                             allowed_returncodes=(0, 1),
                         )
-                        git_url = (result.stdout or "").strip() or "unbekannt"
+                        git_url = (origin.stdout or "").strip() or message(lang, "unknown")
                     except Exception:
                         pass
 
@@ -1377,7 +1411,7 @@ class PatchManagerActionsMixin:
                     f'<span style="font-size:26px; font-weight:bold; color:#FF0000;">'
                     f'(r{html.escape(str(old_rev))})</span><br>'
                     f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#FF0000;">'
-                    f'Git-URL: </span>'
+                    f'{html.escape(message(lang, "source"))} · </span>'
                     f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#00FF00;">'
                     f'{html.escape(str(git_url))}</span>'
                     f'</div>'
@@ -1469,7 +1503,7 @@ class PatchManagerActionsMixin:
             worker.requestInterruption()
 
     def _start_update_task(self, action, completed, *, progress=None):
-        if self.update_in_progress():
+        if closing(self) or self.update_in_progress():
             return False
         worker = _UpdateTask(self, action)
         self._update_task = worker
@@ -1481,6 +1515,9 @@ class PatchManagerActionsMixin:
         def finish():
             self._update_task = None
             try:
+                if closing(self) and progress is None:
+                    self._update_dialog_active = False
+                    return
                 if worker.failure_detail is not None:
                     self._update_failure(*worker.failure_detail)
                 completed(worker.result, worker.error)
@@ -1504,7 +1541,7 @@ class PatchManagerActionsMixin:
         """Start the existing signed update transaction off the GUI thread."""
         from pathlib import Path
 
-        if self.update_in_progress() or getattr(self, "_update_authorizing", False):
+        if closing(self) or self.update_in_progress() or getattr(self, "_update_authorizing", False):
             return False
         project_dir = Path(__file__).resolve().parent
         self._update_authorizing = True
@@ -1599,7 +1636,7 @@ class PatchManagerActionsMixin:
                     _gui_action_text(language, "update_error_title"),
                     _gui_action_text(language, "update_failed_detail", error=error),
                 )
-            elif success:
+            elif success and not closing(self):
                 self._offer_update_restart()
 
         return self._start_update_task(
@@ -1669,29 +1706,33 @@ class PatchManagerActionsMixin:
             else:
                 popen_kwargs["start_new_session"] = True
 
-            try:
-                process = subprocess.Popen(command, **popen_kwargs)
+            def launch():
+                try:
+                    process = subprocess.Popen(command, **popen_kwargs)
 
-            except Exception as restart_error:
-                QMessageBox.critical(
-                    self, _gui_action_text(self, "restart_failed_title"),
-                    _gui_action_text(self, "restart_failed_detail", error=restart_error),
-                )
-                return
-
-            def check_restart():
-                self._update_restarting = False
-                if process.poll() is None:
-                    QApplication.quit()
-                else:
-                    error = _gui_action_text(self, "restart_process_exit", code=process.returncode)
+                except Exception as restart_error:
                     QMessageBox.critical(
                         self, _gui_action_text(self, "restart_failed_title"),
-                        _gui_action_text(self, "restart_failed_detail", error=error),
+                        _gui_action_text(self, "restart_failed_detail", error=restart_error),
                     )
+                    return False
 
-            self._update_restarting = True
-            QTimer.singleShot(1000, check_restart)
+                def check_restart():
+                    self._update_restarting = False
+                    if process.poll() is None:
+                        QApplication.quit()
+                    else:
+                        resume(self)
+                        error = _gui_action_text(self, "restart_process_exit", code=process.returncode)
+                        QMessageBox.critical(
+                            self, _gui_action_text(self, "restart_failed_title"),
+                            _gui_action_text(self, "restart_failed_detail", error=error),
+                        )
+
+                self._update_restarting = True
+                QTimer.singleShot(1000, check_restart)
+
+            return when_idle(self, launch)
 
     @staticmethod
     def _perform_plugin_update(project_dir, latest_version, current_version, language,
@@ -2408,7 +2449,7 @@ class PatchManagerActionsMixin:
         self.worker.info.connect(
             lambda txt, lvl: self.append_info(self.info_text, txt, lvl)
         )
-        self.worker.start()
+        start_owned(self, self.worker)
 
     def run_command(self, cmd, cwd=None):
         """Führt Befehle aus und gibt das Ergebnis als String zurück."""
@@ -3086,9 +3127,8 @@ class PatchManagerActionsMixin:
         Zeigt eine sprachabhängige Bestätigungsabfrage beim Beenden.
         Speichert die aktuelle Konfiguration und beendet anschließend die Anwendung.
         """
-        if self.update_in_progress():
+        if closing(self):
             return
-
 
         from PyQt6.QtWidgets import QApplication, QMessageBox
 
@@ -3173,6 +3213,10 @@ class PatchManagerActionsMixin:
             return
 
         # ------------------------------------------------------------
+        return when_idle(self, self._confirmed_exit)
+
+    def _confirmed_exit(self):
+        from PyQt6.QtWidgets import QApplication
         # Aktuelle GUI-Werte speichern
         # ------------------------------------------------------------
         exit_updates = {

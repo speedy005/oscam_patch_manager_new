@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.5.7 (2026-12-13)
+
+- Live Auto-Fix now recognizes the verified oscam-mirror/oscam-emu source for r12076. Three new rules resolve WebIF, CCcam and ECM logging conflicts only for verified source revisions. All eleven existing rules remain in place. Unknown conflicts stop patch creation.
+- The automatic Git check detects new commits even when the OSCam revision stays the same and distinguishes DNS, network, timeout and fetch errors.
+- Create and refresh EMU 802 and 803 patches for r12076 with or without WebIF CSS. After confirmation, the background task checks application, the target tree, reversal and a test build.
+- The inventory protects 68 feature files. Conflicts, a change of source or a failed check leave the previous patch and backup intact. Updates preserve custom patches and personal settings. Startup reads the LED preference without rewriting it.
+- Seasonal Effects & Holiday Edition adds eight themes with original artwork and translated greetings. The app remembers automatic date selection, manual selection or off. Animation pauses during builds.
+- High-contrast log colours adapt to light and dark themes. Standard output and errors retain timestamps and blank lines. Dialogs, tooltips and progress are available in six languages. Git and compiler diagnostics remain unchanged.
+
 # OSCam Patch-Manager 2.5.6 (2026-12-12)
 
 - Fixed a Windows startup crash in standalone Full ZIP installations. The Build Tool button uses the bundled launcher when the optional local Build Station is absent.

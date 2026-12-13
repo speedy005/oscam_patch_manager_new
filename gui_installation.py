@@ -3,6 +3,7 @@
 This module contains a focused mixin. Runtime dependencies and shared helpers
 are imported from gui_support to keep behavior consistent across modules.
 """
+from gui_shutdown import closing, when_idle, start_owned
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 from PyQt6.QtCore import pyqtSlot
 
@@ -369,7 +370,7 @@ class PatchManagerInstallationMixin:
             self.append_s3_install_log
         )
 
-        self.s3_install_worker.start()
+        start_owned(self, self.s3_install_worker)
 
     def on_s3_install_finished(self, success, message):
         s3_texts = TEXTS.get(
@@ -476,7 +477,7 @@ class PatchManagerInstallationMixin:
         # Doppelstart verhindern
         # ------------------------------------------------------------
 
-        if getattr(self, "_checking_active", False):
+        if closing(self) or getattr(self, "_checking_active", False):
             return
 
         self._checking_active = True
@@ -584,6 +585,7 @@ class PatchManagerInstallationMixin:
         # ------------------------------------------------------------
 
         self._system_check_thread = QThread(self)
+        self._system_check_thread.setObjectName("oscam-system-check")
 
         # ------------------------------------------------------------
         # Eingestellte Repo-URL aus deiner Anwendung holen
@@ -646,7 +648,7 @@ class PatchManagerInstallationMixin:
         self._system_check_worker.progress.connect(self._system_check_update_progress)
         self._system_check_worker.error.connect(self._system_check_append_error)
 
-        self._system_check_worker.finished.connect(
+        self._system_check_thread.finished.connect(
             self._system_check_finished
         )
 
@@ -683,6 +685,12 @@ class PatchManagerInstallationMixin:
         Wird nach erfolgreichem oder fehlerhaftem Worker-Ende
         im GUI-Thread ausgeführt.
         """
+        # Only the native thread's finished signal releases these references.
+        self._system_check_thread = None
+        self._system_check_worker = None
+        if closing(self):
+            self._checking_active = self.is_loading = False
+            return
         if (
             not getattr(self, "_system_check_had_error", False)
             and hasattr(self, "sound_manager")
@@ -739,24 +747,7 @@ class PatchManagerInstallationMixin:
                     "</span>"
                 )
 
-        # ------------------------------------------------------------
-        # Referenzen behalten wir bis zum Thread-Ende.
-        # Danach können sie freigegeben werden.
-        # ------------------------------------------------------------
 
-        try:
-            thread = getattr(
-                self,
-                "_system_check_thread",
-                None,
-            )
-
-            if thread and not thread.isRunning():
-                self._system_check_thread = None
-                self._system_check_worker = None
-
-        except Exception:
-            pass
 
     def fix_all_tool_permissions(self, **kwargs):
         """Setzt rekursiv Schreibrechte mit ProgressBar, Sound und Sprachprüfung."""
@@ -851,7 +842,7 @@ class PatchManagerInstallationMixin:
         # Worker starten (OSCUpdateWorker plattformunabhängig implementiert)
         self.ncam_update_worker = OSCamUpdateWorker(ncam_git_url, local_path, language=getattr(self, "LANG", "en"))
         self.ncam_update_worker.status_signal.connect(self.on_ncam_update_status)
-        self.ncam_update_worker.start()
+        start_owned(self, self.ncam_update_worker)
 
     def on_ncam_update_status(self, update_available, remote_hash):
         """Reagiert auf das Ergebnis des NCam-Update-Checks."""
@@ -1092,7 +1083,7 @@ class PatchManagerInstallationMixin:
             # Nutzt den dedizierten NCam-Worker
             self.ncam_worker = NcamBonecrewInstallWorker(self.NCAM_PATH, language=getattr(self, "LANG", "en"))
             self.ncam_worker.finished_signal.connect(self.on_ncam_finished)
-            self.ncam_worker.start()
+            start_owned(self, self.ncam_worker)
         except Exception as e:
             self.on_ncam_finished(False, ncam_texts["ncam_folder_error"].format(error=str(e)))
 
@@ -1293,7 +1284,7 @@ class PatchManagerInstallationMixin:
         # 3. Worker starten
         self.s4_worker = S4InstallWorker(self.S4_PATH, language=getattr(self, "LANG", "en"))
         self.s4_worker.finished_signal.connect(self.on_s4_finished)
-        self.s4_worker.start()
+        start_owned(self, self.s4_worker)
 
     def on_s4_finished(self, success, message):
         """Nach Abschluss des Workers für SimpleBuild 4."""
@@ -1563,7 +1554,7 @@ class PatchManagerInstallationMixin:
         # Datei schreiben. Nicht jeder Worker besitzt dieses Signal.
         if hasattr(self.s3_worker, "log_signal"):
             self.s3_worker.log_signal.connect(self.append_s3_install_log)
-        self.s3_worker.start()
+        start_owned(self, self.s3_worker)
 
     def on_s3_finished(self, success, message):
         """Nach Abschluss des Workers für S3."""
@@ -2942,70 +2933,71 @@ class PatchManagerInstallationMixin:
         msg.exec()
 
         if msg.clickedButton() == yes_btn:
-            # Sound abspielen
-            # Neustart-Sound
-            sound_manager = getattr(self, "sound_manager", None)
-            if sound_manager and sound_manager.enabled:
-                sound_manager.exit_sound.play()
-                QApplication.processEvents()
+            def launch():
+                # Sound abspielen
+                # Neustart-Sound
+                sound_manager = getattr(self, "sound_manager", None)
+                if sound_manager and sound_manager.enabled:
+                    sound_manager.exit_sound.play()
+                    QApplication.processEvents()
 
-            # --- KRITISCHES SPEICHERN VOR NEUSTART ---
-            try:
-                # Falls self.cfg existiert, stellen wir sicher, dass die aktuellen UI-Werte drin sind
-                if hasattr(self, "cfg"):
-                    # Manuelle Synchronisation der wichtigsten Felder (Sicherheitsnetz)
-                    if hasattr(self, "patch_modifier"):
-                        self.cfg["patch_modifier"] = self.patch_modifier
-                    if hasattr(self, "EMUREPO"):
-                        self.cfg["EMUREPO"] = self.EMUREPO
-                    if hasattr(self, "LANG"):
-                        self.cfg["language"] = self.LANG.upper()
+                # --- KRITISCHES SPEICHERN VOR NEUSTART ---
+                try:
+                    # Falls self.cfg existiert, stellen wir sicher, dass die aktuellen UI-Werte drin sind
+                    if hasattr(self, "cfg"):
+                        # Manuelle Synchronisation der wichtigsten Felder (Sicherheitsnetz)
+                        if hasattr(self, "patch_modifier"):
+                            self.cfg["patch_modifier"] = self.patch_modifier
+                        if hasattr(self, "EMUREPO"):
+                            self.cfg["EMUREPO"] = self.EMUREPO
+                        if hasattr(self, "LANG"):
+                            self.cfg["language"] = self.LANG.upper()
 
-                    # Speichern (Silent=True, da wir eh beenden)
-                    if "save_config" in globals():
-                        globals()["save_config"](
-                            self.cfg, gui_instance=self, silent=True
+                        # Speichern (Silent=True, da wir eh beenden)
+                        if "save_config" in globals():
+                            globals()["save_config"](
+                                self.cfg, gui_instance=self, silent=True
+                            )
+
+                    # WICHTIG: Gib dem OS kurz Zeit, die Datei physisch zu schreiben
+                    QApplication.processEvents()
+
+                except Exception as e:
+                    print(f"⚠️ Save error before restart: {e}")
+
+                # --- PLATTFORMÜBERGREIFENDER NEUSTART ---
+                try:
+                    python_exe = sys.executable
+                    # FIX: Variable einheitlich auf 'script' benannt
+                    script = os.path.realpath(sys.argv[0])
+                    cmd_args = sys.argv[1:]
+
+                    # Starte neuen Prozess
+                    if os.name == "nt":
+                        # FIX: 'script_path' zu 'script' korrigiert
+                        subprocess.Popen(
+                            [python_exe, script] + cmd_args,
+                            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+                            close_fds=True,
+                            shell=False,
+                        )
+                    else:
+                        # FIX: 'script_path' zu 'script' korrigiert
+                        subprocess.Popen(
+                            [python_exe, script] + cmd_args,
+                            cwd=os.path.dirname(script),
+                            start_new_session=True,
+                            close_fds=True
                         )
 
-                # WICHTIG: Gib dem OS kurz Zeit, die Datei physisch zu schreiben
-                QApplication.processEvents()
-
-            except Exception as e:
-                print(f"⚠️ Save error before restart: {e}")
-
-            # --- PLATTFORMÜBERGREIFENDER NEUSTART ---
-            try:
-                python_exe = sys.executable
-                # FIX: Variable einheitlich auf 'script' benannt
-                script = os.path.realpath(sys.argv[0])
-                cmd_args = sys.argv[1:]
-
-                # Starte neuen Prozess
-                if os.name == "nt":
-                    # FIX: 'script_path' zu 'script' korrigiert
-                    subprocess.Popen(
-                        [python_exe, script] + cmd_args,
-                        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
-                        close_fds=True,
-                        shell=False,
-                    )
-                else:
-                    # FIX: 'script_path' zu 'script' korrigiert
-                    subprocess.Popen(
-                        [python_exe, script] + cmd_args,
-                        cwd=os.path.dirname(script),
-                        start_new_session=True,
-                        close_fds=True
-                    )
-
-                # Beende aktuelle Instanz sauber
-                QApplication.processEvents()
-                QTimer.singleShot(800, QApplication.quit)
+                    # Beende aktuelle Instanz sauber
+                    QApplication.processEvents()
+                    QTimer.singleShot(800, QApplication.quit)
                 
-            except Exception as e:
-                print(f"❌ Kritischer Fehler beim Neustart: {e}")
-                QApplication.quit()
-                sys.exit(0)
+                except Exception as e:
+                    QMessageBox.critical(self, _build_menu_text(self, 'restart_failed'), str(e))
+                    return False
+            return when_idle(self, launch)
         else:
             # Bei "Nein" Fortschrittsbalken (falls vorhanden) auf 100 setzen
             if progress_callback:
@@ -3093,114 +3085,120 @@ class PatchManagerInstallationMixin:
             if msg_box.clickedButton() != yes_button:
                 return False
 
-        script = os.path.realpath(sys.argv[0])
-        cwd = os.path.dirname(script) or os.getcwd()
+        def launch():
+            script = os.path.realpath(sys.argv[0])
+            cwd = os.path.dirname(script) or os.getcwd()
 
-        try:
-            if os.name == "nt":
-                import ctypes
+            try:
+                if os.name == "nt":
+                    import ctypes
 
-                # Windows: Neustart über UAC.
-                if getattr(sys, "frozen", False):
-                    executable = sys.executable
-                    params = subprocess.list2cmdline(
-                        sys.argv[1:] + extra_args
+                    # Windows: Neustart über UAC.
+                    if getattr(sys, "frozen", False):
+                        executable = sys.executable
+                        params = subprocess.list2cmdline(
+                            sys.argv[1:] + extra_args
+                        )
+                    else:
+                        executable = sys.executable
+                        params = subprocess.list2cmdline(
+                            [script] + sys.argv[1:] + extra_args
+                        )
+
+                    result = ctypes.windll.shell32.ShellExecuteW(
+                        None,
+                        "runas",
+                        executable,
+                        params,
+                        cwd,
+                        1,
                     )
+
+                    if result <= 32:
+                        raise RuntimeError(
+                            "ShellExecuteW Fehlercode: "
+                            f"{result}\n"
+                            f"Python: {sys.executable}\n"
+                            f"Skript: {script}\n"
+                            f"Argumente: {params}\n"
+                            f"Arbeitsverzeichnis: {cwd}"
+                        )
+
+                elif platform.system() == "Linux":
+                    # Linux: Rechteerhöhung über PolicyKit.
+                    pkexec = shutil.which("pkexec")
+
+                    if not pkexec:
+                        QMessageBox.warning(
+                            self,
+                            _build_menu_text(self, 'admin_unavailable'),
+                            (
+                                _build_menu_text(self, 'admin_pkexec_missing')
+                            ),
+                        )
+                        return False
+
+                    # Für die grafische Sitzung benötigte Variablen übernehmen.
+                    env_args = []
+
+                    for key in (
+                        "DISPLAY",
+                        "XAUTHORITY",
+                        "WAYLAND_DISPLAY",
+                        "XDG_RUNTIME_DIR",
+                        "QT_QPA_PLATFORM",
+                        "DBUS_SESSION_BUS_ADDRESS",
+                    ):
+                        value = os.environ.get(key)
+                        if value:
+                            env_args.append(f"{key}={value}")
+
+                    if getattr(sys, "frozen", False):
+                        command = (
+                            [sys.executable] + sys.argv[1:] + extra_args
+                        )
+                    else:
+                        command = (
+                            [sys.executable, script]
+                            + sys.argv[1:]
+                            + extra_args
+                        )
+
+                    subprocess.Popen(
+                        [pkexec, "env"] + env_args + command,
+                        cwd=cwd,
+                    )
+
                 else:
-                    executable = sys.executable
-                    params = subprocess.list2cmdline(
-                        [script] + sys.argv[1:] + extra_args
-                    )
-
-                result = ctypes.windll.shell32.ShellExecuteW(
-                    None,
-                    "runas",
-                    executable,
-                    params,
-                    cwd,
-                    1,
-                )
-
-                if result <= 32:
-                    raise RuntimeError(
-                        "ShellExecuteW Fehlercode: "
-                        f"{result}\n"
-                        f"Python: {sys.executable}\n"
-                        f"Skript: {script}\n"
-                        f"Argumente: {params}\n"
-                        f"Arbeitsverzeichnis: {cwd}"
-                    )
-
-            elif platform.system() == "Linux":
-                # Linux: Rechteerhöhung über PolicyKit.
-                pkexec = shutil.which("pkexec")
-
-                if not pkexec:
                     QMessageBox.warning(
                         self,
-                        _build_menu_text(self, 'admin_unavailable'),
+                        _build_menu_text(self, 'admin_unsupported'),
                         (
-                            _build_menu_text(self, 'admin_pkexec_missing')
+                            _build_menu_text(self, 'admin_platform')
                         ),
                     )
                     return False
 
-                # Für die grafische Sitzung benötigte Variablen übernehmen.
-                env_args = []
+                # Die bisherige GUI erst nach erfolgreichem Anstoßen beenden.
+                QTimer.singleShot(500, QApplication.quit)
+                return True
 
-                for key in (
-                    "DISPLAY",
-                    "XAUTHORITY",
-                    "WAYLAND_DISPLAY",
-                    "XDG_RUNTIME_DIR",
-                    "QT_QPA_PLATFORM",
-                    "DBUS_SESSION_BUS_ADDRESS",
-                ):
-                    value = os.environ.get(key)
-                    if value:
-                        env_args.append(f"{key}={value}")
-
-                if getattr(sys, "frozen", False):
-                    command = (
-                        [sys.executable] + sys.argv[1:] + extra_args
-                    )
-                else:
-                    command = (
-                        [sys.executable, script]
-                        + sys.argv[1:]
-                        + extra_args
-                    )
-
-                subprocess.Popen(
-                    [pkexec, "env"] + env_args + command,
-                    cwd=cwd,
-                )
-
-            else:
-                QMessageBox.warning(
+            except Exception as exc:
+                QMessageBox.critical(
                     self,
-                    _build_menu_text(self, 'admin_unsupported'),
-                    (
-                        _build_menu_text(self, 'admin_platform')
-                    ),
+                    _build_menu_text(self, 'restart_failed'),
+                    str(exc),
                 )
                 return False
 
-            # Die bisherige GUI erst nach erfolgreichem Anstoßen beenden.
-            QTimer.singleShot(500, QApplication.quit)
-            return True
-
-        except Exception as exc:
-            QMessageBox.critical(
-                self,
-                _build_menu_text(self, 'restart_failed'),
-                str(exc),
-            )
-            return False
+        return when_idle(self, launch)
 
     def restart_application(self, *args, **kwargs):
         """Startet die Anwendung neu und zeigt kurz den Neon-Status an."""
 
+        return when_idle(self, self._restart_when_idle)
+
+    def _restart_when_idle(self):
         # --- Final Label ausblenden ---
         if hasattr(self, "hide_final_label"):
             self.hide_final_label()
@@ -3277,19 +3275,13 @@ class PatchManagerInstallationMixin:
                 cwd=os.path.dirname(script),
                 creationflags=creation_flags
             )
-        except Exception:
-            # Fallback falls die Argumentenliste beschädigt ist
-            subprocess.Popen([python, script], cwd=os.path.dirname(script), creationflags=creation_flags)
-
-        # --- DER ENTSCHEIDENDE FIX: Altes GUI-Fenster hart schließen ---
-        # Schließt die PyQt6-Schleife
-        from PyQt6.QtCore import QEventLoop, QTimer
-
-        if sound_manager and sound_manager.enabled:
-            loop = QEventLoop()
-            QTimer.singleShot(800, loop.quit)
-            loop.exec()
-
-        QApplication.quit()
-        sys.exit(0)
-
+        except (OSError, ValueError):
+            try:
+                subprocess.Popen([python, script], cwd=os.path.dirname(script),
+                                 creationflags=creation_flags)
+            except (OSError, ValueError) as exc:
+                QMessageBox.critical(self, _build_menu_text(self, 'restart_failed'), str(exc))
+                return False
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(800 if sound_manager and sound_manager.enabled else 0, QApplication.quit)
+        return True

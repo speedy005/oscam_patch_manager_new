@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "rules": [
     {
       "id": "oscam-r12049-index-resolution",
@@ -254,6 +254,89 @@
         "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
         "integrated_tree": "ea1017b2b868e54183a84dea900cc16cac4c8dae"
       }
+    },
+    {
+      "id": "oscam-r12049-mirror-to-r12076-webif",
+      "stages": [
+        "100644 a400a5ee8dc9da832eb8f05f9c89db4251bc96d3 1\tmodule-webif.c",
+        "100644 02504d2f388a0f063e2036780955cc572f796461 2\tmodule-webif.c",
+        "100644 81744513710aa6a168d9924878a1483ee1276f3d 3\tmodule-webif.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 76c2732b046695e0815b9e7903d0d026a00ce97c"
+      },
+      "patch": "oscam_patch_addons/oscam-r12049-mirror-to-r12076-webif.patch",
+      "sha256": "8d84dc3073744b061eb4aed6ecd0ea96d69de932bda1401d25f63c6ec224038f",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "63dc4e0bd11c0e31e5f8886db809a383aa9f7ca3",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "4d13b006ed1ea5946c7274556b68189eb8f6cb36",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "0f64bbc76cc10d7d2d927631cbc19ebf5a1ad9d1"
+      },
+      "revisions": [
+        "r12076"
+      ]
+    },
+    {
+      "id": "oscam-r12076-mirror-cccam-webif-addon",
+      "stages": [
+        "100644 4159f473451a42250cbb96c45bcd0f52b2679a01 1\tmodule-webif.c",
+        "100644 27536128d3e46fbccc06246d0f1dddc089b1f8ac 2\tmodule-webif.c",
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 3\tmodule-webif.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 882334541b68f4da6b42a9f8b29f3a7ccdf3ed3d"
+      },
+      "patch": "oscam_patch_addons/oscam-r12076-mirror-cccam-webif-addon.patch",
+      "sha256": "9ddf4a2ec8267e8dd8f91ae3ede52e8237862880ac308524041bd39495d48c85",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "63dc4e0bd11c0e31e5f8886db809a383aa9f7ca3",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "4d13b006ed1ea5946c7274556b68189eb8f6cb36",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "0f64bbc76cc10d7d2d927631cbc19ebf5a1ad9d1"
+      },
+      "revisions": [
+        "r12076"
+      ],
+      "addon": "oscam-cccam-webif.patch",
+      "addon_sha256": "3656bab26afd6a815337f1724233d6ca1be797ee1fe76b58bae191eb58d5e823"
+    },
+    {
+      "id": "oscam-r12076-mirror-ecm-logging-addon",
+      "stages": [
+        "100644 eadd263cf7f3725c46a36e90ff1178638f1ec1a3 1\tmodule-webif.c",
+        "100644 882334541b68f4da6b42a9f8b29f3a7ccdf3ed3d 2\tmodule-webif.c",
+        "100644 1e96d8b34a8ccd5b6e80b57014bb981b755e32b3 3\tmodule-webif.c",
+        "100644 74abe1d04d9a09c39fafcc24534e62c6e9408ff2 1\toscam.c",
+        "100644 7b2a9dad0d38d60175ddb609f12e97851e131c58 2\toscam.c",
+        "100644 d89d0a9e31ae26c5733f7287f216eddbcb07fb7c 3\toscam.c"
+      ],
+      "results": {
+        "module-webif.c": "100644 f873babfea76782f271ab351ef8759c178c7a18e",
+        "oscam.c": "100644 099964cac8cba70797adfb31734a106a4387c7bd"
+      },
+      "patch": "oscam_patch_addons/oscam-r12076-mirror-ecm-logging-addon.patch",
+      "sha256": "fec517c2a8ed5c600934e3b390af943e47e56aa23fbba26b397a9b1ebbef8ce5",
+      "source_scope": {
+        "emu_commit": "bcce1a42dc589f5abec2f1433cc1a771ce6131e6",
+        "stream_commit": "63dc4e0bd11c0e31e5f8886db809a383aa9f7ca3",
+        "merge_base": "ce8f25bbe374bdec027a716546fdb95b9bfc8ec3",
+        "emu_commit_tree": "3bca7a36a58515edf27a95de68a3cb41e48446af",
+        "stream_commit_tree": "4d13b006ed1ea5946c7274556b68189eb8f6cb36",
+        "merge_base_tree": "b8b9d1097c8fdbbac3cb48d8d00e70a2e40b7f65",
+        "integrated_tree": "0f64bbc76cc10d7d2d927631cbc19ebf5a1ad9d1"
+      },
+      "revisions": [
+        "r12076"
+      ],
+      "addon": "oscam-cccam-ecm-logging.patch",
+      "addon_sha256": "dfd818f4e29b1afa92756c6406b96651241329ce09a52b0057a9b1533893811c"
     }
   ]
 }

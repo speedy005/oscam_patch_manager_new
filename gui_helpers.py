@@ -13,52 +13,86 @@ from PyQt6.QtWidgets import QAbstractButton
 from PyQt6.QtMultimedia import QSoundEffect
 from oscam_source_integration import configured_emu_version
 
+def fit_revision_label(label, text):
+    """Keep the original rich-text colours. Only reduce the font if the badge overflows."""
+    from PyQt6.QtWidgets import QLabel
+    if not isinstance(label, QLabel) or not label.isVisible():
+        label.setText(text)
+        return
+    from PyQt6.QtGui import QTextDocument
+    import re
+    doc = QTextDocument()
+    doc.setDefaultFont(label.font())
+    doc.setDocumentMargin(0)
+    width = max(1, label.contentsRect().width() - 6)
+    height = max(1, label.contentsRect().height() - 2)
+    for size in range(26, 10, -1):
+        rich = re.sub(r"font-size:26px", f"font-size:{size}px", text)
+        if "font-size:" not in rich:
+            rich = f'<span style="font-size:{min(label.fontMetrics().height(),size)}px">{rich}</span>'
+        doc.setHtml(rich)
+        if doc.idealWidth() <= width and doc.size().height() <= height:
+            break
+    label.setText(rich)
+
+
+def translated_patch_line(value, previous, current):
+    """Translate only known UI labels. Keep paths, hashes and raw diagnostics intact."""
+    if previous == current:
+        return value
+    from patch_automation_text import _MESSAGES, message
+    prefix = "❌ " if value.startswith("❌ ") else ""
+    body = value[len(prefix):]
+    for key in _MESSAGES:
+        source = message(previous, key)
+        if body == source or body.startswith((source + " · ", source + "\n")):
+            return prefix + message(current, key) + body[len(source):]
+    return value
+
+
+def patch_progress_text(bar, text, tip=None):
+    """Do not put a multiline diagnostic in a single-line progress bar."""
+    from PyQt6.QtWidgets import QProgressBar
+    full = tip or text
+    if isinstance(bar, QProgressBar) and bar.isVisible():
+        available = bar.contentsRect().width() - 18
+        if bar.fontMetrics().horizontalAdvance(text.replace("%p%", "100%")) > available:
+            text = "%p%" if "%p%" in text else "⚠"
+    bar.setFormat(text)
+    bar.setToolTip(full)
+    if hasattr(bar, "setAccessibleDescription"):
+        bar.setAccessibleDescription(full)
+
+
 class _PatchCreateBridge(QObject):
     """Thread-safe bridge for create_patch logging/progress callbacks."""
     log_message = pyqtSignal(object, str, str)
     progress_value = pyqtSignal(int)
     progress_text = pyqtSignal(str)
+    revisions_ready = pyqtSignal(str, str)
 
     def __init__(self, gui):
         super().__init__(gui)
-        self._gui = gui
-        self.auto_fix = (getattr(gui, "current_config", None) or {}).get("patch_auto_fix") is not False
-        self.emu_version = configured_emu_version(
-            (getattr(gui, "current_config", None) or {}).get("emu_version")
-        )
-        # Repository-Auswahl und Commits immer aktuell aus dem GUI lesen.
-        # create_patch erhält die Bridge statt des QWidget-Objekts.
-        self.info_text = None
-        self.progress_bar = None
-
-    _GUI_SETTING_NAMES = frozenset((
-        "EMUREPO", "selected_emu_repo_url", "selected_emu_repo_branch",
-        "selected_emu_commit", "selected_emu_commit_repo_url",
-        "selected_streamboard_commit", "selected_streamboard_repo_url",
-        "selected_streamboard_commit_repo_url",
-    ))
-
-    def __getattr__(self, name):
-        if name in self._GUI_SETTING_NAMES:
-            return getattr(self._gui, name, None)
-        raise AttributeError(name)
-
-    def __setattr__(self, name, value):
-        if name in self._GUI_SETTING_NAMES:
-            try:
-                gui = object.__getattribute__(self, "_gui")
-            except AttributeError:
-                gui = None
-            if gui is not None:
-                setattr(gui, name, value)
-                return
-        super().__setattr__(name, value)
-
-    @property
-    def LANG(self):
-        return getattr(self._gui, "LANG", "de")
+        settings = getattr(gui, "current_config", None) or {}
+        self.auto_fix = settings.get("patch_auto_fix") is not False
+        self.emu_version = configured_emu_version(settings.get("emu_version"))
+        self.LANG = getattr(gui, "LANG", "de")
+        self.info_text = self.progress_bar = None
+        self.last_error = ""
+        # Snapshot on the GUI thread. A selection made during the build is
+        # for the next job, never a request to change a running checkout.
+        self.initial = {name: getattr(gui, name, None) for name in (
+            "EMUREPO", "selected_emu_repo_url", "selected_emu_repo_branch",
+            "selected_emu_commit", "selected_emu_commit_repo_url",
+            "selected_streamboard_commit", "selected_streamboard_repo_url",
+            "selected_streamboard_commit_repo_url",
+        )}
+        for name, value in self.initial.items():
+            setattr(self, name, value)
 
     def append_info(self, _widget, message, level="info"):
+        if level == "error":
+            self.last_error = str(message)
         self.log_message.emit(None, str(message), str(level))
 
 
@@ -71,11 +105,35 @@ class _PatchCreateWorker(QThread):
         self.gui = gui
         self.create_patch_func = create_patch_func
         self.bridge = _PatchCreateBridge(gui)
+        self.bridge.setParent(self)
+        self.finished.connect(self._sync_selection)
         self.bridge.log_message.connect(self._append_log)
         self.bridge.progress_value.connect(self._set_progress)
         self.bridge.progress_text.connect(self._set_progress_text)
+        self.bridge.revisions_ready.connect(self._set_revisions)
+
+    def _sync_selection(self):
+        # Propagate legacy stale-pin cleanup only if the GUI selection is unchanged.
+        initial = self.bridge.initial
+        if all(getattr(self.gui, name, None) == value for name, value in initial.items()):
+            for name, value in initial.items():
+                current = getattr(self.bridge, name)
+                if value != current:
+                    setattr(self.gui, name, current)
+
+    def _set_revisions(self, stream, emu):
+        self.gui.display_streamboard_commit = stream
+        self.gui.display_emu_commit = emu
+        refresh = getattr(self.gui, "update_revision_button_labels", None)
+        if callable(refresh):
+            refresh()
+
+    def localized(self, text):
+        return translated_patch_line(text, self.bridge.LANG, getattr(self.gui, "LANG", self.bridge.LANG))
 
     def _append_log(self, _unused, message, level):
+        if getattr(self.bridge, "verified_build", False):
+            message = self.localized(message)
         try:
             self.gui.append_info(getattr(self.gui, "info_text", None), message, level)
         except Exception:
@@ -91,14 +149,17 @@ class _PatchCreateWorker(QThread):
             pass
 
     def _set_progress_text(self, value):
-        try:
-            self.gui.progress_bar.setFormat(value)
-        except Exception:
-            pass
+        self.last_format = value
+        self.refresh_progress_language()
 
-    
-    
-    
+    def refresh_progress_language(self):
+        value = getattr(self, "last_format", None)
+        if value is not None:
+            if getattr(self.bridge, "verified_build", False):
+                patch_progress_text(self.gui.progress_bar, self.localized(value))
+            else:
+                self.gui.progress_bar.setFormat(value)
+
     def run(self):
         try:
             def progress(value=None, text=None):

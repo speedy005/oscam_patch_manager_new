@@ -1,5 +1,6 @@
 """OSCam Patch Manager module fragment: Main Patch Manager GUI."""
 
+from gui_shutdown import Shutdown, closing
 from button_icons import icon_button
 from PyQt6.QtCore import QEvent, QObject, QSettings
 from PyQt6.QtWidgets import (
@@ -121,7 +122,7 @@ from paths import ALT_PATCH_FILE, APP_VERSION, CONFIG_FILE, OLD_PATCH_DIR, OLD_P
 from system_check import SystemCheckWorker
 from themes import DIFF_COLORS, current_color_name, current_diff_colors
 from translations import LANG, TEXTS
-from ui_components import StreamToGui
+from ui_components import StreamToGui, layout_line
 from workers import NcamBonecrewInstallWorker, OSCamUpdateWorker, S3InstallWorker, S4InstallWorker
 from packaging.version import Version
 
@@ -130,7 +131,7 @@ from gui_actions import PatchManagerActionsMixin
 from gui_git import PatchManagerGitMixin
 from gui_installation import PatchManagerInstallationMixin
 from gui_layout import PatchManagerLayoutMixin
-from gui_logs import PatchManagerLogsMixin
+from gui_logs import PatchManagerLogsMixin, LiveLogContrast
 from gui_patch import PatchManagerPatchMixin
 from gui_settings import PatchManagerSettingsMixin
 from gui_core import PatchManagerCoreMixin
@@ -460,9 +461,9 @@ class PatchManagerGUI(
                 self.info_text, msg, "stdout"
             )
             sys.stdout = self.stdout_redir
-            self.stderr_redir = StreamToGui()
+            self.stderr_redir = StreamToGui(fallback=sys.__stderr__)
             self.stderr_redir.callback = lambda msg: self.append_info(
-                self.info_text, msg, "error"
+                self.info_text, msg, "stderr"
             )
             sys.stderr = self.stderr_redir
         except Exception:
@@ -695,12 +696,8 @@ class PatchManagerGUI(
             self.led_checkbox.setChecked(saved_led_enabled)
             self.led_checkbox.blockSignals(False)
 
-        # 3. Die tatsächliche Blink-Logik/Timer starten oder stoppen
-        # WICHTIG: Wir blockieren kurzzeitig das Speichern, damit beim Start
-        # nicht unnötig in die config.json geschrieben wird (Performance & Loop-Schutz)
-        self._block_config_save = True
-        self.toggle_leds(saved_led_enabled)
-        self._block_config_save = False
+        # Bestehende Benutzereinstellungen beim Start nur lesen.
+        self.toggle_leds(saved_led_enabled, persist=not os.path.exists(CONFIG_FILE))
 
         # 4. Falls die LEDs aus sind, sofort den dunklen Zustand erzwingen
         if not saved_led_enabled:
@@ -712,22 +709,6 @@ class PatchManagerGUI(
             _main_gui_text(lang, "initializing")
         )
 
-        # Ganz am Ende der __init__ einfügen:
-
-        # 1. Wert aus Config holen
-        saved_led_enabled = self.current_config.get("led_enabled", True)
-
-        # 2. Checkbox finden und setzen (WICHTIG: Name prüfen!)
-        # Falls die Checkbox bei dir anders heißt, hier anpassen:
-        target_cb = getattr(self, "led_checkbox", None)
-        if target_cb:
-            target_cb.blockSignals(True)
-            target_cb.setChecked(saved_led_enabled)
-            target_cb.blockSignals(False)
-
-        # 3. Die Logik final erzwingen
-        self.toggle_leds(saved_led_enabled)
-
         # 4. Falls der Timer trotzdem läuft, obwohl er aus sein soll:
         if not saved_led_enabled and hasattr(self, "blink_timer"):
             self.blink_timer.stop()
@@ -737,6 +718,7 @@ class PatchManagerGUI(
         # 1. Willkommens-Info (500ms)
         # QTimer.singleShot(500, self.show_welcome_info)
 
+        self._shutdown = Shutdown(self)
         # 2. System-Check (2000ms) - Injiziert sich in den Anker
         QTimer.singleShot(2000, lambda: self.run_full_system_check(clear_log=False))
 
@@ -1114,6 +1096,8 @@ class PatchManagerGUI(
                 if selected_code in ("de", "en", "it", "pl", "tr", "gr")
                 else "en"
             )
+            if hasattr(self, "seasonal"):
+                self.seasonal.refresh()
             # Persist language immediately so it survives a normal restart.
             # Keep both config aliases in sync for older code paths.
             try:
@@ -1296,7 +1280,7 @@ class PatchManagerGUI(
         # Doppelstart verhindern
         # ------------------------------------------------------------
 
-        if getattr(self, "_checking_active", False):
+        if closing(self) or getattr(self, "_checking_active", False):
             return
 
         self._checking_active = True
@@ -1439,6 +1423,7 @@ class PatchManagerGUI(
         # ------------------------------------------------------------
 
         self._system_check_thread = QThread(self)
+        self._system_check_thread.setObjectName("oscam-system-check")
 
         # ------------------------------------------------------------
         # Eingestellte Repo-URL aus deiner Anwendung holen
@@ -1517,7 +1502,7 @@ class PatchManagerGUI(
             )
         )
 
-        self._system_check_worker.finished.connect(
+        self._system_check_thread.finished.connect(
             self._system_check_finished
         )
 
@@ -1592,6 +1577,12 @@ class PatchManagerGUI(
         Wird nach erfolgreichem oder fehlerhaftem Worker-Ende
         im GUI-Thread ausgeführt.
         """
+        # Only the native thread's finished signal releases these references.
+        self._system_check_thread = None
+        self._system_check_worker = None
+        if closing(self):
+            self._checking_active = self.is_loading = False
+            return
         if (
             not getattr(self, "_system_check_had_error", False)
             and hasattr(self, "sound_manager")
@@ -1714,24 +1705,7 @@ class PatchManagerGUI(
         except Exception as exc:
             log_error("OSCam-Update-Meldung konnte nicht angehängt werden", exc)
 
-        # ------------------------------------------------------------
-        # Referenzen behalten wir bis zum Thread-Ende.
-        # Danach können sie freigegeben werden.
-        # ------------------------------------------------------------
 
-        try:
-            thread = getattr(
-                self,
-                "_system_check_thread",
-                None,
-            )
-
-            if thread and not thread.isRunning():
-                self._system_check_thread = None
-                self._system_check_worker = None
-
-        except Exception:
-            pass
     
 
     # ===================== OSCam-EMU BUTTON WRAPPERS =====================
@@ -3131,6 +3105,23 @@ class PatchManagerGUI(
             token_action.setToolTip(label)
             token_action.clicked.connect(callback)
             layout.addWidget(token_action)
+        from oscam_revision import message
+        from patch_automation_dialogs import ask_confirmation
+        build = icon_button("check", message(self.LANG, "build"), dialog)
+        build.setObjectName("verifiedEmuBuild")
+        build.setToolTip(message(self.LANG, "hint") + " (Linux / Windows + WSL)")
+        build.setAutoDefault(False)
+        set_button_icon(build, "check", dialog_icon_size(build, 20))
+        layout.addWidget(build)
+        build_requested = False
+
+        def request_build():
+            nonlocal build_requested
+            if ask_confirmation(self, message(self.LANG, "build"), build.toolTip()):
+                build_requested = True
+                dialog.accept()
+
+        build.clicked.connect(request_build)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dialog
         )
@@ -3157,6 +3148,35 @@ class PatchManagerGUI(
 
         developer.toggled.connect(show_developer_status)
         show_developer_status()
+        # Keep the existing layout unless the physical screen cannot contain it.
+        dialog.ensurePolished()
+        layout.activate()
+        available = dialog.screen().availableGeometry()
+        max_width = max(240, available.width() - 32)
+        max_height = max(160, available.height() - 64)
+        hint = dialog.sizeHint().expandedTo(layout.minimumSize())
+        if hint.height() > max_height or hint.width() > max_width:
+            from PyQt6.QtWidgets import QScrollArea, QWidget, QFrame
+            scroll = QScrollArea(dialog)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            body = QWidget()
+            body.setAutoFillBackground(False)
+            content = QVBoxLayout(body)
+            content.setContentsMargins(0, 0, 0, 0)
+            while layout.count() > 1:
+                child = layout.takeAt(0).widget()
+                content.addWidget(child)
+            scroll.setWidget(body)
+            body.setAutoFillBackground(False)
+            margins = layout.contentsMargins()
+            layout.setContentsMargins(4, margins.top(), 4, margins.bottom())
+            layout.insertWidget(0, scroll, 1)
+            layout.activate()
+            dialog.resize(min(max_width, hint.width() + scroll.verticalScrollBar().sizeHint().width() + 6),
+                          min(max_height, hint.height()))
+            dialog.setMaximumSize(max_width, max_height)
+
         controller.settings_status = show_connection_result
         try:
             accepted = dialog.exec() == QDialog.DialogCode.Accepted
@@ -3178,13 +3198,16 @@ class PatchManagerGUI(
         if controller.verified and not controller.developer_enabled():
             self.append_info(self.info_text, controller.developer_disabled_text(), "info")
 
+        if build_requested:
+            self.start_verified_patch()
+
     def confirm_oscam_git_sync(self):
         controller = getattr(self, "oscam_git_sync", None)
         if controller is not None:
             controller.confirm()
 
     def closeEvent(self, event):
-        if self.update_in_progress():
+        if not self._shutdown.allow_close():
             event.ignore()
             return
         controller = getattr(self, "oscam_git_sync", None)
@@ -4120,6 +4143,8 @@ class PatchManagerGUI(
         header_layout.addWidget(right_header_container, 0)
 
         main_layout.addWidget(header_widget)
+        from seasonal import install_strip
+        install_strip(self, main_layout)
         QTimer.singleShot(0, self._fit_header_controls)
         # Theme-Farben und Tooltips werden zentral anhand der aktuellen Sprache
         # und des ausgewählten Farbschemas gesetzt.
@@ -4134,8 +4159,9 @@ class PatchManagerGUI(
         console_layout = QVBoxLayout(console_panel)
         console_layout.setContentsMargins(6, 5, 6, 5)
         console_layout.setSpacing(3)
-        self.info_text = QTextEdit()
+        # Reuse the initial console so early stdout/stderr survive layout setup.
         self.info_text.setObjectName("liveConsole")
+        self._log_contrast = LiveLogContrast(self.info_text)
         self.info_text.setReadOnly(True)
         # Begrenzung der sichtbaren Live-Konsole verhindert, dass sehr lange
         # Sitzungen unbegrenzt Speicher belegen. Build-Log-Dateien bleiben unberührt.
@@ -5349,48 +5375,47 @@ class PatchManagerGUI(
 
         # TEMPORÄRE LAYOUT-DIAGNOSE: tatsächliche Höhen nach dem Anzeigen messen
         def _debug_layout_sizes():
-            print("\\n========== OSCAM LAYOUT DIAGNOSE ==========", flush=True)
-            print(
+            def report(text):
+                layout_line(text, sys.stdout, getattr(self, "stdout_redir", None))
+
+            report("\\n========== OSCAM LAYOUT DIAGNOSE ==========")
+            report(
                 f"Fenster: height={self.height()}, "
                 f"sizeHint={self.sizeHint().height()}, "
                 f"minimum={self.minimumHeight()}",
-                flush=True,
             )
-            print(
+            report(
                 f"Hauptlayout: height={main_layout.geometry().height()}, "
                 f"sizeHint={main_layout.sizeHint().height()}",
-                flush=True,
             )
 
             for i in range(main_layout.count()):
                 item = main_layout.itemAt(i)
                 widget = item.widget()
                 if widget is not None:
-                    print(
+                    report(
                         f"{i}: {widget.objectName() or widget.__class__.__name__}: "
                         f"height={widget.height()}, "
                         f"sizeHint={widget.sizeHint().height()}, "
                         f"minimumHint={widget.minimumSizeHint().height()}, "
                         f"minimum={widget.minimumHeight()}, "
                         f"maximum={widget.maximumHeight()}",
-                        flush=True,
                     )
 
             for name in ("console_panel", "info_text", "header_widget", "controls_group", "grid_container"):
                 widget = getattr(self, name, None)
                 if widget is not None:
-                    print(
+                    report(
                         f"{name}: height={widget.height()}, "
                         f"sizeHint={widget.sizeHint().height()}, "
                         f"minimumHint={widget.minimumSizeHint().height()}, "
                         f"minimum={widget.minimumHeight()}, "
                         f"maximum={widget.maximumHeight()}",
-                        flush=True,
                     )
 
             exit_btn = getattr(self, "buttons", {}).get("exit")
             if exit_btn is not None:
-                print(
+                report(
                     f"EXIT BUTTON: text={exit_btn.text()!r}, "
                     f"height={exit_btn.height()}, "
                     f"sizeHint={exit_btn.sizeHint().height()}, "
@@ -5398,11 +5423,10 @@ class PatchManagerGUI(
                     f"maximum={exit_btn.maximumHeight()}, "
                     f"fixed={exit_btn.minimumHeight() == exit_btn.maximumHeight()}, "
                     f"parent={exit_btn.parentWidget().__class__.__name__ if exit_btn.parentWidget() else None}",
-                    flush=True,
                 )
-                print(f"EXIT STYLE: {exit_btn.styleSheet()}", flush=True)
+                report(f"EXIT STYLE: {exit_btn.styleSheet()}")
 
-            print("========== ENDE DIAGNOSE ==========\\n", flush=True)
+            report("========== ENDE DIAGNOSE ==========\\n")
 
         QTimer.singleShot(2500, _debug_layout_sizes)
 
@@ -5679,7 +5703,7 @@ def auto_install_emoji_font():
         except Exception as e:
             print(f"[!] Emoji-Schriftart: {e}")
 
-    threading.Thread(target=_run_install, daemon=True).start()
+    threading.Thread(target=_run_install, name="oscam-font-install", daemon=False).start()
 
 
 

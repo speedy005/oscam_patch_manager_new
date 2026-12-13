@@ -138,28 +138,56 @@ def ensure_dir(directory):
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
+def _write_diagnostic(stream, text):
+    """Check representability before writing, even for lossy Windows streams."""
+    if stream is None or getattr(stream, "closed", False):
+        return False
+    try:
+        encoding = getattr(stream, "encoding", None)
+        if encoding and text.encode(encoding).decode(encoding) != text:
+            return False
+        stream.write(text)
+        stream.flush()
+    except (OSError, ValueError, LookupError):
+        # A closed pipe or an unavailable codec must not abort a Qt callback.
+        return False
+    return True
+
+
+def layout_line(text, stream, gui_stream):
+    """Deliver one complete line, falling back to the Unicode GUI channel."""
+    line = text + "\n"
+    if not _write_diagnostic(stream, line) and gui_stream is not stream:
+        _write_diagnostic(gui_stream, line)
+
+
 class StreamToGui(QObject):
     """Sichere Weiterleitung von stdout/stderr an die GUI."""
 
     new_text = pyqtSignal(str)
 
-    def __init__(self):
+    def __init__(self, fallback=sys.__stdout__):
         super().__init__()
         self.callback = None
+        self.fallback = fallback
         self.new_text.connect(self._dispatch)
 
     @pyqtSlot(str)
     def _dispatch(self, text):
-        callback = self.callback
-        if callable(callback):
-            try:
-                callback(text)
-            except Exception:
-                pass
+        try:
+            if callable(self.callback):
+                self.callback(text)
+                return
+        except Exception:
+            # Never write back into the redirected stream from its own slot.
+            pass
+        if not _write_diagnostic(self.fallback, text) and self.fallback is not sys.__stderr__:
+            _write_diagnostic(sys.__stderr__, text)
 
     def write(self, text):
-        if text and text.strip():
-            self.new_text.emit(str(text))
+        if text:
+            self.new_text.emit(text)
+        return len(text)
 
     def flush(self):
         pass

@@ -443,6 +443,6 @@ def auto_install_emoji_font():
         except Exception as e:
             print(f"[!] Emoji-Schriftart: {e}")
 
-    threading.Thread(target=_run_install, daemon=True).start()
+    threading.Thread(target=_run_install, name="oscam-font-install", daemon=False).start()
 
 

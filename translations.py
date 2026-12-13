@@ -2990,3 +2990,38 @@ for _lang, _values in _EMU_SOURCE_UPLOAD_TEXTS.items():
         "emu_sources_workflow_missing", "emu_sources_wrong_remote", "emu_sources_tree_mismatch",
         "emu_sources_current", "emu_sources_cancelled", "emu_sources_uploaded",
     ), _values))
+
+# Keep the standalone worker and Qt translation dictionary on one catalogue.
+from patch_automation_text import _LANGS as _qa_languages, _MESSAGES as _qa_rows
+for _index, _language in enumerate(_qa_languages):
+    TEXTS[_language].update({"qa_" + k: row[_index] for k, row in _qa_rows.items()})
+
+# Seasonal effects use the same locale identifiers and live language switch as the GUI.
+_SEASONAL_TEXT = {
+    "seasonal": ("Saisoneffekte", "Seasonal effects", "Effetti stagionali", "Efekty sezonowe", "Mevsim efektleri", "Εποχιακά εφέ"),
+    "seasonal_tip": ("Motiv automatisch oder manuell wählen. Aktuell: {mode}", "Choose a theme automatically or manually. Current: {mode}", "Selezione automatica o manuale. Attuale: {mode}", "Wybierz motyw automatycznie lub ręcznie. Teraz: {mode}", "Otomatik veya elle seçim. Geçerli seçim: {mode}", "Αυτόματη ή χειροκίνητη επιλογή. Τρέχουσα: {mode}"),
+    "seasonal_off": ("Aus", "Off", "Disattivati", "Wyłączone", "Kapalı", "Ανενεργά"),
+    "seasonal_close": ("Saisoneffekte ausschalten", "Turn off seasonal effects", "Disattiva effetti stagionali", "Wyłącz efekty sezonowe", "Mevsim efektlerini kapat", "Απενεργοποίηση εποχιακών εφέ"),
+    "seasonal_auto": ("Automatisch nach Datum", "Automatic by date", "Automatici in base alla data", "Automatycznie według daty", "Tarihe göre otomatik", "Αυτόματα ανά ημερομηνία"),
+    "seasonal_snow": ("Schneefall", "Snowfall", "Nevicata", "Opady śniegu", "Kar yağışı", "Χιονόπτωση"),
+    "seasonal_snowman": ("Schneemann", "Snowman", "Pupazzo di neve", "Bałwan", "Kardan adam", "Χιονάνθρωπος"),
+    "seasonal_christmas": ("Weihnachten", "Christmas", "Natale", "Boże Narodzenie", "Noel", "Χριστούγεννα"),
+    "seasonal_fireworks": ("Silvesterfeuerwerk", "New Year’s Eve fireworks", "Fuochi di Capodanno", "Sylwestrowe fajerwerki", "Yılbaşı havai fişekleri", "Πυροτεχνήματα παραμονής"),
+    "seasonal_newyear": ("Neujahr", "New Year", "Capodanno", "Nowy Rok", "Yeni yıl", "Πρωτοχρονιά"),
+    "seasonal_easter": ("Ostern", "Easter", "Pasqua", "Wielkanoc", "Paskalya", "Πάσχα"),
+    "seasonal_halloween": ("Halloween", "Halloween", "Halloween", "Halloween", "Cadılar Bayramı", "Χάλοουιν"),
+    "seasonal_valentine": ("Valentinstag", "Valentine’s Day", "San Valentino", "Walentynki", "Sevgililer Günü", "Ημέρα του Αγίου Βαλεντίνου"),
+    "seasonal_greeting_snow": ("Winterzauber", "Winter wonderland", "Magia d’inverno", "Zimowa magia", "Kış büyüsü", "Μαγεία του χειμώνα"),
+    "seasonal_greeting_snowman": ("Wintergrüße!", "Warm winter wishes!", "Saluti invernali!", "Zimowe pozdrowienia!", "Kış selamları!", "Χειμωνιάτικες ευχές!"),
+    "seasonal_greeting_christmas": ("Frohe Weihnachten!", "Merry Christmas!", "Buon Natale!", "Wesołych Świąt!", "Mutlu Noeller!", "Καλά Χριστούγεννα!"),
+    "seasonal_greeting_fireworks": ("Guten Rutsch!", "Happy New Year’s Eve!", "Buona fine dell’anno!", "Udanego sylwestra!", "Mutlu yıllar!", "Καλή Πρωτοχρονιά!"),
+    "seasonal_greeting_newyear": ("Frohes neues Jahr!", "Happy New Year!", "Buon anno!", "Szczęśliwego Nowego Roku!", "Mutlu yıllar!", "Καλή χρονιά!"),
+    "seasonal_greeting_easter": ("Frohe Ostern!", "Happy Easter!", "Buona Pasqua!", "Wesołych Świąt Wielkanocnych!", "Mutlu Paskalyalar!", "Καλό Πάσχα!"),
+    "seasonal_greeting_halloween": ("Fröhliches Halloween!", "Happy Halloween!", "Buon Halloween!", "Wesołego Halloween!", "Cadılar Bayramı kutlu olsun!", "Καλό Χάλοουιν!"),
+    "seasonal_greeting_valentine": ("Alles Liebe zum Valentinstag!", "Happy Valentine’s Day!", "Buon San Valentino!", "Wesołych walentynek!", "Sevgililer Gününüz kutlu olsun!", "Χρόνια πολλά στους ερωτευμένους!"),
+    "seasonal_save_error": ("Die Auswahl konnte nicht gespeichert werden.", "Could not save your selection.", "Impossibile salvare la selezione.", "Nie udało się zapisać wyboru.", "Seçim kaydedilemedi.", "Δεν ήταν δυνατή η αποθήκευση της επιλογής."),
+    "seasonal_palette": ("Farbschema wählen", "Select color scheme", "Scegli lo schema di colori", "Wybierz schemat kolorów", "Renk şeması seçin", "Επιλογή συνδυασμού χρωμάτων"),
+}
+for _key, _row in _SEASONAL_TEXT.items():
+    for _index, _lang in enumerate(("de", "en", "it", "pl", "tr", "gr")):
+        TEXTS[_lang][_key] = _row[_index]

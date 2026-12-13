@@ -44,7 +44,9 @@ SKIP_DIRS = {
 }
 SKIP_FILES = {
     "installer.py", "installer.sh", "installer.bat",
-    "install.py", "install.sh", "install.bat", "version.txt",
+    "install.py", "install.sh", "install.bat",
+    "config.json", "settings.json", "github_config.json", "github_upload_config.json",
+    "oscam_rev.txt", "install_counter.txt",
 }
 SKIP_EXTENSIONS = {".zip", ".php", ".png", ".md"}
 
@@ -361,9 +363,17 @@ def repository_files():
             continue
 
         filename = parts[-1]
-        if filename in SKIP_FILES:
+        # Generated patches and private working directories belong to the user.
+        if parts[0].casefold() in {"backup", "streamboard-git", "oscam-emu-git", "oscam-emu-patched", "tests"}:
             continue
-        if Path(filename).suffix.lower() in SKIP_EXTENSIONS:
+        if parts[0] != "oscam_patch_addons" and (".patch" in filename.casefold()
+                or filename.casefold().endswith((".altpatch", ".diff"))):
+            continue
+        if filename.casefold() in SKIP_FILES:
+            continue
+        if (Path(filename).suffix.lower() in SKIP_EXTENSIONS
+                and name != "speedy_oscam_build.png"
+                and not (len(parts)==1 and filename.startswith("CHANGELOG") and filename.endswith(".md"))):
             continue
 
         result.append("/".join(parts))

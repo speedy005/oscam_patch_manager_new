@@ -399,6 +399,9 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
+    if key == "seasonal":
+        texts = TEXTS[owner.LANG]
+        return texts["seasonal_tip"].format(mode=texts["seasonal_" + owner.seasonal.mode])
     if key == "webif_styles":
         return webif_style_text(getattr(owner, "LANG", "en"), "tooltip")
     if key == "patch_automation":
@@ -1265,6 +1268,9 @@ class PatchManagerLayoutMixin:
                 "Speedy OSCam Build Tool",
             ),
             (
+                "seasonal", "seasonal", "#D3D3D3", None, "black", "", "",
+            ),
+            (
                 "patch_automation", "Patch automation", "#D3D3D3", self.show_patch_automation,
                 "black", "", "",
             ),
@@ -1474,7 +1480,7 @@ class PatchManagerLayoutMixin:
                 parent=self,
                 text=raw_text,
                 color=color,
-                callback=None if speedy_operation is not None else create_cb(callback),
+                callback=None if speedy_operation is not None or key == 'seasonal' else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
                 action_key=key,
@@ -1482,6 +1488,8 @@ class PatchManagerLayoutMixin:
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
 
+            if key == "seasonal":
+                self.seasonal.attach(btn, self.color_box)
             if key == "oscam_git_sync":
                 btn.hide()
 
@@ -1694,6 +1702,85 @@ class PatchManagerLayoutMixin:
         self.github_upload_patch_button.setText(TEXTS[LANG]["github_upload_patch"])
         self.github_upload_emu_button.setText(TEXTS[LANG]["github_upload_emu"])
 
+    def start_verified_patch(self):
+        return self._start_patch_create(verified=True)
+
+    def _start_patch_create(self, *, verified=False):
+        from gui_shutdown import closing
+        if closing(self):
+            return
+        current = getattr(self, "_patch_create_worker", None)
+        if current is not None:
+            self.append_info(self.info_text, _layout_rest_text(self, "patch_running"), "warning")
+            return current
+        bar = self.progress_bar
+        bar.setValue(0)
+        bar.setFormat("%p%")
+        bar.setToolTip("")
+        worker = _PatchCreateWorker(self, create_patch)
+        worker.bridge.verified_build = verified
+
+        def failed(message):
+            detail = str(message).strip() or _layout_rest_text(self, "check_unavailable_direct")
+            if verified:
+                detail = worker.localized(detail)
+            cause = detail.splitlines()[0].removeprefix("❌ ").split(" · make (", 1)[0]
+            caption = _layout_rest_text(self, "patch_failed", message=cause)
+            bar.setValue(0)
+            if verified:
+                from gui_helpers import patch_progress_text
+                from oscam_revision import message as localized
+                if bar.isVisible() and bar.fontMetrics().horizontalAdvance(caption) > bar.width() - 18:
+                    caption = localized(getattr(self, "LANG", "de"), "error")
+                patch_progress_text(bar, caption, detail)
+            else:
+                bar.setFormat(caption)
+                bar.setToolTip(detail)
+            if not worker.bridge.last_error:
+                self.append_info(self.info_text, caption, "error")
+
+        def done(result):
+            if result is not True:
+                failed(worker.bridge.last_error)
+                return
+            bar.setValue(100)
+            bar.setFormat("%p%")
+            if verified:
+                bar.setToolTip("")
+                bar.setAccessibleDescription("")
+            lang = str(getattr(self, "LANG", "de")).lower()[:2]
+            text = TEXTS.get(lang, TEXTS.get("de", {}))
+            self.append_info(self.info_text, text.get("patch_creation_finished",
+                             _layout_rest_text(self, "patch_finished")), "success")
+            try:
+                import re
+                with open(PATCH_FILE, encoding="utf-8", errors="replace") as handle:
+                    for line in handle:
+                        match = re.match(r"^\s*patch version:\s*(.*?)\s*$", line, re.I)
+                        if match:
+                            self.append_info(self.info_text, _layout_rest_text(
+                                self, "patch_revision", revision=match[1]), "success")
+                            break
+                    else:
+                        self.append_info(self.info_text, _layout_rest_text(self, "revision_missing"), "warning")
+            except OSError as exc:
+                self.append_info(self.info_text, _layout_rest_text(self, "revision_error", error=exc), "warning")
+
+        def clear():
+            if getattr(self, "_patch_create_worker", None) is worker:
+                self._patch_create_worker = None
+
+        worker.failed.connect(failed)
+        worker.done.connect(done)
+        worker.finished.connect(clear)
+        worker.finished.connect(worker.deleteLater)
+        self._patch_create_worker = worker
+        if hasattr(self, "seasonal"):
+            self.seasonal.schedule()
+            worker.finished.connect(self.seasonal.schedule)
+        worker.start()
+        return worker
+
     def setup_grid_buttons(self):
             """
             Erstellt die Aktions-Buttons für die Patch-Verwaltung.
@@ -1801,143 +1888,13 @@ class PatchManagerLayoutMixin:
             # BUTTON CALLBACKS
             # =========================================================
 
-            def _start_patch_create():
-                # Keep a strong reference so Qt does not collect the worker.
-                current = getattr(self, "_patch_create_worker", None)
-                if current is not None:
-                    try:
-                        if current.isRunning():
-                            is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-                            self.append_info(
-                                self.info_text,
-                                _layout_rest_text(self, "patch_running"),
-                                "warning"
-                            )
-                            return current
-                    except RuntimeError:
-                        # Qt-Objekt wurde bereits freigegeben.
-                        self._patch_create_worker = None
-                    except Exception as exc:
-                        self._patch_create_worker = None
-                self.progress_bar.setValue(0)
-                print(
-                    f"[GUI-LANG-DEBUG] self.LANG={getattr(self, 'LANG', None)!r}",
-                    flush=True
-                )
-                worker = _PatchCreateWorker(self, create_patch)
-                worker.failed.connect(
-                    lambda message: self.append_info(
-                        self.info_text,
-                        (
-                            _layout_rest_text(self, "patch_failed", message=message)
-                        ),
-                        "error"
-                    )
-                )
-                def _patch_create_done(_result):
-                    if _result is not True:
-                        return
-
-                    print(
-                        f"[PATCH-PROGRESS] done callback: result={_result!r}",
-                        flush=True
-                    )
-
-                    try:
-                        pbar = getattr(self, "progress_bar", None)
-                        if pbar is not None:
-                            print(
-                                f"[PATCH-PROGRESS] before 100: "
-                                f"value={pbar.value()}, format={pbar.format()!r}",
-                                flush=True
-                            )
-                            pbar.setValue(100)
-                            pbar.setFormat("%p%")
-                            print(
-                                f"[PATCH-PROGRESS] after 100: "
-                                f"value={pbar.value()}, format={pbar.format()!r}",
-                                flush=True
-                            )
-                    except Exception as exc:
-                        print(
-                            f"[PATCH-PROGRESS] Could not set 100%: {exc!r}",
-                            flush=True
-                        )
-
-                    lang = str(getattr(self, "LANG", "de")).lower()[:2]
-                    T = TEXTS.get(lang, TEXTS.get("de", {}))
-
-                    self.append_info(
-                        self.info_text,
-                        T.get(
-                            "patch_creation_finished",
-                            _layout_rest_text(self, "patch_finished")
-                        ),
-                        "success"
-                    )
-
-                    try:
-                        import re
-
-                        with open(
-                            PATCH_FILE,
-                            "r",
-                            encoding="utf-8",
-                            errors="replace"
-                        ) as patch_file:
-                            for line in patch_file:
-                                match = re.match(
-                                    r"^\s*patch version:\s*(.*?)\s*$",
-                                    line,
-                                    re.IGNORECASE
-                                )
-                                if match:
-                                    self.append_info(
-                                        self.info_text,
-                                        (
-                                _layout_rest_text(self, "patch_revision", revision=match.group(1))
-                            ),
-                                        "success"
-                                    )
-                                    break
-                            else:
-                                self.append_info(
-                                    self.info_text,
-                                    (
-                                    _layout_rest_text(self, "revision_missing")
-                                ),
-                                    "warning"
-                                )
-
-                    except OSError as exc:
-                        self.append_info(
-                            self.info_text,
-                            (
-                            _layout_rest_text(self, "revision_error", error=exc)
-                        ),
-                            "warning"
-                        )
-
-                worker.done.connect(_patch_create_done)
-
-                def _clear_patch_worker():
-                    # Nur die Referenz des gerade beendeten Workers zurücksetzen.
-                    if getattr(self, "_patch_create_worker", None) is worker:
-                        self._patch_create_worker = None
-
-                worker.finished.connect(_clear_patch_worker)
-                worker.finished.connect(worker.deleteLater)
-                self._patch_create_worker = worker
-                worker.start()
-                return worker
-
             def callback_patch_create():
                 print("[GRID CALLBACK] patch_create START", flush=True)
-                return _start_patch_create()
+                return self._start_patch_create()
 
             def callback_patch_renew():
                 print("[GRID CALLBACK] patch_renew START", flush=True)
-                return _start_patch_create()
+                return self._start_patch_create()
 
             def callback_patch_check():
 
