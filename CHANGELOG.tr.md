@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Yama ve yerel Git deposu oluşturulurken her günlük iletisi yalnızca bir kez gösterilir.
+- İlerleme çubuğu, Git işlemleri ve yüklemeler sırasında yüzde değerlerini doğru işler.
+- EMU 802 ve 803 birlikte yüklenirken r12073 ile r12076 arasındaki doğrulanmış Speedy ve Mirror kaynakları, WebIF CSS kullanılsa da kullanılmasa da tanınır. Daha önce eklenmiş CCcam uzantıları yeniden uygulanmaz.
+
+---
+
 # OSCam Patch-Manager 2.5.8 (2026-12-13)
 
 - EMU 802 ve 803 için yama oluşturma işlemi, r12076 dahil olmak üzere doğrulanmış speedy005/master ve oscam-mirror kaynaklarını destekler. WebIF için HTTP keep-alive değişiklikleri korunur. Bilinmeyen çakışmalar yama oluşturmayı durdurur.

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Durante la creazione della patch e del repository Git locale, ogni messaggio di registro viene visualizzato una sola volta.
+- La barra di avanzamento gestisce correttamente le percentuali durante le operazioni Git e i caricamenti.
+- Il caricamento congiunto di EMU 802 e 803 riconosce le sorgenti verificate di Speedy e Mirror da r12073 a r12076, con o senza CSS per WebIF. Le estensioni CCcam già integrate non vengono applicate di nuovo.
+
+---
+
 # OSCam Patch-Manager 2.5.8 (2026-12-13)
 
 - La creazione delle patch per EMU 802 e 803 supporta i sorgenti verificati di speedy005/master e oscam-mirror fino alla revisione r12076. Le modifiche del WebIF per HTTP keep-alive vengono mantenute. I conflitti sconosciuti interrompono la creazione.

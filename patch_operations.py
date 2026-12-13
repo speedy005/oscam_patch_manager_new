@@ -1629,6 +1629,24 @@ def _conflict_diagnostics(url, branch, selection, error):
     )
 
 
+def _patch_log(gui, widget, text, level, *, flush=False):
+    """One GUI delivery per event. Keep an independent terminal or file sink."""
+    delivered = False
+    try:
+        if callable(getattr(gui, "append_info", None)):
+            gui.append_info(widget, text, level)
+            delivered = True
+        elif isinstance(widget, QTextEdit):
+            from html import escape
+            color = {"success": "#39FF14", "warning": "orange", "error": "red"}.get(level, "gray")
+            widget.append(f'<span style="color:{color}">{escape(text)}</span>')
+            delivered = True
+    except Exception:
+        pass  # Keep the original text available on stdout if the widget went away.
+    if not delivered or sys.stdout is not getattr(gui, "stdout_redir", None):
+        print(text, flush=flush)
+
+
 def create_patch(
     gui_instance=None,
     info_widget=None,
@@ -1821,42 +1839,9 @@ def create_patch(
     # Logging
     # ============================================================
 
-    def log(message):
-
-        try:
-            print(
-                str(message)
-            )
-
-        except Exception:
-            pass
-
-        try:
-
-            if gui_instance is not None:
-
-                append_info = getattr(
-                    gui_instance,
-                    "append_info",
-                    None
-                )
-
-                if callable(
-                    append_info
-                ):
-
-                    append_info(
-                        getattr(
-                            gui_instance,
-                            "info_text",
-                            info_widget
-                        ),
-                        str(message),
-                        "info"
-                    )
-
-        except Exception:
-            pass
+    def log(message, level="info"):
+        _patch_log(gui_instance, getattr(gui_instance, "info_text", info_widget),
+                   str(message), level)
 
     # ============================================================
     # Git Wrapper
@@ -4506,7 +4491,7 @@ def create_patch(
         log("========================================")
         log(ui("error"))
         log("========================================")
-        log(error_text)
+        log("❌ " + error_text, "error")
         log("========================================")
 
         set_progress(
@@ -4521,31 +4506,6 @@ def create_patch(
         play_patch_sound("error")
 
         # ========================================================
-        # Fehler ins Info-Fenster
-        # ========================================================
-
-        try:
-            if gui_instance is not None:
-                append_info = getattr(
-                    gui_instance,
-                    "append_info",
-                    None
-                )
-
-                if callable(append_info):
-                    append_info(
-                        getattr(
-                            gui_instance,
-                            "info_text",
-                            info_widget
-                        ),
-                        "❌ " + error_text,
-                        "error"
-                    )
-
-        except Exception:
-            pass
-
         return False
     finally:
         if patch_staging is not None:
@@ -6127,60 +6087,8 @@ def patch_oscam_emu_git(
     # LOG
     # ============================================================
 
-    def log(
-        text,
-        level="info"
-    ):
-
-        text = str(
-            text
-        )
-
-        if gui and hasattr(
-            gui,
-            "append_info"
-        ):
-
-            try:
-
-                gui.append_info(
-                    widget,
-                    text,
-                    level
-                )
-
-            except Exception:
-                pass
-
-        elif isinstance(
-            widget,
-            QTextEdit
-        ):
-
-            color = {
-                "success": "#39FF14",
-                "warning": "orange",
-                "error": "red"
-            }.get(
-                level,
-                "gray"
-            )
-
-            try:
-
-                widget.append(
-                    f'<span style="color:{color}">'
-                    f'{text}'
-                    f'</span>'
-                )
-
-            except Exception:
-                pass
-
-        print(
-            text,
-            flush=True
-        )
+    def log(text, level="info"):
+        _patch_log(gui, widget, str(text), level, flush=True)
 
         try:
             QApplication.processEvents()

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Bei der Patcherstellung und beim Anlegen des lokalen Git-Repositorys erscheint jede Protokollmeldung nur einmal.
+- Die Fortschrittsanzeige verarbeitet Prozentwerte bei Git-Aktionen und Uploads korrekt.
+- Beim gemeinsamen Upload von EMU 802 und 803 werden die geprüften Speedy- und Mirror-Stände von r12073 bis r12076 mit und ohne WebIF-CSS erkannt. Bereits enthaltene CCcam-Erweiterungen werden nicht erneut angewendet.
+
+---
+
 # OSCam Patch-Manager 2.5.8 (2026-12-13)
 
 - Die Patcherstellung für EMU 802 und 803 unterstützt die geprüften Quellstände von speedy005/master und oscam-mirror bis r12076. Die WebIF-Änderungen für HTTP-Keep-Alive bleiben erhalten. Unbekannte Konflikte stoppen die Erstellung.

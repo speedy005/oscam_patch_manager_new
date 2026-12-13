@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Podczas tworzenia łatki i lokalnego repozytorium Git każdy wpis dziennika pojawia się tylko raz.
+- Pasek postępu poprawnie wyświetla wartości procentowe podczas operacji Git i przesyłania plików.
+- Przy wspólnym przesyłaniu EMU 802 i 803 program rozpoznaje zweryfikowane źródła Speedy i Mirror od r12073 do r12076, z arkuszem CSS dla WebIF lub bez niego. Nie stosuje ponownie zintegrowanych rozszerzeń CCcam.
+
+---
+
 # OSCam Patch-Manager 2.5.8 (2026-12-13)
 
 - Tworzenie poprawek dla EMU 802 i 803 obsługuje zweryfikowane źródła speedy005/master i oscam-mirror do rewizji r12076. Zachowano zmiany WebIF dotyczące HTTP keep-alive. Nieznane konflikty przerywają tworzenie poprawki.

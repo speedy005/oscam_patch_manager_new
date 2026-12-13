@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Patch creation and local Git repository setup now display each log entry once.
+- The progress bar handles percentage values correctly during Git operations and uploads.
+- The joint EMU 802 and 803 upload recognises verified Speedy and Mirror sources from r12073 through r12076 with or without WebIF CSS. It no longer reapplies integrated CCcam extensions.
+
+---
+
 # OSCam Patch-Manager 2.5.8 (2026-12-13)
 
 - Patch creation for EMU 802 and 803 supports the verified speedy005/master and oscam-mirror sources through r12076. The WebIF changes for HTTP keep-alive are preserved. Unknown conflicts stop patch creation.

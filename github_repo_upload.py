@@ -26,7 +26,8 @@ from datetime import datetime, timezone
 from translations import TEXTS
 from workers import safe_play
 from patch_format import load_github_config
-from oscam_source_integration import EMU_VERSIONS, integrate_addons, resolve_current_oscam_base
+from oscam_source_integration import EMU_VERSIONS, resolve_current_oscam_base
+from oscam_upload_pair import prepare_pair
 from paths import PATCH_EMU_GIT_DIR, PATCH_FILE
 
 # ===================== GITHUB UPLOAD OSCAM-EMU FOLDER =====================
@@ -521,7 +522,8 @@ def github_upload_oscam_emu_folder(
         import re
 
         with open(PATCH_FILE, "rb") as handle:
-            patch_header = handle.read().split(b"diff --git ", 1)[0]
+            patch_bytes = handle.read()
+            patch_header = patch_bytes.split(b"diff --git ", 1)[0]
 
         def required_header_sha(name):
             matches = re.findall(
@@ -643,10 +645,10 @@ def github_upload_oscam_emu_folder(
         verify_patch_base()
         progress(40, _github_repo_text(lang, "prepare_source"))
         run_git(["fetch", "--no-tags", "--no-recurse-submodules", source_dir, source_head], repo_dir)
-        variant_trees = {
-            version: integrate_addons(repo_dir, expected_source_tree, emu_version=version)
-            for version in EMU_VERSIONS
-        }
+        try:
+            variant_trees = prepare_pair(repo_dir, expected_source_base, expected_source_tree, patch_bytes)
+        except ValueError as exc:
+            raise RuntimeError(f"{texts['emu_sources_tree_mismatch']} ({exc})") from exc
         pair_difference = run_git(
             ["diff", "--name-only", variant_trees[802], variant_trees[803]], repo_dir
         ).stdout.splitlines()

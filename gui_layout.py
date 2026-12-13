@@ -1405,11 +1405,8 @@ class PatchManagerLayoutMixin:
                             c()
 
                         else:
-                            callback_func = getattr(
-                                self,
-                                "upload_progress_with_speed",
-                                pbar.setValue if pbar else None,
-                            )
+                            # All three free actions report percentages, never byte counts.
+                            callback_func = pbar.setValue if pbar is not None else None
 
                             result = c(
                                 gui_instance=self,
@@ -1417,7 +1414,7 @@ class PatchManagerLayoutMixin:
                                 progress_callback=callback_func,
                             )
 
-                            if k == "github_upload_emu" and result is False:
+                            if result is False:
                                 return
 
                         if "safe_play" in globals():

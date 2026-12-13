@@ -80,6 +80,7 @@ class _PatchCreateBridge(QObject):
         self.LANG = getattr(gui, "LANG", "de")
         self.info_text = self.progress_bar = None
         self.last_error = ""
+        self.stdout_redir = getattr(gui, "stdout_redir", None)
         # Snapshot on the GUI thread. A selection made during the build is
         # for the next job, never a request to change a running checkout.
         self.initial = {name: getattr(gui, name, None) for name in (
