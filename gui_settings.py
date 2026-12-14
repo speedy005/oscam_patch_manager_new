@@ -262,6 +262,14 @@ def _settings_rest_text(language, text_key, **kwargs):
     return texts[text_key].format(**kwargs)
 
 
+def _status_speed(config):
+    """Gespeicherten Reglerwert einschließlich des früheren Aus-Werts 0 lesen."""
+    speed = config.get("blink_speed", 500)
+    if type(speed) is not int:
+        return 500
+    return max(0, min(speed, 1000))
+
+
 class PatchManagerSettingsMixin:
     """Patch Manager Settings"""
 
@@ -740,40 +748,48 @@ class PatchManagerSettingsMixin:
         return flags.get(lang, "🌐")  # Weltkugel als Fallback
 
     def toggle_leds(self, enable: bool, *, persist=True):
-        """
-        User-LEDs an/aus, Timer starten/stoppen, Config speichern.
-        System-LEDs bleiben statisch.
-        """
-        # 1. Status synchronisieren
+        """Den globalen Schalter unabhängig vom gespeicherten Intervall anwenden."""
+        if persist:
+            return save_config({"led_enabled": enable}, gui_instance=self, silent=True)
         self.current_config["led_enabled"] = enable
-        self.led_enabled = enable  # Hilfsvariable für schnellen Zugriff
+        self.led_enabled = enable
+        if hasattr(self, "master_timer") or hasattr(self, "blink_timer"):
+            self._apply_status_blink()
 
-        # 2. Timer-Logik
-        if hasattr(self, "blink_timer") and self.blink_timer:
-            if enable:
-                speed = (
-                    self.slider_speed.value() if hasattr(self, "slider_speed") else 500
-                )
+    def _apply_status_blink(self):
+        """Einen gespeicherten Zustand ohne Schreibzugriff auf LEDs und Regler anwenden."""
+        from PyQt6.QtCore import QSignalBlocker
 
-                # Blinken nur in der Range 10ms bis 949ms
-                if 10 <= speed < 950:
-                    if not self.blink_timer.isActive():
-                        self.blink_timer.start(speed)
-                else:
-                    # Falls Speed auf "Statisch" (>=950) steht
-                    self.blink_timer.stop()
-                    self.force_user_leds_static()
-            else:
-                # GLOBAL AUS
-                self.blink_timer.stop()
-                # WICHTIG: Sofort den statischen (dunklen) Zustand erzwingen
-                if hasattr(self, "force_user_leds_static"):
-                    self.force_user_leds_static()
+        cfg = self.current_config
+        self.led_enabled = bool(cfg.get("led_enabled", True))
+        speed = _status_speed(cfg)
+        slider = getattr(self, "slider_speed", None)
+        if slider is not None:
+            with QSignalBlocker(slider):
+                slider.setValue(speed)
+        checkbox = getattr(self, "led_checkbox", None)
+        if checkbox is not None:
+            with QSignalBlocker(checkbox):
+                checkbox.setChecked(self.led_enabled)
+        self._refresh_led_speed_display(speed if self.led_enabled else 0)
 
-        # 3. Permanent speichern (Config-Update)
-        if persist and "save_config" in globals():
-            save_config({"led_enabled": enable}, gui_instance=self, silent=True)
-
+        active = self.led_enabled and 0 < speed < 950
+        interval = max(10, speed)
+        # master_timer steuert die sichtbaren Systemstatus-LEDs. Der zweite
+        # Timer wird nur bei tatsächlich vorhandenen separaten User-LEDs benötigt.
+        for timer, needed in (
+            (getattr(self, "master_timer", None), True),
+            (getattr(self, "blink_timer", None), bool(getattr(self, "user_leds", []))),
+        ):
+            if timer is None:
+                continue
+            if not active or not needed:
+                timer.stop()
+            elif not timer.isActive() or timer.interval() != interval:
+                timer.start(interval)
+        if not active:
+            self.force_user_leds_static()
+            self.force_leds_static()
 
     def show_tool_help(self, tool_id):
         """Zeigt Status-Infos (Grün) oder Hilfe (Rot) für System-Tools an."""
@@ -978,13 +994,8 @@ class PatchManagerSettingsMixin:
     def _refresh_led_speed_display(self, value=None):
         """Aktualisiert nur die sichtbare LED-Statusanzeige."""
         if value is None:
-            cfg = getattr(self, "current_config", None)
-            value = cfg.get("blink_speed") if isinstance(cfg, dict) else None
-            if value is None:
-                slider = getattr(self, "slider_speed", None)
-                if slider is None:
-                    return
-                value = slider.value()
+            cfg = self.current_config
+            value = _status_speed(cfg) if cfg.get("led_enabled", True) else 0
 
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         if lang == "el":
@@ -1016,44 +1027,10 @@ class PatchManagerSettingsMixin:
 
 
     def update_blink_speed(self, value):
-        """
-        Nur User-LEDs blinken lassen, System-LEDs bleiben statisch.
-        0=OFF, >=950=STATIC, sonst blinkend (nur wenn led_enabled in Config).
-        """
-        timer = getattr(self, "blink_timer", None)
-        if not timer or getattr(self, "is_loading", False):
-            return
-
-        # 1. UI Feedback (Texte & Farben des Labels)
-        self._refresh_led_speed_display(value)
-
-        # 2. Logik: Soll überhaupt geblinkt werden?
-        # Wir prüfen den globalen "An/Aus"-Schalter aus der Config
-        is_led_globally_enabled = self.current_config.get("led_enabled", True)
-        config_updates = {"blink_speed": value}
-
-        # Bedingung zum STOPPEN:
-        # Slider auf 0 ODER Slider auf Max ODER User hat Blinken global deaktiviert
-        if value <= 0 or value >= 950 or not is_led_globally_enabled:
-            timer.stop()
-            if hasattr(self, "force_user_leds_static"):
-                self.force_user_leds_static()
-
-            # Nur wenn der Slider selbst auf 0/Max steht, ändern wir led_enabled in der Config
-            if value <= 0 or value >= 950:
-                config_updates["led_enabled"] = value > 0
-        else:
-            # Bedingung zum STARTEN/AKTUALISIEREN:
-            timer.setInterval(max(10, value))
-            if not timer.isActive():
-                timer.start()
-            config_updates["led_enabled"] = True
-
-        # 3. Speichern & System-Status
-        # Falls du die Checkbox in der UI hast, hier ggf. synchronisieren:
-        # if hasattr(self, "led_checkbox"): self.led_checkbox.setChecked(config_updates.get("led_enabled", is_led_globally_enabled))
-
-        save_config(config_updates, gui_instance=self, silent=True)
+        """Der Regler ändert das Intervall, niemals den separaten Ein/Aus-Schalter."""
+        if not save_config({"blink_speed": value}, gui_instance=self, silent=True):
+            # Bei einer gesperrten Datei den letzten gespeicherten Wert anzeigen.
+            self._apply_status_blink()
 
     def set_system_leds_static(self):
         """System-LEDs immer statisch lassen"""
@@ -1745,7 +1722,7 @@ class PatchManagerSettingsMixin:
 
         if os.path.isfile(config_file):
             try:
-                with open(config_file, "r", encoding="utf-8") as handle:
+                with open(config_file, "r", encoding="utf-8-sig") as handle:
                     loaded_cfg = json.load(handle)
                 if isinstance(loaded_cfg, dict):
                     file_cfg = loaded_cfg

@@ -6,6 +6,11 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QMessageBox
 
 
+def native_track_path(value):
+    """Qt liefert auch unter Windows /, die Titelliste verwendet Systempfade."""
+    return str(value or "").replace("/", os.sep)
+
+
 _MUSIC_MIXIN_TEXTS = {'de': {'player_title': 'Music Player',
         'player_open_error': 'Der externe Player konnte nicht geladen werden:\\n{error}',
         'random_track': '🔀 Zufälliger Titel',
@@ -130,7 +135,7 @@ class MusicPlayerMixin:
         restore_index = combo.findData(previous_selection)
         if restore_index < 0:
             saved_track = getattr(self, "_music_settings", QSettings("speedy005", "OSCamPatchManager")).value("music/track", "__random__")
-            restore_index = combo.findData(saved_track)
+            restore_index = combo.findData(native_track_path(saved_track))
         combo.setCurrentIndex(restore_index if restore_index >= 0 else 0)
         if hasattr(self, "_music_settings"):
             self._music_settings.setValue("music/track", combo.currentData())
@@ -297,7 +302,7 @@ class MusicPlayerMixin:
 
             player = getattr(self, "_background_music_player", None)
             if player is not None:
-                track = player.source().toLocalFile()
+                track = native_track_path(player.source().toLocalFile())
 
                 if track:
                     settings.setValue("music_player/resume_track", track)
@@ -338,7 +343,7 @@ class MusicPlayerMixin:
             return
 
         try:
-            current_track = player.source().toLocalFile()
+            current_track = native_track_path(player.source().toLocalFile())
             expected_track = self._background_music_restore_track
             duration = int(player.duration())
 

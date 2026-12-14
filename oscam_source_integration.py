@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 
 
+from git_compat import machine_git_env
+
+
 class IntegrationError(RuntimeError):
     pass
 
@@ -452,7 +455,7 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         return subprocess.run(
             [git, *args],
             cwd=repo_dir,
-            env=dict(os.environ, GIT_NO_REPLACE_OBJECTS="1"),
+            env=machine_git_env(),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -693,6 +696,7 @@ def integrate_with_reference(
     merged = subprocess.run(
         [git, "merge-tree", "--write-tree", "--allow-unrelated-histories",
          "--merge-base=" + reference_emu_commit, emu_commit, merge_input],
+        env=machine_git_env(),
         cwd=repo_dir, capture_output=True, text=True, encoding="utf-8",
         errors="replace", timeout=1200
     )

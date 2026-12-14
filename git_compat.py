@@ -8,6 +8,19 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+# Only for machine-readable Git output. Never change the GUI or user config.
+def machine_git_env(**extra):
+    return dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C",
+                GIT_NO_REPLACE_OBJECTS="1", **extra)
+
+
+# Git diffs passed to git apply must not inherit presentation preferences.
+PATCH_DIFF = ("diff", "--binary", "--full-index", "--no-color", "--no-ext-diff",
+              "--no-textconv", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/",
+              "--unified=3", "--diff-algorithm=myers", "--submodule=short",
+              "--ignore-submodules=none")
+
+
 MINIMUM_GIT = (2, 40)
 MINIMUM_GIT_TEXT = ".".join(map(str, MINIMUM_GIT))
 _VERSION = re.compile(r"^git version (\d+)\.(\d+)(?:[.\s]|$)")

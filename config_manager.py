@@ -168,7 +168,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
         current_cfg = {}
         if os.path.exists(CONFIG_FILE):
             try:
-                with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
                     current_cfg = json.load(f)
             except Exception as exc:
                 raise ValueError(
@@ -218,27 +218,6 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             gui_instance.NCAM_PATH = current_cfg.get("ncam_custom_path", default_ncam)
             gui_instance.S4_PATH = current_cfg.get("s4_custom_path", default_s4)
 
-            # Timer-Logik für LEDs/Blinken
-            blink_speed = current_cfg.get("blink_speed", 500)
-            led_globally_on = current_cfg.get("led_enabled", True)
-
-            timer = getattr(
-                gui_instance, "master_timer", getattr(gui_instance, "blink_timer", None)
-            )
-            if timer:
-                if (
-                    getattr(gui_instance, "is_loading", False)
-                    or blink_speed >= 950
-                    or not led_globally_on
-                ):
-                    timer.stop()
-                    if hasattr(gui_instance, "force_user_leds_static"):
-                        gui_instance.force_user_leds_static()
-                else:
-                    timer.setInterval(max(10, blink_speed))
-                    if not timer.isActive():
-                        timer.start()
-
             # --- THEME FIX ---
             # Theme nicht bei jedem beliebigen Config-Update neu anwenden.
             # Besonders wichtig bei Commit-Anzahl/Pfadänderungen: dadurch werden
@@ -265,6 +244,10 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             # Sonst arbeitet ein Teil der GUI mit einer veralteten Config.
             gui_instance.current_config = current_cfg
             gui_instance.cfg = current_cfg
+            if ("blink_speed" in cfg_updates or "led_enabled" in cfg_updates) and hasattr(
+                gui_instance, "_apply_status_blink"
+            ):
+                gui_instance._apply_status_blink()
             is_loading = getattr(gui_instance, "is_loading", False)
             is_closing = getattr(gui_instance, "is_closing", False)
 
@@ -383,7 +366,7 @@ def load_config(gui_instance=None):
 
     try:
         # --- Config laden ---
-        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
             cfg = json.load(f)
 
         if not isinstance(cfg, dict):
@@ -480,22 +463,10 @@ def load_config(gui_instance=None):
                 if hasattr(gui_instance, "enable_standard_theme"):
                     gui_instance.enable_standard_theme()
 
-            # LEDs / Blink-Timer synchronisieren
-            led_enabled = cfg.get("led_enabled", True)
-            if hasattr(gui_instance, "toggle_leds"):
-                gui_instance.toggle_leds(led_enabled)
-            
-            blink_speed = cfg.get("blink_speed", 500)
-            timer = getattr(gui_instance, "master_timer", getattr(gui_instance, "blink_timer", None))
-            
-            if timer:
-                timer.setInterval(max(10, blink_speed))
-                if led_enabled and not timer.isActive():
-                    timer.start()
-                elif not led_enabled:
-                    timer.stop()
-                    if hasattr(gui_instance, "force_user_leds_static"):
-                        gui_instance.force_user_leds_static()
+            # Laden darf weder zurückschreiben noch einen statischen Timer starten.
+            gui_instance.cfg = cfg
+            if hasattr(gui_instance, "_apply_status_blink"):
+                gui_instance._apply_status_blink()
 
             # Startet die Textaktualisierung sicher nach 50ms, wenn der Splash-Screen die GUI freigibt
             if hasattr(gui_instance, "update_ui_texts"):

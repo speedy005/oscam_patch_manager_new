@@ -76,8 +76,12 @@ def checked_archive(run, tree, version, css, *, base=None, mirror_source=None):
             raise ValueError(name)
         entries[name] = (oid, mode == b"100755")
     # git archive can silently omit or substitute paths via export attributes.
+    # Do not let the system or user checkout policy rewrite LF on export.
+    # Keep validating every exported byte against its original blob below.
+    archive = run("-c", "core.autocrlf=false", "-c", "core.eol=lf",
+                  "archive", "--format=tar", tree)
     result = io.BytesIO()
-    with tarfile.open(fileobj=io.BytesIO(run("archive", "--format=tar", tree))) as src, \
+    with tarfile.open(fileobj=io.BytesIO(archive)) as src, \
             tarfile.open(fileobj=result, mode="w") as dst:
         for member in src:
             if member.isdir():

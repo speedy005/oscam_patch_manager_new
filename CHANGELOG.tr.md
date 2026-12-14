@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 2.6.1 (2026-12-14)
+
+- EMU 802 ve 803 birlikte yüklenmek üzere hazırlanırken Windows’ta da Git dosyalarının satır sonları korunur. Dışa aktarılan dosyalar ile Git ağacı arasındaki farklar yine algılanır.
+- Live Auto-Fix, Git iletilerinin dilinden bağımsız olarak r12076 ve r12077 için Speedy master ve Mirror master dallarındaki bilinen çakışmaları tanır. Özel diff ayarları artık yama oluşturmayı etkilemez. İmzalı 14 kural ve kaynak doğrulama denetimleri değişmedi.
+- Sistem durumu LED’lerinin kapalı veya sabit yanma ayarı ve seçilen yanıp sönme aralığı yeniden başlatma ve güncelleme sonrasında korunur. Kaydetme başarısız olursa kaydırıcı son kaydedilen değere döner.
+- Başlatma tamamlandığında revizyon numarası ve karşılama iletisi birlikte tam üç kez yanıp söner. Her yanışta kısa bir ses duyulur. Dil değiştirildiğinde sesler tekrarlanmaz.
+- Tema değiştirildiğinde açılış sesi ayarı, ses düzeyi ve ses profilleri korunur. Windows’ta arka plan müziği, önceki sürümlerin kaydettiği dosya yollarında da doğru parçanın kaydedilen konumundan devam eder.
+
+---
+
 # OSCam Patch-Manager 2.6.0 (2026-12-13)
 
 - r12077 için yama oluşturma artık speedy005/master, emu-802, emu-803 ve oscam-mirror/master kaynaklarını destekler. Özel WebIF CSS kullanıldığında da EMU 802 ve 803 için CacheEx düzeltmeleri korunur.

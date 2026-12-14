@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 2.6.1 (2026-12-14)
+
+- Podczas przygotowywania wspólnego wysyłania EMU 802 i 803 program zachowuje zakończenia wierszy w plikach Git również w systemie Windows. Nadal wykrywa różnice między wyeksportowanymi plikami a drzewem Git.
+- Live Auto-Fix rozpoznaje znane konflikty w gałęziach Speedy master i Mirror master dla r12076 i r12077 niezależnie od języka komunikatów Git. Własne ustawienia diff nie wpływają już na tworzenie łatek. Wszystkie 14 podpisanych reguł i kontrole pochodzenia pozostają bez zmian.
+- Po ponownym uruchomieniu i aktualizacji diody LED stanu systemu zachowują wybrany tryb wyłączenia lub stałego świecenia oraz ustawiony odstęp między mignięciami. Jeśli zapis się nie powiedzie, suwak wraca do ostatniej zapisanej wartości.
+- Po uruchomieniu programu numer rewizji i powitanie migają razem dokładnie trzy razy. Każdemu rozbłyskowi towarzyszy krótki dźwięk. Zmiana języka nie powoduje ponownego odtworzenia sygnałów.
+- Zmiana motywu zachowuje ustawienia dźwięku startowego, głośność i profile dźwiękowe. W systemie Windows odtwarzanie muzyki w tle jest wznawiane od zapisanej pozycji we właściwym utworze, również w przypadku ścieżek zapisanych przez starsze wersje.
+
+---
+
 # OSCam Patch-Manager 2.6.0 (2026-12-13)
 
 - Tworzenie łatek dla r12077 obsługuje speedy005/master, emu-802, emu-803 i oscam-mirror/master. EMU 802 i 803 zachowują poprawki CacheEx także z własnym arkuszem CSS WebIF.

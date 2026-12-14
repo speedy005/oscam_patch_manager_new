@@ -16,6 +16,7 @@ OSCam Music Player – NEON BEAST ULTIMATE
 """
 
 from button_icons import icon_button, set_button_icon
+from music_player_mixin import native_track_path
 
 import math
 import struct
@@ -1837,7 +1838,7 @@ class MusicPlayerWindow(QWidget):
                     source.itemData(i)
                 )
 
-            wanted = str(music_cfg.get("last_track", "") or "")
+            wanted = native_track_path(music_cfg.get("last_track", ""))
             idx = self.track_combo.findData(wanted) if wanted else -1
 
             if idx < 0 and wanted:
@@ -2335,7 +2336,7 @@ class MusicPlayerWindow(QWidget):
         return
 
     def _load_playback_position(self):
-        self._resume_track = str(
+        self._resume_track = native_track_path(
             self.settings.value(
                 "music_player/resume_track", ""
             ) or ""

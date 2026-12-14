@@ -126,8 +126,8 @@ from ui_components import StreamToGui, layout_line, ui_debug, ui_debug_enabled
 from workers import NcamBonecrewInstallWorker, OSCamUpdateWorker, S3InstallWorker, S4InstallWorker
 from packaging.version import Version
 
-from music_player_mixin import MusicPlayerMixin
-from gui_actions import PatchManagerActionsMixin
+from music_player_mixin import MusicPlayerMixin, native_track_path
+from gui_actions import PatchManagerActionsMixin, _gui_action_text
 from gui_git import PatchManagerGitMixin
 from gui_installation import PatchManagerInstallationMixin
 from gui_layout import PatchManagerLayoutMixin
@@ -656,64 +656,10 @@ class PatchManagerGUI(
         if hasattr(self, "toggle_matrix"):
             self.toggle_matrix(force_state=target_theme)
 
-        # ----------------------------
-        # 8. FINALER SLIDER- & LED-FIX
-        # ----------------------------
-        current_speed = self.current_config.get("blink_speed", 0)
-
-        if hasattr(self, "slider_speed") and self.slider_speed:
-            self.slider_speed.blockSignals(True)
-            self.slider_speed.setValue(current_speed)
-            self.slider_speed.blockSignals(False)
-
-            if hasattr(self, "update_label_only"):
-                self.update_label_only(current_speed)
-
-            if hasattr(self, "update_blink_speed"):
-                self.slider_speed.valueChanged.connect(self.update_blink_speed)
-
-        # System-Status LEDs immer statisch setzen
-        if hasattr(self, "set_system_leds_static"):
-            self.set_system_leds_static()
-
-        # User-LED Timer beim Start stoppen
-        if hasattr(self, "blink_timer"):
-            self.blink_timer.stop()
-
-        if hasattr(self, "update_blink_speed"):
-            self.update_blink_speed(current_speed)
-
+        # Status erst nach dem Theme anwenden. Beim Start keine Einstellung schreiben.
+        self._apply_status_blink()
         if hasattr(self, "update_plugin_button_state"):
             self.update_plugin_button_state()
-
-        # --- LED STATUS WIEDERHERSTELLEN ---
-        # 1. Den Wert aus der geladenen Config holen (Standard: True)
-        saved_led_enabled = self.current_config.get("led_enabled", True)
-
-        # 2. Die Checkbox visuell synchronisieren (ohne Signale zu feuern)
-        if hasattr(self, "led_checkbox"):
-            self.led_checkbox.blockSignals(True)
-            self.led_checkbox.setChecked(saved_led_enabled)
-            self.led_checkbox.blockSignals(False)
-
-        # Bestehende Benutzereinstellungen beim Start nur lesen.
-        self.toggle_leds(saved_led_enabled, persist=not os.path.exists(CONFIG_FILE))
-
-        # 4. Falls die LEDs aus sind, sofort den dunklen Zustand erzwingen
-        if not saved_led_enabled:
-            if hasattr(self, "force_user_leds_static"):
-                self.force_user_leds_static()
-
-        lang = getattr(self, "LANG", "de").lower()
-        init_msg = (
-            _main_gui_text(lang, "initializing")
-        )
-
-        # 4. Falls der Timer trotzdem läuft, obwohl er aus sein soll:
-        if not saved_led_enabled and hasattr(self, "blink_timer"):
-            self.blink_timer.stop()
-            if hasattr(self, "force_user_leds_static"):
-                self.force_user_leds_static()
 
         # 1. Willkommens-Info (500ms)
         # QTimer.singleShot(500, self.show_welcome_info)
@@ -757,6 +703,7 @@ class PatchManagerGUI(
         if getattr(self, "_block_language_change", False):
             return
         self._block_language_change = True
+        self._stop_revision_blink()
 
         pbar = getattr(self, "progress_bar", None)
         finished = {"value": False}
@@ -961,7 +908,6 @@ class PatchManagerGUI(
                     )
 
                 # Abschlussanimation erst nach dem Systemcheck.
-                self._stop_language_revision_blink()
                 self._language_revision_blink_pending = True
 
                 if hasattr(self, "btn_modifier"):
@@ -1031,7 +977,7 @@ class PatchManagerGUI(
                             self.final_label = final_label
 
                         # Nur den Text aktualisieren. Das eigentliche Blinken
-                        # übernimmt on_update_check_finished(), damit Revision
+                        # übernimmt der gemeinsame Timer, damit Revision
                         # und Abschlusslabel dieselbe Zeitsteuerung verwenden.
                         final_label.setText(current_text)
                         final_label.setAlignment(
@@ -1544,14 +1490,9 @@ class PatchManagerGUI(
         if pbar is None:
             return
 
-        lang = str(getattr(self, "LANG", "de")).lower()[:2]
-        text = {
-            "de": "🛠️ Was bauen wir heute?",
-            "it": "🛠️ Cosa costruiamo oggi?",
-            "pl": "🛠️ Co dzisiaj tworzymy?",
-            "tr": "🛠️ Bugün ne oluşturuyoruz?",
-            "gr": "🛠️ Τι θα δημιουργήσουμε σήμερα?",
-        }.get(lang, "🛠️ What are we building today?")
+        update = getattr(self, "_oscam_update_available", False) is True
+        text = _gui_action_text(self, "revision_banner" if update else "build_today")
+        color = "#F70606" if update else "cyan"
 
         label = getattr(self, "final_label", None)
         if label is None:
@@ -1564,8 +1505,8 @@ class PatchManagerGUI(
         pos = pbar.mapTo(self, pbar.rect().topLeft())
         label.setGeometry(pos.x(), pos.y(), pbar.width(), pbar.height())
         label.setStyleSheet(
-            "QLabel { background-color: black; color: cyan; "
-            "border: 2px solid cyan; border-radius: 6px; "
+            f"QLabel {{ background-color: black; color: {color}; "
+            "border: 2px solid #F70606; border-radius: 6px; "
             "font-family: Arial, Segoe UI, sans-serif; "
             "font-size: 20px; font-weight: bold; }"
         )
@@ -1638,9 +1579,6 @@ class PatchManagerGUI(
         try:
             self._show_final_label_after_system_check()
 
-            if getattr(self, "_language_revision_blink_pending", False):
-                self._language_revision_blink_pending = False
-                self._start_language_revision_blink()
         except Exception as label_exc:
             log_error(
                 "Abschlussmeldung konnte nicht angezeigt werden",
@@ -1669,6 +1607,7 @@ class PatchManagerGUI(
 
         # Ab jetzt darf ein später eintreffender OSCam-Status direkt ans Ende.
         self._system_check_display_finished = True
+        self._maybe_start_revision_blink()
 
         # OSCam-Status zuletzt anzeigen, auch wenn er vor dem Systemcheck fertig war.
         try:
@@ -1720,145 +1659,112 @@ class PatchManagerGUI(
 
 
     def hide_final_label(self):
-        """Blendet das finale Status-Label aus und stoppt dessen Blink-Timer."""
-        self._stop_language_revision_blink()
-        timer = getattr(self, "_final_message_blink_timer", None)
-
-        if timer is not None:
-            timer.stop()
-            timer.deleteLater()
-            self._final_message_blink_timer = None
-
+        self._stop_revision_blink()
         label = getattr(self, "final_label", None)
         if label is not None:
             label.hide()
 
-        from PyQt6.QtWidgets import QApplication
-        QApplication.processEvents()
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._maybe_start_revision_blink()
 
-    def _stop_language_revision_blink(self):
-        """Beendet eine vorherige gemeinsame Sprachwechselanimation."""
-        timer = getattr(self, "_language_revision_blink_timer", None)
+    def _maybe_start_revision_blink(self):
+        """Erst starten, wenn Fenster, Systemcheck und geprüfte Revision bereit sind."""
+        if (closing(self) or not self.isVisible() or self.isMinimized()
+                or getattr(self, "_checking_active", False)
+                or getattr(self, "_block_language_change", False)
+                or not getattr(self, "_system_check_display_finished", False)
+                or not getattr(self, "_oscam_check_completed", False)
+                or getattr(self, "_revision_blink_timer", None) is not None):
+            return
+        result = getattr(self, "_oscam_revision_result", None)
+        if result is None or result.state not in ("current", "update"):
+            return
+        if (getattr(self, "_startup_animation_done", False)
+                and not getattr(self, "_language_revision_blink_pending", False)):
+            return
+        # Eine inzwischen gestartete Aktion darf nicht vom Abschlusslabel verdeckt werden.
+        label = getattr(self, "final_label", None)
+        if label is None or label.isHidden():
+            return
+        if result.state == "update" and label.text() != _gui_action_text(self, "revision_banner"):
+            self._show_final_label_after_system_check()
+        if self._start_revision_blink():
+            self._startup_animation_done = True
+            self._language_revision_blink_pending = False
 
-        if timer is not None:
-            timer.stop()
-            timer.deleteLater()
-            self._language_revision_blink_timer = None
+    def _stop_revision_blink(self):
+        """Nur die eigene unsichtbare Phase zurücknehmen, nie einen neueren Status."""
+        timer = getattr(self, "_revision_blink_timer", None)
+        if timer is None:
+            return
+        self._revision_blink_timer = None
+        timer.stop()
+        timer.deleteLater()
+        status, label, hidden_html, visible_html, hidden_style, visible_style = self._blink_frames
+        self._blink_frames = None
+        if status.text() == hidden_html:
+            status.setText(visible_html)
+        if label.styleSheet() == hidden_style:
+            label.setStyleSheet(visible_style)
 
-    def _start_language_revision_blink(self):
-        """Revision und Abschlussmeldung synchron exakt dreimal blinken."""
-        import re
-        from PyQt6.QtCore import QTimer
-
-        self._stop_language_revision_blink()
-
+    def _start_revision_blink(self):
+        """Ein Takt für beide Texte und den Ton. Die Fortschrittsanzeige bleibt unberührt."""
         status = getattr(self, "status_label", None)
         label = getattr(self, "final_label", None)
+        if status is None or label is None or not status.isVisible() or not label.isVisible():
+            return False
 
-        if status is None or label is None:
-            return
+        html = status.text()
+        style = label.styleSheet()
+        # Nur die letzte Revisionsklammer ändern. Die Update-Anzeige kann mit
+        # einer unbekannten lokalen Revision beginnen und zwei Hashes enthalten.
+        revision = re.search(r"(<span\b[^>]*>)(\s*\((?:r|\?)[^<]+\)\s*</span>)\s*$", html, re.I)
+        color = re.compile(r"""(?<![\w-])color\s*:\s*[^;'"}]+""", re.I)
+        if (not revision or len(color.findall(revision[1])) != 1
+                or len(color.findall(style)) != 1):
+            return False
+        def frame(value):
+            return html[:revision.start()] + color.sub("color: " + value, revision[1]) + revision[2]
 
-        original_html = status.text()
-        original_style = label.styleSheet()
-
-        # Ausschliesslich die Farbe des letzten Revisions-Spans
-        # aendern. Zeitstempel, Meldung und Revision bleiben erhalten.
-        revision_pattern = re.compile(
-            r"(<span\b[^>]*>)(\s*\(r[^<]+\)\s*)(</span>)",
-            re.IGNORECASE,
-        )
-
-        matches = list(revision_pattern.finditer(original_html))
-
-        if not matches:
-            print("[LANGUAGE-BLINK] Revisions-Span nicht gefunden")
-            return
-
-        revision = matches[-1]
-        opening = revision.group(1)
-
-        color_pattern = re.compile(
-            r"(?<![\w-])color\s*:\s*[^;\x22\x27}]+",
-            re.IGNORECASE,
-        )
-
-        if len(color_pattern.findall(opening)) != 1:
-            print("[LANGUAGE-BLINK] Revisionsfarbe nicht eindeutig")
-            return
-
-        if len(color_pattern.findall(original_style)) != 1:
-            print("[LANGUAGE-BLINK] Abschlussfarbe nicht eindeutig")
-            return
-
-        def revision_html(color):
-            changed = color_pattern.sub(
-                "color: " + color,
-                opening,
-                count=1,
-            )
-
-            return (
-                original_html[:revision.start(1)]
-                + changed
-                + original_html[revision.end(1):]
-            )
-
-        def final_style(color):
-            return color_pattern.sub(
-                "color: " + color,
-                original_style,
-                count=1,
-            )
-
-        phases = (
-            ("transparent", "transparent"),
-            ("#F70606", "cyan"),
-            ("transparent", "transparent"),
-            ("#F70606", "cyan"),
-            ("transparent", "transparent"),
-            ("#F70606", "cyan"),
-        )
-
+        hidden_html, visible_html = frame("transparent"), frame("#F70606")
+        hidden_style = color.sub("color: transparent", style)
+        self._blink_frames = (status, label, hidden_html, visible_html, hidden_style, style)
+        self._blink_result = self._oscam_revision_result
+        self._blink_language = self.LANG
         timer = QTimer(self)
+        timer.setTimerType(Qt.TimerType.PreciseTimer)
         timer.setInterval(300)
-        self._language_revision_blink_timer = timer
-
-        state = {"index": 0}
-
-        label.show()
-        label.raise_()
+        self._revision_blink_timer = timer
+        phase = 0
 
         def advance():
-            if getattr(
-                self, "_language_revision_blink_timer", None
-            ) is not timer:
+            nonlocal phase
+            if self._revision_blink_timer is not timer:
                 return
-
-            index = state["index"]
-
-            revision_color, message_color = phases[index]
-
-            status.setText(revision_html(revision_color))
-            label.setStyleSheet(final_style(message_color))
-
-            # Originaler Startton bei jeder roten Blinkphase.
-            if revision_color == "#F70606":
-                sound_manager = getattr(self, "sound_manager", None)
-                if sound_manager and sound_manager.enabled:
-                    try:
-                        sound_manager.play_revision()
-                    except Exception as sound_exc:
-                        print("[LANGUAGE-BLINK] Sound:", sound_exc)
-
-            state["index"] += 1
-
-            if state["index"] == len(phases):
-                self._stop_language_revision_blink()
+            if (closing(self) or not label.isVisible() or not status.isVisible()
+                    or self.isMinimized() or self._blink_result != self._oscam_revision_result
+                    or self._blink_language != self.LANG
+                    or status.text() not in (html, hidden_html, visible_html)
+                    or label.styleSheet() not in (style, hidden_style)):
+                self._stop_revision_blink()
+                return
+            phase += 1
+            visible = phase % 2 == 0
+            status.setText(visible_html if visible else hidden_html)
+            label.setStyleSheet(style if visible else hidden_style)
+            if phase == 6:
+                self._stop_revision_blink()
+            manager = getattr(self, "sound_manager", None)
+            if visible and manager and manager.enabled:
+                try:
+                    manager.play_revision()
+                except Exception as exc:
+                    print(f"[SOUND] revision: {exc}")
 
         timer.timeout.connect(advance)
         timer.start()
-
-
+        return True
 
     # ========================== SimpleBuild 4 ==========================
     import os
@@ -2612,41 +2518,8 @@ class PatchManagerGUI(
                 pass
 
         # ============================================================
-        # 15. LED-STATUS ERZWINGEN
-        #
-        # MUSS NACH DEM REPAINT KOMMEN.
-        # ============================================================
-        is_led_enabled = config_obj.get("led_enabled", True)
-
-        blink_timer = getattr(self, "blink_timer", None)
-
-        if blink_timer:
-
-            try:
-                blink_timer.stop()
-            except RuntimeError:
-                pass
-
-        # LEDs zuerst in definierten statischen Zustand bringen
-        try:
-            if hasattr(self, "force_user_leds_static"):
-                self.force_user_leds_static()
-        except Exception:
-            pass
-
-        # Danach Blinkbetrieb wieder aktivieren
-        if is_led_enabled:
-
-            try:
-                slider = getattr(self, "slider_speed", None)
-
-                speed_val = slider.value() if slider else 500
-
-                if 10 <= speed_val < 950 and blink_timer:
-                    blink_timer.start(speed_val)
-
-            except (RuntimeError, ValueError, TypeError):
-                pass
+        # 15. Status nach dem Repaint aus den gespeicherten Werten aufbauen.
+        self._apply_status_blink()
 
         # ============================================================
         # 16. CONFIG AKTUALISIEREN
@@ -3208,6 +3081,7 @@ class PatchManagerGUI(
             controller.confirm()
 
     def closeEvent(self, event):
+        self._stop_revision_blink()
         if not self._shutdown.allow_close():
             event.ignore()
             return
@@ -3946,12 +3820,12 @@ class PatchManagerGUI(
         saved_playing = self._music_settings.value(
             "music/playing", False, type=bool
         )
-        saved_resume_track = str(
+        saved_resume_track = native_track_path(
             self._music_settings.value("music_player/resume_track", "") or ""
         )
         preferred_track = (
             saved_resume_track if saved_playing and saved_resume_track
-            else str(self._music_settings.value("music/track", "__random__") or "__random__")
+            else native_track_path(self._music_settings.value("music/track", "__random__") or "__random__")
         )
 
         preferred_index = self.music_title_combo.findData(preferred_track)
@@ -4381,7 +4255,7 @@ class PatchManagerGUI(
         status_bar_layout.addWidget(self.status_info_label)
 
         # Listen-Trennung für Stabilität
-        self.status_leds = []  # Bleiben immer statisch (Grün/Rot)
+        self.status_leds = []  # Systemstatus mit konfigurierbarem Blinktakt
         self.user_leds = []  # Nur für Slider-Blinken
 
         tools_to_check = [
@@ -4495,8 +4369,6 @@ class PatchManagerGUI(
         self.slider_speed.setRange(50, 1000)
         self.slider_speed.setInvertedAppearance(True)
 
-        current_speed = self.current_config.get("blink_speed", 500)
-        self.slider_speed.setValue(current_speed)
         self.slider_speed.setCursor(Qt.CursorShape.PointingHandCursor)
         self.slider_speed.setStyleSheet(
             "QSlider::groove:horizontal { border: 1px solid #666; height: 6px; background: #222; border-radius: 3px; }"
@@ -4537,11 +4409,10 @@ class PatchManagerGUI(
 
         main_layout.addWidget(status_bar_container)
 
-        # --- ANIMATIONS-TIMER STARTEN ---
+        # Erst _apply_status_blink entscheidet, ob der Timer laufen soll.
         self._blink_state = True
         self.master_timer = QTimer(self)
         self.master_timer.timeout.connect(self.animate_everything)
-        self.master_timer.start(500)  # 500ms Takt für das Blinken
         # ---------------------------------------------------------
         # KONTROLL-BLOCK MIT HEADER
         # ---------------------------------------------------------

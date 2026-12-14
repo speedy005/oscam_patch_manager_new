@@ -24,6 +24,8 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
+from git_compat import PATCH_DIFF
+
 from git_manager import check_git_available, find_git_executable, git_command
 from pathlib import Path
 from webif_style_patch import embed_patch_style, selected_patch_style
@@ -2945,9 +2947,7 @@ def create_patch(
                 remaining = b""
                 if tree_a != tree_b:
                     comparison = subprocess.run(
-                        [git_executable, "diff", "--binary", "--full-index",
-                         "--no-renames", "--no-ext-diff", "--submodule=short",
-                         "--ignore-submodules=none", tree_a, tree_b, "--", ".",
+                        [git_executable, *PATCH_DIFF, tree_a, tree_b, "--", ".",
                          ":(top,exclude)oscam-emu-banner.png"],
                         cwd=emu_repo_dir, capture_output=True, check=True, timeout=1200,
                     )
@@ -4083,13 +4083,7 @@ def create_patch(
             result = subprocess.run(
                 [
                     git_executable,
-                    "diff",
-                    "--binary",
-                    "--full-index",
-                    "--no-renames",
-                    "--no-ext-diff",
-                    "--submodule=short",
-                    "--ignore-submodules=none",
+                    *PATCH_DIFF,
                     stream_commit,
                     "--", ".",
                     ":(top,exclude)oscam-emu-banner.png"

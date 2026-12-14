@@ -12,6 +12,7 @@ import tempfile
 
 import oscam_mirror as mirror
 import oscam_r12076 as current
+from git_compat import PATCH_DIFF, machine_git_env
 from oscam_replay_pins import PINS
 
 MASTER = "905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e"
@@ -96,14 +97,14 @@ def resources(folder):
 
 def advance(repo, git, initial, base, expected):
     with tempfile.TemporaryDirectory(prefix="oscam-replay-") as work:
-        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(work, "index"), GIT_NO_REPLACE_OBJECTS="1")
+        env = machine_git_env(GIT_INDEX_FILE=os.path.join(work, "index"))
 
         def run(*args, data=None):
             return subprocess.run([git, *args], input=data, capture_output=True, check=True,
                                   cwd=repo, env=env, timeout=120).stdout
 
         run("read-tree", initial)
-        delta = run("diff", "--no-ext-diff", "--no-textconv", "--full-index", "--binary", OLD, base)
+        delta = run(*PATCH_DIFF, OLD, base)
         run("apply", "--cached", "--3way", "--whitespace=nowarn", "-", data=delta)
         require(not run("ls-files", "-u") and run("write-tree").decode().strip() == expected, "replay")
         return expected
@@ -127,7 +128,7 @@ def resolve(repo, git, commits, origin, merged, folder):
     old_merge = subprocess.run(
         [git, "-c", "merge.conflictStyle=merge", "merge-tree", "--write-tree", emu, OLD],
         cwd=repo, capture_output=True, text=True, timeout=120,
-        env=dict(os.environ, GIT_NO_REPLACE_OBJECTS="1"))
+        env=machine_git_env())
     require(old_merge.returncode == 1 and old_merge.stdout.splitlines()[0] ==
             ("7b0260a607d6f9218bba652cb11196c58e7321e8" if is_mirror else
              "e579dea538afcab8a4156f264fda77df649ecc49"), "r12073 conflict")

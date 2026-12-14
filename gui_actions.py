@@ -1034,6 +1034,11 @@ class PatchManagerActionsMixin:
             if lang not in revision_texts:
                 lang = "en"
             result = getattr(self, "_oscam_revision_result", None)
+            # Ein identisches Ergebnis darf den laufenden Takt nicht überschreiben.
+            if getattr(self, "_revision_blink_timer", None) is not None:
+                if self._blink_result == result and self._blink_language == lang:
+                    return
+                self._stop_revision_blink()
             if result and result.state not in ("current", "update"):
                 reason = message(getattr(self, "LANG", "en"), result.state)
                 text = f"OSCam · {reason}"
@@ -1052,31 +1057,7 @@ class PatchManagerActionsMixin:
                         self._pending_oscam_info_html = self._last_oscam_info_html
                 return
 
-            # Animationen ausschließlich beim ersten regulären Start-Check ausführen.
-            run_startup_animation = (
-                not refresh_only
-                and not getattr(self, "_startup_animation_done", False)
-            )
-            if run_startup_animation:
-                self._startup_animation_done = True
-
-            """
-            Aktualisiert das UI:
-            - Status Label (Update / aktuell)
-            - Neongrün-Blinken der Revision (3 Mal)
-            - ProgressBar bleibt unverändert
-            - Am Ende: Label "Was bauen wir heute?" in Kasten
-            """
-
             from datetime import datetime
-            from PyQt6.QtCore import QTimer, Qt
-            from PyQt6.QtWidgets import QLabel
-
-            # Hide final label if exists
-            if not refresh_only and hasattr(self, "hide_final_label"):
-                self.hide_final_label()
-            elif not refresh_only and hasattr(self, "final_label") and self.final_label:
-                self.final_label.hide()
 
             txt = revision_texts[lang]
             timestamp = datetime.now().strftime("%H:%M:%S")
@@ -1084,16 +1065,6 @@ class PatchManagerActionsMixin:
 
             # 1. Die alte Revision für die Anzeige zwischenspeichern
             old_rev = getattr(self, "current_rev", "11943")
-
-            # --- Revisions-Sound nur beim roten Aufblinken ---
-            sound_manager = getattr(self, "sound_manager", None)
-
-            def blink_revision(color):
-                set_status_ui(color)
-
-                if color == C_BLINK and sound_manager and sound_manager.enabled:
-                
-                    sound_manager.play_revision()
 
             # 2. Die neue Revision für die Zukunft speichern
             if update_available and new_rev and not result:
@@ -1135,14 +1106,6 @@ class PatchManagerActionsMixin:
             F_REV_SIZE = "26px"
             F_REV_WEIGHT = "bold"
 
-            C_BLINK = "#F70606"
-            C_FINAL_COLOR = "cyan"
-            BG_FINAL_LABEL = "black"
-            F_FINAL_LABEL = "Arial, Segoe UI, sans-serif"
-            F_FINAL_LABEL_SIZE = "26px"
-            F_FINAL_LABEL_WEIGHT = "bold"
-            FINAL_LABEL_BORDER_RADIUS = 6
-
             # Nachrichten
             MSG_UPTODATE_COLOR = "#00FF00"
             MSG_UPTODATE_FONT = "Arial, Segoe UI, sans-serif"
@@ -1169,24 +1132,19 @@ class PatchManagerActionsMixin:
             status_label = getattr(self, "status_label", None)
             msg = txt["oscam_uptodate"]
 
-            status_language = getattr(self, "LANG", None)
-
-            def set_status_ui(rev_color=C_REV, opacity=1.0):
-                if (result is not getattr(self, "_oscam_revision_result", None)
-                        or status_language != getattr(self, "LANG", None)):
-                    return
+            def set_status_ui():
                 if status_label and update_available:
                     fit_revision_label(status_label,
                         f"🚀 <span style='color:{C_TIME};font-size:{F_TIME_SIZE};'>[{timestamp}]</span> "
                         f"<span style='color:{MSG_UPDATE_COLOR};font-size:{MSG_UPDATE_SIZE};'><b>{title}</b></span> "
-                        f"<span style='color:{rev_color};font-size:{F_REV_SIZE};'>({summary})</span>")
+                        f"<span style='color:{C_REV};font-size:{F_REV_SIZE};'>({summary})</span>")
                     status_label.show()
                     return
                 if status_label:
                     html = (
                         f"✅ <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
                         f"<span style='font-size:{MSG_UPTODATE_SIZE}; font-family:{MSG_UPTODATE_FONT}; font-weight:{MSG_UPTODATE_WEIGHT}; color:{MSG_UPTODATE_COLOR};'>{msg}</span> "
-                        f"<span style='color:{rev_color}; opacity:{opacity}; font-size:{F_REV_SIZE}; font-family:{F_REV}; font-weight:{F_REV_WEIGHT};'>(r{old_rev})</span>"
+                        f"<span style='color:{C_REV}; font-size:{F_REV_SIZE}; font-family:{F_REV}; font-weight:{F_REV_WEIGHT};'>(r{old_rev})</span>"
                     )
                     fit_revision_label(status_label, html)
                     status_label.show()
@@ -1198,181 +1156,7 @@ class PatchManagerActionsMixin:
                 if not refresh_only:
                     play_system_sound("update")
 
-                # --- Blink-Sequenz 3x ---
-                delays = [300, 600, 900, 1200, 1500, 1800]
-                blink_colors = [
-                    "transparent",
-                    C_BLINK,
-                    "transparent",
-                    C_BLINK,
-                    "transparent",
-                    C_BLINK,
-                ]
-                for i, delay in enumerate(delays if run_startup_animation else []):
-                    QTimer.singleShot(
-                        delay,
-                        lambda c=blink_colors[i]: blink_revision(c)
-                    )
-
-        
-                # --- Rote Abschlussmeldung synchron zur Revisionsanimation ---
-                try:
-                    pbar = getattr(self, "progress_bar", None)
-
-                    if pbar is not None and run_startup_animation:
-                        is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-                        final_text = (
-                            _gui_action_text(self, "revision_banner")
-                        )
-
-                        label = getattr(self, "final_label", None)
-                        if label is None:
-                            label = QLabel(self)
-                            label.setObjectName("final_label")
-                            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                            self.final_label = label
-
-                        label.setText(final_text)
-                        pos = pbar.mapTo(self, pbar.rect().topLeft())
-                        label.setGeometry(pos.x(), pos.y(), pbar.width(), pbar.height())
-
-                        def set_update_message_color(color):
-                            current = getattr(self, "final_label", None)
-                            if current is None or not current.isVisible():
-                                return
-                            current.setStyleSheet(
-                                "QLabel { background-color: black;"
-                                f" color: {color}; border: 2px solid #F70606;"
-                                " border-radius: 6px;"
-                                " font-family: Arial, Segoe UI, sans-serif;"
-                                " font-size: 20px; font-weight: bold; }"
-                            )
-
-                        label.show()
-                        label.raise_()
-                        set_update_message_color("transparent")
-
-                        blink_colors = [
-                            "transparent", "#F70606",
-                            "transparent", "#F70606",
-                            "transparent", "#F70606",
-                        ]
-
-                        for delay, color in zip(
-                            (300, 600, 900, 1200, 1500, 1800),
-                            blink_colors,
-                        ):
-                            QTimer.singleShot(
-                                delay,
-                                lambda c=color: set_update_message_color(c),
-                            )
-
-                        QTimer.singleShot(
-                            1900,
-                            lambda: set_update_message_color("#F70606"),
-                        )
-
-                except Exception as exc:
-                    print(f"[UPDATE-MESSAGE-BLINK] Fehler: {exc!r}", flush=True)
-
             else:
-                # --- Up-to-date ---
-                # --- Finale Meldung parallel zum Revisions-Blinken anzeigen ---
-                try:
-                    pbar = getattr(self, "progress_bar", None)
-
-                    if pbar is not None and run_startup_animation:
-                        is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-                        final_text = (
-                            _gui_action_text(self, "build_today")
-                        )
-
-                        # Label sicher erstellen und über dem Fortschrittsbalken anzeigen
-                        label = getattr(self, "final_label", None)
-                        if label is None:
-                            label = QLabel(self)
-                            label.setObjectName("final_label")
-                            label.setAlignment(
-                                Qt.AlignmentFlag.AlignCenter
-                            )
-                            self.final_label = label
-
-                        label.setText(final_text)
-                        pbar_pos = pbar.mapTo(self, pbar.rect().topLeft())
-                        label.setGeometry(
-                            pbar_pos.x(),
-                            pbar_pos.y(),
-                            pbar.width(),
-                            pbar.height(),
-                        )
-                        label.setStyleSheet(
-                            "QLabel {"
-                            " background-color: black;"
-                            " color: cyan;"
-                            " border: 2px solid cyan;"
-                            " border-radius: 6px;"
-                            " font-family: Arial, Segoe UI, sans-serif;"
-                            " font-size: 20px;"
-                            " font-weight: bold;"
-                            "}"
-                        )
-                        label.show()
-                        label.raise_()
-
-                        # Meldung synchron mit der Revisionsnummer exakt 3x blinken lassen
-                        old_timer = getattr(self, "_final_message_blink_timer", None)
-                        if old_timer is not None:
-                            old_timer.stop()
-                            old_timer.deleteLater()
-                            self._final_message_blink_timer = None
-
-                        # Gleiche Zeitpunkte und Farben wie bei der Revisionsanimation
-                        blink_delays = [300, 600, 900, 1200, 1500, 1800]
-                        blink_colors = [
-                            "transparent",
-                            "cyan",
-                            "transparent",
-                            "cyan",
-                            "transparent",
-                            "cyan",
-                        ]
-
-                        def set_final_message_color(color):
-                            label = getattr(self, "final_label", None)
-                            if label is None or not label.isVisible():
-                                return
-
-                            label.setStyleSheet(
-                                "QLabel {"
-                                " background-color: black;"
-                                f" color: {color};"
-                                " border: 2px solid #F70606;"
-                                " border-radius: 6px;"
-                                " font-family: Arial, Segoe UI, sans-serif;"
-                                " font-size: 20px;"
-                                " font-weight: bold;"
-                                "}"
-                            )
-
-                        # Blinkphase mit der Revisionsnummer synchronisieren
-                        set_final_message_color("transparent")
-                        for delay, color in zip(blink_delays, blink_colors):
-                            QTimer.singleShot(
-                                delay,
-                                lambda c=color: set_final_message_color(c),
-                            )
-                        # Nach der Animation die Meldung dauerhaft sichtbar lassen
-                        QTimer.singleShot(
-                            1900,
-                            lambda: set_final_message_color("cyan"),
-                        )
-
-                except Exception as exc:
-                    print(
-                        f"[FINAL-MESSAGE-BLINK] Fehler: {exc!r}",
-                        flush=True,
-                    )
-
                 set_status_ui()
 
                 # Status und aktuell ausgewählte OSCam-Git-URL im großen Infoscreen anzeigen.
@@ -1434,24 +1218,8 @@ class PatchManagerActionsMixin:
                 if not refresh_only:
                     play_system_sound("uptodate" if new_rev else "error")
 
-                # --- Blink-Sequenz für Revision ---
-                delays = [300, 600, 900, 1200, 1500, 1800]
-                blink_colors = [
-                    "transparent",
-                    C_BLINK,
-                    "transparent",
-                    C_BLINK,
-                    "transparent",
-                    C_BLINK,
-                ]
-                for i, delay in enumerate(delays if run_startup_animation else []):
-                    QTimer.singleShot(
-                        delay,
-                        lambda c=blink_colors[i]: blink_revision(c)
-                    )
-
-
-
+            if not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
+                self._maybe_start_revision_blink()
 
 
     def trigger_alert_animation(self, widget):
@@ -3261,8 +3029,6 @@ class PatchManagerActionsMixin:
                 "language",
                 "commit_count",
                 "theme_mode",
-                "blink_speed",
-                "led_enabled",
                 "EMUREPO",
                 "patch_modifier",
                 "s3_patch_path",

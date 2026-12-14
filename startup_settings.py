@@ -41,7 +41,7 @@ class StartupSettingsDialog(QDialog):
 
         self.config = {}
         try:
-            with open(CONFIG_FILE, "r", encoding="utf-8") as handle:
+            with open(CONFIG_FILE, "r", encoding="utf-8-sig") as handle:
                 loaded = json.load(handle)
             if isinstance(loaded, dict):
                 self.config = loaded
@@ -414,10 +414,16 @@ class StartupSettingsDialog(QDialog):
             "splash_volume": self.volume.value(),
             "splash_duration": self.duration.value() * 1000,
             "splash_speed": self.speed.value(),
-            "splash_sound_profiles": self.sound_profiles,
+            "splash_sound_profiles": dict(self.sound_profiles),
         }
         try:
-            save_config(updates, silent=True)
+            # Das Control Center liegt zwischen Dialog und Hauptfenster.
+            # Auch dessen Konfigurationskopie muss die neuen Tonprofile kennen.
+            owner = self.parentWidget()
+            while owner is not None and not hasattr(owner, "current_config"):
+                owner = owner.parentWidget()
+            if not save_config(updates, gui_instance=owner, silent=True):
+                raise OSError(str(CONFIG_FILE))
         except Exception as exc:
             QMessageBox.critical(
                 self,

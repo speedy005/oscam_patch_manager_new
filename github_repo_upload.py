@@ -23,6 +23,8 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
+from git_compat import PATCH_DIFF
+
 from translations import TEXTS
 from workers import safe_play
 from patch_format import load_github_config
@@ -705,7 +707,7 @@ def github_upload_oscam_emu_folder(
                 raise RuntimeError(texts["emu_sources_tree_mismatch"])
             # Use the same exclusions and LF normalization as create-patch.yml.
             diff = subprocess.check_output(
-                ["git", "diff", "--ignore-cr-at-eol", "--binary", expected_source_base, upload_tree,
+                ["git", *PATCH_DIFF, "--ignore-cr-at-eol", expected_source_base, upload_tree,
                  "--", ".", ":(exclude).github/**", ":(exclude).gitlab/**"],
                 cwd=repo_dir, env=env, timeout=60,
             )
