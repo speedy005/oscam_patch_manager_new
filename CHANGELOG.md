@@ -1,0 +1,233 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- In file and folder dialogs, Qt uses the existing PNG for the computer icon when available in the hicolor theme. This avoids SVG buffer warnings on WSLg.
+- The Windows installer uses short temporary paths for Python and pip and checks that the destination leaves enough room for rollback.
+- The launcher and installer check GUI libraries including QtMultimedia and, on Linux, PulseAudio. The installer verifies the complete package lock by SHA256 and checks the new runtime before switching. The CLI adds `doctor --strict --gui`.
+- The CLI command `doctor --strict` checks for Git 2.40 or later and tests both merge modes. Diagnostics now distinguish armv8l from ARM64.
+- On verified OSCam r12079 sources, Speedy and Mirror can build EMU 802 and 803 without applying the CCcam add-on twice. Both WebIF templates are preserved. Unknown conflicts still stop the build.
+- Manual EMU selection checks the repository, branch and commit together. Patch headers are independent of the interface language. Fixed project backup and restore on Windows and improved error contrast in the progress bar.
+- The command line (CLI) works without a desktop. In the OSCam Control Center, Patch Doctor checks patches against commits, Git objects and SHA256 hashes without modifying source files.
+- The main window and Control Center adapt to the available screen space. Under WSLg the computer icon uses the PNG variant on compatible hicolor themes to avoid SVG buffer warnings.
+- The startup check recognises libxkbfile1 on Ubuntu 22.04. Git 2.40 or later must still pass both merge checks.
+- Added platform- and Python-specific SHA256 dependency locks with hash-required, binary-only installation.
+- The installer now stages a separate virtual environment, checks it before activation, keeps the previous environment as a backup and recovers interrupted migrations from a persistent journal.
+- Existing user settings, backups and launchers are preserved. Unsafe symlinks, invalid locks, insufficient disk space and unsafe state permissions fail closed.
+- If settings change during a read, the configuration preview reports a conflict and preserves the saved changes.
+
+---
+
+# OSCam Patch-Manager 2.6.1 (2026-12-14)
+
+- Preparing a combined EMU 802 and 803 upload now preserves Git line endings on Windows. The export check still detects differences from the Git tree.
+- Live Auto-Fix recognizes known Speedy master and Mirror master conflicts on r12076 and r12077 regardless of the language Git uses. Custom diff settings no longer affect patch creation. All 14 signed rules and source checks remain unchanged.
+- System status LEDs now retain the off or static setting and the selected blink interval across restarts and updates. If saving fails, the slider returns to its last saved value.
+- After startup, the revision and the welcome message flash together exactly three times, with a short tone on each flash. Changing the language does not replay the tones.
+- Switching themes preserves the startup sound setting, volume and sound profiles. On Windows, background music resumes at the saved position in the correct track, even with paths saved by earlier versions.
+
+---
+
+# OSCam Patch-Manager 2.6.0 (2026-12-13)
+
+- Patch creation for r12077 supports speedy005/master, emu-802, emu-803 and oscam-mirror/master. EMU 802 and 803 retain the CacheEx fixes with or without custom WebIF CSS.
+- The Git check distinguishes a delayed sync from divergent histories. Unverified combinations remain blocked.
+- Cleanup identifies affected files and folders, prevents overlapping operations and reports the result once. If regeneration fails, the previous patch and its .alt backup are preserved.
+
+---
+
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Patch creation and local Git repository setup now display each log entry once.
+- The progress bar handles percentage values correctly during Git operations and uploads.
+- The joint EMU 802 and 803 upload recognises verified Speedy and Mirror sources from r12073 through r12076 with or without WebIF CSS. It no longer reapplies integrated CCcam extensions.
+
+---
+
+# OSCam Patch-Manager 2.5.8 (2026-12-13)
+
+- Patch creation for EMU 802 and 803 supports the verified speedy005/master and oscam-mirror sources through r12076. The WebIF changes for HTTP keep-alive are preserved. Unknown conflicts stop patch creation.
+- The selected EMU branch is matched to its repository. A conflicting version selection leaves the existing patch and backup intact.
+- The system check and dashboard identify Windows 11 more reliably. The main log hides internal layout and click diagnostics while keeping all Git and compiler output visible.
+
+---
+
+# OSCam Patch-Manager 2.5.7 (2026-12-13)
+
+- Live Auto-Fix now recognizes the verified oscam-mirror/oscam-emu source for r12076. Three new rules resolve WebIF, CCcam and ECM logging conflicts only for verified source revisions. All eleven existing rules remain in place. Unknown conflicts stop patch creation.
+- The automatic Git check detects new commits even when the OSCam revision stays the same and distinguishes DNS, network, timeout and fetch errors.
+- Create and refresh EMU 802 and 803 patches for r12076 with or without WebIF CSS. After confirmation, the background task checks application, the target tree, reversal and a test build.
+- The inventory protects 68 feature files. Conflicts, a change of source or a failed check leave the previous patch and backup intact. Updates preserve custom patches and personal settings. Startup reads the LED preference without rewriting it.
+- Seasonal Effects & Holiday Edition adds eight themes with original artwork and translated greetings. The app remembers automatic date selection, manual selection or off. Animation pauses during builds.
+- High-contrast log colours adapt to light and dark themes. Standard output and errors retain timestamps and blank lines. Dialogs, tooltips and progress are available in six languages. Git and compiler diagnostics remain unchanged.
+
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Fixed a Windows startup crash in standalone Full ZIP installations. The Build Tool button uses the bundled launcher when the optional local Build Station is absent.
+- Three conflict-rule drafts cover the reproduced OSCam r12049 EMU mirror import when merged with r12073. They require the exact commits, source trees, merge base, Git stages and expected results.
+- The reported conflict is reproduced exactly with the mirror master commit bcce1a42. The complete conflict tree and all three Git stages match. Other source commits remain blocked even when their Git stages match.
+
+# OSCam Patch-Manager 2.5.5 (2026-12-12)
+
+- Live Auto-Fix supports two verified historical WebIF conflict patterns for EMU 802 and 803. Unknown conflicts still stop patch creation.
+- Conflict logs include the source URL without credentials, branch, selected commit and Git merge base.
+- The independently verified EMU 802 and 803 branch snapshots at r12073 can be selected directly. Source provenance checks still reject unverified commits.
+
+# OSCam Patch-Manager 2.5.4 (2026-12-11)
+
+- The Patch Manager requires Git 2.40 or later and tests both required merge modes. It automatically selects a compatible installation. If none is available, the launcher offers to install or update Git after confirmation.
+- On Ubuntu 22.04 the launcher checks the configured APT sources and explains how to proceed if they offer only older Git versions.
+
+# OSCam Patch-Manager 2.5.3 (2026-12-08)
+
+- Settings let developers enter, test, replace and delete a dedicated fine-grained token for OSCam Git Sync. Verified tokens are stored exclusively in the operating system credential store.
+- Patch application now separates Git object transfer from checkout. Known conflicts can be resolved using a signed rule archive. OSCam Git Sync is reserved for the verified developer account.
+- OSCam r12073 is supported by a verified resolution for three conflicting files. The new upstream nice initialization and ECM recording are preserved.
+- The verified WebIF conflict resolution also supports OSCam r12065. It checks Git conflict stages, file modes and the resulting blob independently of the revision number. Patch creation stops on unknown conflicts.
+
+---
+
+# OSCam Patch-Manager 2.5.2 (2026-12-08)
+
+- The online updater runs downloads, signature verification, backups, installation and rollback in the background. The interface stays responsive and displays download progress. Windows online testing verified restart and orderly cancellation on timeout.
+
+---
+
+# OSCam Patch-Manager 2.5.1 (2026-12-08)
+
+- Added files for patch generation and application (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).
+- Changes to patch generation and application (`oscam_source_integration.py`, `patch_operations.py`).
+
+---
+
+# OSCam Patch-Manager 2.5.0 (2026-12-08)
+
+- Automatic patch creation supports OSCam r12064 for EMU 802 and 803. The reviewed WebIF resolution preserves upstream reader saving, escaping and API output, along with CCcam import, ECM logging and ECMBIN.
+- A full Streamboard clone now has up to 120 seconds.
+
+---
+
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- The optional Include WebIF design in patch setting adds selected GitHub or local CSS to the regular EMU 802/803 patch when creating or renewing it. It is off by default and stored in config.json.
+- WebIF Styles removed CSS replacement in source directories and the source directory and OSCam/EMU variant selectors.
+- WebIF Styles loads CSS from GitHub and local files. Receiver profiles support FTP, FTPS and SFTP, protected password storage, encrypted backups and optional activation through httpcss.
+- Receiver profiles can be created, edited, duplicated and deleted. The interface shows the profile count and restores the last selected profile on the next launch.
+- The maximizable HTML/CSS preview shows Status, Readers, Services, Configuration and Logs for GitHub styles and local CSS files. It embeds banners, blocks external requests and runs without JavaScript.
+- The Windows, Linux and WSL2 launchers check Python, Git and the application's dependencies. Missing packages are installed after confirmation. The WebEngine runtime matches the Qt patch version.
+- Signed updates keep the installed version marker in sync and preserve executable shell launchers. Rollback restores the previous version marker.
+- The Windows first-start check uses shorter paths for the Python runtime and temporary package files so Qt WebEngine can install without changing the Windows long-path setting.
+- All application launch paths check dependencies before opening the GUI, including direct Python launches and the restart after an update. Broken imports can be repaired after confirmation.
+- The receiver folder picker finds the standard OSCam, iCAM and EMU configuration folders that are accessible via FTP or SFTP. Custom paths remain available, and CSS uploads require explicit confirmation of the destination.
+- Receiver profiles show whether a password is saved. Leaving the field empty keeps the saved password. The WebIF Styles window can be resized and maximized.
+- Receiver profiles and WebIF Styles selections are now saved in config.json. Existing profiles are imported and passwords remain in the system credential store. FTP errors identify the failed step, and servers without MLSD can use LIST.
+- Receiver directory paths with and without a trailing slash are accepted. FTP and SFTP use normalized paths for configuration files, uploads and backups.
+- Live FTP and SFTP tests on a receiver verified CSS upload, encrypted backups, httpcss and byte-for-byte restoration in separate test directories. OSCam was not restarted.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Consistent, high-contrast icons for buttons in the main window and dialogs. Icons scale with the interface and remain visible in light and dark colour schemes and on hover.
+
+---
+
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- A new button before Scaling shows the active EMU version. The saved 802 or 803 selection applies to Create Patch and Renew Patch. EMU 803 is still the default. Both variants include the local OSCam extensions.
+- Copy patch to S3 backs up the existing S3 patch and copies the last generated patch. Version changes across restarts, patch actions and target trees, and S3 backup and copy were verified on Windows and Linux.
+- GitHub patch files for EMU 802 and 803 are managed separately. Only an 803 upload also updates the existing default link. Online patch download offers both variants and checks the version, completeness, and diff format.
+- The GitHub source upload verifies EMU 802 and 803 against the same OSCam base. After confirmation it updates both source branches atomically. The workflow generates all three patch files, while the upload preserves master and the default download links.
+- Source provenance verification recognises the integrated OSCam revision after GitHub workflow-only commits. Older revisions and unverified source changes are still rejected.
+- Patch generation, source upload, and the GitHub workflow compare Streamboard and the GitHub mirror and use the same verified current OSCam base for both EMU variants. An outdated, diverged, or unverifiable base blocks upload. An upstream change before the workflow pushes preserves the existing patch files.
+- Patch generation for OSCam r12049 automatically resolves the verified WebIF conflict while preserving upstream escaping and all six ECM logging fields. Unrecognised file states are still rejected. EMU 802 and 803 were applied and compiled with and without SSL.
+
+---
+
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Fixed the target-tree mismatch when applying a patch on Windows. The Git index now takes file modes, including those of newly added files, directly from the patch. Exact target-tree validation remains enabled.
+- Standard and EMU patches were created and applied successfully on Windows and Linux. In each case, the actual Git tree matched the expected target tree.
+
+---
+
+# OSCam Patch-Manager 2.4.5 (2026-12-06)
+
+- Fixed the JSON configuration fallback during patch creation. A local `json` import could abort the operation before `oscam-emu.patch` was written.
+- Fixed the completion message in the GUI. A failed operation no longer reports success, sets progress to 100%, or attempts to open the missing patch.
+
+---
+
+# OSCam Patch-Manager 2.4.4 (2026-12-06)
+
+- Six new global options under **Config → Global → Logging** in the r12034 WebIF. OSCam saves them in the `[global]` section of `oscam.conf`.
+- **ECM/CW recording.** `Ecmcw log dir`, `Record ecm start byte`, and `Record ecm end byte` select the output directory and ECM byte range for text recordings.
+- **ECMBIN reader.** `Bin folder`, `Ecmbin start byte`, and `Ecmbin end byte` select the binary input directory and byte range. Reload the readers to apply changes.
+- EMM logging continues to use the existing `emmlogdir` setting and output path.
+- The automatic CCcam-WebIF patch integration passed Qt Create and Renew tests without duplicate changes. Standard, EMU, and AIO passed live HTTP tests, and SSL passed the live HTTPS test.
+- The Files menu shows CCcam.cfg whenever import support is compiled in. Opening and saving the file in the OSCam configuration directory require WebIF credentials. Read-only mode still blocks saving.
+
+---
+
+# OSCam Patch-Manager 2.4.3 (2026-12-06)
+
+- Changes to the startup screen (`dialogs_splash.py`).
+- Changes to patch generation and application (`oscam-emu.patch`, `oscam_patch_addons/README.md`, `oscam_patch_addons/preimages.pack`, `oscam_source_integration.py`).
+- Added files for patch generation and application (`oscam_patch_addons/oscam-cccam-webif.patch`).
+
+---
+
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- Changes to documentation (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- The splash screen displays the current app version from `APP_VERSION` in all six designs. The Matrix version line keeps its position and colors. In Nebula the version stays clear of the moving logo.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
+
+## OSCam r12034 and EMU 803
+
+- Patch generation automatically integrates TVCAS/Conax support and CCcam.cfg import into the selected OSCam source using Git's three-way merge. The generator detects changes already present and keeps the last validated patch if it encounters a conflict.
+- The generator sets EMU 803 after both add-ons apply successfully to EMU 802. It verifies the applied patch against the expected Git tree before replacing the output.
+- CCcam.cfg import can be enabled in the global configuration. Reload readers to apply the reconnect limits to imported C readers.
+
+## Signed desktop updates
+
+- Before installing an update, the updater verifies the SHA256 manifest signature, the ZIP's SHA256 checksum, and the ZIP signature against the pinned Ed25519 public key. It uses a delta for the installed version or falls back to the signed full ZIP when a compatible delta is unavailable.
+- Signed deletion lists apply to the specified base version and remove only eligible files whose contents still match. Rollback restores removed and replaced files if installation fails.
+
+---
+
+# OSCam Patch-Manager 2.3.7
+
+## OSCam r12033 – source integration and GitHub upload
+
+- Automatic three-way merging preserves upstream source changes and EMU customizations. Verified references support the tested case of unrelated Git histories; merge conflicts safely abort integration.
+- Patch application and upload verify the exact source tree and base commit. GitHub uploads preserve OSCam ancestry, README, banner and workflows; identical trees skip redundant uploads or restore missing ancestry.
+- Fixed Git line endings and WebIF TLS handshake/request handling with bounded waits; EMU request limit: 204800 bytes.
+- Verified on Windows GUI, with standard and CacheEX-AIO builds, five uploader security tests and an independently verified production upload. Revision `2.26.12-12033-802`; patch size reduced from approximately 456 KB to 364.76 KB.
+
+## Update dialog
+
+- The scrollable update dialog loads the release notes from GitHub in the selected application language. English is used when the translation is unavailable. Updates remain available without a changelog.
+
+## Patch creation, import and application
+
+- OSCam source patches handle mode 160000 Gitlink blocks regardless of the path. The `wiki` submodule and other existing submodules retain their revisions.
+- Source code, file mode and binary changes are preserved. Patches consisting only of Gitlinks and detected file type changes are rejected.
+- If switching to the patched repository fails, rollback restores the previous working copy.
+
+## SpeedyNitro 0.1.3
+
+- The Windows button supports signed updates from 0.1.1 and 0.1.2, reports progress and errors, and opens the browser after the HTTP check succeeds.
+- Target verification binds the signature, commit, archive, manifest and startup process. The update transaction backs up the program and data and supports recovery and rollback.
+- Signed release 0.1.3 fixes dashboard resource paths, navigation and language switching. SHA256-verified Vu+ ARM toolchains automatically receive the required OpenSSL and libatomic dependencies.
+
+## Update compatibility
+
+- The ZIP retains the `oscam_patch_manager_new-master/` root. GitHub's update check reads version `2.3.7` from the version file.
+- The desktop updater protects existing Speedy directories and settings. The new button loads its SHA256-pinned PYZ from `oscam_build_station/release_bootstrap/`.
