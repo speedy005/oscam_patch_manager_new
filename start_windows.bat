@@ -82,10 +82,14 @@ if not defined PYTHON_EXE for /f "delims=" %%P in ('where python.exe 2^>nul') do
 if not defined PYTHON_EXE for /d %%P in ("%LOCALAPPDATA%\Programs\Python\Python3*") do call :consider "%%~fP\python.exe"
 if not defined PYTHON_EXE call :consider "%ProgramFiles%\Python312\python.exe"
 if not defined PYTHON_EXE set "NEED_PYTHON=1"
+if /i "%~1"=="--cli" exit /b 0
+if /i "%~1"=="cli" exit /b 0
 git --version >nul 2>nul
 if not errorlevel 1 exit /b 0
 if exist "%ProgramFiles%\Git\cmd\git.exe" set "PATH=%ProgramFiles%\Git\cmd;%PATH%"
 if exist "%LOCALAPPDATA%\Programs\Git\cmd\git.exe" set "PATH=%LOCALAPPDATA%\Programs\Git\cmd;%PATH%"
+if /i "%~1"=="--cli" exit /b 0
+if /i "%~1"=="cli" exit /b 0
 git --version >nul 2>nul
 if not errorlevel 1 exit /b 0
 set "NEED_GIT=1"

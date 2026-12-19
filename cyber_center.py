@@ -1,9 +1,10 @@
 """Central OSCam Control Center window for OSCam Patch Manager."""
 
 from button_icons import icon_button
+from gui_screen_fit import ScreenDialog
 
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QFrame,
+    QVBoxLayout, QHBoxLayout, QGridLayout, QFrame,
     QLabel, QPushButton, QMessageBox
 )
 from PyQt6.QtCore import Qt, QSize, QSettings, QTimer
@@ -12,37 +13,37 @@ import os
 import psutil
 
 
-_CYBER_CENTER_DYNAMIC_TEXTS = {'de': {'modules': '09 MODULE',
+_CYBER_CENTER_DYNAMIC_TEXTS = {'de': {'modules': '10 MODULE',
         'files': '{count} Dateien',
         'conflicts': '{conflicts} Konflikte · {duplicates} Duplikate',
         'scan_errors': ' · {count} Scanfehler',
         'backup_size': '{size:.1f} MB belegt',
         'build_logs': '{count} Build-Logs'},
- 'en': {'modules': '09 MODULES',
+ 'en': {'modules': '10 MODULES',
         'files': '{count} files',
         'conflicts': '{conflicts} conflicts · {duplicates} duplicates',
         'scan_errors': ' · {count} scan errors',
         'backup_size': '{size:.1f} MB used',
         'build_logs': '{count} build logs'},
- 'it': {'modules': '09 MODULI',
+ 'it': {'modules': '10 MODULI',
         'files': '{count} file',
         'conflicts': '{conflicts} conflitti · {duplicates} duplicati',
         'scan_errors': ' · {count} errori di scansione',
         'backup_size': '{size:.1f} MB occupati',
         'build_logs': '{count} log di compilazione'},
- 'gr': {'modules': '09 ΕΝΟΤΗΤΕΣ',
+ 'gr': {'modules': '10 ΕΝΟΤΗΤΕΣ',
         'files': '{count} αρχεία',
         'conflicts': '{conflicts} συγκρούσεις · {duplicates} διπλότυπα',
         'scan_errors': ' · {count} σφάλματα σάρωσης',
         'backup_size': '{size:.1f} MB σε χρήση',
         'build_logs': '{count} αρχεία καταγραφής build'},
- 'pl': {'modules': '09 MODUŁÓW',
+ 'pl': {'modules': '10 MODUŁÓW',
         'files': '{count} plików',
         'conflicts': '{conflicts} konfliktów · {duplicates} duplikatów',
         'scan_errors': ' · {count} błędów skanowania',
         'backup_size': '{size:.1f} MB zajęte',
         'build_logs': '{count} dzienników kompilacji'},
- 'tr': {'modules': '09 MODÜL',
+ 'tr': {'modules': '10 MODÜL',
         'files': '{count} dosya',
         'conflicts': '{conflicts} çakışma · {duplicates} yinelenen',
         'scan_errors': ' · {count} tarama hatası',
@@ -57,7 +58,7 @@ def _cyber_center_text(owner, text_key, **kwargs):
     return texts[text_key].format(**kwargs)
 
 
-class CyberCenterDialog(QDialog):
+class CyberCenterDialog(ScreenDialog):
     """Central launcher for the OSCam Control Center modules."""
 
     MODULES = [
@@ -79,6 +80,8 @@ class CyberCenterDialog(QDialog):
          "Patches auf doppelte Änderungen und Konflikte prüfen", "Check patches for duplicate changes and conflicts"),
         ("radar", "Patch Radar – Ampelsystem", "Patch Radar – Traffic Lights",
          "Patch-Varianten automatisch auf Konflikte prüfen", "Automatically scan patch variants for conflicts"),
+        ("doctor", "Patch Doctor", "Patch Doctor",
+         "Quellen, Commits, Trees und Hunks nur lesend prüfen", "Inspect sources, commits, trees and hunks read-only"),
     ]
 
     def __init__(self, parent=None, language="de", colors=None):
@@ -92,7 +95,6 @@ class CyberCenterDialog(QDialog):
         self.colors = colors if isinstance(colors, dict) else {}
 
         self.setWindowTitle(self._localized_center_title())
-        self.setMinimumSize(900, 680)
         self.resize(1120, 820)
 
         # Restore the last OSCam Control Center window size.
@@ -155,7 +157,7 @@ class CyberCenterDialog(QDialog):
             "Wähle ein Modul zum Öffnen": {"en": "Select a module to open", "it": "Seleziona un modulo da aprire", "gr": "Επιλέξτε μια ενότητα", "pl": "Wybierz moduł do otwarcia", "tr": "Açmak için bir modül seçin"},
             "OSCAM MODULE": {"en": "OSCAM MODULE", "it": "MODULO OSCAM", "gr": "ΕΝΟΤΗΤΑ OSCAM", "pl": "MODUŁ OSCAM", "tr": "OSCAM MODÜLÜ"},
             "MODUL ÖFFNEN  →": {"en": "OPEN MODULE  →", "it": "APRI MODULO  →", "gr": "ΑΝΟΙΓΜΑ ΕΝΟΤΗΤΑΣ  →", "pl": "OTWÓRZ MODUŁ  →", "tr": "MODÜLÜ AÇ  →"},
-            "OSCam Patch Manager  •  Alle neun Module an einem Ort": {"en": "OSCam Patch Manager  •  All nine modules in one place", "it": "OSCam Patch Manager  •  Tutti e nove i moduli in un unico posto", "gr": "OSCam Patch Manager  •  Και οι εννέα ενότητες σε ένα μέρος", "pl": "OSCam Patch Manager  •  Wszystkie dziewięć modułów w jednym miejscu", "tr": "OSCam Patch Manager  •  Dokuz modül tek yerde"},
+            "OSCam Patch Manager  •  Alle zehn Module an einem Ort": {"en": "OSCam Patch Manager  •  All ten modules in one place", "it": "OSCam Patch Manager  •  Tutti e dieci i moduli in un unico posto", "gr": "OSCam Patch Manager  •  Και οι δέκα ενότητες σε ένα μέρος", "pl": "OSCam Patch Manager  •  Wszystkie dziesięć modułów w jednym miejscu", "tr": "OSCam Patch Manager  •  On modül tek yerde"},
             "SCHLIESSEN": {"en": "CLOSE", "it": "CHIUDI", "gr": "ΚΛΕΙΣΙΜΟ", "pl": "ZAMKNIJ", "tr": "KAPAT"},
             "OSCam Control Center schließen": {"en": "Close OSCam Control Center", "it": "Chiudi OSCam Control Center", "gr": "Κλείσιμο OSCam Control Center", "pl": "Zamknij OSCam Control Center", "tr": "OSCam Control Center'ı kapat"},
             "Live-Auslastung": {"en": "Live utilization", "it": "Utilizzo in tempo reale", "gr": "Ζωντανή χρήση πόρων", "pl": "Bieżące wykorzystanie", "tr": "Canlı kullanım"},
@@ -172,6 +174,8 @@ class CyberCenterDialog(QDialog):
             "Premium-Startanimation": {"it": "Animazione di avvio premium", "gr": "Premium κινούμενη εκκίνηση", "pl": "Animacja uruchamiania premium", "tr": "Premium açılış animasyonu"},
             "Patch-Kompatibilitätsprüfung": {"it": "Verifica compatibilità patch", "gr": "Έλεγχος συμβατότητας patch", "pl": "Kontrola zgodności patchy", "tr": "Yama uyumluluk denetimi"},
             "Patch Radar – Ampelsystem": {"it": "Patch Radar – sistema a semaforo", "gr": "Patch Radar – σύστημα φωτεινών ενδείξεων", "pl": "Patch Radar – sygnalizacja świetlna", "tr": "Patch Radar – trafik ışığı sistemi"},
+            "Patch Doctor": {"it": "Patch Doctor", "gr": "Patch Doctor", "pl": "Patch Doctor", "tr": "Patch Doctor"},
+            "Quellen, Commits, Trees und Hunks nur lesend prüfen": {"en": "Inspect sources, commits, trees and hunks read-only", "it": "Esamina fonti, commit, alberi e hunk in sola lettura", "gr": "Έλεγχος πηγών, commit, δέντρων και hunk μόνο για ανάγνωση", "pl": "Sprawdź źródła, commity, drzewa i hunki tylko do odczytu", "tr": "Kaynakları, commitleri, ağaçları ve hunkları salt okunur inceleyin"},
             "CPU, RAM, Festplatte und Netzwerk": {"it": "CPU, RAM, disco e rete", "gr": "CPU, RAM, δίσκος και δίκτυο", "pl": "CPU, RAM, dysk i sieć", "tr": "CPU, RAM, disk ve ağ"},
             "Animierte Systemmeldungen und Status": {"it": "Messaggi e stato del sistema animati", "gr": "Κινούμενα μηνύματα και κατάσταση συστήματος", "pl": "Animowane komunikaty i stan systemu", "tr": "Animasyonlu sistem mesajları ve durumu"},
             "Update-Verlauf und Wiederherstellung": {"it": "Cronologia aggiornamenti e ripristino", "gr": "Ιστορικό ενημερώσεων και επαναφορά", "pl": "Historia aktualizacji i przywracanie", "tr": "Güncelleme geçmişi ve geri yükleme"},
@@ -235,7 +239,7 @@ class CyberCenterDialog(QDialog):
         return english
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.setContentsMargins(26, 22, 26, 22)
         layout.setSpacing(16)
 
@@ -248,6 +252,7 @@ class CyberCenterDialog(QDialog):
 
         title = QLabel(self._localized_center_title().upper())
         title.setObjectName("mainTitle")
+        title.setWordWrap(True)
         title.setStyleSheet("font-size: 32px; font-weight: 900; letter-spacing: 2px;")
 
         subtitle = QLabel(self._tr(
@@ -255,6 +260,7 @@ class CyberCenterDialog(QDialog):
             "CYBER OPERATIONS  •  YOUR CENTRAL COMMAND CENTER"
         ))
         subtitle.setObjectName("subtitle")
+        subtitle.setWordWrap(True)
 
         brand.addWidget(title)
         brand.addWidget(subtitle)
@@ -402,14 +408,21 @@ class CyberCenterDialog(QDialog):
             self.module_buttons[key] = button
 
         layout.addLayout(grid, 1)
+        self._cards = [grid.itemAt(i).widget() for i in range(grid.count())]
+        self._card_grid = grid
+        self._overview = overview
+        self._tiles = [overview.itemAt(i).widget() for i in range(overview.count())]
+        self._columns = (3, 4)
+        self._arrange_cards()
 
         footer_row = QHBoxLayout()
 
         footer = QLabel(self._tr(
-            "OSCam Patch Manager  •  Alle neun Module an einem Ort",
-            "OSCam Patch Manager  •  All nine modules in one place"
+            "OSCam Patch Manager  •  Alle zehn Module an einem Ort",
+            "OSCam Patch Manager  •  All ten modules in one place"
         ))
         footer.setObjectName("footerLabel")
+        footer.setWordWrap(True)
 
         close_button = icon_button('close', self._tr("SCHLIESSEN", "CLOSE"))
         close_button.setObjectName("closeButton")
@@ -425,6 +438,26 @@ class CyberCenterDialog(QDialog):
         footer_row.addWidget(close_button)
         layout.addLayout(footer_row)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "_cards"):
+            self._arrange_cards()
+
+    def _arrange_cards(self):
+        # Width in device-independent units. Changing rows preserves focus and connections.
+        width = self.width()
+        columns = (3 if width >= 980 else 2 if width >= 660 else 1,
+                   4 if width >= 980 else 2 if width >= 520 else 1)
+        if columns == self._columns:
+            return
+        self._columns = columns
+        for layout, widgets, count in ((self._card_grid, self._cards, columns[0]),
+                                       (self._overview, self._tiles, columns[1])):
+            for widget in widgets:
+                layout.removeWidget(widget)
+            for index, widget in enumerate(widgets):
+                layout.addWidget(widget, *divmod(index, count))
+
     def _apply_theme(self):
         bg = self.colors.get("bg", "#14201D")
         fg = self.colors.get("fg", "#DFFF00")
@@ -433,7 +466,7 @@ class CyberCenterDialog(QDialog):
         window_bg = self.colors.get("window_bg", "#0D1513")
 
         self.setStyleSheet(f"""
-            QDialog {{
+            QDialog, QWidget#scrollBody {{
                 background-color: {window_bg};
                 color: {fg};
             }}
@@ -769,6 +802,18 @@ class CyberCenterDialog(QDialog):
         super().closeEvent(event)
 
     def _open_module(self, module_key):
+        if module_key == "doctor":
+            from patch_doctor_dialog import PatchDoctorDialog
+
+            if not hasattr(self, "_patch_doctor_window") or self._patch_doctor_window is None:
+                self._patch_doctor_window = PatchDoctorDialog(
+                    self, language=self.language, colors=self.colors,
+                )
+            self._patch_doctor_window.show()
+            self._patch_doctor_window.raise_()
+            self._patch_doctor_window.activateWindow()
+            return
+
         if module_key == "radar":
             from patch_radar import PatchRadarDialog
 

@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import QApplication, QSizePolicy, QAbstractButton
 from PyQt6.QtGui import QFont
+from gui_screen_fit import usable_size
 
 
 def configure_window_layout(window, info_text, toolbar_buttons):
@@ -10,8 +11,9 @@ def configure_window_layout(window, info_text, toolbar_buttons):
         return
 
     available = screen.availableGeometry()
-    sw = available.width()
-    sh = available.height()
+    limit = usable_size(available)
+    sw = limit.width()
+    sh = limit.height()
 
     if sw < 1 or sh < 1:
         return
@@ -38,7 +40,7 @@ def configure_window_layout(window, info_text, toolbar_buttons):
         QSizePolicy.Policy.Expanding,
         QSizePolicy.Policy.Expanding
     )
-    info_text.setMinimumHeight(0)
+    info_text.setMinimumHeight(max(88, 4 * info_text.fontMetrics().lineSpacing() + 24))
     console_panel = getattr(window, 'console_panel', None)
     if console_panel is not None:
         console_panel.setMinimumHeight(0)
@@ -59,3 +61,5 @@ def configure_window_layout(window, info_text, toolbar_buttons):
     y = available.y() + (sh - height) // 2
 
     window.setGeometry(x, y, width, height)
+    # A smaller monitor must also work after a DPI change.
+    window.setMinimumSize(min(640, sw), min(400, sh))

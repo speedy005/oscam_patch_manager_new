@@ -3,8 +3,12 @@
 """Public launcher for OSCam Patch Manager. Run: python main.py"""
 
 if __name__ == "__main__":
+    import sys
+    launch_args = sys.argv[1:]
+    if launch_args[:1] in (["--cli"], ["cli"]):
+        from cli import main as cli_main
+        raise SystemExit(cli_main(launch_args[1:]))
     from first_start import launch_entry
-
     raise SystemExit(launch_entry('main'))
 
 import os

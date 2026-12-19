@@ -33,6 +33,14 @@ def applicable(emu, base):
             (emu == mirror.EMU and base in BETWEEN))
 
 
+def version_source(base, version):
+    """Bind the reviewed branch commit and its actual common OSCam ancestor."""
+    spec = PINS.get(base, {})
+    if "sources" in spec:
+        return (*spec["sources"][version], spec["previous"])
+    return (*current.SOURCES[version], OLD)
+
+
 def validate(repo, git, commits, origin):
     from oscam_source_integration import OSCAM_UPSTREAMS
 
@@ -46,10 +54,10 @@ def validate(repo, git, commits, origin):
         common, common_tree = mirror.MERGE_BASE, mirror.SCOPE["merge_base_tree"]
         source_tree = mirror.SCOPE["emu_commit_tree"]
     elif emu != MASTER:
-        version, = [v for v, pair in current.SOURCES.items() if pair[0] == emu]
+        version, = [v for v in (802, 803) if version_source(base, v)[0] == emu]
         branch = "emu-" + str(version)
-        source_tree = current.SOURCES[version][1]
-        common, common_tree = OLD, current.ANCESTOR_TREE
+        _, source_tree, common = version_source(base, version)
+        common_tree = current.ANCESTOR_TREE if common == OLD else PINS[common]["tree"]
     url = mirror.URL.removesuffix(".git") if is_mirror else current.REPOSITORY
     require(origin[0] in OSCAM_UPSTREAMS and origin[1] in (url, url + ".git")
             and origin[2:] == (branch, emu), "URL / branch / SHA")
@@ -68,7 +76,14 @@ def validate(repo, git, commits, origin):
     parent = PINS[base].get("parent")
     if parent:
         require(read("show", "-s", "--format=%P", base) == [parent], "upstream parent")
-        require(read("rev-parse", parent+"^{tree}") == [PINS[parent]["tree"]], "parent tree")
+        if "previous" in PINS[base]:
+            previous = PINS[base]["previous"]
+            require(read("show", "-s", "--format=%P", parent) == [previous], "upstream history")
+            require(read("rev-parse", previous+"^{tree}") == [PINS[previous]["tree"]], "previous tree")
+            parent_tree = PINS[base]["parent_tree"]
+        else:
+            parent_tree = PINS[parent]["tree"]
+        require(read("rev-parse", parent+"^{tree}") == [parent_tree], "parent tree")
     for ref, tree in ((emu, source_tree), (base, PINS[base]["tree"]),
                       (common, common_tree), (OLD, current.ANCESTOR_TREE)):
         require(read("rev-parse", "--verify", ref+"^{tree}") == [tree], "tree")
@@ -121,7 +136,8 @@ def resolve(repo, git, commits, origin, merged, folder):
     resources(folder)
     is_mirror = emu == mirror.EMU
     stages = list(mirror.STAGES if is_mirror else R12073_STAGES)
-    stages[2] = "100644 " + current.UPSTREAM_WEBIF + " 3\tmodule-webif.c"
+    webif = PINS[base].get("upstream_webif", current.UPSTREAM_WEBIF)
+    stages[2] = "100644 " + webif + " 3\tmodule-webif.c"
     require(_conflict_tree(merged, tuple(stages)) == pin["conflict"], "conflict tree / stages")
     require(sum(line.startswith("CONFLICT ") for line in merged.stdout.splitlines()) ==
             (1 if is_mirror else 3), "conflict count")
@@ -166,14 +182,14 @@ def addons(repo, git, commits, origin, tree, source, version, folder, auto_fix, 
                 blob = run("hash-object", "-w", "--stdin", data=data).stdout.decode().strip()
                 run("update-index", "--cacheinfo", "100644," + blob + "," + header)
     else:
-        require(base in BETWEEN and source == version and emu == current.SOURCES[version][0],
+        require(base in BETWEEN and source == version and emu == version_source(base, version)[0],
                 "EMU / branch")
     result = run("write-tree").stdout.decode().strip()
     require(result == pin["addon"][version], "target")
     entries = run("ls-files", "--stage", "-z", "--", *paths).stdout
     require(entries.count(b"\0") == 25 and sha256(entries).hexdigest() == pin["index"][version], "inventory")
     require(sha256(run("show", ":globals.h").stdout).hexdigest() == pin["globals"], "globals.h")
-    expected = mirror.WEBIF[current.BASE] if emu == mirror.EMU else current.MERGED_WEBIF
+    expected = mirror.WEBIF[base] if emu == mirror.EMU else pin.get("webif", current.MERGED_WEBIF)
     require(run("rev-parse", ":module-webif.c").stdout.decode().strip() == expected, "WebIF")
     if "cacheex" in PINS[base]:
         require(sha256(run("show", ":module-cacheex.c").stdout).hexdigest() ==
@@ -190,3 +206,45 @@ def selected_branch(url, explicit, saved):
     if url and canonical(url) == canonical(saved.get("emu_repo_url")):
         return str(saved.get("emu_branch") or "").strip() or "master"
     return "master"
+
+
+def fetch_emu_branch(run, url, branch, *, language, track=False, expected=None, commit=None):
+    """Fetch one advertised ref. Never trust a cached object or a previous origin."""
+    from patch_automation_text import message
+
+    def reject(key="invalid"):
+        raise RuntimeError(message(language, key))
+
+    if not url or url.startswith("-") or any(c in url for c in "\r\n\0"):
+        reject()
+    if not branch or branch.startswith("-") or branch == "HEAD":
+        reject()
+    head = "refs/heads/" + branch
+    run(["check-ref-format", head])
+    ref = "refs/remotes/origin/" + branch if track else "refs/remotes/revision-picker/emu"
+    source = "origin" if track else url
+
+    def advertised():
+        if track and (run(["config", "--get-all", "remote.origin.url"]) != url or
+                      run(["remote", "get-url", "--all", "origin"]) != url):
+            reject()
+        result = run(["ls-remote", "--exit-code", "--refs", source, head]).split()
+        if len(result) != 2 or result[1] != head or not re.fullmatch("[0-9a-f]{40}", result[0]):
+            reject()
+        return result[0]
+
+    tip = advertised()
+    if expected is not None and tip != expected:
+        reject("changed")
+    # Explicit, remote-tracking ref only. No local branch, tag or push is forced.
+    run(["fetch", "--no-tags", "--no-recurse-submodules", "--refmap=", source, "+" + head + ":" + ref])
+    if run(["rev-parse", "--verify", ref+"^{commit}"]) != tip or advertised() != tip:
+        reject("changed")
+    if commit is not None:
+        if not re.fullmatch("[0-9a-f]{40}", commit):
+            reject()
+        try:
+            run(["--no-replace-objects", "merge-base", "--is-ancestor", commit, tip])
+        except RuntimeError as err:
+            raise RuntimeError(message(language, "origin")) from err
+    return tip

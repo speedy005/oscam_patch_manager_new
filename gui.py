@@ -276,6 +276,38 @@ class RainbowProgressBar(QProgressBar):
     FILL = re.compile(r"(\bbackground(?:-color)?\s*:\s*)([^;]+)")
     COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
+    _error_caption = None
+
+    def setFormat(self, text):
+        self._error_caption = None
+        super().setFormat(text)
+        self.update()
+
+    def set_error_caption(self, text):
+        self.setFormat(text)
+        self._error_caption = text
+        self.update()
+
+    def paintEvent(self, event):
+        if not self._error_caption or not self.isTextVisible():
+            return super().paintEvent(event)
+        # Native styles choose different text brushes on the filled and empty parts.
+        # Keep a contrasting error surface even at 0% and across theme changes.
+        from PyQt6.QtGui import QPainter
+        painter = QPainter(self)
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#80162B"))
+            painter.drawRoundedRect(self.rect(), 7, 7)
+            painter.setPen(QColor("#FFFFFF"))
+            area = self.rect().adjusted(8, 0, -8, 0)
+            caption = self.fontMetrics().elidedText(
+                self._error_caption, Qt.TextElideMode.ElideRight, max(0, area.width()))
+            painter.drawText(area, Qt.AlignmentFlag.AlignCenter, caption)
+        finally:
+            painter.end()
+
     @classmethod
     def _red_fill(cls, value):
         colors = [QColor(code) for code in cls.COLOR.findall(value)]
@@ -365,9 +397,8 @@ class PatchManagerGUI(
         # sichtbar, ob genau diese gui.py ausgeführt wird, auch wenn später
         # kein S3/S4/NCam-Terminal gestartet werden kann.
         try:
-            self.build_log_dir = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)), "build_logs"
-            )
+            from paths import APP_PATHS
+            self.build_log_dir = os.path.join(str(APP_PATHS.log_dir), "builds")
             os.makedirs(self.build_log_dir, exist_ok=True)
         except OSError as log_setup_error:
             self.build_log_dir = None
@@ -538,12 +569,14 @@ class PatchManagerGUI(
         self.s3_install_worker = None
 
         ## --- Pfad für Standard S3 ---
-        stored_s3 = self.current_config.get("s3_custom_path", "/opt/s3")
+        from platform_services import default_build_paths
+        defaults = default_build_paths()
+        stored_s3 = self.current_config.get("s3_custom_path", defaults["s3_custom_path"])
         self.S3_PATH = os.path.normpath(stored_s3)
 
         # --- Pfad für NCam Bonecrew (EIGENE VARIABLE!) ---
         stored_ncam = self.current_config.get(
-            "ncam_custom_path", "/opt/s3_ncam_bonecrew_test"
+            "ncam_custom_path", defaults["ncam_custom_path"]
         )
         self.NCAM_PATH = os.path.normpath(stored_ncam)
 
@@ -566,17 +599,20 @@ class PatchManagerGUI(
 
         self.patch_modifier = self.current_config.get("patch_modifier", "Default")
         self.base_dir = os.path.dirname(os.path.abspath(__file__))
-        self.PLUGIN_DIR = self.base_dir  # Plugin-Verzeichnis
+        self.PLUGIN_DIR = self.base_dir  # immutable application resources
+        from paths import APP_PATHS
+        self.app_paths = APP_PATHS
+        self.app_paths.ensure_user_dirs()
+        from application_services import ApplicationServices
+        self.services = ApplicationServices(self.app_paths)
 
-        stored_work_dir = self.current_config.get("work_dir", self.base_dir)
+        stored_work_dir = self.current_config.get("work_dir", str(self.app_paths.workspace_dir))
         if not isinstance(stored_work_dir, str) or not stored_work_dir.strip():
             stored_work_dir = self.base_dir
 
         self.WORK_DIR = os.path.normpath(stored_work_dir)
-        self.TEMP_REPO = os.path.join(self.base_dir, "streamboard-git")  # Temp-Repo Ordner
-        self.PATCH_EMU_GIT_DIR = os.path.join(
-            self.base_dir, "oscam-emu-git"
-        )  # Emu-Git Ordner
+        self.TEMP_REPO = os.path.join(self.WORK_DIR, "streamboard-git")
+        self.PATCH_EMU_GIT_DIR = os.path.join(self.WORK_DIR, "oscam-emu-git")
         current_path = self.current_config.get(
             "s3_patch_path", globals().get("OLD_PATCH_DIR", "./")
         )
@@ -584,12 +620,7 @@ class PatchManagerGUI(
         self.OLD_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.patch")
         self.ALT_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.altpatch")
         # --- Direkt nach ALT_PATCH_FILE einfügen ---
-        target_dirs = [
-            self.PLUGIN_DIR,
-            self.TEMP_REPO,
-            self.PATCH_EMU_GIT_DIR,
-            self.OLD_PATCH_DIR,
-        ]
+        target_dirs = [self.TEMP_REPO, self.PATCH_EMU_GIT_DIR, self.OLD_PATCH_DIR]
 
         for d in target_dirs:
             if d and not os.path.exists(d):
@@ -601,9 +632,7 @@ class PatchManagerGUI(
         # Basis-Variablen
         self.active_button_key = ""
         self.main_grid_layout = None
-        self.latest_version = (
-            globals().get("APP_VERSION", "1.0.0").replace("v", "").strip()
-        )
+        self.latest_version = APP_VERSION
         self.BUTTON_RADIUS = 5
 
         # 5. HAUPT-UI AUFBAUEN
@@ -2725,6 +2754,8 @@ class PatchManagerGUI(
         # ausgewählte SHA aus dem alten Repository nicht weiterverwendet werden.
         self.selected_emu_commit = None
         self.selected_emu_commit_repo_url = ""
+        self.selected_emu_commit_branch = ""
+        self.selected_emu_branch_tip = None
         self.display_emu_commit = None
         globals()["SELECTED_EMU_COMMIT"] = ""
         globals()["SELECTED_EMU_COMMIT_REPO_URL"] = ""
@@ -2818,16 +2849,6 @@ class PatchManagerGUI(
                 self.slider_speed.setFixedWidth(75 if compact else 110)
             if hasattr(self, "lbl_speed_val"):
                 self.lbl_speed_val.setFixedWidth(65 if compact else 85)
-            if hasattr(self, "language_box"):
-                self.language_box.setFixedWidth(65 if compact else 80)
-            if hasattr(self, "color_label"):
-                self.color_label.setFixedWidth(85 if compact else 120)
-            if hasattr(self, "color_box"):
-                self.color_box.setFixedWidth(250)
-            if hasattr(self, "commit_label"):
-                self.commit_label.setFixedWidth(100 if compact else 140)
-            if hasattr(self, "commit_spin"):
-                self.commit_spin.setFixedWidth(65 if compact else 75)
         except RuntimeError:
             # Widgets können während des Schließens bereits zerstört sein.
             pass
@@ -3272,6 +3293,7 @@ class PatchManagerGUI(
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
         scroll_area.setWidget(self.main_content)
+        self.main_scroll = scroll_area
 
         window_layout = QVBoxLayout(self)
         window_layout.setContentsMargins(0, 0, 0, 0)
@@ -3975,7 +3997,7 @@ class PatchManagerGUI(
         # Farben und Version holen
         current_diff_colors = getattr(self, "current_diff_colors", {"fg": "#FF0000"})
         text_color = current_diff_colors.get("fg", "#EAFF00")
-        app_v = getattr(self, "APP_VERSION", globals().get("APP_VERSION", "4.0.0"))
+        app_v = APP_VERSION
 
         # Das Haupt-Versionslabel (Das farbige)
         # WICHTIG: Wir weisen es self.version_label zu, damit es später aktualisierbar ist
@@ -4418,9 +4440,9 @@ class PatchManagerGUI(
         # ---------------------------------------------------------
 
         controls_group = QFrame()
-        # FIX: Wir setzen eine feste Mindesthöhe für den gesamten Block,
-        # damit er beim Start nicht zusammenfällt.
-        controls_group.setMinimumHeight(40)
+        # Do not override the two-row layout's minimum height with a one-row bound.
+        self.controls_group = controls_group
+        controls_group.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
 
         controls_group.setStyleSheet(
             f"""
@@ -4760,7 +4782,7 @@ class PatchManagerGUI(
 
         # Haupt-Container (Gesamtbreite: 220 + 5 + 280 = 505px)
         self.header_container = QWidget()
-        self.header_container.setFixedSize(950, self.UI_BADGE_H)
+        self.header_container.setMinimumHeight(self.UI_BADGE_H)
         self.header_container.mousePressEvent = self.on_header_clicked
 
         h_layout = QHBoxLayout(self.header_container)
@@ -4769,7 +4791,7 @@ class PatchManagerGUI(
 
         # --- A) LINKER BADGE (Einstellungen - Länge 220) ---
         self.left_badge = QFrame()
-        self.left_badge.setFixedSize(180, self.UI_BADGE_H)
+        self.left_badge.setMinimumSize(180, self.UI_BADGE_H)
         self.left_badge.setStyleSheet(
             f"""
             QFrame {{
@@ -4790,7 +4812,17 @@ class PatchManagerGUI(
         # Icon links
         icon_label = QLabel()
         icon = self.style().standardIcon(self.style().StandardPixmap.SP_ComputerIcon)
-        icon_label.setPixmap(icon.pixmap(20, 20))
+        if (QIcon.themeName() == "hicolor" and icon.name() == "computer"
+                and any(s.width() == s.height() == 48 for s in icon.availableSizes())):
+            dpr = icon_label.devicePixelRatioF()
+            side = round(20 * dpr)
+            raster = icon.pixmap(QSize(48, 48), 1.0)
+            image = raster.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio,
+                                  Qt.TransformationMode.SmoothTransformation)
+            image.setDevicePixelRatio(dpr)
+            icon_label.setPixmap(image)
+        else:
+            icon_label.setPixmap(icon.pixmap(20, 20))
         left_layout.addWidget(icon_label)
 
         # --- TITEL (Dynamisch ans Theme angepasst) ---
@@ -4819,7 +4851,7 @@ class PatchManagerGUI(
 
         # --- B) RECHTER BADGE (OSCam Status - Länge 280) ---
         self.right_badge = QFrame()
-        self.right_badge.setFixedSize(750, self.UI_BADGE_H)
+        self.right_badge.setMinimumHeight(self.UI_BADGE_H)
         self.right_badge.setStyleSheet(
             f"""
             QFrame {{
@@ -4841,6 +4873,7 @@ class PatchManagerGUI(
 
         # Status-Label (Zwingend WEISSE Schrift)
         self.status_label = QLabel("")
+        self.status_label.setWordWrap(True)
         self.status_label.setStyleSheet(
             f"color: white; font-weight: bold; font-size: {14 if hd_mode else 18}px; background: transparent; border: none;"
         )
@@ -4849,10 +4882,10 @@ class PatchManagerGUI(
         right_layout.addWidget(self.status_label, 1)
 
         # Keine weiteren Strecken mehr erforderlich
-        h_layout.addWidget(self.right_badge)
+        h_layout.addWidget(self.right_badge, 1)
 
         # --- Integration ins Grid (Zeile 0) ---
-        grid_layout.addWidget(self.header_container, 0, 0, 1, 4)
+        grid_layout.addWidget(self.header_container, 0, 0, 1, 6)
         grid_layout.addWidget(self.btn_open_work, 1, 9)
 
         grid_layout.addWidget(self.btn_open_emu, 0, 6)
@@ -4867,7 +4900,12 @@ class PatchManagerGUI(
         settings_row.setSpacing(6)
 
         # Sprache
-        self.lang_label.setFixedWidth(120)
+        # Natural label widths track language and font changes. The outer scroll area
+        # can then expose the full row instead of letting the two rows overlap.
+        for label in (self.lang_label, self.color_label, self.commit_label):
+            label.setMinimumWidth(0)
+            label.setMaximumWidth(16777215)
+            label.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
         self.lang_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         )
@@ -4880,11 +4918,12 @@ class PatchManagerGUI(
         settings_row.addSpacing(8)
 
         # Farbe
-        self.color_label.setFixedWidth(80)
         self.color_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         )
-        self.color_box.setFixedWidth(250)
+        self.color_box.setMinimumWidth(250)
+        self.color_box.setMaximumWidth(16777215)
+        self.color_box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
         settings_row.addWidget(self.color_label)
         settings_row.addWidget(self.color_box)
@@ -4892,7 +4931,6 @@ class PatchManagerGUI(
         settings_row.addSpacing(8)
 
         # Commits
-        self.commit_label.setFixedWidth(140)
         self.commit_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         )
@@ -4927,6 +4965,7 @@ class PatchManagerGUI(
 
         # Layout zum Kasten hinzufügen
         controls_group_layout.addLayout(grid_layout)
+        self.controls_grid = grid_layout
         main_layout.addWidget(controls_group)
 
         # --- UNTERE SEKTION: klare Priorität für Patch-Aktionen ---

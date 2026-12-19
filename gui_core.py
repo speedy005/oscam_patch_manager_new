@@ -1188,16 +1188,6 @@ class PatchManagerCoreMixin:
                 self.slider_speed.setFixedWidth(75 if compact else 110)
             if hasattr(self, "lbl_speed_val"):
                 self.lbl_speed_val.setFixedWidth(65 if compact else 85)
-            if hasattr(self, "language_box"):
-                self.language_box.setFixedWidth(65 if compact else 80)
-            if hasattr(self, "color_label"):
-                self.color_label.setFixedWidth(85 if compact else 120)
-            if hasattr(self, "color_box"):
-                self.color_box.setFixedWidth(95 if compact else 120)
-            if hasattr(self, "commit_label"):
-                self.commit_label.setFixedWidth(100 if compact else 140)
-            if hasattr(self, "commit_spin"):
-                self.commit_spin.setFixedWidth(65 if compact else 75)
         except RuntimeError:
             # Widgets können während des Schließens bereits zerstört sein.
             pass
@@ -1824,22 +1814,22 @@ class PatchManagerCoreMixin:
                 de_fallback if is_de else en_fallback
             )
 
-        from paths import EMU_SOURCE_DIR
+        from paths import EMU_SOURCE_DIR, EMUREPO_URL
+        from oscam_upstream_replay import selected_branch, fetch_emu_branch
+        from patch_automation_text import message
 
         emu_dir = os.path.abspath(EMU_SOURCE_DIR)
+        saved = load_github_config() or {}
+        profile = getattr(self, "current_config", None) or {}
+        emu_url = str(getattr(self, "selected_emu_repo_url", None) or
+                      getattr(self, "EMUREPO", None) or saved.get("emu_repo_url") or
+                      profile.get("emu_repo_url") or profile.get("EMUREPO") or EMUREPO_URL).strip()
 
-        # Die aktive OSCam-Emu-URL kommt aus der bestehenden GUI-Konfiguration.
-        try:
-            emu_url, emu_branch = get_emu_repository_config()
-        except Exception:
-            emu_url = globals().get(
-                "EMUREPO_URL",
-                "https://github.com/oscam-mirror/oscam-emu.git"
-            )
-            emu_branch = "master"
+        def branch_for(url):
+            active = getattr(self, "selected_emu_repo_branch", "") if url == emu_url else ""
+            return selected_branch(url, active, saved)
 
-        emu_url = str(emu_url or "").strip()
-        emu_branch = str(emu_branch or "master").strip() or "master"
+        emu_branch = branch_for(emu_url)
         emu_repo_choices = {
             "OSCam-EMU Mirror": "https://github.com/oscam-mirror/oscam-emu.git",
             "speedy005 OSCam-EMU": "https://github.com/speedy005/Oscam-emu.git",
@@ -1903,30 +1893,6 @@ class PatchManagerCoreMixin:
                     clone_timeout=1200,
                 )
 
-            # Das lokale OSCam-Emu-Repository immer an die aktuell über
-            # "Repo URL" ausgewählte Quelle anbinden.
-            #
-            # WICHTIG: sync_emu_origin() ist ein lokaler Helfer innerhalb
-            # von create_patch() und steht in diesem GUI-Dialog nicht zur
-            # Verfügung. Deshalb wird die Origin-URL hier direkt
-            # synchronisiert. So entsteht kein "name ... is not defined".
-            current_origin = git_run(
-                ["remote", "get-url", "origin"],
-                check=False,
-                timeout=60,
-            ).strip()
-
-            if not current_origin:
-                git_run(
-                    ["remote", "add", "origin", emu_url],
-                    timeout=60,
-                )
-            elif current_origin.rstrip("/") != emu_url.rstrip("/"):
-                git_run(
-                    ["remote", "set-url", "origin", emu_url],
-                    timeout=60,
-                )
-
             # Keine lokalen Änderungen überschreiben.
             status = git_run(["status", "--porcelain"], timeout=60)
             if status:
@@ -1937,23 +1903,13 @@ class PatchManagerCoreMixin:
                 )
                 return False
 
-            # Den konfigurierten Branch aktualisieren und als Remote-Referenz bereitstellen.
-            git_run(["fetch", "origin", emu_branch], timeout=1200)
-
-            remote_ref = f"origin/{emu_branch}"
-            if not git_run(
-                ["rev-parse", "--verify", remote_ref],
-                check=False,
-                timeout=60,
-            ):
-                raise RuntimeError(
-                    _core_direct_text(self, "emu_branch_missing", branch=emu_branch)
-                )
-
+            # A cancelled picker must not redirect origin or its tracking branch.
+            shown = fetch_emu_branch(git_run, emu_url, emu_branch, language=lang)
+            shown_url = emu_url
             commits_raw = git_run(
                 [
                     "log",
-                    remote_ref,
+                    shown,
                     "-100",
                     "--date=format:%Y-%m-%d %H:%M",
                     "--format=%H%x09%ad%x09%s",
@@ -2113,6 +2069,10 @@ class PatchManagerCoreMixin:
 
             
             def refresh_list():
+                nonlocal shown, shown_url
+                shown = shown_url = None
+                commit_list.clear()
+                sha_edit.clear()
                 try:
                     if git_run(["status", "--porcelain"], timeout=60):
                         
@@ -2143,24 +2103,11 @@ class PatchManagerCoreMixin:
                         )
 
 
-                    remote_ref = "refs/remotes/revision-picker/emu"
-
-                    
-                    git_run(
-                        [
-                            "fetch",
-                            "--force",
-                            selected_url,
-                            f"+refs/heads/{emu_branch}:{remote_ref}",
-                        ],
-                        timeout=1200,
-                    )
-
-
+                    tip = fetch_emu_branch(git_run, selected_url, branch_for(selected_url), language=lang)
                     fresh = git_run(
                         [
                             "log",
-                            remote_ref,
+                            tip,
                             "-100",
                             "--date=format:%Y-%m-%d %H:%M",
                             "--format=%H%x09%ad%x09%s",
@@ -2168,8 +2115,7 @@ class PatchManagerCoreMixin:
                         timeout=120,
                     )
 
-                    commit_list.clear()
-                    sha_edit.clear()
+                    shown, shown_url = tip, selected_url
                     local_seen = set()
 
                     for line in fresh.splitlines():
@@ -2247,26 +2193,13 @@ class PatchManagerCoreMixin:
                 )
                 return False
 
-            # Manuell eingegebene SHA bei Bedarf direkt vom aktiven OSCam-Emu-Remote holen.
-            local_selected = git_run(
-                ["rev-parse", "--verify", selected + "^{commit}"],
-                check=False,
-                timeout=60,
-            )
-
-            
-            if local_selected != selected:
-                git_run(
-                    ["fetch", selected_emu_url, selected],
-                    timeout=1200,
-                )
-
-
-            if local_selected != selected:
-                raise RuntimeError(
-                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_2016")
-                )
-
+            if not shown or shown_url != selected_emu_url:
+                raise RuntimeError(message(lang, "changed"))
+            if git_run(["status", "--porcelain"], timeout=60):
+                raise RuntimeError(_core_rest_text(lang, "checkout_1662"))
+            branch = branch_for(selected_emu_url)
+            fetch_emu_branch(git_run, selected_emu_url, branch, language=lang,
+                             expected=shown, commit=selected)
             # Exakt diesen Commit auschecken.
             git_run(
                 ["checkout", "--detach", selected],
@@ -2287,6 +2220,9 @@ class PatchManagerCoreMixin:
             # Commit und das dazugehörige Repository gemeinsam merken.
             # Eine Revision darf später niemals versehentlich mit einer
             # anderen OSCam-Emu-Repo-URL verwendet werden.
+            self.EMUREPO = self.selected_emu_repo_url = selected_emu_url
+            self.selected_emu_repo_branch = self.selected_emu_commit_branch = branch
+            self.selected_emu_branch_tip = shown
             self.selected_emu_commit = selected
             self.selected_emu_commit_repo_url = selected_emu_url
             self.display_emu_commit = selected

@@ -23,7 +23,8 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
-from paths import CONFIG_FILE
+from paths import APP_PATHS, CONFIG_FILE
+from platform_services import default_build_paths
 from workers import safe_play
 
 
@@ -115,31 +116,10 @@ def _config_manager_text(owner, text_key, **kwargs):
 
 
 def _write_config_with_webif(path, cfg):
-    """Keep the live receiver settings when saving unrelated application settings."""
-    from pathlib import Path
-    from PyQt6.QtCore import QLockFile, QSaveFile, QIODevice
+    """Persist GUI config through the same no-follow atomic service as the CLI."""
+    from application_services import ConfigStore
 
-    path = Path(path).resolve()
-    lock = QLockFile(str(path) + ".lock")
-    lock.setStaleLockTime(0)
-    if not lock.tryLock(0):
-        raise OSError("config.json is being updated")
-    try:
-        if path.is_file():
-            existing = json.loads(path.read_text(encoding="utf-8-sig"))
-            if isinstance(existing, dict) and "webif_styles" in existing:
-                cfg["webif_styles"] = existing["webif_styles"]
-        output = QSaveFile(str(path))
-        data = json.dumps(cfg, indent=4, ensure_ascii=False).encode("utf-8")
-        if not output.open(QIODevice.OpenModeFlag.WriteOnly):
-            raise OSError(output.errorString())
-        if output.write(data) != len(data):
-            output.cancelWriting()
-            raise OSError(output.errorString())
-        if not output.commit():
-            raise OSError(output.errorString())
-    finally:
-        lock.unlock()
+    ConfigStore(path, lock_timeout=0).write(cfg, preserve_keys=("webif_styles",))
 
 
 def save_config(cfg_updates, gui_instance=None, silent=False):
@@ -165,7 +145,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
         cfg_updates = dict(cfg_updates)
 
         # 1. Bestehende Config laden
-        current_cfg = {}
+        current_cfg = default_build_paths()
         if os.path.exists(CONFIG_FILE):
             try:
                 with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
@@ -201,22 +181,20 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
         current_cfg.update(cfg_updates)
 
         # 3. Globale Variablen setzen (mit korrigiertem simplebuild4 Fallback)
-        default_s3 = "C:\\s3" if is_win else "/opt/s3"
-        default_ncam = "C:\\opt\\ncam" if is_win else "/opt/s3_ncam_bonecrew"
-        default_s4 = "C:\\opt\\simplebuild4" if is_win else "/opt/simplebuild4"
+        defaults = default_build_paths()
 
-        globals()["S3_PATH"] = current_cfg.get("s3_custom_path", default_s3)
-        globals()["NCAM_PATH"] = current_cfg.get("ncam_custom_path", default_ncam)
-        globals()["S4_PATH"] = current_cfg.get("s4_custom_path", default_s4)
+        globals()["S3_PATH"] = current_cfg.get("s3_custom_path", defaults["s3_custom_path"])
+        globals()["NCAM_PATH"] = current_cfg.get("ncam_custom_path", defaults["ncam_custom_path"])
+        globals()["S4_PATH"] = current_cfg.get("s4_custom_path", defaults["s4_custom_path"])
         globals()["THEME_MODE"] = current_cfg.get("theme_mode", "standard")
         globals()["BLINK_SPEED"] = current_cfg.get("blink_speed", 500)
 
         # 4. System-Werte & Pfad-Synchronisation
         if gui_instance:
             # Wir laden die Pfade IMMER frisch aus der Gesamt-Config für das GUI-Objekt.
-            gui_instance.S3_PATH = current_cfg.get("s3_custom_path", default_s3)
-            gui_instance.NCAM_PATH = current_cfg.get("ncam_custom_path", default_ncam)
-            gui_instance.S4_PATH = current_cfg.get("s4_custom_path", default_s4)
+            gui_instance.S3_PATH = current_cfg.get("s3_custom_path", defaults["s3_custom_path"])
+            gui_instance.NCAM_PATH = current_cfg.get("ncam_custom_path", defaults["ncam_custom_path"])
+            gui_instance.S4_PATH = current_cfg.get("s4_custom_path", defaults["s4_custom_path"])
 
             # --- THEME FIX ---
             # Theme nicht bei jedem beliebigen Config-Update neu anwenden.
@@ -315,9 +293,7 @@ def load_config(gui_instance=None):
     )
 
     # --- Dynamische Standard-Pfade je nach OS ---
-    default_s3 = "C:\\s3" if is_win else "/opt/s3"
-    default_ncam = "C:\\opt\\ncam" if is_win else "/opt/s3_ncam_bonecrew"
-    default_s4 = "C:\\opt\\simplebuild4" if is_win else "/opt/simplebuild4"
+    defaults = default_build_paths()
 
     
     default_cfg = {
@@ -331,11 +307,11 @@ def load_config(gui_instance=None):
         "language": "de",
         "s3_patch_path": os.path.normpath(base_patch_dir),
         "ncam_patch_path": os.path.normpath(base_patch_dir),
-        "work_dir": os.getcwd(),
+        "work_dir": str(APP_PATHS.workspace_dir),
         "s4_patch_path": os.path.normpath(base_patch_dir),
-        "s3_custom_path": default_s3,
-        "ncam_custom_path": default_ncam,
-        "s4_custom_path": default_s4,
+        "s3_custom_path": defaults["s3_custom_path"],
+        "ncam_custom_path": defaults["ncam_custom_path"],
+        "s4_custom_path": defaults["s4_custom_path"],
         "s3_repository_name": "S3 Standard (Original)",
         "patch_modifier": "speedy005",
         "EMUREPO": CORRECT_URL,
@@ -347,8 +323,6 @@ def load_config(gui_instance=None):
         "allow_telemetry": True,
         "last_stream_commit": "",
         "previous_stream_commit": "",
-        "ncam_patch_path": r"C:\Users\chris\Downloads\oscam_patch_manager\oscam_patch_manager_new\s3_ncam_bonecrew\support\patches",
-        "s4_patch_path": r"C:\Users\chris\Downloads\oscam_patch_manager\oscam_patch_manager_new\s4\data\patches",
         "oscam_source": "speedy Oscan",
         "emu_repo_url": "https://github.com/speedy005/Oscam-emu.git",
         "weather_city": "Ratingen",

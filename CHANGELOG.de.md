@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- In den Datei- und Ordnerdialogen verwendet Qt bei passendem hicolor-Design das vorhandene PNG für das Computersymbol. So entfallen SVG-Pufferwarnungen unter WSLg.
+- Der Windows-Installer nutzt kurze temporäre Pfade für Python und pip und prüft vorab, ob der Zielpfad auch für die Rücknahme ausreicht.
+- Erststarter und Installer prüfen die GUI-Bibliotheken einschließlich QtMultimedia und PulseAudio unter Linux. Der Installer prüft die SHA256 der vollständigen Paketliste und die neue Laufzeit vor dem Austausch. Die CLI unterstützt zusätzlich `doctor --strict --gui`.
+- Die CLI prüft mit `doctor --strict` Git ab 2.40 und beide Merge-Verfahren. Die Systemdiagnose unterscheidet armv8l von ARM64.
+- Bei geprüften OSCam-Quellen für r12079 erstellen Speedy und Mirror EMU 802 und 803 ohne doppelte CCcam-Integration. Beide WebIF-Vorlagen bleiben erhalten. Unbekannte Konflikte stoppen den Build weiterhin.
+- Die manuelle EMU-Auswahl prüft Quelle, Branch und Commit gemeinsam. Patch-Kopfzeilen sind sprachunabhängig. Projektsicherung und Wiederherstellung unter Windows sowie der Kontrast von Fehlermeldungen im Fortschrittsbalken wurden korrigiert.
+- Die Kommandozeile (CLI) funktioniert ohne grafische Oberfläche. Im OSCam-Kontrollzentrum prüft Patch Doctor Patches anhand von Commits, Git-Objekten und SHA256, ohne Quelldateien zu ändern.
+- Die Hauptoberfläche und das Kontrollzentrum passen sich der Bildschirmgröße an. Unter WSLg nutzt das Computersymbol bei passendem hicolor-Design die PNG-Variante, um SVG-Pufferwarnungen zu vermeiden.
+- Unter Ubuntu 22.04 erkennt der Startcheck das Paket libxkbfile1. Git ab 2.40 mit beiden geprüften Merge-Verfahren bleibt erforderlich.
+- SHA256-Abhängigkeits-Locks für Plattform und Python-Version ergänzt; Installation ist hashgebunden und auf Binärpakete beschränkt.
+- Der Installer erstellt eine getrennte virtuelle Umgebung, prüft sie vor der Aktivierung, behält die bisherige Umgebung als Sicherung und kann unterbrochene Migrationen über ein persistentes Journal wiederherstellen.
+- Benutzereinstellungen, Backups und Startdateien bleiben erhalten. Unsichere Symlinks, ungültige Locks, zu wenig Speicher und unsichere Rechte führen zum Abbruch.
+- Beim gleichzeitigen Speichern von Einstellungen meldet die Vorschau einen Dateikonflikt und schützt bereits gespeicherte Änderungen.
+
+---
+
 # OSCam Patch-Manager 2.6.1 (2026-12-14)
 
 - Beim Vorbereiten des gemeinsamen Uploads von EMU 802 und 803 bleiben die Zeilenenden der Git-Dateien auch unter Windows erhalten. Die Prüfung erkennt weiterhin Abweichungen zwischen dem Export und dem Git-Baum.

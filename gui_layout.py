@@ -1723,6 +1723,7 @@ class PatchManagerLayoutMixin:
         bar.setValue(0)
         bar.setFormat("%p%")
         bar.setToolTip("")
+        bar.setAccessibleDescription("")
         worker = _PatchCreateWorker(self, create_patch)
         worker.bridge.verified_build = verified
 
@@ -1733,15 +1734,12 @@ class PatchManagerLayoutMixin:
             cause = detail.splitlines()[0].removeprefix("❌ ").split(" · make (", 1)[0]
             caption = _layout_rest_text(self, "patch_failed", message=cause)
             bar.setValue(0)
-            if verified:
-                from gui_helpers import patch_progress_text
-                from oscam_revision import message as localized
-                if bar.isVisible() and bar.fontMetrics().horizontalAdvance(caption) > bar.width() - 18:
-                    caption = localized(getattr(self, "LANG", "de"), "error")
-                patch_progress_text(bar, caption, detail)
-            else:
-                bar.setFormat(caption)
-                bar.setToolTip(detail)
+            from oscam_revision import message as localized
+            if bar.isVisible() and bar.fontMetrics().horizontalAdvance(caption) > bar.width() - 18:
+                caption = localized(getattr(self, "LANG", "de"), "error")
+            getattr(bar, "set_error_caption", bar.setFormat)(caption)
+            bar.setToolTip(detail)
+            bar.setAccessibleDescription(detail)
             if not worker.bridge.last_error:
                 self.append_info(self.info_text, caption, "error")
 

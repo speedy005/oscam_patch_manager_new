@@ -29,6 +29,16 @@ from translations import TEXTS
 from workers import safe_play
 
 
+def machine_header(version, commit, date, modifier, modified):
+    """The first line is a protocol field used by both upload validators."""
+    if any(c in str(field) for field in (version, commit, date, modifier, modified)
+           for c in "\n\r\0"):
+        raise ValueError("Invalid patch metadata")
+    return (f"patch version: {version} ({commit})\n"
+            f"patch date: {date}\n"
+            f"patch modified by {modifier} ({modified})\n")
+
+
 def published_patch_version(data):
     """Return the release and EMU versions from the official patch header."""
     header = data.split(b"\n", 1)[0].removeprefix(b"\xef\xbb\xbf").rstrip(b"\r")
@@ -116,11 +126,6 @@ def get_patch_header(
         modifier
         or PATCH_MODIFIER
         or "unknown"
-    )
-
-    lang_dict = TEXTS.get(
-        lang,
-        TEXTS.get("en", {})
     )
 
     # ============================================================
@@ -396,17 +401,9 @@ def get_patch_header(
     # HEADER
     # ============================================================
 
-    # Der Header wird absichtlich als Kommentar geschrieben.
-    # Damit bleibt die Datei sowohl für Menschen lesbar als auch
-    # direkt mit `git apply`/`patch` verarbeitbar.
-    return (
-        f"# {lang_dict.get('patch_version_header', 'patch version')}: "
-        f"{version}-{build}-{emu_rev} ({commit})\n"
-        f"# {lang_dict.get('patch_date', 'patch date')}: "
-        f"{utc_date}\n"
-        f"# {lang_dict.get('patch_modified_by', 'patch modified by')} "
-        f"{active_modifier} ({mod_date})"
-    )
+    return machine_header(f"{version}-{build}-{emu_rev}", commit, utc_date,
+                          active_modifier, mod_date).rstrip("\n")
+
 
 def load_github_config():
     if os.path.exists(GITHUB_CONF_FILE):

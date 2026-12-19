@@ -5,7 +5,8 @@ import re
 
 from PyQt6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QPushButton
+from PyQt6.QtWidgets import (QApplication, QDialogButtonBox, QFileDialog, QListView,
+                             QMessageBox, QPushButton)
 
 
 # Polylines on a 24 x 24 canvas, shared by every interface theme.
@@ -174,13 +175,38 @@ def action_icon(key):
     return ACTION_ICONS.get(key, "file")
 
 
+def _use_raster_computer_icon(dialog):
+    """Avoid the oversized hicolor SVG filter buffer in Qt's places sidebar."""
+    if QIcon.themeName() != "hicolor":
+        return
+    sidebar = dialog.findChild(QListView, "sidebar")
+    model = sidebar.model() if sidebar is not None else None
+    if model is None:
+        return
+    role = Qt.ItemDataRole.DecorationRole
+    size = QSize(48, 48)
+    for row in range(model.rowCount()):
+        index = model.index(row, 0)
+        icon = index.data(role)
+        if (isinstance(icon, QIcon) and icon.name() == "computer"
+                and size in icon.availableSizes()):
+            raster = icon.pixmap(size, 1.0)
+            if not raster.isNull():
+                model.setData(index, QIcon(raster), role)
+
+
 class DialogButtonIcons(QObject):
     def release(self):
         self.parent().removeEventFilter(self)
         button_icon.cache_clear()
 
     def eventFilter(self, button, event):
-        if event.type() != QEvent.Type.Show or not isinstance(button, QPushButton):
+        if event.type() != QEvent.Type.Show:
+            return False
+        if isinstance(button, QFileDialog):
+            _use_raster_computer_icon(button)
+            return False
+        if not isinstance(button, QPushButton):
             return False
         if button.property("icon_role"):
             if button.window().parentWidget() is not None:

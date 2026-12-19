@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- Dosya ve klasör seçim pencerelerinde Qt, hicolor temasında varsa bilgisayar simgesinin PNG sürümünü kullanır. Böylece WSLg altında SVG arabellek uyarıları önlenir.
+- Windows kurulum programı Python ve pip için kısa geçici yollar kullanır ve hedef yolun geri alma için de uygun olduğunu önceden denetler.
+- Başlatıcı ve kurulum programı, QtMultimedia ve Linux’ta PulseAudio dahil grafik arayüz kitaplıklarını denetler. Kurulum programı, geçişten önce tüm paket listesinin SHA256 değerini ve yeni çalışma ortamını doğrular. Komut satırı artık `doctor --strict --gui` seçeneğini de destekler.
+- CLI komutu `doctor --strict`, Git sürümünün en az 2.40 olduğunu denetler ve iki birleştirme yöntemini de sınar. Sistem tanılaması armv8l ile ARM64 ayrımını yapar.
+- Doğrulanmış OSCam r12079 kaynaklarında Speedy ve Mirror için EMU 802 ve 803 oluşturulurken CCcam iki kez eklenmez. Her iki WebIF şablonu da korunur. Bilinmeyen çakışmalar işlemi durdurmaya devam eder.
+- Elle EMU seçerken depo, dal ve commit birlikte doğrulanır. Yama başlıkları arayüz dilinden bağımsızdır. Windows’ta proje yedekleme ve geri yükleme düzeltildi, ilerleme çubuğundaki hata iletilerinin kontrastı artırıldı.
+- Komut satırı (CLI) masaüstü olmadan çalışır. OSCam kontrol merkezindeki Patch Doctor, kaynak dosyalarını değiştirmeden Git kayıtlarını, nesnelerini ve SHA256 özetlerini kullanarak yamaları denetler.
+- Ana pencere ve kontrol merkezi ekrana uyum sağlar. WSLg üzerinde uyumlu hicolor temalarında SVG arabellek uyarılarını önlemek için bilgisayar simgesinin PNG sürümü kullanılır.
+- Ubuntu 22.04 üzerinde başlangıç denetimi libxkbfile1 paketini tanır. Git 2.40 veya daha yeni bir sürümün her iki birleştirme testini de geçmesi gerekir.
+- Platform ve Python sürümüne göre SHA256 bağımlılık kilitleri eklendi; kurulum hash doğrulaması ve yalnızca ikili paketler gerektirir.
+- Yükleyici ayrı bir sanal ortam hazırlar, etkinleştirmeden önce denetler, önceki ortamı yedek olarak saklar ve kesilen geçişleri kalıcı günlükten kurtarır.
+- Kullanıcı ayarları, yedekler ve mevcut başlatıcılar korunur. Güvensiz sembolik bağlantılar, geçersiz kilitler, yetersiz disk alanı veya güvensiz izinler işlemi güvenli biçimde durdurur.
+- Ayarlar okuma sırasında değişirse önizleme çakışmayı bildirir ve kaydedilen değişiklikleri korur.
+
+---
+
 # OSCam Patch-Manager 2.6.1 (2026-12-14)
 
 - EMU 802 ve 803 birlikte yüklenmek üzere hazırlanırken Windows’ta da Git dosyalarının satır sonları korunur. Dışa aktarılan dosyalar ile Git ağacı arasındaki farklar yine algılanır.

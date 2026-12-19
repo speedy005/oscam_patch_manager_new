@@ -27,6 +27,8 @@ from git_compat import PATCH_DIFF
 
 from translations import TEXTS
 from workers import safe_play
+from gui_diagnostic_text import diagnostic
+from application_services import ServiceError
 from patch_format import load_github_config
 from oscam_source_integration import EMU_VERSIONS, resolve_current_oscam_base
 from oscam_upload_pair import prepare_pair
@@ -535,7 +537,7 @@ def github_upload_oscam_emu_folder(
             )
             if len(matches) != 1:
                 raise RuntimeError(
-                    "Missing or ambiguous patch header: "
+                    diagnostic(lang, "Missing or ambiguous patch header") + ": "
                     + name.decode("ascii")
                 )
             return matches[0].decode("ascii")
@@ -559,11 +561,10 @@ def github_upload_oscam_emu_folder(
 
         if source_info != [expected_source_tree, expected_source_base]:
             raise RuntimeError(
-                "Upload abgebrochen: Quell-Tree oder "
-                "OSCam-Basis stimmen nicht mit dem validierten Patch ueberein."
+                diagnostic(lang, "Upload stopped. Source tree or OSCam base differs from the verified patch.")
             )
 
-        log("Validierter Quell-Tree und OSCam-Basis bestaetigt.", "success")
+        log(diagnostic(lang, "Validated source tree and OSCam base confirmed."), "success")
 
         # ASKPASS ausschließlich im temporären Verzeichnis.
         temp_root = tempfile.mkdtemp(prefix="oscam_emu_upload_")
@@ -764,12 +765,20 @@ def github_upload_oscam_emu_folder(
 
         progress(90, _github_repo_text(lang, "push_progress"))
         verify_patch_base()
-        run_git(["push", "--atomic", "origin",
-                 *(f"{commit}:refs/heads/{branch}" for branch, commit in pending.items())], repo_dir)
+        from github_upload_service import GitHubUploadService
+        upload_service = GitHubUploadService()
+        upload_plan = upload_service.preview(repo_dir, target_url, pending)
+        expected_heads = {branch: initial.get(branch) for branch in pending}
+        if upload_plan["expected_remote_heads"] != expected_heads:
+            raise RuntimeError(_github_repo_text(lang, "remote_changed_push"))
+        upload_result = upload_service.upload(
+            repo_dir, target_url, pending, upload_plan["confirmation_token"],
+            username=username, token=token,
+        )
+        if not upload_result.get("verified"):
+            raise RuntimeError(_github_repo_text(lang, "verification_failed"))
 
         progress(96, _github_repo_text(lang, "verify_upload"))
-        if remote_refs(temp_root) != {**initial, **pending}:
-            raise RuntimeError(_github_repo_text(lang, "verification_failed"))
 
         progress(100, texts["emu_sources_uploaded"])
         log(texts["emu_sources_uploaded"], "success")
@@ -779,7 +788,7 @@ def github_upload_oscam_emu_folder(
         return True
 
     except Exception as exc:
-        message = str(exc)
+        message = diagnostic(lang, str(exc)) if isinstance(exc, ServiceError) else str(exc)
         try:
             if "token" in locals() and token:
                 message = message.replace(token, "***TOKEN***")

@@ -441,6 +441,20 @@ class UpdateTimeMachineDialog(QDialog):
                                      'gr': '\n… και {count} ακόμη',
                                      'pl': '\n… i jeszcze {count}',
                                      'tr': '\n… ve {count} tane daha'}}
+        translations.update({
+            "Eine unterbrochene Wiederherstellung wurde erkannt. Die ursprünglichen Dateien werden aus der Sicherheitskopie zurückgespielt. Fortfahren?": {
+                "it": "È stato rilevato un ripristino interrotto. I file originali verranno recuperati dalla copia di sicurezza. Continuare?",
+                "gr": "Εντοπίστηκε διακοπείσα επαναφορά. Τα αρχικά αρχεία θα ανακτηθούν από το αντίγραφο ασφαλείας. Συνέχεια;",
+                "pl": "Wykryto przerwane przywracanie. Oryginalne pliki zostaną odtworzone z kopii bezpieczeństwa. Kontynuować?",
+                "tr": "Kesilmiş bir geri yükleme bulundu. Özgün dosyalar güvenlik yedeğinden kurtarılacak. Devam edilsin mi?",
+            },
+            "Die unterbrochene Wiederherstellung wurde zurückgerollt.": {
+                "it": "Il ripristino interrotto è stato annullato.",
+                "gr": "Η διακοπείσα επαναφορά αναιρέθηκε.",
+                "pl": "Przerwane przywracanie zostało wycofane.",
+                "tr": "Kesilmiş geri yükleme geri alındı.",
+            },
+        })
         return translations.get(de, {}).get(lang, en)
 
     def _build_ui(self):
@@ -716,8 +730,7 @@ class UpdateTimeMachineDialog(QDialog):
         if not selected:
             QMessageBox.information(
                 self, self.tr("Hinweis", "Information"),
-                self.tr("Bitte zuerst Dateien auswählen.",
-                        "Please select files first.")
+                self.tr("Bitte zuerst Dateien auswählen.", "Please select files first.")
             )
             return
 
@@ -726,272 +739,103 @@ class UpdateTimeMachineDialog(QDialog):
         if not data:
             return
 
-        project = self.project_dir.resolve()
-        protected_dirs = {
-            "speedy_oscam_build",
-            "speedy_bootstrap",
-            "backup", ".git", "oscam-emu-git", "streamboard-git",
-            "__pycache__", ".venv", "venv",
-        }
-        protected_files = {
-            "noto_color_emoji.zip", "oscam_emu_toolkit2.png",
-            "oscam-patch-generator.png", "speedy_oscam_managert.png",
-            "final-oscam-emu-patch-maker.png", "final-englisch.png",
-            "speedy_banner.png", "readme.md", "version.txt",
-            "config.json", "settings.json", "github_config.json",
-            "install_counter.txt", "oscam_rev.txt",
-        }
+        from application_services import ProjectRestoreService, ServiceError
+        service = ProjectRestoreService()
+        names = [item.data(0, Qt.ItemDataRole.UserRole) for item in selected]
 
+        # A previous interrupted restore must be rolled back through its journal
+        # before another restore can begin. Never clear or rewrite that journal here.
         try:
-            with (project / "config.json").open("r", encoding="utf-8") as f:
-                config = json.load(f)
-            if not isinstance(config, dict):
-                raise ValueError(self.tr('config.json ist kein JSON-Objekt.', 'config.json is not a JSON object.'))
-
-            custom_paths = []
-            for key in ("s3_custom_path", "ncam_custom_path", "s4_custom_path"):
-                value = config.get(key)
-                if not isinstance(value, str) or not value.strip():
-                    raise ValueError(self.tr('Ungültiger Schutzpfad: {key}', 'Invalid protected path: {key}').format(key=key))
-
-                custom = Path(value.strip()).expanduser()
-                if not custom.is_absolute():
-                    custom = project / custom
-                custom = custom.resolve(strict=False)
-                custom.relative_to(project)
-
-                if custom == project or custom in custom_paths:
-                    raise ValueError(self.tr('Ungültiger oder doppelter Schutzpfad: {key}', 'Invalid or duplicate protected path: {key}').format(key=key))
-                custom_paths.append(custom)
-
-            if len(custom_paths) != 3:
-                raise ValueError(self.tr('Die drei Schutzpfade konnten nicht ermittelt werden.', 'The three protected paths could not be determined.'))
-
-        except Exception as exc:
-            QMessageBox.critical(
-                self, self.tr("Sicherheitsprüfung", "Security check"),
+            recovery = service.recovery_preview(self.project_dir)
+        except ServiceError as exc:
+            if exc.code != "prerequisite":
+                QMessageBox.critical(
+                    self, self.tr("Sicherheitsprüfung", "Security check"), str(exc)
+                )
+                return
+        else:
+            answer = QMessageBox.question(
+                self,
+                self.tr("Wiederherstellung bestätigen", "Confirm restore"),
                 self.tr(
-                    "Die Schutzregeln konnten nicht sicher geladen werden. "
-                    "Wiederherstellung wurde abgebrochen.\n\n",
-                    "Protected paths could not be verified. "
-                    "Restore was cancelled.\n\n"
-                ) + str(exc)
+                    "Eine unterbrochene Wiederherstellung wurde erkannt. "
+                    "Die ursprünglichen Dateien werden aus der Sicherheitskopie zurückgespielt. Fortfahren?",
+                    "An interrupted restore was detected. Original files will be recovered from the safety backup. Continue?"
+                ),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            try:
+                result = service.recover(self.project_dir, recovery["confirmation_token"])
+                QMessageBox.information(
+                    self, self.tr("Wiederherstellung abgeschlossen", "Restore complete"),
+                    self.tr("Die unterbrochene Wiederherstellung wurde zurückgerollt.",
+                            "The interrupted restore was rolled back.")
+                    + self.tr("\n\nSicherheitskopie:\n{safety_path}",
+                              "\n\nSafety backup:\n{safety_path}").format(
+                                  safety_path=result["safety_archive"])
+                )
+                self.refresh_archives()
+            except Exception as exc:
+                QMessageBox.critical(
+                    self, self.tr("Sicherheitsprüfung", "Security check"), str(exc)
+                )
             return
 
         try:
-            with zipfile.ZipFile(data["path"], "r") as source:
-                infos = {item.filename: item for item in source.infolist()}
-                jobs = []
-
-                for item in selected:
-                    name = item.data(0, Qt.ItemDataRole.UserRole)
-                    info = infos.get(name)
-                    if info is None or info.is_dir():
-                        raise ValueError(self.tr('Ungültiger Archiveintrag: {name}', 'Invalid archive entry: {name}').format(name=name))
-
-                    if "\\" in name or "\x00" in name:
-                        raise ValueError(self.tr('Ungültiger Pfad: {name}', 'Invalid path: {name}').format(name=name))
-
-                    rel = PurePosixPath(name)
-                    if (
-                        rel.is_absolute()
-                        or not rel.parts
-                        or ".." in rel.parts
-                        or ":" in rel.parts[0]
-                    ):
-                        raise ValueError(self.tr('Unsicherer ZIP-Pfad: {name}', 'Unsafe ZIP path: {name}').format(name=name))
-
-                    if any(
-                        (part.casefold().rstrip(' .') in {'speedy_oscam_build', 'speedy_bootstrap'} or part.casefold().rstrip(' .').startswith('.speedy-provision-'))
-                        for part in rel.parts
-                    ):
-                        raise ValueError(self.tr('Geschützter Speedy-Pfad: {name}', 'Protected Speedy path: {name}').format(name=name))
-
-                    if any(
-                        part.casefold() in protected_dirs
-                        or "s3" in part.casefold()
-                        or "s4" in part.casefold()
-                        for part in rel.parts[:-1]
-                    ):
-                        raise ValueError(self.tr('Geschützter Ordner: {name}', 'Protected folder: {name}').format(name=name))
-
-                    if (
-                        rel.name.casefold() in protected_files
-                        or rel.suffix.casefold() == ".ini"
-                    ):
-                        raise ValueError(self.tr('Geschützte Datei: {name}', 'Protected file: {name}').format(name=name))
-
-                    mode = info.external_attr >> 16
-                    if stat.S_ISLNK(mode):
-                        raise ValueError(self.tr('Symbolischer Link nicht erlaubt: {name}', 'Symbolic link not allowed: {name}').format(name=name))
-
-                    destination = project.joinpath(*rel.parts)
-                    destination_resolved = destination.resolve(strict=False)
-                    destination_resolved.relative_to(project)
-
-                    cursor = project
-                    for part in rel.parts:
-                        cursor = cursor / part
-                        if cursor.is_symlink():
-                            raise ValueError(self.tr('Symbolischer Link im Zielpfad: {name}', 'Symbolic link in destination path: {name}').format(name=name))
-
-                    if any(
-                        destination_resolved == custom
-                        or custom in destination_resolved.parents
-                        for custom in custom_paths
-                    ):
-                        raise ValueError(self.tr('Konfigurierter Schutzordner: {name}', 'Configured protected folder: {name}').format(name=name))
-
-                    if destination.exists() and not destination.is_file():
-                        raise ValueError(self.tr('Zieldatei ist keine reguläre Datei: {name}', 'Destination is not a regular file: {name}').format(name=name))
-
-                    jobs.append((name, info, destination, destination.exists()))
-
-                if not jobs:
-                    return
-
-                existing = [job for job in jobs if job[3]]
-                names = "\n".join(
-                    f"• {job[0]}" for job in jobs[:15]
-                )
-                if len(jobs) > 15:
-                    names += self.tr('\n… und {count} weitere', '\n… and {count} more').format(count=len(jobs) - 15)
-
-                question = self.tr(
-                    "Folgende Dateien werden wiederhergestellt:\n\n",
-                    "The following files will be restored:\n\n"
-                ) + names
-
-                if existing:
-                    question += self.tr('\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.', '\n\n{value} existing file(s) will be overwritten after your confirmation.').format(value=len(existing))
-
-                question += self.tr(
-                    "\n\nVorhandene Zieldateien werden vorher in einer "
-                    "separaten Sicherheitskopie gesichert.\nFortfahren?",
-                    "\n\nExisting target files will first be saved in a "
-                    "separate safety backup.\nContinue?"
-                )
-
-                confirm = QMessageBox(self)
-                confirm.setIcon(QMessageBox.Icon.Question)
-                confirm.setWindowTitle(
-                    self.tr("Wiederherstellung bestätigen", "Confirm restore")
-                )
-                confirm.setText(question)
-
-                yes_button = confirm.addButton(
-                    self.tr("Ja", "Yes"),
-                    QMessageBox.ButtonRole.YesRole
-                )
-                no_button = confirm.addButton(
-                    self.tr("Nein", "No"),
-                    QMessageBox.ButtonRole.NoRole
-                )
-                confirm.setDefaultButton(no_button)
-                confirm.exec()
-
-                if confirm.clickedButton() != yes_button:
-                    return
-
-                self.backup_dir.mkdir(parents=True, exist_ok=True)
-                safety_path = None
-
-                if existing:
-                    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-                    fd, temp_name = tempfile.mkstemp(
-                        prefix="restore_safety_", suffix=".tmp",
-                        dir=self.backup_dir
-                    )
-                    os.close(fd)
-                    temp_safety = Path(temp_name)
-                    safety_path = self.backup_dir / f"restore_safety_{stamp}.zip"
-
-                    try:
-                        with zipfile.ZipFile(
-                            temp_safety, "w", zipfile.ZIP_DEFLATED,
-                            compresslevel=1
-                        ) as safety:
-                            for name, info, destination, existed in existing:
-                                safety.write(destination, arcname=name)
-
-                        with zipfile.ZipFile(temp_safety, "r") as check:
-                            if check.testzip() is not None:
-                                raise RuntimeError(self.tr('Sicherheitskopie ist beschädigt.', 'Safety backup is corrupted.'))
-
-                        os.replace(temp_safety, safety_path)
-                    except Exception:
-                        temp_safety.unlink(missing_ok=True)
-                        raise
-
-                changed = []
-
-                def atomic_copy(reader, destination):
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    fd, temp_name = tempfile.mkstemp(
-                        prefix=".timemachine_", suffix=".tmp",
-                        dir=destination.parent
-                    )
-                    temp_file = Path(temp_name)
-                    try:
-                        with os.fdopen(fd, "wb") as output:
-                            shutil.copyfileobj(reader, output, 1024 * 1024)
-                            output.flush()
-                            os.fsync(output.fileno())
-                        os.replace(temp_file, destination)
-                    except Exception:
-                        temp_file.unlink(missing_ok=True)
-                        raise
-
-                try:
-                    for name, info, destination, existed in jobs:
-                        with source.open(info, "r") as member:
-                            atomic_copy(member, destination)
-                        changed.append((name, destination, existed))
-
-                except Exception:
-                    rollback_errors = []
-                    if safety_path and safety_path.exists():
-                        try:
-                            with zipfile.ZipFile(safety_path, "r") as safety:
-                                for name, destination, existed in reversed(changed):
-                                    if existed:
-                                        with safety.open(name, "r") as member:
-                                            atomic_copy(member, destination)
-                                    else:
-                                        destination.unlink(missing_ok=True)
-                        except Exception as rollback_error:
-                            rollback_errors.append(str(rollback_error))
-                    else:
-                        for name, destination, existed in reversed(changed):
-                            if not existed:
-                                destination.unlink(missing_ok=True)
-
-                    detail = self.tr(
-                        "Wiederherstellung fehlgeschlagen. ",
-                        "Restore failed. "
-                    ) + str(__import__("sys").exc_info()[1])
-                    if rollback_errors:
-                        detail += self.tr('\nRollback-Fehler: ', '\nRollback errors: ') + "; ".join(rollback_errors)
-                    if safety_path:
-                        detail += self.tr('\nSicherheitskopie: {safety_path}', '\nSafety backup: {safety_path}').format(safety_path=safety_path)
-                    raise RuntimeError(detail)
-
-                QMessageBox.information(
-                    self,
-                    self.tr("Wiederherstellung abgeschlossen", "Restore complete"),
-                    self.tr('{value} Datei(en) wurden wiederhergestellt.', '{value} file(s) were restored.').format(value=len(jobs)) + (
-                        self.tr('\n\nSicherheitskopie:\n{safety_path}', '\n\nSafety backup:\n{safety_path}').format(safety_path=safety_path)
-                        if safety_path else ""
-                    )
-                )
-                self.refresh_archives()
-
+            preview = service.preview(self.project_dir, data["path"], names)
         except Exception as exc:
             QMessageBox.critical(
+                self, self.tr("Sicherheitsprüfung", "Security check"), str(exc)
+            )
+            return
+
+        listing = "\n".join(f"• {name}" for name in names[:15])
+        if len(names) > 15:
+            listing += self.tr("\n… und {count} weitere", "\n… and {count} more").format(
+                count=len(names) - 15
+            )
+        question = self.tr(
+            "Folgende Dateien werden wiederhergestellt:\n\n",
+            "The following files will be restored:\n\n"
+        ) + listing
+        if preview["overwrite"]:
+            question += self.tr(
+                "\n\n{value} vorhandene Datei(en) werden nach deiner Bestätigung überschrieben.",
+                "\n\n{value} existing file(s) will be overwritten after your confirmation."
+            ).format(value=preview["overwrite"])
+        question += self.tr(
+            "\n\nVorhandene Zieldateien werden vorher in einer separaten Sicherheitskopie gesichert.\nFortfahren?",
+            "\n\nExisting targets are saved in a separate safety archive first.\nContinue?"
+        )
+        answer = QMessageBox.question(
+            self,
+            self.tr("Wiederherstellung bestätigen", "Confirm restore"),
+            question,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        try:
+            result = service.apply(self.project_dir, data["path"], names,
+                                  preview["confirmation_token"])
+            QMessageBox.information(
                 self,
-                self.tr("Wiederherstellungsfehler", "Restore error"),
-                str(exc)
+                self.tr("Wiederherstellung abgeschlossen", "Restore complete"),
+                self.tr("{value} Datei(en) wurden wiederhergestellt.",
+                        "{value} file(s) were restored.").format(value=result["files"])
+                + self.tr("\n\nSicherheitskopie:\n{safety_path}",
+                          "\n\nSafety backup:\n{safety_path}").format(
+                              safety_path=result["safety_archive"])
+            )
+            self.refresh_archives()
+        except Exception as exc:
+            QMessageBox.critical(
+                self, self.tr("Backup-Fehler", "Backup error"), str(exc)
             )
 
     def _show_preview(self, current, previous=None):

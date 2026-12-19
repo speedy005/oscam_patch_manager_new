@@ -5,7 +5,7 @@ from dataclasses import asdict, replace
 import json
 from uuid import uuid4
 
-from PyQt6.QtCore import QLockFile
+from platform_services import FileLock, default_build_paths
 
 from webif_style_transfer import Receiver, StyleError, Vault, remote_path, write_local
 
@@ -106,16 +106,27 @@ class ReceiverProfiles:
     @contextmanager
     def _locked(self):
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        lock = QLockFile(str(self.path) + ".lock")
-        lock.setStaleLockTime(0)
-        if not lock.tryLock(0):
-            raise StyleError("profile_busy")
+        # Use the same OS-backed lock protocol as ConfigStore. QLockFile treats
+        # FileLock's intentionally persistent lock file as an active lock even
+        # after the OS lock has been released.
+        lock = FileLock(self.path.with_name(self.path.name + ".lock"), timeout=0)
+        try:
+            lock.acquire()
+        except TimeoutError as error:
+            raise StyleError("profile_busy") from error
         try:
             yield
         finally:
-            lock.unlock()
+            lock.release()
 
     def _write_config(self, config):
+        # Only the shared profile needs build paths. Never repair existing
+        # settings implicitly or put application keys in standalone profiles.
+        if self.legacy_path is not None:
+            try:
+                self.path.lstat()
+            except FileNotFoundError:
+                config = {**default_build_paths(), **config}
         write_local(self.path, (json.dumps(config, ensure_ascii=False, indent=4) + "\n").encode("utf-8"))
 
     def _write(self, profiles, last, config=None):

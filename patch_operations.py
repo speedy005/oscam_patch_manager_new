@@ -381,17 +381,6 @@ def get_patch_header(
         modifier or PATCH_MODIFIER or "unknown"
     ).strip()
 
-    try:
-        lang_dict = TEXTS.get(
-            str(lang).lower(),
-            TEXTS.get("en", {}),
-        )
-    except Exception:
-        lang_dict = {}
-
-    if not isinstance(lang_dict, dict):
-        lang_dict = {}
-
     # ============================================================
     # EXAKTEN STREAMBOARD-COMMIT FESTLEGEN
     # ============================================================
@@ -624,38 +613,10 @@ def get_patch_header(
     mod_date = datetime.now().strftime("%d/%m/%Y")
 
     # ============================================================
-    # HEADER-LABELS
-    # ============================================================
-
-    version_label = lang_dict.get(
-        "patch_version_header",
-        "patch version",
-    )
-
-    date_label = lang_dict.get(
-        "patch_date",
-        "patch date",
-    )
-
-    modifier_label = lang_dict.get(
-        "patch_modified_by",
-        "patch modified by",
-    )
-
-    # ============================================================
-    # HEADER ERZEUGEN
-    # ============================================================
-
-    
-    header = (
-        f"{version_label}: "
-        f"{version}-{revision}-{emu_rev} ({commit})\n"
-        f"{date_label}: {patch_date}\n"
-        f"{modifier_label} "
-        f"{active_modifier} ({mod_date})\n"
-        f"patch base commit: {exact_stream_commit}\n"
-    )
-
+    # Stable wire format; labels on screen are translated separately.
+    from patch_format import machine_header
+    header = machine_header(f"{version}-{revision}-{emu_rev}", commit, patch_date,
+                            active_modifier, mod_date) + f"patch base commit: {exact_stream_commit}\n"
 
     write_log(
         "[PATCH HEADER] Header erfolgreich erzeugt:"
@@ -1989,10 +1950,9 @@ def create_patch(
     def update_emu_repository(repo_dir, branch):
         validate_git_repository(repo_dir, "OSCam-Emu")
         branch = str(branch or "master").strip() or "master"
-        run_git(["fetch", "origin", branch], cwd=repo_dir, check=True, timeout=1200)
-        remote_ref = f"origin/{branch}"
-        if not run_git(["rev-parse", "--verify", remote_ref], cwd=repo_dir, check=False, timeout=60).strip():
-            raise RuntimeError(f"OSCam-Emu Branch konnte nicht gefunden werden: {branch}")
+        fetch_emu_branch(lambda args: run_git(args, cwd=repo_dir), emu_repo_url, branch,
+                         language=current_lang, track=True)
+        remote_ref = "refs/remotes/origin/" + branch
         local_branch = run_git(["symbolic-ref", "--short", "HEAD"], cwd=repo_dir, check=False, timeout=60).strip()
         if local_branch == branch:
             run_git(["reset", "--hard", remote_ref], cwd=repo_dir, check=True, timeout=1200)
@@ -2400,8 +2360,9 @@ def create_patch(
         ).strip()
         import oscam_r12076 as current
         from oscam_replay_pins import PINS
+        expected = (PINS[stream_commit].get("upstream_webif", current.UPSTREAM_WEBIF)
+                    if stream_commit in PINS else "40efffc38c6fe5b22ba2173fed8c5c7091a546c6")
         if mirror_source is not None:
-            expected = current.UPSTREAM_WEBIF if stream_commit in PINS else "40efffc38c6fe5b22ba2173fed8c5c7091a546c6"
             if (upstream_blob != expected or run_git(
                     ["rev-parse", "HEAD:module-webif.c"], cwd=target_dir,
                     check=True, timeout=60).strip() != mirror.WEBIF[stream_commit]):
@@ -2409,10 +2370,11 @@ def create_patch(
             log(ui("tls"))
             return
         if stream_commit in PINS:
-            if (upstream_blob != current.UPSTREAM_WEBIF or
+            output = PINS[stream_commit]["speedy"].get("webif", current.MERGED_WEBIF)
+            if (upstream_blob != expected or
                     run_git(["rev-parse", "HEAD:module-webif.c"], cwd=target_dir,
-                            check=True, timeout=60).strip() != current.MERGED_WEBIF):
-                raise RuntimeError("r12076 / module-webif.c")
+                            check=True, timeout=60).strip() != output):
+                raise RuntimeError("WebIF / module-webif.c")
             log(ui("tls"))
             return
         if upstream_blob in REVIEWED_WEBIF and run_git(
@@ -3129,7 +3091,7 @@ def create_patch(
         # innerhalb eines anderen Funktionsblocks definiert. Deshalb hier
         # bewusst robust und lokal auflösen, damit create_patch() nicht mit
         # NameError abbricht. Die aktuelle GUI-Auswahl hat Vorrang.
-        from oscam_upstream_replay import selected_branch
+        from oscam_upstream_replay import selected_branch, fetch_emu_branch
         emu_repo_url = str(getattr(gui_instance, "selected_emu_repo_url", "") or
                            getattr(gui_instance, "EMUREPO", "") or "").strip()
         cfg = load_github_config() or {}
@@ -3589,20 +3551,11 @@ def create_patch(
                 globals().get("SELECTED_EMU_COMMIT_REPO_URL", "") or ""
             ).strip()
 
-        if selected_emu_commit and selected_emu_commit_repo_url:
-            if selected_emu_commit_repo_url.rstrip("/") != emu_repo_url.rstrip("/"):
-                log(
-                    "[OSCAM-EMU] Die gespeicherte Revision gehört zu einer "
-                    "anderen Repo-URL – Auswahl wird verworfen.\n"
-                )
-                selected_emu_commit = ""
-                if gui_instance is not None:
-                    gui_instance.selected_emu_commit = None
-                    gui_instance.selected_emu_commit_repo_url = ""
-                globals()["SELECTED_EMU_COMMIT"] = ""
-                globals()["SELECTED_EMU_COMMIT_REPO_URL"] = ""
-
         if selected_emu_commit:
+            pinned_branch = getattr(gui_instance, "selected_emu_commit_branch", "")
+            if (selected_emu_commit_repo_url != emu_repo_url or
+                    (pinned_branch and pinned_branch != emu_repo_branch)):
+                raise RuntimeError(qa_message(current_lang, "origin"))
             if not re.fullmatch(
                 r"[0-9a-f]{40}",
                 selected_emu_commit
@@ -3615,46 +3568,10 @@ def create_patch(
             log("[OSCAM-EMU] Verwende manuell ausgewählte Basis-Revision:")
             log(f"             {selected_emu_commit}")
 
-            local_emu_commit = run_git(
-                [
-                    "rev-parse",
-                    "--verify",
-                    selected_emu_commit + "^{commit}"
-                ],
-                cwd=emu_dir,
-                check=False,
-                timeout=60
-            ).strip()
-
-            if local_emu_commit != selected_emu_commit:
-                run_git(
-                    [
-                        "fetch",
-                        "origin",
-                        selected_emu_commit
-                    ],
-                    cwd=emu_dir,
-                    check=True,
-                    timeout=1200
-                )
-
-                local_emu_commit = run_git(
-                    [
-                        "rev-parse",
-                        "--verify",
-                        selected_emu_commit + "^{commit}"
-                    ],
-                    cwd=emu_dir,
-                    check=False,
-                    timeout=60
-                ).strip()
-
-            if local_emu_commit != selected_emu_commit:
-                raise RuntimeError(
-                    "Die ausgewählte OSCam-Emu-Revision konnte "
-                    "nicht lokal bereitgestellt werden."
-                )
-
+            fetch_emu_branch(lambda args: run_git(args, cwd=emu_dir),
+                             emu_repo_url, emu_repo_branch, language=current_lang,
+                             track=True, expected=getattr(gui_instance, "selected_emu_branch_tip", None),
+                             commit=selected_emu_commit)
             checked_out_emu = run_git(
                 [
                     "rev-parse",
@@ -3713,10 +3630,6 @@ def create_patch(
         # ========================================================
         # Exakten Streamboard Commit im EMU-Repo verfügbar machen
         # ========================================================
-
-        log(
-            ui("get_commit")
-        )
 
         import_streamboard_commit(
             emu_dir,
@@ -3817,6 +3730,7 @@ def create_patch(
             integrate_source,
             integrate_with_reference,
             IntegrationError,
+            NoCommonHistoryError,
             IntegrationConflictError
         )
 
@@ -3871,11 +3785,7 @@ def create_patch(
         except IntegrationConflictError as exc:
             report_source_conflict(exc)
             raise
-        except IntegrationError as exc:
-            error = str(exc)
-            if "No verified common history" not in error:
-                raise
-
+        except NoCommonHistoryError:
             reference_file = (
                 Path(__file__).resolve().parent
                 / "oscam_source_references.json"
@@ -4395,7 +4305,8 @@ def create_patch(
                 final_patch_data, selected_version, patch_css, current_lang,
                 published_patch_file, previous_patch,
                 lambda: resolve_current_oscam_base(stream_dir, git=git_executable, log=source_log)[0],
-                remote_emu, selected_emu_source_commit, log, mirror_source=mirror_source
+                remote_emu, selected_emu_source_commit, log, mirror_source=mirror_source,
+                approved=True,
             )
 
         final_patch_tmp = str(patch_file) + ".validated.tmp"

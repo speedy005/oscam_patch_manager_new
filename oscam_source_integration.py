@@ -15,6 +15,10 @@ class IntegrationError(RuntimeError):
     pass
 
 
+class NoCommonHistoryError(IntegrationError):
+    """Only Git exit 1 with no merge base permits checking a separate reference."""
+
+
 class IntegrationConflictError(IntegrationError):
     def __init__(self, message, *, merge_base, emu_commit, stream_commit):
         super().__init__(message)
@@ -548,15 +552,17 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
 
     base = run("merge-base", "--all", stream_commit, emu_commit)
 
-    if base.returncode != 0:
-        raise IntegrationError(
+    if base.returncode == 1 and not base.stdout.strip() and not base.stderr.strip():
+        raise NoCommonHistoryError(
             "No verified common history. "
             "An explicit source reference is required."
         )
 
+    if base.returncode:
+        raise IntegrationError("Git merge-base failed:\n" + base.stderr + base.stdout)
     bases = base.stdout.splitlines()
 
-    if len(bases) != 1:
+    if len(bases) != 1 or not re.fullmatch(r"[0-9a-f]{40}", bases[0]):
         raise IntegrationError("Ambiguous common source base.")
 
     merged = run(

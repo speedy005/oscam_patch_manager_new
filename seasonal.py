@@ -363,7 +363,9 @@ class SeasonalStrip(QWidget):
 
     def eventFilter(self, watched, event):
         if event.type() in (QEvent.Type.Show, QEvent.Type.WindowStateChange):
-            self.sync()
+            # Window-state events can arrive before QWidget.isMinimized() reports
+            # the final state. Reconcile once Qt has delivered the transition.
+            QTimer.singleShot(0, self.sync)
         elif event.type()==QEvent.Type.Hide:
             self.motion.stop()
             self.calendar.stop()

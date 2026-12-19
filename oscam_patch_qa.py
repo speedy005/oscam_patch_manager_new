@@ -181,17 +181,22 @@ def snapshot(path):
 
 
 def verify_candidate(repo, git, base, expected, patch, version, css, language, target,
-                     previous, resolve, emu_head, selected_emu, log, *, mirror_source=None):
+                     previous, resolve, emu_head, selected_emu, log, *, mirror_source=None,
+                     build_service=None, approved=False):
     from oscam_revision import error_kind
     from oscam_source_integration import IntegrationError
     try:
         log(message(language, "build"))
         if mirror_source is not None and selected_emu != mirror_source:
             raise ValueError("Mirror source mismatch")
-        if mirror_source is None:
-            binary = trial(repo, git, base, expected, patch, version, css)
-        else:
-            binary = trial(repo, git, base, expected, patch, version, css, mirror_source=mirror_source)
+        if build_service is None:
+            from build_service import OSCamBuildService
+            build_service = OSCamBuildService()
+        result = build_service.run_gui_confirmed(
+            repo, git, base, expected, patch, version, css, mirror_source,
+            approved=approved,
+        )
+        binary = result["binary_sha256"]
     except InventoryError as exc:
         raise RuntimeError(message(language, "inventory") + " · " + str(exc)) from exc
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, tarfile.TarError) as exc:

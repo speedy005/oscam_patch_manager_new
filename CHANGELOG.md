@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- In file and folder dialogs, Qt uses the existing PNG for the computer icon when available in the hicolor theme. This avoids SVG buffer warnings on WSLg.
+- The Windows installer uses short temporary paths for Python and pip and checks that the destination leaves enough room for rollback.
+- The launcher and installer check GUI libraries including QtMultimedia and, on Linux, PulseAudio. The installer verifies the complete package lock by SHA256 and checks the new runtime before switching. The CLI adds `doctor --strict --gui`.
+- The CLI command `doctor --strict` checks for Git 2.40 or later and tests both merge modes. Diagnostics now distinguish armv8l from ARM64.
+- On verified OSCam r12079 sources, Speedy and Mirror can build EMU 802 and 803 without applying the CCcam add-on twice. Both WebIF templates are preserved. Unknown conflicts still stop the build.
+- Manual EMU selection checks the repository, branch and commit together. Patch headers are independent of the interface language. Fixed project backup and restore on Windows and improved error contrast in the progress bar.
+- The command line (CLI) works without a desktop. In the OSCam Control Center, Patch Doctor checks patches against commits, Git objects and SHA256 hashes without modifying source files.
+- The main window and Control Center adapt to the available screen space. Under WSLg the computer icon uses the PNG variant on compatible hicolor themes to avoid SVG buffer warnings.
+- The startup check recognises libxkbfile1 on Ubuntu 22.04. Git 2.40 or later must still pass both merge checks.
+- Added platform- and Python-specific SHA256 dependency locks with hash-required, binary-only installation.
+- The installer now stages a separate virtual environment, checks it before activation, keeps the previous environment as a backup and recovers interrupted migrations from a persistent journal.
+- Existing user settings, backups and launchers are preserved. Unsafe symlinks, invalid locks, insufficient disk space and unsafe state permissions fail closed.
+- If settings change during a read, the configuration preview reports a conflict and preserves the saved changes.
+
+---
+
 # OSCam Patch-Manager 2.6.1 (2026-12-14)
 
 - Preparing a combined EMU 802 and 803 upload now preserves Git line endings on Windows. The export check still detects differences from the Git tree.

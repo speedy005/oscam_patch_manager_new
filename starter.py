@@ -255,25 +255,11 @@ def _configure_qt_environment():
 
 def main():
     """Configure Qt and launch the Patch Manager."""
-    # Avoid elevation loops when the elevated child starts.
-    if ELEVATION_FLAG not in sys.argv and platform.system() in ("Windows", "Linux"):
-        if not _is_elevated():
-            try:
-                if _restart_elevated():
-                    # Windows starts a separate process; close the unelevated one.
-                    return 0
-            except Exception as exc:
-                print(_starter_text("elevation_failed", error=exc), file=sys.stderr)
-                try:
-                    app = get_application()
-                    QMessageBox.critical(
-                        None,
-                        _starter_text("admin_title"),
-                        _starter_text("admin_message", error=exc),
-                    )
-                except Exception:
-                    pass
-                return 1
+    # Normal application operation is always unprivileged. Elevation is reserved
+    # for explicit, separate OS package-install actions and never triggered here.
+    if ELEVATION_FLAG in sys.argv and not _is_elevated():
+        print(_starter_text("elevation_failed", error="--elevated is not a normal-launch option."), file=sys.stderr)
+        return 2
 
     _configure_qt_environment()
 

@@ -34,6 +34,10 @@ def check_inventory(files, version, css, *, base=None, mirror_source=None):
         if mirror_source != mirror.EMU or base not in mirror.INVENTORY:
             raise InventoryError("mirror source")
         pins = mirror.INVENTORY[base]
+    elif base in PINS:
+        # Exact reviewed upstream changes. Mode checks and all other reference
+        # hashes, including the independent globals.h checks, remain mandatory.
+        pins = PINS[base]["speedy"].get("inventory", {})
     errors = []
     for path, ref in reference()["files"].items():
         if ref.get("metadata"):

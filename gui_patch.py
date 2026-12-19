@@ -2008,328 +2008,34 @@ class PatchManagerPatchMixin:
         return excluded_dirs
 
     def create_gi_backup(self):
-        """Erstellt ein geprüftes Backup mit Linux-Dateirechten.
-
-        Schließt geschützte Ordner und Symlinks aus.
-        Das bestehende Backup bleibt bis zum erfolgreichen Abschluss erhalten.
-        """
-
-        import os
-        import json
-        import stat
-        import shutil
-        import tempfile
-        import zipfile
-
+        """Use the shared Qt-free, transactional project backup service."""
         from pathlib import Path
         from PyQt6.QtWidgets import QMessageBox
+        from application_services import ProjectBackupService
 
-        project_dir = Path(__file__).resolve().parent.resolve()
-        backup_dir = project_dir / "backup"
-        backup_zip = backup_dir / "backup_git.zip"
-        config_file = project_dir / "config.json"
-
-        excluded_dirs = {
-            "speedy_oscam_build",
-            "speedy_bootstrap",
-            "backup",
-            ".git",
-            "oscam-emu-git",
-            "streamboard-git",
-            "__pycache__",
-            ".venv",
-            "venv",
-        }
-
-        excluded_names = {name.casefold() for name in excluded_dirs}
-        def is_excluded_dir(dirname):
-            name = dirname.casefold()
-
-            return (
-                name.rstrip(' .') in excluded_names
-                or name.rstrip(' .').startswith('.speedy-provision-')
-                or 's3' in name
-                or 's4' in name
-            )
-        def norm(path):
-            return os.path.normcase(os.path.abspath(str(path)))
-
-        def is_inside(path, parent):
-            try:
-                return os.path.commonpath(
-                    [norm(path), norm(parent)]
-                ) == norm(parent)
-            except (ValueError, OSError):
-                return False
-
-        def add_to_archive(archive, source, arcname):
-            """Schreibt Dateien mit Unix-Modus und ohne Symlink-Verfolgung."""
-            source = Path(source)
-
-            if source.is_symlink():
-                return False
-
-            file_stat = source.stat(follow_symlinks=False)
-
-            if not (stat.S_ISREG(file_stat.st_mode)
-                    or stat.S_ISDIR(file_stat.st_mode)):
-                return False
-
-            if stat.S_ISDIR(file_stat.st_mode):
-                arcname = arcname.rstrip("/") + "/"
-
-            info = zipfile.ZipInfo.from_file(
-                source,
-                arcname=arcname,
-            )
-            info.create_system = 3  # Unix
-            info.external_attr = (file_stat.st_mode & 0xFFFF) << 16
-
-            if stat.S_ISDIR(file_stat.st_mode):
-                info.external_attr |= 0x10
-                archive.writestr(info, b"")
-            else:
-                info.compress_type = zipfile.ZIP_DEFLATED
-                with source.open("rb") as src:
-                    with archive.open(info, "w") as dst:
-                        shutil.copyfileobj(src, dst)
-
-            return True
-
-        temp_zip = None
-
+        project_dir = Path(__file__).resolve().parent
+        backup_zip = project_dir / "backup" / "backup_git.zip"
         try:
-            # --------------------------------------------------
-            # 1. Konfiguration prüfen
-            # --------------------------------------------------
-            with config_file.open("r", encoding="utf-8") as file:
-                config = json.load(file)
-
-            if not isinstance(config, dict):
-                raise ValueError(
-                    _patch_backup_text(self, "invalid_config")
-                )
-
-            custom_paths = []
-
-            for key in (
-                "s3_custom_path",
-                "ncam_custom_path",
-                "s4_custom_path",
-            ):
-                value = config.get(key)
-
-                if not isinstance(value, str) or not value.strip():
-                    raise ValueError(
-                        _patch_backup_text(self, "invalid_config_value", key=key)
-                    )
-
-                custom_path = Path(
-                    value.strip()
-                ).expanduser()
-
-                if not custom_path.is_absolute():
-                    custom_path = project_dir / custom_path
-
-                custom_path = custom_path.resolve()
-
-                if not is_inside(custom_path, project_dir):
-                    raise ValueError(
-                        _patch_backup_text(self, "outside_project", custom_path=custom_path)
-                    )
-
-                if norm(custom_path) == norm(project_dir):
-                    raise ValueError(
-                        _patch_backup_text(self, "project_root_forbidden", key=key)
-                    )
-
-                if norm(custom_path) not in {
-                    norm(path) for path in custom_paths
-                }:
-                    custom_paths.append(custom_path)
-
-            if len(custom_paths) != 3:
-                raise ValueError(
-                    _patch_backup_text(self, "distinct_folders")
-                )
-
-            # --------------------------------------------------
-            # 2. Eindeutiges temporäres Archiv erstellen
-            # --------------------------------------------------
-            backup_dir.mkdir(parents=True, exist_ok=True)
-
-            fd, temp_name = tempfile.mkstemp(
-                prefix="backup_git.",
-                suffix=".tmp.zip",
-                dir=backup_dir,
-            )
-            os.close(fd)
-            temp_zip = Path(temp_name)
-
-            file_count = 0
-            dir_count = 0
-
-            # --------------------------------------------------
-            # 3. Projektdateien archivieren
-            # --------------------------------------------------
-            with zipfile.ZipFile(
-                temp_zip,
-                mode="w",
-                compression=zipfile.ZIP_DEFLATED,
-            ) as archive:
-
-                for root, dirs, files in os.walk(
-                    project_dir,
-                    topdown=True,
-                    followlinks=False,
-                ):
-                    root_path = Path(root)
-                    filtered_dirs = []
-
-                    for dirname in dirs:
-                        candidate = root_path / dirname
-
-                        # s3-/s4-Ordner und geschützte Standardordner ausschließen.
-                        if is_excluded_dir(dirname):
-                            continue
-
-                        if any(
-                            norm(candidate) == norm(custom_path)
-                            or is_inside(candidate, custom_path)
-                            for custom_path in custom_paths
-                        ):
-                            continue
-
-                        if candidate.is_symlink():
-                            continue
-
-                        filtered_dirs.append(dirname)
-
-                    # Verzeichnisliste vor dem Abstieg einschränken.
-                    dirs[:] = filtered_dirs
-
-                    # Verzeichnismetadaten einschließlich Modus sichern.
-                    for dirname in filtered_dirs:
-                        candidate = root_path / dirname
-
-                        relative_path = candidate.relative_to(
-                            project_dir
-                        ).as_posix()
-
-                        if add_to_archive(
-                            archive, candidate, relative_path
-                        ):
-                            dir_count += 1
-
-                    for filename in files:
-                        source_file = root_path / filename
-
-                        # Symlinks und spezielle Dateitypen überspringen.
-                        if source_file.is_symlink():
-                            continue
-
-                        if not is_inside(source_file, project_dir):
-                            continue
-
-                        if any(
-                            is_inside(source_file, custom_path)
-                            for custom_path in custom_paths
-                        ):
-                            continue
-
-                        relative_path = source_file.relative_to(
-                            project_dir
-                        )
-                        relative_parts = relative_path.parts
-
-                        if any(
-                            (
-                                part.casefold().rstrip(' .')
-                                in excluded_names
-                                or part.casefold().rstrip(' .')
-                                .startswith('.speedy-provision-')
-                            )
-                            for part in relative_parts
-                        ):
-                            continue
-
-                        # Backup-Dateien niemals selbst archivieren.
-                        if (
-                            norm(source_file) == norm(backup_zip)
-                            or source_file == temp_zip
-                        ):
-                            continue
-
-                        if add_to_archive(
-                            archive,
-                            source_file,
-                            relative_path.as_posix(),
-                        ):
-                            file_count += 1
-
-            # --------------------------------------------------
-            # 4. Archiv und Dateirechte überprüfen
-            # --------------------------------------------------
-            with zipfile.ZipFile(temp_zip, "r") as archive:
-                bad_file = archive.testzip()
-
-                if bad_file is not None:
-                    raise RuntimeError(
-                        _patch_backup_text(self, "zip_check_failed", bad_file=bad_file)
-                    )
-
-                for info in archive.infolist():
-                    # Alle Einträge müssen Unix-Modi enthalten.
-                    if info.create_system != 3:
-                        raise RuntimeError(
-                            _patch_backup_text(self, "unix_metadata_missing", filename=info.filename)
-                        )
-
-                    mode = (info.external_attr >> 16) & 0xFFFF
-
-                    if not mode:
-                        raise RuntimeError(
-                            _patch_backup_text(self, "permissions_missing", filename=info.filename)
-                        )
-
-            # --------------------------------------------------
-            # 5. Erst jetzt das bisherige Backup ersetzen
-            # --------------------------------------------------
-            os.replace(temp_zip, backup_zip)
-            temp_zip = None
-
+            service = ProjectBackupService()
+            preview = service.preview(project_dir)
+            result = service.create(project_dir, preview["confirmation_token"])
             QMessageBox.information(
                 self,
                 _patch_backup_text(self, "backup_success_title"),
-                _patch_backup_text(self, "backup_success_body", backup_zip=backup_zip, dir_count=dir_count, file_count=file_count),
+                _patch_backup_text(self, "backup_success_body", backup_zip=backup_zip,
+                                   dir_count=result["directories"], file_count=result["files"]),
             )
-
             if hasattr(self, "log_message"):
-                self.log_message(
-                    f"Backup erstellt: {backup_zip} "
-                    f"({file_count} Dateien, {dir_count} Verzeichnisse)"
-                )
-
+                self.log_message(f"Backup erstellt: {backup_zip} ({result['entries']} Einträge)")
             return True
-
         except Exception as exc:
-            # Nur das neue temporäre Archiv entfernen.
-            # Das bisherige Backup wird nicht absichtlich verändert.
-            if temp_zip is not None:
-                try:
-                    temp_zip.unlink(missing_ok=True)
-                except OSError:
-                    pass
-
             QMessageBox.critical(
                 self,
                 _patch_backup_text(self, "backup_failed_title"),
                 _patch_backup_text(self, "backup_failed_body", exc=exc),
             )
-
             if hasattr(self, "log_message"):
                 self.log_message(f"Backup-Fehler: {exc}")
-
             return False
 
     def _has_project_write_access(self, project_dir):
@@ -4047,27 +3753,23 @@ class PatchManagerPatchMixin:
                 "info"
             )
 
-            from git_manager import git_command
+            from application_services import PatchApplicationService
+            from paths import APP_PATHS
 
-            with temporary_source_patch(
-                patch_file, gitlinks=indexed_gitlinks(source_dir, find_git_executable())
-            ) as (normalized_patch, skipped):
-                if skipped:
-                    logger(f"Git submodule changes skipped: {skipped}")
-                result = git_command(
-                    ["apply", "--binary", normalized_patch],
-                    cwd=source_dir,
-                    allowed_returncodes=(0, 1),
-                )
-            code = result.returncode
-            if result.stderr:
-                logger(result.stderr.strip(), "error" if code else "warning")
+            patch_service = PatchApplicationService(APP_PATHS)
+            operation_preview = patch_service.preview(patch_file, source_dir)
+            skipped = operation_preview["filtered_gitlinks"]
+            if skipped:
+                logger(f"Git submodule changes skipped: {skipped}")
+            patch_result = patch_service.apply(
+                patch_file, source_dir, operation_preview["confirmation_token"]
+            )
 
             # -----------------------------------------------------
             # ERFOLG
             # -----------------------------------------------------
 
-            if code == 0:
+            if patch_result["status"] == "ok":
 
                 self.append_info(
                     info_widget,

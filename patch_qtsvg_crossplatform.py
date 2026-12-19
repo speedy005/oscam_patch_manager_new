@@ -51,12 +51,12 @@ def _ensure_qtsvg():
         # Installation in genau der aktiven Python-Umgebung.
         is_venv = sys.prefix != getattr(sys, "base_prefix", sys.prefix)
 
-        if system in ("Windows", "Darwin") or is_venv:
-            command = [
-                sys.executable, "-m", "pip",
-                "install", "--upgrade", "PyQt6"
-            ]
+        if is_venv:
+            # Python packages may only be changed inside an already-isolated venv.
+            command = [sys.executable, "-m", "pip", "install", "--upgrade", "PyQt6"]
             result = subprocess.run(command, check=False)
+        elif system in ("Windows", "Darwin"):
+            result = None  # The regular launcher provisions its private runtime.
 
         elif system == "Linux":
             # Linux-System-Python: passenden Paketmanager verwenden.
@@ -112,15 +112,8 @@ def _ensure_qtsvg():
                             check=False
                         )
 
-            # Fallback: pip in der aktiven Python-Umgebung.
-            if result is None or result.returncode != 0:
-                result = subprocess.run(
-                    [
-                        sys.executable, "-m", "pip",
-                        "install", "PyQt6"
-                    ],
-                    check=False
-                )
+            # Never fall back to pip in the system interpreter. The regular
+            # bootstrap owns the isolated runtime and is the supported repair path.
         else:
             QMessageBox.warning(
                 None,
@@ -130,7 +123,7 @@ def _ensure_qtsvg():
             )
             return False
 
-        if result.returncode != 0:
+        if result is None or result.returncode != 0:
             QMessageBox.warning(
                 None,
                 "Installation fehlgeschlagen",

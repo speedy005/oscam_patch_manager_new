@@ -28,6 +28,8 @@ from patch_format import load_github_config, published_patch_version
 from paths import PATCH_FILE
 from translations import TEXTS
 from workers import safe_play
+from gui_diagnostic_text import diagnostic
+from application_services import ServiceError
 
 _GITHUB_PATCH_ERROR_TEXTS = {'de': {'https_required': 'Die GitHub Repository-URL muss mit https:// beginnen.',
         'patch_file_undefined': 'PATCH_FILE ist nicht definiert.',
@@ -978,16 +980,19 @@ sys.stdout.write(value)
         # Da wir nur eine einzelne Datei synchronisieren,
         # sollte ein normaler Push zuerst versucht werden.
         # --------------------------------------------------------
-        git_command(
-            [
-                "push",
-                "origin",
-                branch
-            ],
-            cwd=temp_repo,
-            timeout=600,
-            env=git_env
+        # Final push goes through the shared token-bound service. The button
+        # click is the GUI approval; the service rechecks HEAD/remote and uses
+        # a non-force fast-forward push with temporary AskPass credentials.
+        new_commit = git_command(["rev-parse", "--verify", "HEAD"], cwd=temp_repo, env=git_env).stdout.strip()
+        from github_upload_service import GitHubUploadService
+        upload_service = GitHubUploadService()
+        upload_plan = upload_service.preview(temp_repo, repo_url, {branch: new_commit})
+        upload_result = upload_service.upload(
+            temp_repo, repo_url, {branch: new_commit}, upload_plan["confirmation_token"],
+            username=username, token=token,
         )
+        if not upload_result.get("verified"):
+            raise RuntimeError(diagnostic(lang, "GitHub upload final verification failed."))
 
         # ========================================================
         # Erfolg
@@ -1055,8 +1060,10 @@ sys.stdout.write(value)
             exc
         ).strip()
 
+        if isinstance(exc, ServiceError):
+            error_text = diagnostic(lang, error_text)
         if not error_text:
-            error_text = "Unbekannter Fehler"
+            error_text = diagnostic(lang, "Unknown error")
 
         # --------------------------------------------------------
         # Token niemals im Log anzeigen

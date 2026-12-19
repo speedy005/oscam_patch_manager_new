@@ -7,20 +7,25 @@ import platform
 import shutil
 import subprocess
 from datetime import datetime
+from pathlib import Path
+from platform_services import AppPaths
 
 
 # ============================================================
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "2.6.1"
+APP_VERSION = "2.7.0"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
 # ============================================================
 
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
-WORK_DIR = PLUGIN_DIR
+APP_PATHS = AppPaths.discover(PLUGIN_DIR)
+# Installation files remain read-only application resources; mutable state lives in
+# per-user directories. Initialization is explicit in the launcher, never on import.
+WORK_DIR = str(APP_PATHS.workspace_dir)
 
 
 # ============================================================
@@ -28,31 +33,29 @@ WORK_DIR = PLUGIN_DIR
 # ============================================================
 
 # OSCam-Quellrepository (Streamboard oder speedy005)
-TEMP_REPO = os.path.join(PLUGIN_DIR, "streamboard-git")
+TEMP_REPO = str(APP_PATHS.workspace_dir / "streamboard-git")
 STREAMREPO = TEMP_REPO
 
 # OSCam-Emu-Repository
-EMU_SOURCE_DIR = os.path.join(PLUGIN_DIR, "oscam-emu-source")
+EMU_SOURCE_DIR = str(APP_PATHS.workspace_dir / "oscam-emu-source")
 EMU_SOURCE_URL = "https://github.com/oscam-mirror/oscam-emu.git"
-PATCH_EMU_GIT_DIR = os.path.join(PLUGIN_DIR, "oscam-emu-git")
+PATCH_EMU_GIT_DIR = str(APP_PATHS.workspace_dir / "oscam-emu-git")
 EMUREPO = PATCH_EMU_GIT_DIR
 
 # Separates Ziel für das fertig gepatchte Repository
-PATCHED_EMU_GIT_DIR = os.path.join(PLUGIN_DIR, "oscam-emu-patched")
+PATCHED_EMU_GIT_DIR = str(APP_PATHS.workspace_dir / "oscam-emu-patched")
 
 
 # ============================================================
 # FILES
 # ============================================================
 
-PYC_FILE = os.path.join(PLUGIN_DIR, "oscam_patch_manager_new.pyc")
-CACHE_DIR = os.path.join(PLUGIN_DIR, "__pycache__")
-CONFIG_FILE = os.path.join(PLUGIN_DIR, "config.json")
-GITHUB_CONF_FILE = os.path.join(
-    PLUGIN_DIR, "github_upload_config.json"
-)
-PATCH_FILE = os.path.join(PLUGIN_DIR, "oscam-emu.patch")
-ZIP_FILE = os.path.join(PLUGIN_DIR, "oscam-emu.zip")
+PYC_FILE = str(APP_PATHS.cache_dir / "oscam_patch_manager_new.pyc")
+CACHE_DIR = str(APP_PATHS.cache_dir / "pycache")
+CONFIG_FILE = str(APP_PATHS.config_file)
+GITHUB_CONF_FILE = str(APP_PATHS.github_config_file)
+PATCH_FILE = str(APP_PATHS.patch_file)
+ZIP_FILE = str(APP_PATHS.patch_zip)
 ICON_DIR = os.path.join(PLUGIN_DIR, "icons")
 
 
@@ -62,20 +65,12 @@ ICON_DIR = os.path.join(PLUGIN_DIR, "icons")
 
 def get_initial_patch_dir():
     """Choose the backup directory for the current operating system."""
-    folder_name = "backup"
-
-    if platform.system() != "Windows":
-        s3_path = "/opt/s3/support/patches"
-
-        if os.path.isdir(s3_path) and os.access(s3_path, os.W_OK):
-            path = s3_path
-        else:
-            path = os.path.join(PLUGIN_DIR, folder_name)
-    else:
-        path = os.path.join(PLUGIN_DIR, folder_name)
-
-    os.makedirs(path, exist_ok=True)
-    return path
+    # Preserve the legacy S3 location only when it is already mounted and writable;
+    # otherwise keep backups in the private per-user data area.
+    s3_path = "/opt/s3/support/patches"
+    if platform.system() != "Windows" and os.path.isdir(s3_path) and os.access(s3_path, os.W_OK):
+        return s3_path
+    return str(APP_PATHS.backup_dir)
 
 
 def get_best_patch_dir():
@@ -85,9 +80,7 @@ def get_best_patch_dir():
     if os.path.isdir(s3_path) and os.access(s3_path, os.W_OK):
         return s3_path
 
-    local_path = os.path.join(PLUGIN_DIR, "patches")
-    os.makedirs(local_path, exist_ok=True)
-    return local_path
+    return str(APP_PATHS.backup_dir)
 
 
 OLD_PATCH_DIR = get_initial_patch_dir()
@@ -562,21 +555,7 @@ def get_selected_stream_repo_name():
 
 
 
-# ============================================================
-# ENSURE REQUIRED DIRECTORIES EXIST
-# ============================================================
-
-# Nur den Backup-Ordner automatisch erstellen.
-# Git-Repository-Ordner werden erst bei Bedarf angelegt.
-
-try:
-    os.makedirs(OLD_PATCH_DIR, exist_ok=True)
-except OSError as exc:
-    print(
-        _path_text('backup_error', OLD_PATCH_DIR=OLD_PATCH_DIR, exc=exc)
-    )
-
-
+# Directory creation is explicit in the post-preflight user-runtime setup.
 
 # ============================================================
 # DATE / TIME HELPER

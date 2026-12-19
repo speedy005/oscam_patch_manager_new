@@ -32,9 +32,13 @@ preferred+=(.venv/bin/python)
 find_python "${preferred[@]}"
 # Once Python is available, the shared resolver handles all Git candidates
 # and prompts only when none supports both merge commands.
+cli_mode=false
+[[ ${1:-} == --cli || ${1:-} == cli ]] && cli_mode=true
 if [[ -z $python_cmd ]]; then
     missing=(Python)
-    command -v git >/dev/null 2>&1 || missing+=(Git)
+    if [[ $cli_mode == false ]]; then
+        command -v git >/dev/null 2>&1 || missing+=(Git)
+    fi
     printf '%s\n' "${missing[@]}"
     for arg in "$@"; do [[ $arg != --check-only ]] || exit 1; done
     printf '%s [yes/no] ' "$ask"
@@ -48,14 +52,14 @@ if [[ -z $python_cmd ]]; then
     packages=()
     if command -v apt-get >/dev/null 2>&1; then
         [[ -n $python_cmd ]] || packages+=(python3 python3-venv)
-        command -v git >/dev/null 2>&1 || packages+=(git)
+        if [[ $cli_mode == false ]] && ! command -v git >/dev/null 2>&1; then packages+=(git); fi
         if ! "${prefix[@]}" apt-get install -y "${packages[@]}"; then
             "${prefix[@]}" apt-get update &&
                 "${prefix[@]}" apt-get install -y "${packages[@]}" || exit 1
         fi
     elif command -v dnf >/dev/null 2>&1; then
         [[ -n $python_cmd ]] || packages+=(python3 python3-pip)
-        command -v git >/dev/null 2>&1 || packages+=(git)
+        if [[ $cli_mode == false ]] && ! command -v git >/dev/null 2>&1; then packages+=(git); fi
         "${prefix[@]}" dnf install -y "${packages[@]}" || exit 1
     else
         printf '%s\n' "$failed" >&2

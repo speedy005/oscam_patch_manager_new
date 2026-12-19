@@ -114,7 +114,7 @@ REQUIRED_TOOLS = [
 # ============================================================
 
 
-_BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder höher wird zwingend benötigt!',
+_BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.10 oder höher wird zwingend benötigt!',
         'python_version': 'Aktuelle Version: {major}.{minor}',
         'windows_tip': '\nTipp für Windows 11: Öffne die Eingabeaufforderung (cmd) als Admin',
         'python_command': 'und tippe folgenden Befehl ein, um Python zu aktualisieren:',
@@ -139,7 +139,7 @@ _BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder h
         'tool_missing': '[!] {tool} nicht im PATH gefunden.',
         'tool_error': '[!] {tool} Fehler: Start fehlgeschlagen.',
         'bootstrap_done': '[SYSTEM] Bootstrap abgeschlossen ✅'},
- 'en': {'python_required': '⚠️ [ERROR] Python 3.9 or later is required!',
+ 'en': {'python_required': '⚠️ [ERROR] Python 3.10 or later is required!',
         'python_version': 'Current version: {major}.{minor}',
         'windows_tip': '\nWindows 11 tip: Open Command Prompt (cmd) as administrator',
         'python_command': 'and enter the following command to update Python:',
@@ -164,7 +164,7 @@ _BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder h
         'tool_missing': '[!] {tool} not found in PATH.',
         'tool_error': '[!] {tool} error: failed to start.',
         'bootstrap_done': '[SYSTEM] Bootstrap completed ✅'},
- 'it': {'python_required': '⚠️ [ERRORE] È richiesto Python 3.9 o successivo!',
+ 'it': {'python_required': '⚠️ [ERRORE] È richiesto Python 3.10 o successivo!',
         'python_version': 'Versione attuale: {major}.{minor}',
         'windows_tip': '\nSuggerimento per Windows 11: apri il prompt (cmd) come amministratore',
         'python_command': 'e inserisci il seguente comando per aggiornare Python:',
@@ -189,7 +189,7 @@ _BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder h
         'tool_missing': '[!] {tool} non trovato nel PATH.',
         'tool_error': '[!] Errore {tool}: avvio non riuscito.',
         'bootstrap_done': '[SYSTEM] Inizializzazione completata ✅'},
- 'gr': {'python_required': '⚠️ [ΣΦΑΛΜΑ] Απαιτείται Python 3.9 ή νεότερη!',
+ 'gr': {'python_required': '⚠️ [ΣΦΑΛΜΑ] Απαιτείται Python 3.10 ή νεότερη!',
         'python_version': 'Τρέχουσα έκδοση: {major}.{minor}',
         'windows_tip': '\nΣυμβουλή Windows 11: ανοίξτε τη γραμμή εντολών (cmd) ως διαχειριστής',
         'python_command': 'και εισαγάγετε την ακόλουθη εντολή για ενημέρωση της Python:',
@@ -214,7 +214,7 @@ _BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder h
         'tool_missing': '[!] Το {tool} δεν βρέθηκε στο PATH.',
         'tool_error': '[!] Σφάλμα {tool}: αποτυχία εκκίνησης.',
         'bootstrap_done': '[SYSTEM] Η αρχικοποίηση ολοκληρώθηκε ✅'},
- 'pl': {'python_required': '⚠️ [BŁĄD] Wymagany jest Python 3.9 lub nowszy!',
+ 'pl': {'python_required': '⚠️ [BŁĄD] Wymagany jest Python 3.10 lub nowszy!',
         'python_version': 'Aktualna wersja: {major}.{minor}',
         'windows_tip': '\nWindows 11: otwórz wiersz polecenia (cmd) jako administrator',
         'python_command': 'i wpisz następujące polecenie, aby zaktualizować Python:',
@@ -239,7 +239,7 @@ _BOOTSTRAP_TEXTS = {'de': {'python_required': '⚠️ [FEHLER] Python 3.9 oder h
         'tool_missing': '[!] Nie znaleziono {tool} w PATH.',
         'tool_error': '[!] Błąd {tool}: uruchomienie nie powiodło się.',
         'bootstrap_done': '[SYSTEM] Inicjalizacja zakończona ✅'},
- 'tr': {'python_required': '⚠️ [HATA] Python 3.9 veya üzeri gereklidir!',
+ 'tr': {'python_required': '⚠️ [HATA] Python 3.10 veya üzeri gereklidir!',
         'python_version': 'Mevcut sürüm: {major}.{minor}',
         'windows_tip': "\nWindows 11 ipucu: Komut İstemi'ni (cmd) yönetici olarak açın",
         'python_command': "ve Python'u güncellemek için aşağıdaki komutu girin:",
@@ -285,7 +285,7 @@ def _bootstrap_text(key, **kwargs):
 
 
 def check_python():
-    if sys.version_info < (3, 9):
+    if sys.version_info < (3, 10):
         # Falls Windows, geben wir dem User den passenden winget-Befehl zur Selbsthilfe aus
         if platform.system() == "Windows":
             print("\n" + "="*60)

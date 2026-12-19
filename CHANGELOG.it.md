@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- Nelle finestre di selezione di file e cartelle, Qt usa il PNG esistente per l’icona del computer se disponibile nel tema hicolor. Questo evita gli avvisi sul buffer SVG in WSLg.
+- Il programma di installazione per Windows usa percorsi temporanei brevi per Python e pip e verifica prima dell’installazione che il percorso consenta anche il ripristino.
+- Il programma di avvio e il programma di installazione controllano le librerie grafiche, tra cui QtMultimedia e, su Linux, PulseAudio. Prima della sostituzione vengono verificati lo SHA256 dell’intero elenco dei pacchetti e il nuovo ambiente. La CLI supporta anche `doctor --strict --gui`.
+- Il comando CLI `doctor --strict` verifica la presenza di Git 2.40 o successivo e prova entrambe le modalità di merge. La diagnostica distingue armv8l da ARM64.
+- Con i sorgenti OSCam r12079 verificati di Speedy e Mirror, la creazione di EMU 802 e 803 evita la doppia integrazione di CCcam. Entrambi i modelli WebIF vengono mantenuti. I conflitti sconosciuti continuano a interrompere la procedura.
+- La selezione manuale di EMU verifica insieme repository, ramo e commit. Le intestazioni delle patch sono indipendenti dalla lingua. Corretti il backup e il ripristino del progetto su Windows e migliorato il contrasto degli errori nella barra di avanzamento.
+- La riga di comando (CLI) funziona senza ambiente grafico. Nel centro di controllo OSCam, Patch Doctor verifica le patch tramite commit, oggetti Git e hash SHA256 senza modificare i file sorgente.
+- La finestra principale e il centro di controllo si adattano allo schermo. In WSLg, con temi hicolor compatibili, l’icona del computer usa la variante PNG per evitare gli avvisi sul buffer SVG.
+- Su Ubuntu 22.04 il controllo iniziale riconosce libxkbfile1. Sono ancora necessari Git 2.40 o successivo e il superamento di entrambe le prove di merge.
+- Aggiunti lock SHA256 delle dipendenze specifici per piattaforma e versione Python; l’installazione richiede hash e pacchetti binari.
+- Il programma di installazione prepara un ambiente virtuale separato, lo verifica prima dell’attivazione, conserva quello precedente come backup e recupera le migrazioni interrotte tramite un journal persistente.
+- Impostazioni utente, backup e launcher esistenti vengono conservati. Symlink non sicuri, lock non validi, spazio insufficiente o permessi non sicuri causano l’arresto.
+- Se le impostazioni cambiano durante la lettura, l’anteprima segnala un conflitto e conserva le modifiche salvate.
+
+---
+
 # OSCam Patch-Manager 2.6.1 (2026-12-14)
 
 - La preparazione del caricamento congiunto di EMU 802 e 803 mantiene le terminazioni di riga dei file Git anche su Windows. Il controllo continua a rilevare le differenze tra i file esportati e l’albero Git.

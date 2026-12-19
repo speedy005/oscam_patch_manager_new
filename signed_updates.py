@@ -1,6 +1,6 @@
 """Verification and selection of OSCam Patch Manager release assets."""
 
-import ast
+from version_metadata import check_version_files, MAX_MARKER_BYTES
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -98,16 +98,10 @@ def _checksums(manifest):
 
 
 def _check_version_files(version_file, paths_file, version):
-    versions = [
-        node.value
-        for node in ast.parse(paths_file).body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "APP_VERSION"
-                for target in node.targets)
-    ]
-    if (version_file.strip() != version or len(versions) != 1
-            or not isinstance(versions[0], ast.Constant) or versions[0].value != version):
-        raise UpdateVerificationError("Update archive version does not match the release.")
+    try:
+        check_version_files(version_file, paths_file, version)
+    except ValueError as exc:
+        raise UpdateVerificationError("Update archive version does not match the release.") from exc
 
 
 def _unsafe_part(part):
@@ -225,10 +219,13 @@ def _check_archive(content, version):
 
         version_files = {}
         for relative in ("version.txt", "paths.py"):
-            member = archive.getinfo(f"{PACKAGE_ROOT}/{relative}")
-            if member.is_dir() or member.file_size > 1024 * 1024:
-                raise UpdateVerificationError("Invalid release version file.")
-            version_files[relative] = archive.read(member).decode("utf-8")
+            try:
+                member = archive.getinfo(f"{PACKAGE_ROOT}/{relative}")
+                if member.is_dir() or member.file_size > MAX_MARKER_BYTES:
+                    raise UpdateVerificationError("Invalid release version file.")
+                version_files[relative] = archive.read(member).decode("utf-8")
+            except (KeyError, UnicodeError) as exc:
+                raise UpdateVerificationError("Missing or unreadable release version file.") from exc
         _check_version_files(version_files["version.txt"], version_files["paths.py"], version)
         read_deletions(archive, target_version=version)
 

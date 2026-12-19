@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- W oknach wyboru plików i folderów Qt używa ikony komputera w formacie PNG, jeśli jest dostępna w motywie hicolor. Zapobiega to ostrzeżeniom o buforze SVG w WSLg.
+- Instalator Windows używa krótkich ścieżek tymczasowych dla Pythona i pip. Najpierw sprawdza, czy długość ścieżki docelowej pozwoli przywrócić poprzednią wersję.
+- Program uruchamiający i instalator sprawdzają biblioteki graficzne, w tym QtMultimedia i w systemie Linux także PulseAudio. Instalator weryfikuje sumę SHA256 całej listy pakietów i sprawdza nowe środowisko przed zamianą. CLI obsługuje też `doctor --strict --gui`.
+- Polecenie CLI `doctor --strict` sprawdza, czy wersja Git to co najmniej 2.40, i testuje oba tryby scalania. Diagnostyka odróżnia armv8l od ARM64.
+- Dla zweryfikowanych źródeł OSCam r12079 ze Speedy i Mirror wersje EMU 802 i 803 powstają bez podwójnej integracji CCcam. Oba szablony WebIF zostają zachowane. Nieznane konflikty nadal przerywają proces.
+- Ręczny wybór EMU sprawdza jednocześnie repozytorium, gałąź i commit. Nagłówki łatek nie zależą od języka interfejsu. Poprawiono tworzenie i przywracanie kopii projektu w systemie Windows oraz kontrast komunikatów o błędach na pasku postępu.
+- Wiersz poleceń (CLI) działa bez środowiska graficznego. W centrum sterowania OSCam narzędzie Patch Doctor sprawdza poprawki na podstawie zatwierdzeń, obiektów Git i sum SHA256 bez zmiany plików źródłowych.
+- Okno główne i centrum sterowania dopasowują się do ekranu. W WSLg ikona komputera korzysta z wariantu PNG w zgodnych motywach hicolor, aby uniknąć ostrzeżeń o buforze SVG.
+- W Ubuntu 22.04 kontrola przy uruchamianiu rozpoznaje pakiet libxkbfile1. Nadal wymagany jest Git w wersji co najmniej 2.40, który przejdzie oba testy scalania.
+- Dodano blokady zależności SHA256 dla platform i wersji Pythona; instalacja wymaga hashy i wyłącznie pakietów binarnych.
+- Instalator przygotowuje osobne środowisko wirtualne, sprawdza je przed aktywacją, zachowuje poprzednie jako kopię zapasową i odzyskuje przerwane migracje z trwałego dziennika.
+- Ustawienia użytkownika, kopie zapasowe i istniejące programy startowe są zachowywane. Niebezpieczne symlinki, błędne blokady, brak miejsca lub niebezpieczne uprawnienia powodują bezpieczne przerwanie.
+- Jeśli ustawienia zmienią się podczas odczytu, podgląd zgłasza konflikt i zachowuje zapisane zmiany.
+
+---
+
 # OSCam Patch-Manager 2.6.1 (2026-12-14)
 
 - Podczas przygotowywania wspólnego wysyłania EMU 802 i 803 program zachowuje zakończenia wierszy w plikach Git również w systemie Windows. Nadal wykrywa różnice między wyeksportowanymi plikami a drzewem Git.

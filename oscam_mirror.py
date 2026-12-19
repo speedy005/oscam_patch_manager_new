@@ -74,8 +74,8 @@ def _register_intermediate_bases():
         if base == BASE:
             continue
         pins = spec["mirror"]
-        WEBIF[base] = WEBIF[BASE]
-        INVENTORY[base] = dict(INVENTORY[BASE], **{"globals.h": pins["globals"]})
+        WEBIF[base] = pins.get("webif", WEBIF[BASE])
+        INVENTORY[base] = {**INVENTORY[BASE], **pins.get("inventory", {}), "globals.h": pins["globals"]}
         for v in (802, 803):
             TARGET[base, v] = tuple(pins["target"][v])
             LAYOUT[base, v] = pins["layout"][v]

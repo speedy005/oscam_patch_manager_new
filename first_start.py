@@ -15,19 +15,14 @@ from tempfile import TemporaryDirectory
 from importlib import import_module
 from importlib.util import find_spec
 
+from installer_runtime import (APT_LIBS, MODULES, RuntimeInstallError, diagnostic,
+                               missing_linux_libraries, missing_windows_libraries)
 from git_compat import MINIMUM_GIT, activate_git, apt_guide, apt_requirement_text, git_text, select_git
 
 ROOT = Path(__file__).resolve().parent
 # Leave space below the Windows 260-unit limit for nested Qt wheel entries.
 WINDOWS_RUNTIME_PATH_LIMIT = 110
 QT_PACKAGES = ("PyQt6", "PyQt6-Qt6", "PyQt6-WebEngine", "PyQt6-WebEngine-Qt6")
-MODULES = {
-    "PyQt6": ("PyQt6.QtCore", "PyQt6.QtGui", "PyQt6.QtWidgets", "PyQt6.QtSvg"),
-    "PyQt6-WebEngine": ("PyQt6.QtWebEngineCore", "PyQt6.QtWebEngineWidgets"),
-    "requests": ("requests",), "packaging": ("packaging",), "psutil": ("psutil",),
-    "urllib3": ("urllib3",), "cryptography": ("cryptography",),
-    "keyring": ("keyring",), "paramiko": ("paramiko",),
-}
 LANGS = ("de", "en", "it", "pl", "tr", "gr")
 MESSAGES = {
     "title": ("Erststart und Abhängigkeiten", "First launch and dependencies", "Primo avvio e dipendenze", "Pierwsze uruchomienie i zależności", "İlk başlatma ve bağımlılıklar", "Πρώτη εκκίνηση και εξαρτήσεις"),
@@ -42,32 +37,21 @@ MESSAGES = {
     "display": ("Eine grafische Sitzung oder WSLg ist erforderlich.", "A graphical session or WSLg is required.", "È richiesta una sessione grafica o WSLg.", "Wymagana jest sesja graficzna lub WSLg.", "Grafik oturumu veya WSLg gerekir.", "Απαιτείται γραφική συνεδρία ή WSLg."),
     "root": ("Qt WebEngine erfordert für die isolierte Vorschau einen normalen Benutzer.", "The isolated Qt WebEngine preview requires a regular user.", "L’anteprima isolata Qt WebEngine richiede un utente normale.", "Izolowany podgląd Qt WebEngine wymaga zwykłego użytkownika.", "Yalıtılmış Qt WebEngine önizlemesi için normal kullanıcı gerekir.", "Η απομονωμένη προεπισκόπηση Qt WebEngine απαιτεί απλό χρήστη."),
 }
-APT_LIBS = {
-    "libxcb-cursor.so.0": "libxcb-cursor0", "libxcb-icccm.so.4": "libxcb-icccm4",
-    "libxcb-image.so.0": "libxcb-image0", "libxcb-keysyms.so.1": "libxcb-keysyms1",
-    "libxcb-render-util.so.0": "libxcb-render-util0", "libxcb-xinerama.so.0": "libxcb-xinerama0",
-    "libxcb-randr.so.0": "libxcb-randr0", "libxcb-render.so.0": "libxcb-render0",
-    "libxcb-shape.so.0": "libxcb-shape0", "libxcb-shm.so.0": "libxcb-shm0",
-    "libxcb-sync.so.1": "libxcb-sync1", "libxcb-xfixes.so.0": "libxcb-xfixes0",
-    "libxcb-util.so.1": "libxcb-util1", "libxcb.so.1": "libxcb1",
-    "libxcb-xkb.so.1": "libxcb-xkb1", "libxkbcommon-x11.so.0": "libxkbcommon-x11-0",
-    "libX11-xcb.so.1": "libx11-xcb1", "libnss3.so": "libnss3", "libnssutil3.so": "libnss3",
-    "libsmime3.so": "libnss3", "libnspr4.so": "libnspr4", "libgbm.so.1": "libgbm1",
-    "libatk-1.0.so.0": "libatk1.0-0", "libatk-bridge-2.0.so.0": "libatk-bridge2.0-0",
-    "libasound.so.2": "libasound2", "libXcomposite.so.1": "libxcomposite1",
-    "libXdamage.so.1": "libxdamage1", "libXrandr.so.2": "libxrandr2",
-    "libXcursor.so.1": "libxcursor1", "libXi.so.6": "libxi6", "libXtst.so.6": "libxtst6",
-    "libXss.so.1": "libxss1", "libcups.so.2": "libcups2", "libdrm.so.2": "libdrm2",
-    "libGL.so.1": "libgl1", "libEGL.so.1": "libegl1", "libOpenGL.so.0": "libopengl0",
-    "libfontconfig.so.1": "libfontconfig1", "libexpat.so.1": "libexpat1",
-}
+def _startup_preferences():
+    from platform_services import AppPaths, PlatformServiceError, read_regular_file_nofollow
+    for path in (AppPaths.discover(ROOT).config_file, ROOT / "config.json"):
+        try:
+            value = json.loads(read_regular_file_nofollow(path).decode("utf-8-sig"))
+            return value if isinstance(value, dict) else {}
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError, PlatformServiceError):
+            return {}
+    return {}
 
 
 def language():
-    try:
-        lang = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig")).get("language")
-    except (OSError, ValueError, AttributeError):
-        lang = None
+    lang = _startup_preferences().get("language")
     lang = str(lang or os.environ.get("LC_ALL") or os.environ.get("LANG")
                or locale.getlocale()[0] or "en").lower()[:2]
     return "gr" if lang == "el" else lang if lang in LANGS else "en"
@@ -125,7 +109,7 @@ def qt_consent():
         from themes import DIFF_COLORS
 
         try:
-            settings = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig"))
+            settings = _startup_preferences()
             palette = DIFF_COLORS.get(settings.get("color"), DIFF_COLORS["Classics"])
             scale = min(200, max(75, int(settings.get("ui_scale_percent", 100)))) / 100
         except (OSError, ValueError, TypeError, AttributeError):
@@ -242,30 +226,6 @@ def run_system_installer(libraries):
     return subprocess.run([*prefix, "apt-get", "install", "-y", *sorted(packages)]).returncode == 0
 
 
-def missing_linux_libraries():
-    if sys.platform != "linux" or not shutil.which("ldd"):
-        return []
-    import importlib.util
-    qt = importlib.util.find_spec("PyQt6")
-    if qt is None or qt.origin is None:
-        return []
-    platform_dir = Path(qt.origin).parent / "Qt6"
-    targets = [platform_dir / "libexec" / "QtWebEngineProcess",
-               platform_dir / "lib" / "libQt6WebEngineCore.so.6"]
-    platform_name = os.environ.get("QT_QPA_PLATFORM") or (
-        "wayland" if os.environ.get("WAYLAND_DISPLAY") else "xcb")
-    if platform_name == "xcb":
-        targets.append(platform_dir / "plugins" / "platforms" / "libqxcb.so")
-    elif platform_name.startswith("wayland"):
-        targets.extend((platform_dir / "plugins" / "platforms").glob("libqwayland*.so"))
-    names = set()
-    for target in targets:
-        if target.is_file():
-            result = subprocess.run(["ldd", str(target)], capture_output=True, text=True, timeout=15)
-            names.update(re.findall(r"(?m)^\s*(\S+)\s+=>\s+not found\s*$", result.stdout))
-    return sorted(names)
-
-
 def build_runtime(directory, env=None):
     if env is not None:
         return subprocess.run(
@@ -284,10 +244,16 @@ def build_runtime(directory, env=None):
 
 
 def install_requirements(managed, requirements, using_managed, *, repair=False):
+    """Repair the managed runtime only from its platform/Python hash lock."""
+    from installer_runtime import _strict_lock_path
     executable = str(python_in(managed))
-    command = [executable, "-m", "pip", "install", "--only-binary=:all:"]
-    if repair:
-        command.extend(("--force-reinstall", "--no-deps"))
+    try:
+        lock = _strict_lock_path(ROOT)
+    except (OSError, RuntimeInstallError):
+        print(diagnostic(language(), "lock"), file=sys.stderr)
+        return False
+    command = [executable, "-m", "pip", "install", "--require-hashes",
+               "--only-binary=:all:", "-r", str(lock)]
     check = [executable, "-m", "pip", "check"]
     if os.name == "nt":
         managed.parent.mkdir(parents=True, exist_ok=True)
@@ -295,25 +261,12 @@ def install_requirements(managed, requirements, using_managed, *, repair=False):
             env = dict(os.environ, TMP=temp, TEMP=temp, TMPDIR=temp)
             if not using_managed and not build_runtime(managed, env=env):
                 return False
-            return (subprocess.run([*command, "--no-cache-dir", *requirements], cwd=ROOT, env=env).returncode == 0
+            return (subprocess.run([*command, "--no-cache-dir"], cwd=ROOT, env=env).returncode == 0
                     and subprocess.run(check, cwd=ROOT, env=env).returncode == 0)
     if not using_managed and not build_runtime(managed):
         return False
-    return (subprocess.run([*command, *requirements], cwd=ROOT).returncode == 0
+    return (subprocess.run(command, cwd=ROOT).returncode == 0
             and subprocess.run(check, cwd=ROOT).returncode == 0)
-
-
-def missing_windows_libraries():
-    if os.name != "nt":
-        return []
-    import ctypes
-    missing = []
-    for library in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll"):
-        try:
-            ctypes.WinDLL(library)
-        except OSError:
-            missing.append(library)
-    return missing
 
 
 def install_windows_runtime(libraries):
@@ -414,8 +367,13 @@ print(json.dumps(failed))
 
 
 def launch_entry(entry="main"):
+    # CLI dispatch happens before the GUI preflight imports or checks Qt/WebEngine.
+    args = list(sys.argv[1:])
+    if args[:1] in (["--cli"], ["cli"]):
+        from cli import main as cli_main
+        return cli_main(args[1:])
     try:
-        return launch(sys.argv[1:], entry=entry)
+        return launch(args, entry=entry)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"{t('failed')} {error}", file=sys.stderr)
         return 1
@@ -471,9 +429,9 @@ def launch(args, *, entry=None):
         if libraries and not check_only and run_system_installer(libraries):
             libraries = missing_linux_libraries()
     if libraries:
-        print(f"{t('unknown')}: {', '.join(libraries)}", file=sys.stderr)
+        print(diagnostic(language(), "missing", libraries), file=sys.stderr)
         return 1
-    if hasattr(os, "geteuid") and os.geteuid() == 0 and (qa or "--elevated" not in args):
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
         print(t("root"), file=sys.stderr)
         return 1
     if (sys.platform == "linux" and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY")
@@ -487,7 +445,7 @@ def launch(args, *, entry=None):
     if failed:
         details = list(failed.values())
         if check_only:
-            print("\n".join(details), file=sys.stderr)
+            print(diagnostic(language(), "missing", details), file=sys.stderr)
             return 1
         if not confirm("repair", details):
             print(t("cancel"))
@@ -509,6 +467,16 @@ def launch(args, *, entry=None):
         return 0
     if qa:
         return subprocess.call([sys.executable, "-X", "faulthandler", *args[1:]], cwd=ROOT)
+    # Mutable state is initialized only after runtime, dependency, and privilege
+    # checks succeed. Legacy state is copied without overwrite or deletion.
+    try:
+        from paths import APP_PATHS
+        from platform_services import migrate_legacy_files
+        APP_PATHS.ensure_user_dirs()
+        migrate_legacy_files(APP_PATHS)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"{t('failed')} {error}", file=sys.stderr)
+        return 1
     module = entry or "main"
     sys.argv[:] = [str(ROOT / f"{module}.py"), *args]
     return import_module(module).main()
@@ -516,7 +484,9 @@ def launch(args, *, entry=None):
 
 if __name__ == "__main__":
     try:
-        raise SystemExit(qt_consent() if sys.argv[1:] == ["--qt-consent"] else launch(sys.argv[1:]))
+        if sys.argv[1:] == ["--qt-consent"]:
+            raise SystemExit(qt_consent())
+        raise SystemExit(launch_entry())
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"{t('failed')} {error}", file=sys.stderr)
         raise SystemExit(1) from None

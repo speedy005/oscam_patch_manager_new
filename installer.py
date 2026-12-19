@@ -3,18 +3,21 @@
 
 """
 OSCam Patch Manager - Cross-platform installer
-Windows and Linux - Python 3.9+
+Windows and Linux - Python 3.10-3.15
 
-Downloads project files from GitHub, checks Python, installs dependencies
-in the system environment when possible, and falls back to .venv.
+Downloads a pinned source tree and stages a hash-locked private Python runtime.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
+import re
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 import urllib.error
@@ -22,31 +25,40 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from version_metadata import check_version_files, read_marker
+
+# This standalone installer must reject an older pinned tree before copying it.
+INSTALL_VERSION = "2.7.0"
 OWNER = "speedy005"
 REPO = "oscam_patch_manager_new"
-BRANCH = "master"
+# Separate 2.7.0 source snapshot. Publication is a separate release step.
+SOURCE_COMMIT = "073a0a194e41e08ccb30701bf55445db0beaa0fa"
+SOURCE_TREE = "43d805e03253c24278e5f5cda5e96ccedb4978d1"
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 
-MIN_PYTHON = (3, 9)
+MIN_PYTHON = (3, 10)
+MAX_PYTHON = (3, 15)
 TIMEOUT = 30
 
-API_URL = (
+COMMIT_API_URL = (
     f"https://api.github.com/repos/{OWNER}/{REPO}"
-    f"/git/trees/{urllib.parse.quote(BRANCH, safe='')}?recursive=1"
+    f"/git/commits/{SOURCE_COMMIT}"
 )
-RAW_URL = (
-    f"https://raw.githubusercontent.com/{OWNER}/{REPO}/"
-    f"{urllib.parse.quote(BRANCH, safe='')}/"
-)
+TREE_API_URL = "https://api.github.com/repos/{}/{}/git/trees/{{}}?recursive=1".format(OWNER, REPO)
+RAW_URL = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{SOURCE_COMMIT}/"
 
 SKIP_DIRS = {
     ".git", ".github", "__pycache__", ".pytest_cache",
     ".mypy_cache", ".venv", "venv", "env", "node_modules",
+    "reports", "--upgrade", "checkpoints", ".installer-state", ".installer-backups",
 }
 SKIP_FILES = {
     "installer.py", "installer.sh", "installer.bat",
     "install.py", "install.sh", "install.bat",
     "config.json", "settings.json", "github_config.json", "github_upload_config.json",
     "oscam_rev.txt", "install_counter.txt",
+    # User launchers are preserved; generated only when absent.
+    "start_linux.sh", "start_windows.bat",
 }
 SKIP_EXTENSIONS = {".zip", ".php", ".png", ".md"}
 
@@ -60,12 +72,13 @@ TEXT = {
         'overwrite': 'Dateien überschreiben? [j/N]: ',
         'download': 'Lade Projektdateien herunter ...',
         'python': 'Prüfe Python ...',
-        'missing_python': 'Python 3.9 oder neuer wurde nicht gefunden.',
+        'missing_python': 'Python 3.10-3.15 wurde nicht gefunden.',
         'system': 'Prüfe System-Python und Abhängigkeiten ...',
         'venv': 'Verwende virtuelle Umgebung .venv ...',
         'success': 'Installation abgeschlossen.',
         'error': 'FEHLER',
         'cancel': 'Installation abgebrochen.',
+        'version_mismatch': 'Die Installationsdateien passen nicht zu Version {version}. Es wurden keine Programmdateien ersetzt.',
         'invalid_list': 'GitHub lieferte eine ungültige oder unvollständige Dateiliste.',
         'main_not_found': 'main.py wurde im Repository nicht gefunden.',
         'unsafe_path': 'Unsicherer Pfad: {relative}',
@@ -93,12 +106,13 @@ TEXT = {
         'overwrite': 'Overwrite files? [y/N]: ',
         'download': 'Downloading project files ...',
         'python': 'Checking Python ...',
-        'missing_python': 'Python 3.9 or newer was not found.',
+        'missing_python': 'Python 3.10-3.15 was not found.',
         'system': 'Checking system Python and dependencies ...',
         'venv': 'Using virtual environment .venv ...',
         'success': 'Installation complete.',
         'error': 'ERROR',
         'cancel': 'Installation cancelled.',
+        'version_mismatch': 'The installation files do not match version {version}. No application files were replaced.',
         'invalid_list': 'GitHub returned an invalid or truncated file list.',
         'main_not_found': 'main.py was not found in the repository.',
         'unsafe_path': 'Unsafe path: {relative}',
@@ -126,12 +140,13 @@ TEXT = {
         'overwrite': 'Sovrascrivere i file? [s/N]: ',
         'download': 'Download dei file del progetto ...',
         'python': 'Verifica di Python ...',
-        'missing_python': 'Python 3.9 o successivo non trovato.',
+        'missing_python': 'Python 3.10-3.15 non trovato.',
         'system': 'Verifica di Python di sistema e delle dipendenze ...',
         'venv': "Utilizzo dell'ambiente virtuale .venv ...",
         'success': 'Installazione completata.',
         'error': 'ERRORE',
         'cancel': 'Installazione annullata.',
+        'version_mismatch': 'I file di installazione non corrispondono alla versione {version}. Nessun file del programma è stato sostituito.',
         'invalid_list': 'GitHub ha restituito un elenco di file non valido o incompleto.',
         'main_not_found': 'main.py non trovato nel repository.',
         'unsafe_path': 'Percorso non sicuro: {relative}',
@@ -159,12 +174,13 @@ TEXT = {
         'overwrite': 'Αντικατάσταση αρχείων; [ν/Ο]: ',
         'download': 'Λήψη αρχείων του έργου ...',
         'python': 'Έλεγχος Python ...',
-        'missing_python': 'Δεν βρέθηκε Python 3.9 ή νεότερη.',
+        'missing_python': 'Δεν βρέθηκε Python 3.10-3.15.',
         'system': 'Έλεγχος Python συστήματος και εξαρτήσεων ...',
         'venv': 'Χρήση εικονικού περιβάλλοντος .venv ...',
         'success': 'Η εγκατάσταση ολοκληρώθηκε.',
         'error': 'ΣΦΑΛΜΑ',
         'cancel': 'Η εγκατάσταση ακυρώθηκε.',
+        'version_mismatch': 'Τα αρχεία εγκατάστασης δεν αντιστοιχούν στην έκδοση {version}. Δεν αντικαταστάθηκαν αρχεία του προγράμματος.',
         'invalid_list': 'Το GitHub επέστρεψε μη έγκυρη ή ελλιπή λίστα αρχείων.',
         'main_not_found': 'Το main.py δεν βρέθηκε στο αποθετήριο.',
         'unsafe_path': 'Μη ασφαλής διαδρομή: {relative}',
@@ -192,12 +208,13 @@ TEXT = {
         'overwrite': 'Nadpisać pliki? [t/N]: ',
         'download': 'Pobieranie plików projektu ...',
         'python': 'Sprawdzanie Python ...',
-        'missing_python': 'Nie znaleziono Python 3.9 lub nowszego.',
+        'missing_python': 'Nie znaleziono Python 3.10-3.15.',
         'system': 'Sprawdzanie systemowego Python i zależności ...',
         'venv': 'Używanie środowiska wirtualnego .venv ...',
         'success': 'Instalacja zakończona.',
         'error': 'BŁĄD',
         'cancel': 'Instalacja anulowana.',
+        'version_mismatch': 'Pliki instalacyjne nie odpowiadają wersji {version}. Nie zastąpiono żadnych plików programu.',
         'invalid_list': 'GitHub zwrócił nieprawidłową lub niepełną listę plików.',
         'main_not_found': 'Nie znaleziono main.py w repozytorium.',
         'unsafe_path': 'Niebezpieczna ścieżka: {relative}',
@@ -225,12 +242,13 @@ TEXT = {
         'overwrite': 'Dosyaların üzerine yazılsın mı? [e/H]: ',
         'download': 'Proje dosyaları indiriliyor ...',
         'python': 'Python kontrol ediliyor ...',
-        'missing_python': 'Python 3.9 veya daha yeni bir sürüm bulunamadı.',
+        'missing_python': 'Python 3.10-3.15 bulunamadı.',
         'system': 'Sistem Python ve bağımlılıklar kontrol ediliyor ...',
         'venv': '.venv sanal ortamı kullanılıyor ...',
         'success': 'Kurulum tamamlandı.',
         'error': 'HATA',
         'cancel': 'Kurulum iptal edildi.',
+        'version_mismatch': 'Kurulum dosyaları {version} sürümüyle eşleşmiyor. Hiçbir program dosyası değiştirilmedi.',
         'invalid_list': 'GitHub geçersiz veya eksik bir dosya listesi döndürdü.',
         'main_not_found': 'main.py depoda bulunamadı.',
         'unsafe_path': 'Güvenli olmayan yol: {relative}',
@@ -283,11 +301,12 @@ def say(key):
     print(TEXT[LANG].get(key, key))
 
 
-def run(command, cwd=None, timeout=300, quiet=False):
+def run(command, cwd=None, timeout=300, quiet=False, env=None):
     try:
         result = subprocess.run(
             command,
             cwd=str(cwd) if cwd else None,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -310,8 +329,7 @@ def python_ok(command):
         command + [
             "-c",
             "import sys; raise SystemExit("
-            "0 if sys.version_info >= (3, 9) and "
-            "sys.version_info.major == 3 else 1)",
+            f"0 if {MIN_PYTHON!r} <= sys.version_info[:2] <= {MAX_PYTHON!r} else 1)",
         ],
         timeout=10,
         quiet=True,
@@ -319,15 +337,9 @@ def python_ok(command):
 
 
 def find_python():
-    candidates = (
-        [["py", "-3"], ["python3"], ["python"]]
-        if os.name == "nt"
-        else [["python3"], ["python"]]
-    )
-    for command in candidates:
-        if python_ok(command):
-            return command
-    return None
+    # Select the lock and build its venv with the same interpreter.
+    command = [sys.executable]
+    return command if python_ok(command) else None
 
 
 def request_bytes(url):
@@ -342,28 +354,103 @@ def request_bytes(url):
         return response.read()
 
 
+def required_files():
+    from installer_runtime import select_lock_name
+    return {"main.py", "first_start.py", "paths.py", "version.txt", "requirements.txt",
+            "installer_runtime.py", "version_metadata.py", "signed_updates.py",
+            "platform_services.py", "config_manager.py", "application_services.py",
+            "update_installation.py", "oscam_source_integration.py", "patch_operations.py",
+            "gui_diagnostic_text.py", "gui_screen_fit.py", select_lock_name()}
+
+
 def repository_files():
-    data = json.loads(request_bytes(API_URL).decode("utf-8"))
-    if not isinstance(data, dict) or data.get("truncated"):
+    # The source revision is pinned in the installer. Tree and commit metadata
+    # are checked separately; a branch name is never resolved at install time.
+    if not COMMIT_PATTERN.fullmatch(SOURCE_COMMIT) or not COMMIT_PATTERN.fullmatch(SOURCE_TREE):
+        raise RuntimeError(installer_text("invalid_list"))
+    commit = json.loads(request_bytes(COMMIT_API_URL).decode("utf-8"))
+    if (not isinstance(commit, dict)
+            or commit.get("sha") != SOURCE_COMMIT
+            or not isinstance(commit.get("tree"), dict)
+            or commit["tree"].get("sha") != SOURCE_TREE):
+        raise RuntimeError(installer_text("invalid_list"))
+    expected_tree_sha = commit["tree"]["sha"]
+    tree_url = TREE_API_URL.format(expected_tree_sha)
+    data = json.loads(request_bytes(tree_url).decode("utf-8"))
+    if (not isinstance(data, dict) or data.get("truncated")
+            or data.get("sha") != expected_tree_sha
+            or not isinstance(data.get("tree"), list)):
         raise RuntimeError(installer_text("invalid_list"))
 
-    result = []
-    for item in data.get("tree", []):
-        if item.get("type") != "blob":
-            continue
-
-        name = item.get("path", "")
-        if not name:
-            continue
-
+    # Rebuild every Git tree object from the recursive API entries. This catches
+    # omitted, duplicated, reordered or substituted tree entries even when the
+    # response repeats the expected root-tree SHA in its metadata.
+    raw_entries = {}
+    children = {"": []}
+    directory_sha = {}
+    allowed_modes = {
+        ("tree", "040000"), ("blob", "100644"), ("blob", "100755"),
+        ("blob", "120000"), ("commit", "160000"),
+    }
+    for item in data["tree"]:
+        if not isinstance(item, dict):
+            raise RuntimeError(installer_text("invalid_list"))
+        kind = item.get("type")
+        name = item.get("path")
+        mode = item.get("mode")
+        oid = item.get("sha")
+        if kind not in {"blob", "tree", "commit"}:
+            raise RuntimeError(installer_text("invalid_list"))
+        if not isinstance(name, str) or not name or name.startswith("/") or "\\" in name:
+            raise RuntimeError(installer_text("invalid_list"))
         parts = name.split("/")
-        if name.startswith("/") or ".." in parts:
+        if any(part in ("", ".", "..") for part in parts):
+            raise RuntimeError(installer_text("invalid_list"))
+        if (not isinstance(oid, str) or not COMMIT_PATTERN.fullmatch(oid)
+                or (kind, mode) not in allowed_modes):
+            raise RuntimeError(installer_text("invalid_list"))
+        if name in raw_entries:
+            raise RuntimeError(installer_text("invalid_list"))
+        raw_entries[name] = (kind, mode, oid)
+        if kind == "tree":
+            directory_sha[name] = oid
+            children.setdefault(name, [])
+        parent = "/".join(parts[:-1])
+        children.setdefault(parent, []).append((parts[-1], kind, mode, oid))
+
+    for name in raw_entries:
+        parent = "/".join(name.split("/")[:-1])
+        if parent and parent not in directory_sha:
+            raise RuntimeError(installer_text("invalid_list"))
+
+    def rebuilt_tree_sha(path):
+        entries = children.get(path)
+        if entries is None:
+            raise RuntimeError(installer_text("invalid_list"))
+        encoded = []
+        for entry_name, kind, mode, oid in entries:
+            if kind == "tree":
+                if rebuilt_tree_sha("/".join(filter(None, (path, entry_name))) ) != oid:
+                    raise RuntimeError(installer_text("invalid_list"))
+            canonical_mode = "40000" if mode == "040000" else mode
+            encoded.append((entry_name.encode("utf-8") + (b"/" if kind == "tree" else b"\0"),
+                            canonical_mode.encode("ascii") + b" " + entry_name.encode("utf-8")
+                            + b"\0" + bytes.fromhex(oid)))
+        body = b"".join(value for _, value in sorted(encoded, key=lambda pair: pair[0]))
+        header = b"tree " + str(len(body)).encode("ascii") + b"\0"
+        return hashlib.sha1(header + body).hexdigest()
+
+    if not hmac.compare_digest(rebuilt_tree_sha(""), expected_tree_sha):
+        raise RuntimeError(installer_text("invalid_list"))
+
+    result = {}
+    for name, (kind, mode, blob_sha) in raw_entries.items():
+        if kind != "blob":
             continue
+        parts = name.split("/")
         if any(part in SKIP_DIRS for part in parts):
             continue
-
         filename = parts[-1]
-        # Generated patches and private working directories belong to the user.
         if parts[0].casefold() in {"backup", "streamboard-git", "oscam-emu-git", "oscam-emu-patched", "tests"}:
             continue
         if parts[0] != "oscam_patch_addons" and (".patch" in filename.casefold()
@@ -373,78 +460,222 @@ def repository_files():
             continue
         if (Path(filename).suffix.lower() in SKIP_EXTENSIONS
                 and name != "speedy_oscam_build.png"
-                and not (len(parts)==1 and filename.startswith("CHANGELOG") and filename.endswith(".md"))):
+                and not (len(parts) == 1 and filename.startswith("CHANGELOG") and filename.endswith(".md"))):
             continue
+        # Symlinks and other non-regular project files are not installed.
+        if mode not in {"100644", "100755"}:
+            raise RuntimeError(installer_text("invalid_list"))
+        result[name] = (blob_sha, mode)
 
-        result.append("/".join(parts))
-
-    if "main.py" not in result:
-        raise RuntimeError(installer_text("main_not_found"))
-
-    return sorted(set(result))
+    required = required_files()
+    if not required.issubset(result):
+        raise RuntimeError(installer_text("invalid_list"))
+    return sorted((name, sha, mode) for name, (sha, mode) in result.items())
 
 
-def download_one(relative, root, overwrite):
+def git_blob_sha1(content):
+    header = b"blob " + str(len(content)).encode("ascii") + b"\0"
+    return hashlib.sha1(header + content).hexdigest()
+
+
+def _safe_destination(root, relative):
     parts = relative.split("/")
-    if not parts or any(p in ("", ".", "..") for p in parts):
+    if not parts or any(part in ("", ".", "..") for part in parts) or "\\" in relative:
         raise RuntimeError(installer_text("unsafe_path", relative=relative))
+    root = Path(root).resolve()
+    destination = root.joinpath(*parts)
+    try:
+        destination.relative_to(root)
+    except ValueError as exc:
+        raise RuntimeError(installer_text("unsafe_path", relative=relative)) from exc
+    cursor = root
+    for part in parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise RuntimeError(f"Refusing symlink in installer destination: {relative}")
+    return destination
 
-    destination = root.joinpath(*parts).resolve()
-    destination.relative_to(root.resolve())
 
-    if destination.exists() and not overwrite:
-        print(installer_text("skip", relative=relative))
-        return False
-
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    encoded = "/".join(urllib.parse.quote(p, safe="") for p in parts)
+def _fetch_verified(relative, expected_blob_sha):
+    if not isinstance(expected_blob_sha, str) or not COMMIT_PATTERN.fullmatch(expected_blob_sha):
+        raise RuntimeError(installer_text("invalid_list"))
+    encoded = "/".join(urllib.parse.quote(part, safe="") for part in relative.split("/"))
     url = RAW_URL + encoded
     last_error = None
-
     for attempt in range(3):
         try:
             content = request_bytes(url)
-            temporary = destination.with_name(destination.name + ".download")
-            temporary.write_bytes(content)
-            temporary.replace(destination)
-            return True
+            actual = git_blob_sha1(content)
+            if not hmac.compare_digest(actual, expected_blob_sha):
+                raise RuntimeError(
+                    f"GitHub blob hash mismatch for {relative}: expected {expected_blob_sha}, got {actual}"
+                )
+            return content
+        except RuntimeError:
+            raise
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
             last_error = exc
             if attempt < 2:
                 time.sleep(attempt + 1)
-
     raise RuntimeError(installer_text("download_failed", relative=relative, last_error=last_error))
 
 
-def download_project(root, overwrite):
-    say("download")
-    files = repository_files()
-    count = 0
+def download_one(relative, expected_blob_sha, root, overwrite):
+    root = Path(root)
+    destination = _safe_destination(root, relative)
+    if destination.exists() and not overwrite:
+        print(installer_text("skip", relative=relative))
+        return False
+    if destination.exists() and not destination.is_file():
+        raise RuntimeError(f"Refusing non-file installer destination: {relative}")
+    content = _fetch_verified(relative, expected_blob_sha)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".opm-install-", suffix=".tmp", dir=destination.parent)
+    temporary = Path(temp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return True
 
-    # Sounds nur installieren, wenn der Ordner noch nicht existiert
+
+def download_project(root, overwrite, *, system_python=None):
+    from installer_runtime import check_install_path
+    root = Path(root).resolve()
+    check_install_path(root, LANG)
+    say("download")
+    root.mkdir(parents=True, exist_ok=True)
+    files = repository_files()
+    if not files:
+        raise RuntimeError(installer_text("invalid_list"))
+
     sounds_dir = root / "sounds"
     install_sounds = not sounds_dir.exists()
-
     if not install_sounds:
         print(installer_text("skip_sounds"))
 
-    # Dateien herunterladen
-    for index, relative in enumerate(files, 1):
-        parts = relative.split("/")
+    stage = Path(tempfile.mkdtemp(prefix=".opm-install-stage-", dir=root.parent))
+    staged = []
+    skipped = []
+    committed = []
+    backups = {}
+    completed = False
+    try:
+        for index, (relative, blob_sha, mode) in enumerate(files, 1):
+            parts = relative.split("/")
+            destination = _safe_destination(root, relative)
+            if parts[0].lower() == "sounds" and not install_sounds:
+                skipped.append((relative, destination))
+                continue
+            if relative in {"first_start.sh", "start_wsl.sh"} and destination.exists():
+                skipped.append((relative, destination))
+                continue
+            if destination.exists() and not overwrite:
+                skipped.append((relative, destination))
+                print(installer_text("skip", relative=relative))
+            else:
+                if destination.exists() and not destination.is_file():
+                    raise RuntimeError(f"Refusing non-file installer destination: {relative}")
+                content = _fetch_verified(relative, blob_sha)
+                stage_path = stage.joinpath(*parts)
+                stage_path.parent.mkdir(parents=True, exist_ok=True)
+                with stage_path.open("xb") as stream:
+                    stream.write(content)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                if mode == "100755":
+                    stage_path.chmod(0o755)
+                else:
+                    stage_path.chmod(0o644)
+                staged.append((relative, destination, stage_path))
+            print(f"[{index}/{len(files)}] {relative}")
 
-        # Sounds-Ordner vollständig überspringen, wenn er existiert
-        if parts[0].lower() == "sounds" and not install_sounds:
-            continue
+        available = {relative for relative, _, _ in staged}
+        available.update(relative for relative, _ in skipped if _safe_destination(root, relative).is_file())
+        required = required_files()
+        if not required.issubset(available):
+            raise RuntimeError(installer_text("invalid_list"))
+        # Verify the effective installation, including any files kept by the user.
+        effective = {name: path for name, _, path in staged}
+        effective.update(skipped)
+        blobs = {name: sha for name, sha, _ in files}
+        try:
+            check_version_files(read_marker(effective["version.txt"]),
+                                read_marker(effective["paths.py"]), INSTALL_VERSION)
+            for name in required:
+                if git_blob_sha1(effective[name].read_bytes()) != blobs[name]:
+                    raise ValueError(name)
+        except (ValueError, OSError, RuntimeError) as exc:
+            raise RuntimeError(installer_text("version_mismatch", version=INSTALL_VERSION)) from exc
 
-        if download_one(relative, root, overwrite):
-            count += 1
+        from installer_runtime import _strict_lock_path, select_lock_name, diagnostic
+        lock_root = effective[select_lock_name()].parent
+        try:
+            _strict_lock_path(lock_root)
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeError(diagnostic(LANG, "lock")) from exc
 
-        print(f"[{index}/{len(files)}] {relative}")
+        def activate(command):
+            # Installation may take minutes. Verify the effective inputs again
+            # while the old runtime and the source preimages are recoverable.
+            retained = dict(skipped)
+            for name, path in effective.items():
+                if name not in required and name in retained:
+                    continue
+                if path.is_symlink() or git_blob_sha1(path.read_bytes()) != blobs[name]:
+                    raise RuntimeError(installer_text("invalid_list"))
+            # All files are fetched and hash-checked before the first destination changes.
+            backup_root = stage / ".preimages"
+            for relative, destination, stage_path in staged:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                _safe_destination(root, relative)
+                if destination.exists():
+                    backup = backup_root.joinpath(*relative.split("/"))
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(destination, backup)
+                    backups[destination] = backup
+                try:
+                    os.replace(stage_path, destination)
+                    committed.append(destination)
+                except Exception:
+                    if destination in backups and backups[destination].exists():
+                        os.replace(backups[destination], destination)
+                        backups.pop(destination, None)
+                    raise
+            # A concurrent change of a retained file must fail the transaction.
+            check_version_files(read_marker(root / "version.txt"),
+                                read_marker(root / "paths.py"), INSTALL_VERSION)
+            if command is not None:
+                verify_python(command, root)
 
-    if not (root / "main.py").is_file():
-        raise RuntimeError(installer_text("main_missing"))
+        if system_python is None:
+            activate(None)  # source-only download
+        else:
+            command = configure_environment(root, system_python, lock_root=lock_root, on_verified=activate)
+        completed = True
+    except BaseException:
+        for destination in reversed(committed):
+            try:
+                destination.unlink(missing_ok=True)
+                backup = backups.pop(destination, None)
+                if backup is not None and backup.exists():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(backup, destination)
+            except OSError:
+                # Preserve the transaction staging directory for manual recovery.
+                raise RuntimeError(f"Installer rollback failed; recovery data retained at {stage}")
+        raise
+    finally:
+        if completed or not backups:
+            shutil.rmtree(stage, ignore_errors=True)
 
-    print(installer_text("downloaded", count=count, total=len(files)))
+    print(installer_text("downloaded", count=len(staged), total=len(files)))
+    if system_python is not None:
+        return command
 
 
 def get_venv_python(venv):
@@ -453,59 +684,31 @@ def get_venv_python(venv):
     return venv / "bin" / "python"
 
 
-def install_requirements(command, root):
-    requirements = root / "requirements.txt"
-    if not requirements.is_file():
-        print(installer_text("no_requirements"))
-        return True
-
+def install_requirements(command, root, lock):
+    """Install only from the platform lock selected by installer_runtime."""
+    from installer_runtime import _strict_lock_path
+    if Path(lock) != _strict_lock_path(Path(root)):
+        return False
     if not run(command + ["-m", "pip", "--version"], quiet=True):
         print(installer_text("pip_unavailable"))
         return False
-
-    # Never use sudo or request administrator elevation.
-    installed = run(
-        command + ["-m", "pip", "install", "-r", str(requirements)],
+    return run(
+        command + ["-m", "pip", "install", "--require-hashes",
+                   "--only-binary=:all:", "-r", str(lock)],
         cwd=root,
-        timeout=900,
-    )
-    if not installed:
-        return False
-
-    return run(command + ["-m", "pip", "check"], cwd=root, timeout=120)
+        timeout=1800,
+    ) and run(command + ["-m", "pip", "check"], cwd=root, timeout=180)
 
 
-def configure_environment(root, system_python):
-    venv = root / ".venv"
-    say("system")
-
-    if install_requirements(system_python, root):
-        return system_python
-
+def configure_environment(root, system_python, *, lock_root=None, on_verified=None):
+    """Stage and validate a private hash-locked runtime before recoverable activation."""
     say("venv")
-
-    venv_python = get_venv_python(venv)
-    if not venv_python.is_file():
-        if venv.exists():
-            shutil.rmtree(venv)
-
-        if not run(
-            system_python + ["-m", "venv", str(venv)],
-            cwd=root,
-            timeout=120,
-        ):
-            raise RuntimeError(
-                installer_text("venv_failed")
-            )
-
-    if not venv_python.is_file():
-        raise RuntimeError(installer_text("venv_incomplete", venv=venv))
-
-    command = [str(venv_python)]
-    if not install_requirements(command, root):
-        raise RuntimeError(installer_text("dependency_failed"))
-
-    return command
+    try:
+        from installer_runtime import install_locked_runtime
+        return install_locked_runtime(root, system_python, run, language=LANG,
+                                      lock_root=lock_root, on_verified=on_verified)
+    except (OSError, RuntimeError) as exc:
+        raise RuntimeError(installer_text("dependency_failed") + f" ({exc})") from exc
 
 
 def write_launcher(root, command):
@@ -594,9 +797,9 @@ def main():
     except (EOFError, KeyboardInterrupt):
         return 1
 
-    say("title")
+    print(installer_text("title"), INSTALL_VERSION)
 
-    if sys.version_info < (3, 9) or sys.version_info.major != 3:
+    if not MIN_PYTHON <= sys.version_info[:2] <= MAX_PYTHON:
         say("missing_python")
         return 1
 
@@ -615,6 +818,8 @@ def main():
         return 1
 
     root = (Path(entered).expanduser() if entered else Path.cwd()).resolve()
+    from installer_runtime import check_install_path
+    check_install_path(root, LANG)
     if root.exists() and not root.is_dir():
         raise RuntimeError(installer_text("invalid_directory", root=root))
     root.mkdir(parents=True, exist_ok=True)
@@ -627,9 +832,10 @@ def main():
             answer = ""
         overwrite = confirm_overwrite(answer, LANG)
 
-    download_project(root, overwrite)
-    command = configure_environment(root, system_python)
-    verify_python(command, root)
+    from installer_runtime import recover_pending_runtime
+    # Resolve an interrupted private-runtime migration before replacing source files.
+    recover_pending_runtime(root)
+    command = download_project(root, overwrite, system_python=system_python)
     write_launcher(root, command)
 
     say("success")

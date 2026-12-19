@@ -49,8 +49,8 @@ def _contract(header, base, version):
             _require(branch == "master", "master")
             common = replay.COMMON
         else:
-            _require((branch, source) == (f"emu-{version}", current.SOURCES[version][0]), "EMU branch")
-            common = current.ANCESTOR
+            expected, _, common = replay.version_source(base, version)
+            _require((branch, source) == (f"emu-{version}", expected), "EMU branch")
         if old:
             anchors = reference()["trees"]
             targets = {v: anchors[str(v)] for v in EMU_VERSIONS}
