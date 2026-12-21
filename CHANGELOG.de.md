@@ -1,3 +1,31 @@
+# OSCam Patch-Manager 2.7.3 (2026-12-21)
+
+- Unter Windows können die Anwendung und der Git-Arbeitsordner oder temporäre Klone auf verschiedenen Laufwerken liegen. Git muss weiterhin den genauen Repository-Stamm bestätigen.
+- Nach Synchronisierung, Checkout, Pull oder erfolgreicher Patch-Erstellung vergleicht die Anzeige den lokalen Commit erneut mit der geprüften Quelle. Bei abweichender Historie bleibt die Warnung sichtbar.
+- Die Systemüberwachung blendet Linux-Loop-Geräte und deren Partitionen aus.
+- Läuft die Wartezeit für eine Dateisperre unter Windows ab, schließt das Programm den wartenden Dateideskriptor und meldet die Zeitüberschreitung. Die bestehende Sperre bleibt erhalten.
+- Projektsicherungen unter Windows prüfen die ursprünglichen Dateibytes. CRLF-Zeilenenden und Binärdaten bleiben beim Abgleich von Vorschau und Archiv erhalten. Auch die Übernahme vorhandener ZIP-Dateien, Patches und Einstellungen erfolgt bytegenau.
+- Editor, Patch-Prüfung, lokale Kopien und ZIP-Export verwenden auch nach einem Wechsel der EMU-Version oder des WebIF-Designs den zuletzt erzeugten Patch im Benutzerdatenordner. Der Editor schützt zwischenzeitlich ersetzte Patches vor dem Überschreiben.
+- Die Auswahl wird gespeichert. Der Standard-Patch enthält nur die nötige WebIF-Formularkorrektur und keine Speedy-Extras. Eigenes CSS ist bei beiden Speedy-Varianten optional.
+
+Standard · Originaler EMU-Stand 802 von oscam-mirror ohne lokale Erweiterungen und mit Original-CSS.
+
+Speedy EMU 802 · Gemeinsame Erweiterungen ohne den zusätzlichen TVCAS/Conax-Emulator. Der originale Conax-Reader bleibt erhalten.
+
+Speedy EMU 803 · Gemeinsame Erweiterungen und zusätzlicher TVCAS/Conax-Emulator.
+
+Beide Speedy-Varianten enthalten CCcam.cfg-Import und WebIF-Editor, ECM/CW-Protokollierung, ECMBIN mit Symbol, geänderte Dateidiagnose und Mutex-Initialisierung auch ohne Stream Relay.
+
+Nagra-Tiger-Code ist bereits im OSCam-Reader von r12081 enthalten. Die Einbindung hängt vom Build ab. Karten und Geräte wurden nicht getestet.
+
+Bei den geprüften Speedy-Zweigen für r12081 unterscheidet sich nur EMU_VERSION. Die Kennung beeinflusst Versionsanzeige, Protokoll und Reader-Seriennummer. Zusätzliche Fehlerkorrekturen oder Kompatibilitätsvorteile sind nicht belegt.
+
+- Bei r12082 müssen beide Git-Quellen übereinstimmen. Der Patch Manager prüft die geänderten Reader- und Testdateien, die Versionszeile und den Vorgänger, bevor er den geprüften Patch übernimmt.
+
+Auf der passenden OSCam-Basis r12082 ließen sich alle 1001 Änderungsblöcke der fünf Patch-Kombinationen mit GNU `patch --fuzz=0` exakt anwenden. Es gab weder Zeilenversatz noch abgewiesene Blöcke. Der archivierte Patch aus 2.7.2 für r12081 passte auf r12081 exakt. Auf r12082 meldete GNU patch im Probelauf mit Standardeinstellungen `fuzz 2` in `globals.h`, weil sich die Kontextzeile `CS_VERSION` geändert hatte. Git und die strikte Prüfung lehnten den Patch ab. Erstellen Sie bei einer abweichenden Basis den Patch für den passenden Commit neu.
+
+---
+
 # OSCam Patch-Manager 2.7.2 (2026-12-21)
 
 - Die OSCam-Revisionsauswahl folgt master. Gespeicherte oder eingegebene Commits außerhalb dieser Historie werden vor dem Checkout abgelehnt.

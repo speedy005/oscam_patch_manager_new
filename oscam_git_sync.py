@@ -349,6 +349,10 @@ class SyncController:
             if isinstance(error, SyncError) and len(error.args) == 2 and error.args[0] == "http":
                 message = f"{message} (HTTP {error.args[1]})"
             self.log(message)
+        else:
+            # Mirror agreement alone says nothing about the local checkout.
+            if self.mode == "sync" and result:
+                self.owner.start_oscam_update_check()
         finally:
             if not self.timer.isActive():
                 self.future = None

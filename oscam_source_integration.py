@@ -112,7 +112,7 @@ def stream_master(run, url, *, selected=None, language="en"):
     return tip
 
 
-def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=None):
+def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=None, require_agreement=False):
     """Compare both live HEADs before selecting the newest real OSCam source."""
     env = dict(os.environ if environment is None else environment, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
 
@@ -158,7 +158,7 @@ def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=Non
 
     # Preserve strict agreement on reviewed bases. Lag is not a fork.
     from oscam_replay_pins import PINS
-    if heads[0] != heads[1] and any(head in PINS for head in heads):
+    if heads[0] != heads[1] and (require_agreement or any(head in PINS for head in heads)):
         raise IntegrationError("OSCam upstream sync pending: " + " / ".join(heads))
     history = run("rev-list", "--first-parent", heads[index]).stdout.splitlines()
     for candidate in history:
@@ -229,7 +229,7 @@ def _read_verified_addons(run, version):
     return False
 
 
-def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None, origin=None):
+def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None, origin=None, variant=None):
     """Apply the local source additions without touching a checkout or its index."""
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
@@ -289,6 +289,41 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
         scoped = source_commits == (mirror.EMU, mirror.BASE)
         if tree == mirror.SCOPE["integrated_tree"] and not scoped:
             raise IntegrationError("Cannot verify exact provenance: mirror")
+        if variant == "standard":
+            import oscam_upstream_replay as replay
+            if (source_commits != (mirror.EMU, replay.R12081) or auto_fix is not True
+                    or tree != replay.PINS[replay.R12081]["mirror"]["integrated"] or emu_version != 802):
+                raise IntegrationError("r12081 / oscam-mirror / AutoFix")
+            try:
+                pins = replay.validate(repo_dir, git, source_commits, origin)
+                replay.resources(addons)
+                mirror.require(tree == pins["integrated"], "r12081")
+                run("read-tree", tree)
+                mirror.require(run("write-tree").stdout.decode().strip() == tree, "r12081")
+                # The signed mirror merge references an unavailable API argument
+                # in the HTML-only reader form. Change only that checkbox.
+                name = "module-webif.c"
+                data = run("show", ":" + name).stdout
+                form = data.index(b"static char *send_oscam_reader_config(")
+                start = data.index(b"\t// Date-coded BISS keys\n", form)
+                start = data.index(b"\n", start) + 1
+                end = data.index(b"#endif", start)
+                replacement = (b'\ttpl_addVar(vars, TPLADD, "EMUDATECODEDENABLED", '
+                               b'rdr->emu_datecodedenabled == 1 ? "checked" : "");\n')
+                blob = run("hash-object", "-w", "--stdin", data=data[:start] + replacement + data[end:])
+                mirror.require(blob.stdout.decode().strip() == mirror.STANDARD_WEBIF, name)
+                run("update-index", "--cacheinfo", f"100644,{mirror.STANDARD_WEBIF},{name}")
+                result = run("write-tree").stdout.decode().strip()
+                mirror.require(result == mirror.VARIANTS["standard"].integration, "r12081 / WebIF")
+                return result
+            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+                raise IntegrationError("r12081 / oscam-mirror / " + str(exc)) from exc
+
+        reduced = variant == "speedy-802"
+        if reduced:
+            import oscam_upstream_replay as replay
+            if not (source_commits and source_commits[1] == replay.R12081 and emu_version == 802 and auto_fix is True):
+                raise IntegrationError("r12081 / EMU 802 / AutoFix")
         pack = (addons / "preimages.pack").read_bytes()
         if scoped and (not auto_fix or sha256(pack).hexdigest() != mirror.PREIMAGES):
             raise IntegrationError("Cannot verify exact provenance: mirror preimages")
@@ -309,8 +344,25 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
         if source_commits and (source_commits[1] in replay.BETWEEN or source_commits[1] == replay.R12081
                                or replay.applicable(*source_commits)):
             try:
-                return replay.addons(repo_dir, git, source_commits, origin, tree, source_version,
+                full = replay.addons(repo_dir, git, source_commits, origin, tree, source_version,
                                      target_version, addons, auto_fix, run)
+                if not reduced:
+                    return full
+                # Only after all provenance, signature, tree and index checks.
+                # Retain the three logging and three mutex hunks of the pinned patch.
+                data = Path(emu_patch).read_bytes()
+                mirror.require(sha256(data).hexdigest() == ADDONS[Path(emu_patch).name], "SHA-256")
+                keep = (b"@@ -228,", b"@@ -258,", b"@@ -799,", b"@@ -39,", b"@@ -732,", b"@@ -749,")
+                removal = b"".join(part for part in re.split(rb"(?m)(?=^@@ |^diff --git )", data)
+                                   if not part.startswith(keep))
+                mirror.require(sha256(removal).hexdigest() ==
+                               "414a50ce29fa589c6944fd67f4da32897c9afb9d7726c0c7204b47303d04b07a", "TVCAS")
+                run("apply", "--cached", "--reverse", "--whitespace=nowarn", "-", data=removal)
+                result = run("write-tree").stdout.decode().strip()
+                profile = mirror.variant_reference(variant, 802, None, source_commits[1],
+                                                   mirror.EMU if source_commits[0] == mirror.EMU else None)
+                mirror.require(result == profile.integration, "Speedy EMU 802")
+                return result
             except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
                 raise IntegrationError("Cannot verify exact provenance: " + str(exc)) from exc
         if scoped:

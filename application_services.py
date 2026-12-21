@@ -707,7 +707,8 @@ class ProjectBackupService:
                 if path == backup_file or _unsafe_project_link(path.lstat()) or any(self._inside(path, item) for item in custom):
                     continue
                 try:
-                    flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
+                    # Hash and archive the same bytes, including CRLF and Ctrl-Z on Windows.
+                    flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
                     fd = os.open(path, flags)
                     try:
                         before = os.fstat(fd)
@@ -845,7 +846,7 @@ class ProjectBackupService:
                             archive.writestr(info, b"")
                             continue
                         source = project / name
-                        flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
+                        flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
                         source_fd = os.open(source, flags)
                         try:
                             before = os.fstat(source_fd)

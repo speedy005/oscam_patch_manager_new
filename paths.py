@@ -4,6 +4,7 @@
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -15,7 +16,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "2.7.2"
+APP_VERSION = "2.7.3"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -366,7 +367,18 @@ def is_valid_git_repository(repo_dir):
         if os.path.commonpath([app_root, target]) == target:
             return False
     except ValueError:
-        return False
+        # commonpath cannot compare different Windows drives. Only two
+        # canonical, drive-absolute paths can be disjoint for this reason.
+        if os.name != "nt":
+            return False
+        app_drive, app_tail = os.path.splitdrive(app_root)
+        target_drive, target_tail = os.path.splitdrive(target)
+        if (app_drive == target_drive
+                or not re.fullmatch(r"[a-z]:", app_drive)
+                or not re.fullmatch(r"[a-z]:", target_drive)
+                or not app_tail.startswith("\\")
+                or not target_tail.startswith("\\")):
+            return False
 
     return get_git_repository_root(repo_dir) == target
 

@@ -44,6 +44,13 @@ def translated_patch_line(value, previous, current):
     from patch_automation_text import _MESSAGES, message
     prefix = "❌ " if value.startswith("❌ ") else ""
     body = value[len(prefix):]
+    from translations import TEXTS, _CHOICE_TEXTS
+    before = TEXTS.get(previous, {})
+    after = TEXTS.get(current, {})
+    for key in _CHOICE_TEXTS:
+        label = "choice_" + key
+        if label in after and body == before.get(label):
+            return prefix + after[label]
     for key in _MESSAGES:
         source = message(previous, key)
         if body == source or body.startswith((source + " · ", source + "\n")):
@@ -76,7 +83,13 @@ class _PatchCreateBridge(QObject):
         super().__init__(gui)
         settings = getattr(gui, "current_config", None) or {}
         self.auto_fix = settings.get("patch_auto_fix") is not False
+        from copy import deepcopy
+        self.patch_variant = settings.get("patch_variant")
         self.emu_version = configured_emu_version(settings.get("emu_version"))
+        if self.patch_variant in PATCH_CHOICES:
+            self.emu_version = 803 if self.patch_variant == "speedy-803" else 802
+        webif = settings.get("webif_styles")
+        self.patch_style_settings = deepcopy(webif.get("settings")) if isinstance(webif, dict) else None
         self.LANG = getattr(gui, "LANG", "de")
         self.info_text = self.progress_bar = None
         self.last_error = ""
@@ -135,7 +148,7 @@ class _PatchCreateWorker(QThread):
         return translated_patch_line(text, self.bridge.LANG, getattr(self.gui, "LANG", self.bridge.LANG))
 
     def _append_log(self, _unused, message, level):
-        if getattr(self.bridge, "verified_build", False):
+        if getattr(self.bridge, "verified_build", False) or self.bridge.patch_variant:
             message = self.localized(message)
         try:
             self.gui.append_info(getattr(self.gui, "info_text", None), message, level)
@@ -527,3 +540,167 @@ class SystemSoundManager(QObject):
             pass
 
 
+
+
+PATCH_CHOICES = ("standard", "speedy-802", "speedy-803")
+
+
+def patch_description(texts, variant, settings):
+    if variant not in PATCH_CHOICES:
+        return texts["choice_title"]
+    label = texts["choice_base"] if variant == "standard" else "Speedy EMU " + variant[-3:]
+    custom = variant != "standard" and settings.get("patch_design") is True
+    return label + " · " + texts["choice_design" if custom else "choice_original"]
+
+
+def patch_selection(owner, config_path):
+    """Persist variant and style together, preserving concurrent profile edits."""
+    from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog,
+                                 QLabel, QMessageBox, QPushButton, QRadioButton, QVBoxLayout)
+    from application_services import ConfigStore
+    from platform_services import default_build_paths, PlatformServiceError
+    from webif_style_patch import selected_patch_style, StyleError
+
+    store = ConfigStore(config_path)
+    try:
+        config = store.read(default=default_build_paths())
+        fingerprint = store.fingerprint_of(config)
+        section = config.get("webif_styles", {})
+        settings = section.get("settings", {})
+        style = settings.get("style", {"kind": "original"})
+        if not isinstance(style, dict):
+            raise ValueError
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError, PlatformServiceError):
+        QMessageBox.warning(owner, owner.TEXT["choice_title"], owner.TEXT["choice_invalid"])
+        return False
+
+    dlg = QDialog(owner)
+    dlg.setMinimumWidth(530)
+    layout = QVBoxLayout(dlg)
+    radios = {}
+    explanations = {}
+    def note():
+        label = QLabel()
+        label.setTextFormat(Qt.TextFormat.PlainText)
+        label.setWordWrap(True)
+        layout.addWidget(label)
+        return label
+
+    for key in PATCH_CHOICES:
+        radios[key] = QRadioButton()
+        radios[key].setObjectName(key)
+        layout.addWidget(radios[key])
+        explanations[key] = note()
+    initial = config.get("patch_variant")
+    if initial not in PATCH_CHOICES:
+        initial = "standard"
+    radios[initial].setChecked(True)
+    common = note()
+    tiger = note()
+    design = QCheckBox()
+    layout.addWidget(design)
+    design.setChecked(settings.get("patch_design") is True)
+    browse = QPushButton()
+    layout.addWidget(browse)
+    filename = note()
+    summary = note()
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+    layout.addWidget(buttons)
+    save = buttons.button(QDialogButtonBox.StandardButton.Save)
+    cancel = buttons.button(QDialogButtonBox.StandardButton.Cancel)
+
+    def selected():
+        return next(key for key, radio in radios.items() if radio.isChecked())
+
+    def render():
+        t = owner.TEXT
+        dlg.setWindowTitle(t["choice_title"])
+        for key, radio in radios.items():
+            radio.setText(t["choice_base"] if key == "standard" else "Speedy EMU " + key[-3:])
+            description = t["choice_" + key.removeprefix("speedy-")]
+            explanations[key].setText(description)
+            radio.setToolTip(description + "\n" + t["choice_difference"])
+        common.setText(t["choice_common"])
+        common.setToolTip(t["choice_difference"])
+        tiger.setText(t["choice_tiger"])
+        speedy = selected() != "standard"
+        design.setEnabled(speedy)
+        design.setText(t["choice_design"])
+        design.setToolTip(t["choice_design_tip"])
+        browse.setText(t["choice_browse"])
+        browse.setToolTip(t["choice_design_tip"])
+        browse.setVisible(speedy and design.isChecked())
+        filename.setText(str(style.get("path") or t["choice_css_missing"]))
+        filename.setVisible(speedy and design.isChecked())
+        summary.setText(patch_description(t, selected(), {"patch_design": design.isChecked()}))
+        save.setText(t["choice_save"])
+        cancel.setText(t["cancel_button"])
+
+    def choose_css():
+        nonlocal style
+        path, _ = QFileDialog.getOpenFileName(dlg, owner.TEXT["choice_browse"], "", "*.css")
+        if path:
+            style = {"kind": "local", "path": path}
+            render()
+
+    def commit():
+        t = owner.TEXT
+        variant = selected()
+        custom = variant != "standard" and design.isChecked()
+        new_settings = dict(settings, patch_design=custom)
+        if custom:
+            new_settings["style"] = style
+            try:
+                if style.get("kind") == "github":
+                    if not isinstance(style.get("path"), str) or not style["path"]:
+                        raise ValueError
+                elif selected_patch_style(new_settings) is None:
+                    raise ValueError
+            except (OSError, ValueError, StyleError):
+                QMessageBox.warning(dlg, t["choice_title"], t["choice_css_missing"])
+                return
+        confirm = QMessageBox(dlg)
+        confirm.setWindowTitle(t["choice_title"])
+        confirm.setText(t["choice_confirm"])
+        confirm.setInformativeText(summary.text() + "\n" + explanations[variant].text())
+        accept = confirm.addButton(t["choice_save"], QMessageBox.ButtonRole.AcceptRole)
+        back = confirm.addButton(t["cancel_button"], QMessageBox.ButtonRole.RejectRole)
+        confirm.setDefaultButton(back)
+        confirm.exec()
+        if confirm.clickedButton() != accept:
+            return
+        updates = dict(patch_variant=variant, emu_version=803 if variant == "speedy-803" else 802,
+                       webif_styles=dict(section, settings=new_settings))
+        try:
+            store.update_if_fingerprint(updates, fingerprint, preserve_keys=())
+        except (OSError, RuntimeError, ValueError, PlatformServiceError):
+            QMessageBox.warning(dlg, t["choice_title"], t["emu_version_save_error"])
+            return
+        owner.current_config.update(updates)
+        if isinstance(getattr(owner, "cfg", None), dict):
+            owner.cfg.update(updates)
+        owner.update_emu_version_button()
+        owner.append_info(owner.info_text, t["choice_selected"] + " · " + summary.text(), "info")
+        dlg.accept()
+
+    def switched(checked):
+        if checked:
+            if selected() == "standard":
+                design.setChecked(False)
+            render()
+
+    for radio in radios.values():
+        radio.toggled.connect(switched)
+    if initial == "standard":
+        design.setChecked(False)
+    design.toggled.connect(render)
+    browse.clicked.connect(choose_css)
+    buttons.accepted.connect(commit)
+    buttons.rejected.connect(dlg.reject)
+    owner._refresh_patch_dialog = render
+    try:
+        render()
+        return dlg.exec() == QDialog.DialogCode.Accepted
+    finally:
+        owner._refresh_patch_dialog = None
+        dlg.deleteLater()

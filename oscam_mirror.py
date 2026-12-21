@@ -168,3 +168,67 @@ def check_output(run, tree, version, css, base):
         require(run("show", tree + ":webif/include/css.css") == css, "CSS")
     if css is None or css == TEST_CSS:
         require(tree == TARGET[base, version][int(css is not None)], "target")
+
+
+# Reviewed r12081 outputs, independent of candidates and user preferences.
+from typing import NamedTuple
+
+
+class VariantReference(NamedTuple):
+    integration: str
+    target: str
+    layout: str
+    count: int
+    inventory: str
+
+
+STANDARD_WEBIF = "1ebfd67f0b277d4bb2da6b3e57efbfd44893cff3"
+VARIANTS = {
+    "standard": VariantReference(
+        "fbe1b4301b3d301d2972f32248a77ebe5cb91f5e", "fbe1b4301b3d301d2972f32248a77ebe5cb91f5e",
+        "a20cc552aa4e2103d106cddd08edbb28f542d8704d7adfaecfb471eda4695424", 684,
+        "76ee4c7220b171ca171f6b5f5267591e74117f7bcfaf733a0c062a9ea658ef91"),
+    "speedy-802": VariantReference(
+        "076e4e903d736f3f6b29a8b8e2389fff009eae0e", "8e84bf582eaa5d4d3767ce16f2d4abb0852fdecb",
+        "8f93a97f46f0d6a3d72ce348fcf6c5b94a165224d3f3c3f7ffa17421cb4cbf95", 688,
+        "56dd1eafe288df2f42db5a9e30983cfaaad07675ec2e378dab372bd42f635800"),
+    "mirror-802": VariantReference(
+        "16e1aaa65a1d50c6ab954fb3cdd4976eeb8c2fa7", "16e1aaa65a1d50c6ab954fb3cdd4976eeb8c2fa7",
+        "1bad795043984f85efcec2edda0b8e1c1c95b01496146edbe7afd98a5c4eb906", 689,
+        "caa32c542c04fae4f6fa017c3a3314edc1e55f075c8193507e81dc5be5ab0d05"),
+}
+
+
+def variant_reference(variant, version, css, base, source):
+    from oscam_upstream_replay import R12081
+    require(base == R12081 and source in (EMU, None) and version == 802, "r12081 / EMU")
+    if variant == "standard":
+        require(source == EMU and css is None, "standard")
+        return VARIANTS[variant]
+    require(variant == "speedy-802", "Speedy EMU 802")
+    return VARIANTS["mirror-802" if source == EMU else variant]
+
+
+def check_variant_output(run, tree, variant, version, css, base, source):
+    ref = variant_reference(variant, version, css, base, source)
+    entries = run("ls-tree", "-rz", tree).split(b"\0")
+    styles = [e for e in entries if e.endswith(b"\twebif/include/css.css")]
+    require(len(styles) == 1 and styles[0].startswith(b"100644 blob "), "CSS mode")
+    entries.remove(styles[0])
+    require(sha256(b"\0".join(entries)).hexdigest() == ref.layout, "layout")
+    if css is None:
+        require(tree == ref.target, "target")
+    else:
+        require(run("show", tree + ":webif/include/css.css") == css, "CSS")
+
+
+def check_variant_files(files, variant, version, css, base, source):
+    ref = variant_reference(variant, version, css, base, source)
+    style = "webif/include/css.css"
+    require(style in files, "CSS")
+    mode, data = files[style]
+    require(mode == "100644" and (data == css if css is not None else sha256(data).hexdigest() ==
+            "2a21c8c3031edfe97288c7505c249fb2d9ecd6f4b1021a21b8daada818a72e46"), "CSS")
+    inventory = b"".join(name.encode() + b"\0" + mode.encode() + sha256(data).digest()
+                         for name, (mode, data) in sorted(files.items()) if name != style)
+    require(len(files) == ref.count and sha256(inventory).hexdigest() == ref.inventory, "SHA-256")

@@ -275,3 +275,98 @@ def fetch_emu_branch(run, url, branch, *, language, track=False, expected=None, 
         except RuntimeError as err:
             raise RuntimeError(message(language, "origin")) from err
     return tip
+
+
+# Reviewed POSIX-mutex compatibility change. The release does not prescribe
+# a new upstream HEAD, revision number or URL. Validate the entire change set.
+_READER_UPDATE = {
+    "csctapi/ifd_sc8in1.c": "9b0fbbb936d1e1a2c889d0df4aa23aa0dfdcd62f3f69f0c368723341e5ab0222",
+    "csctapi/ifd_smartreader.c": "1cbf4d070d1dbad12b067e1fdb122fc9204cfe1bf209ad4b4c30c6ac182c40e8",
+    "tests.c": "1b24a66f12085693a6ccdc8bc1579bfbdd5256441e0ae621babf70524a0ebd72",
+}
+
+
+def _version_line(data):
+    lines = re.findall(rb'(?m)^#define[ \t]+CS_VERSION[ \t]+"[0-9.]+-[0-9]+"$', data)
+    require(len(lines) == 1, "CS_VERSION")
+    return lines[0]
+
+
+def reader_update(run, base):
+    """Prove a direct child with only reviewed, mode-preserving changes."""
+    require(re.fullmatch("[a-f0-9]{40}", base), "commit")
+    require(run("show", "-s", "--format=%P", base).decode().strip() == R12081, "parent")
+    require(run("rev-parse", R12081+"^{tree}").decode().strip() == PINS[R12081]["tree"], "parent tree")
+    changes = run("diff-tree", "-r", "--no-renames", "--no-commit-id", "--raw",
+                  "--no-abbrev", "--ignore-submodules=none", "-z", R12081, base).split(b"\0")
+    paths = sorted([*_READER_UPDATE, "globals.h"])
+    require(changes[1::2] == [p.encode() for p in paths] and changes[-1] == b"", "reader paths")
+    result = {}
+    for path, meta in zip(paths, changes[:-1:2], strict=True):
+        require(re.fullmatch(rb":100644 100644 [a-f0-9]{40} [a-f0-9]{40} M", meta), "reader mode")
+        before, after = (run("show", commit+":"+path) for commit in (R12081, base))
+        if path == "globals.h":
+            old, new = _version_line(before), _version_line(after)
+            prefix, number = old.rsplit(b"-", 1)
+            require(new == prefix+b"-"+str(int(number[:-1])+1).encode()+b'"'
+                    and before.replace(old, new) == after, "globals.h")
+            before, after = old, new
+        else:
+            require(sha256(after).hexdigest() == _READER_UPDATE[path], path)
+        result[path] = (before, after)
+    return result
+
+
+def _transfer_bytes(path, data, old, new):
+    if path == "globals.h":
+        require(_version_line(data) == old and data.count(old) == 1, path)
+        return data.replace(old, new)
+    require(data == old, path)
+    return new
+
+
+def transfer_tree(run, tree, changes, *, reverse=False):
+    """Use a private index. Reject any overlap except the exact version line."""
+    run("read-tree", tree)
+    for path, (old, new) in changes.items():
+        require(run("ls-files", "--stage", "--", path).startswith(b"100644 "), path)
+        data = run("show", ":"+path)
+        updated = _transfer_bytes(path, data, new, old) if reverse else _transfer_bytes(path, data, old, new)
+        oid = run("hash-object", "-w", "--stdin", data=updated).decode().strip()
+        run("update-index", "--cacheinfo", "100644,"+oid+","+path)
+    return run("write-tree").decode().strip()
+
+
+def parent_inventory(files, changes):
+    reference = dict(files)
+    for path, (old, new) in changes.items():
+        require(path in files and files[path][0] == "100644", path)
+        reference[path] = ("100644", _transfer_bytes(path, files[path][1], new, old))
+    return reference
+
+
+def apply_reader_update(repo, git, base, emu, tree, origin):
+    """Require the same EMU ancestry and stages. Never reuse an unknown merge result."""
+    from oscam_source_integration import _conflict_tree
+    validate(repo, git, (emu, R12081), origin)
+    with tempfile.TemporaryDirectory(prefix="oscam-reader-index-") as work:
+        env = machine_git_env(GIT_INDEX_FILE=os.path.join(work, "index"))
+        def run(*args, data=None):
+            return subprocess.run([git, *args], input=data, capture_output=True, check=True,
+                                  cwd=repo, env=env, timeout=120).stdout
+        changes = reader_update(run, base)
+        common = run("merge-base", "--all", emu, R12081)
+        require(run("merge-base", "--all", emu, base) == common, "merge base")
+        merged = subprocess.run([git, "-c", "merge.conflictStyle=merge", "merge-tree",
+                                 "--write-tree", emu, base], cwd=repo, env=env, timeout=180,
+                                capture_output=True, text=True, encoding="utf-8")
+        if applicable(emu, R12081):
+            stages = list(mirror.STAGES) if emu == mirror.EMU else list(PINS[R12081]["stages"])
+            stages[2] = "100644 " + PINS[R12081]["upstream_webif"] + " 3\tmodule-webif.c"
+            require(_conflict_tree(merged, tuple(stages)) and
+                    sum(line.startswith("CONFLICT ") for line in merged.stdout.splitlines()) == len(stages)//3,
+                    "conflict stages")
+        else:
+            require(merged.returncode == 0 and
+                    merged.stdout.strip() == transfer_tree(run, emu, changes), "branch merge")
+        return transfer_tree(run, tree, changes)

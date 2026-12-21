@@ -1643,6 +1643,8 @@ class PatchManagerCoreMixin:
             # Commit und Herkunft für bestehende Helfer verfügbar machen.
             globals()["SELECTED_STREAMBOARD_COMMIT"] = selected
             globals()["SELECTED_STREAMBOARD_COMMIT_REPO_URL"] = stream_url
+            if hasattr(self, "start_oscam_update_check"):
+                self.start_oscam_update_check()
 
             # Button/Status optisch aktualisieren, falls vorhanden.
             status_text = (

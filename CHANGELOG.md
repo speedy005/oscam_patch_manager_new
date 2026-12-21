@@ -1,3 +1,31 @@
+# OSCam Patch-Manager 2.7.3 (2026-12-21)
+
+- On Windows the application and its Git workspace or temporary clone can reside on different drives. Git must still confirm the exact repository root.
+- After synchronization, checkout, pull or successful patch creation, the status compares the local commit with the verified source again. A different history still triggers a warning.
+- System Monitor skips Linux loop devices and their partitions.
+- When a file lock times out on Windows, the application closes the waiting handle and reports the timeout. The existing lock stays in place.
+- Windows project backups now hash the original file bytes, preserving CRLF line endings and binary data when checking the preview against the archive. Migration also preserves every byte of existing ZIP files, patches and settings.
+- The editor, patch checks, local copies and ZIP export use the latest generated patch in the user data folder, including after switching EMU versions or WebIF designs. The editor protects newer patches from being overwritten.
+- The selection is saved. Standard includes the necessary WebIF form fix and no Speedy extras. Custom CSS is optional for both Speedy variants.
+
+Standard · Original EMU 802 from oscam-mirror without local extensions, with original CSS.
+
+Speedy EMU 802 · Shared extensions without the extra TVCAS/Conax emulator. The original Conax reader is retained.
+
+Speedy EMU 803 · Shared extensions plus the additional TVCAS/Conax emulator.
+
+Both Speedy variants include CCcam.cfg import and WebIF editing, ECM/CW logging, ECMBIN with icon, revised file diagnostics and mutex initialization even without Stream Relay.
+
+Nagra-Tiger code is already in the r12081 OSCam reader. Inclusion depends on the build. Cards and devices have not been tested.
+
+The reviewed Speedy branches for r12081 differ only in EMU_VERSION. This affects the displayed version, log and reader serial number. No additional fixes or compatibility benefits have been established.
+
+- For r12082 both Git sources must agree. The patch manager checks the changed reader and test files, the version line and the parent before transferring the verified patch.
+
+On the matching OSCam r12082 base, GNU `patch --fuzz=0` applied all 1001 hunks across the five patch combinations with no offsets or rejects. The archived 2.7.2 patch for r12081 applied exactly on r12081. On r12082, a dry run with the default GNU patch settings reported `fuzz 2` in `globals.h` because the `CS_VERSION` context line had changed. Git and the strict check rejected the patch. If the base differs, regenerate the patch for the matching commit.
+
+---
+
 # OSCam Patch-Manager 2.7.2 (2026-12-21)
 
 - The OSCam revision picker follows master. A saved or pasted commit outside its history is rejected before checkout.

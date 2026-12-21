@@ -1042,12 +1042,21 @@ class PatchManagerActionsMixin:
             if result and result.state not in ("current", "update"):
                 reason = message(getattr(self, "LANG", "en"), result.state)
                 text = f"OSCam · {reason}"
-                if result.remote:
+                if result.state in ("history", "local") and result.remote and result.remote_rev:
+                    # A verified upstream does not imply a matching local HEAD.
+                    text += " · "
+                    if result.local and result.local_rev:
+                        text += f"r{result.local_rev} · {result.local[:10]} → "
+                    text += f"{message(lang, 'base')} · r{result.remote_rev} · {result.remote[:10]}"
+                elif result.remote:
                     text += " · " + result.display()
                 label = getattr(self, "status_label", None)
                 if label is not None:
                     fit_revision_label(label, f'<span style="color:#ffaa00">⚠ {text}</span>')
-                    label.setToolTip(text)
+                    tooltip = text
+                    if result.local and result.remote:
+                        tooltip += "\n" + message(lang, "commits").format(local=result.local, remote=result.remote)
+                    label.setToolTip(tooltip)
                     label.show()
                 self._last_oscam_info_html = f'<div style="color:#ffaa00">⚠ {text}</div>'
                 if not refresh_only:

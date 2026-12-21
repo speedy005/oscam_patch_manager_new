@@ -1110,6 +1110,8 @@ class PatchManagerLayoutMixin:
 
         palette_name = self.color_box.currentText() if self.color_box is not None else ""
         WebIFStyleManager(self, DIFF_COLORS.get(palette_name, {})).exec()
+        if hasattr(self, "btn_emu_version"):
+            self._refresh_patch_settings()
 
     def setup_option_buttons(self, parent_layout):
         """Erstellt die mittleren Buttons mit HTML-Tooltips, Regenbogen-Progress und Sound."""
@@ -1707,6 +1709,22 @@ class PatchManagerLayoutMixin:
     def start_verified_patch(self):
         return self._start_patch_create(verified=True)
 
+    def _refresh_patch_settings(self):
+        from application_services import ConfigStore
+        from paths import CONFIG_FILE
+        try:
+            saved = ConfigStore(CONFIG_FILE).read()
+            profiles = saved.get("webif_styles", {})
+            settings = profiles.get("settings", {})
+            if not isinstance(settings, dict):
+                raise ValueError
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            self.append_info(self.info_text, self.TEXT["choice_invalid"], "error")
+            return False
+        self.current_config.update(webif_styles=profiles, patch_variant=saved.get("patch_variant"))
+        self.update_emu_version_button()
+        return True
+
     def _start_patch_create(self, *, verified=False):
         from gui_shutdown import closing
         if closing(self):
@@ -1719,6 +1737,13 @@ class PatchManagerLayoutMixin:
         if current is not None:
             self.append_info(self.info_text, _layout_rest_text(self, "patch_running"), "warning")
             return current
+        if hasattr(self, "show_emu_version_settings"):
+            from gui_helpers import PATCH_CHOICES
+            if not self._refresh_patch_settings():
+                return
+            if self.current_config.get("patch_variant") not in PATCH_CHOICES:
+                if not self.show_emu_version_settings():
+                    return
         bar = self.progress_bar
         bar.setValue(0)
         bar.setFormat("%p%")
@@ -1766,6 +1791,9 @@ class PatchManagerLayoutMixin:
                         self.append_info(self.info_text, _layout_rest_text(self, "revision_missing"), "warning")
             except OSError as exc:
                 self.append_info(self.info_text, _layout_rest_text(self, "revision_error", error=exc), "warning")
+            # A verified build may use a temporary checkout. Read the actual workspace.
+            if hasattr(self, "start_oscam_update_check"):
+                self.start_oscam_update_check()
 
         def clear():
             if getattr(self, "_patch_create_worker", None) is worker:

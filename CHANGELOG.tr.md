@@ -1,3 +1,31 @@
+# OSCam Patch-Manager 2.7.3 (2026-12-21)
+
+- Windows’ta uygulama ile Git çalışma dizini veya geçici klon farklı sürücülerde bulunabilir. Git yine de deponun kök dizinini tam olarak doğrulamalıdır.
+- Eşitleme, checkout, pull veya başarılı yama oluşturma işleminden sonra yerel commit doğrulanmış kaynakla yeniden karşılaştırılır. Geçmiş farklıysa uyarı görünür kalır.
+- Sistem izleyicisi Linux loop aygıtlarını ve bölümlerini gizler.
+- Windows’ta dosya kilidi için bekleme süresi dolduğunda program bekleyen tanıtıcıyı kapatır ve zaman aşımını bildirir. Mevcut kilit korunur.
+- Windows’ta proje yedeklemesi özgün dosya baytlarının özetini hesaplar. Önizleme ile arşiv karşılaştırılırken CRLF satır sonları ve ikili veriler korunur. Taşıma işlemi de mevcut ZIP dosyalarının, yamaların ve ayarların tüm baytlarını korur.
+- Düzenleyici, yama denetimi, yerel kopyalar ve ZIP dışa aktarımı, EMU sürümü veya WebIF tasarımı değişse bile kullanıcı verileri klasöründe son oluşturulan yamayı kullanır. Düzenleyici daha yeni yamaların üzerine yazılmasını önler.
+- Seçim kaydedilir. Standart sürüm gerekli WebIF form düzeltmesini içerir ve Speedy eklentilerini içermez. Özel CSS her iki Speedy seçeneği için isteğe bağlıdır.
+
+Standart · oscam-mirror kaynağından yerel eklentisiz özgün EMU 802 ve özgün CSS.
+
+Speedy EMU 802 · Ortak eklentiler dahildir. Ek TVCAS/Conax emülatörü yoktur. Özgün Conax okuyucusu korunur.
+
+Speedy EMU 803 · Ortak eklentiler ve ek TVCAS/Conax emülatörü.
+
+Her iki Speedy seçeneğinde CCcam.cfg içe aktarma ve WebIF düzenleme, ECM/CW kaydı, simgeli ECMBIN, yenilenmiş dosya tanılama ve Stream Relay olmadan da mutex başlatma bulunur.
+
+Nagra-Tiger kodu r12081 OSCam okuyucusunda zaten bulunur. Dahil edilmesi derlemeye bağlıdır. Kartlar ve cihazlar test edilmedi.
+
+r12081 için incelenen Speedy dallarında yalnızca EMU_VERSION farklıdır. Bu değer gösterilen sürümü, günlüğü ve okuyucu seri numarasını etkiler. Ek düzeltme veya uyumluluk avantajı doğrulanmadı.
+
+- r12082 için iki Git kaynağı aynı olmalıdır. Program, doğrulanmış yamayı aktarmadan önce değişen okuyucu ve test dosyalarını, sürüm satırını ve üst kaydı denetler.
+
+Doğru OSCam r12082 tabanında GNU `patch --fuzz=0` beş yama birleşimindeki 1001 değişiklik bloğunun tamamını satır kayması veya reddedilen blok olmadan uyguladı. 2.7.2 sürümünde r12081 için oluşturulan arşivlenmiş yama r12081 ile tam olarak eşleşti. r12082 üzerinde GNU patch varsayılan ayarlarıyla yapılan denemede `CS_VERSION` bağlam satırı değiştiği için `globals.h` dosyasında `fuzz 2` uyarısı görüldü. Hem Git hem de sıkı doğrulama yamayı reddetti. Taban farklıysa yamayı ilgili Git kaydı için yeniden oluşturun.
+
+---
+
 # OSCam Patch-Manager 2.7.2 (2026-12-21)
 
 - OSCam sürüm seçimi master dalını izler. Dal geçmişinde bulunmayan kayıtlı veya yapıştırılmış commit’ler geçişten önce reddedilir.

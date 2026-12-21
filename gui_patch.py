@@ -2057,6 +2057,18 @@ class PatchManagerPatchMixin:
         except (OSError, PermissionError):
             return False
 
+    def _published_patch_path(self):
+        # The creator publishes every variant to this single user-data path.
+        # Neither the install folder nor a previous copy destination is a source.
+        if getattr(self, "_patch_create_worker", None) is not None:
+            from gui_layout import _layout_rest_text
+            self.append_info(getattr(self, "info_text", None), _layout_rest_text(self, "patch_running"), "warning")
+            return None
+        if not PATCH_FILE or not os.path.isabs(PATCH_FILE):
+            self.append_info(getattr(self, "info_text", None), _patch_apply_text(self, "patch_not_configured"), "error")
+            return None
+        return os.path.abspath(PATCH_FILE)
+
     def zip_patch(self, info_widget=None, progress_callback=None):
         """Erstellt ein ZIP des Patches mit Neon-Regenbogen-Progress und Auto-Reset."""
 
@@ -2068,8 +2080,12 @@ class PatchManagerPatchMixin:
 
         from PyQt6.QtWidgets import QTextEdit, QApplication
         from PyQt6.QtCore import QTimer
+        import io
         import zipfile
         import os
+        from paths import ZIP_FILE
+        from build_service import MAX_PATCH_BYTES
+        from platform_services import atomic_write_bytes, read_regular_file_nofollow
 
         # 1. Widget & ProgressBar Setup
         widget = (
@@ -2113,11 +2129,9 @@ class PatchManagerPatchMixin:
             QApplication.processEvents()
 
         # Hilfsfunktionen
-        def get_msg(key, default, **kwargs):
-            # Annahme: TEXTS ist global definiert
-            template = TEXTS.get(lang, {}).get(key, default)
-            try: return template.format(**kwargs)
-            except: return template
+        from translations import TEXTS
+        def get_msg(key, **kwargs):
+            return TEXTS.get(lang, TEXTS["en"])[key].format(**kwargs)
 
         def play_zip_sound(success=True):
             if "safe_play" in globals():
@@ -2125,13 +2139,15 @@ class PatchManagerPatchMixin:
 
         # --- Eigentliche ZIP-Logik ---
         try:
-            patch_file = globals().get("PATCH_FILE", "oscam-emu.patch")
-            zip_file_path = globals().get("ZIP_FILE", "oscam-emu.patch.zip")
+            patch_file = self._published_patch_path()
+            if patch_file is None:
+                return
+            zip_file_path = ZIP_FILE
 
             if pbar: pbar.setValue(30)
 
             if not os.path.exists(patch_file):
-                msg = get_msg("patch_file_missing", "Datei nicht gefunden: {path}", path=patch_file)
+                msg = get_msg("patch_file_missing", path=patch_file)
                 if hasattr(self, "append_info"): self.append_info(widget, msg, "error")
                 play_zip_sound(False)
                 if pbar:
@@ -2142,13 +2158,19 @@ class PatchManagerPatchMixin:
             if pbar: pbar.setValue(60)
 
             # Zippen
-            with zipfile.ZipFile(zip_file_path, "w", compression=zipfile.ZIP_DEFLATED) as zipf:
-                zipf.write(patch_file, os.path.basename(patch_file))
+            data = read_regular_file_nofollow(patch_file, max_size=MAX_PATCH_BYTES)
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipf:
+                zipf.writestr(os.path.basename(patch_file), data)
+            if read_regular_file_nofollow(patch_file, max_size=MAX_PATCH_BYTES) != data:
+                from patch_automation_text import message
+                raise ValueError(message(lang, "changed"))
+            atomic_write_bytes(zip_file_path, archive.getvalue())
 
             if pbar: pbar.setValue(90)
 
             # Erfolgsmeldung
-            msg = get_msg("zip_success", "✅ Patch erfolgreich gepackt: {zip_file}", zip_file=zip_file_path)
+            msg = get_msg("zip_success", zip_file=zip_file_path)
             if hasattr(self, "append_info"): self.append_info(widget, msg, "success")
             play_zip_sound(True)
 
@@ -2159,7 +2181,7 @@ class PatchManagerPatchMixin:
         except Exception as e:
             if pbar:
                 pbar.setStyleSheet(STYLE_NEON.format(text_color="#FF0000", chunk_color="#800"))
-            msg = get_msg("zip_failed", "❌ Fehler beim Zippen: {error}", error=str(e))
+            msg = get_msg("zip_failed", error=str(e))
             if hasattr(self, "append_info"): self.append_info(widget, msg, "error")
             play_zip_sound(False)
 
@@ -2217,7 +2239,8 @@ class PatchManagerPatchMixin:
         T_LOADING = _patch_rest_text(self, "message_1521_20")
         T_SAVED = _patch_rest_text(self, "message_1522_18")
         T_CANCEL = _patch_rest_text(self, "message_1523_19")
-        T_TITLE = "Patch-Header Editor"
+        from translations import TEXTS
+        T_TITLE = TEXTS.get(lang, TEXTS["en"])["choice_editor"]
 
         # --- Neon-Styles Definition ---
         STYLE_NEON = """
@@ -2253,22 +2276,37 @@ class PatchManagerPatchMixin:
             pbar.show()
             QApplication.processEvents()
 
-        # Pfad zur Datei sicherstellen
-        base = getattr(self, "base_dir", os.getcwd())
-        p_file = os.path.join(base, "oscam-emu.patch")
+        # Always edit the same published file that create_patch and the revision label use.
+        from build_service import MAX_PATCH_BYTES
+        from patch_automation_text import message
+        from platform_services import PlatformServiceError, atomic_write_bytes, read_regular_file_nofollow
 
-        if not os.path.exists(p_file):
+        p_file = self._published_patch_path()
+        if p_file is None:
+            return
+
+        def editor_error(detail):
             if pbar:
                 pbar.setStyleSheet(STYLE_NEON.format(text_color="#FF0000", chunk_color="#800"))
-                pbar.setFormat(_patch_rest_text(self, "message_1567_31"))
+                pbar.setFormat(detail)
                 pbar.setValue(100)
+            if hasattr(self, "append_info"):
+                self.append_info(getattr(self, "info_text", None), f"{detail} · {p_file}", "error")
             if "safe_play" in globals():
                 safe_play("dialog-error.oga")
+
+        try:
+            original = read_regular_file_nofollow(p_file, max_size=MAX_PATCH_BYTES)
+        except FileNotFoundError:
+            editor_error(_patch_rest_text(self, "message_1567_31"))
+            return
+        except (OSError, PlatformServiceError):
+            editor_error(message(lang, "preserved"))
             return
 
         # 2. Dialog erstellen
         dlg = QDialog(self)
-        dlg.setWindowTitle(T_TITLE)
+        dlg.setWindowTitle(f"{T_TITLE} · {p_file}")
         dlg.resize(900, 700)
         ly = QVBoxLayout(dlg)
 
@@ -2278,14 +2316,11 @@ class PatchManagerPatchMixin:
             "background-color: #000; color: #39FF14; font-family: monospace; font-size: 11pt; border: 1px solid #333;"
         )
 
-        try:
-            with open(p_file, "r", encoding="utf-8", errors="ignore") as f:
-                edit.setPlainText(f.read())
-            if pbar:
-                pbar.setValue(60)
-        except Exception:
-            if pbar: pbar.setValue(0)
-            return
+        edit.setAcceptRichText(False)
+        edit.setPlainText(original.decode("utf-8", errors="replace"))
+        displayed = edit.toPlainText()
+        if pbar:
+            pbar.setValue(60)
 
         ly.addWidget(edit)
 
@@ -2307,19 +2342,34 @@ class PatchManagerPatchMixin:
 
         if result == QDialog.DialogCode.Accepted:
             try:
-                if "safe_play" in globals(): safe_play("complete.oga")
-
                 content = edit.toPlainText()
-                with open(p_file, "w", encoding="utf-8") as f:
-                    f.write(content)
-
+                if content != displayed:
+                    # Qt normalizes newlines and Unicode. Preserve the raw diff for header edits.
+                    header, marker, body = content.partition("\ndiff --git ")
+                    _, old_marker, old_body = displayed.partition("\ndiff --git ")
+                    raw_header, raw_marker, raw_body = original.partition(b"\ndiff --git ")
+                    if marker and old_marker and raw_marker and body == old_body:
+                        raw_header.decode("utf-8")  # Do not silently drop undecodable bytes.
+                        data = header.encode("utf-8") + raw_marker + raw_body
+                    else:
+                        original.decode("utf-8")
+                        data = content.encode("utf-8")
+                    if len(data) > MAX_PATCH_BYTES:
+                        editor_error(TEXTS.get(lang, TEXTS["en"])["choice_large"])
+                        return
+                    if (getattr(self, "_patch_create_worker", None) is not None or
+                            read_regular_file_nofollow(p_file, max_size=MAX_PATCH_BYTES) != original):
+                        editor_error(message(lang, "changed"))
+                        return
+                    atomic_write_bytes(p_file, data)
+                if "safe_play" in globals():
+                    safe_play("complete.oga")
                 if pbar:
                     pbar.setValue(100)
                     pbar.setFormat(f"✅ {T_SAVED}")
-            except Exception:
-                if "safe_play" in globals(): safe_play("dialog-error.oga")
-                if pbar:
-                    pbar.setStyleSheet(STYLE_NEON.format(text_color="#FF0000", chunk_color="#800"))
+            except (OSError, ValueError, PlatformServiceError):
+                editor_error(message(lang, "preserved"))
+                return
         else:
             if "safe_play" in globals(): safe_play("dialog-error.oga")
             if pbar:
@@ -2565,38 +2615,9 @@ class PatchManagerPatchMixin:
         # =========================================================
 
         
-        patch_file = (
-            getattr(self, "PATCH_FILE", None)
-            or globals().get("PATCH_FILE")
-        )
-
-        if not patch_file:
-            try:
-                from paths import PATCH_FILE as CONFIG_PATCH_FILE
-                patch_file = CONFIG_PATCH_FILE
-            except (ImportError, AttributeError):
-                patch_file = None
-
-        if not patch_file:
-            return check_failed(
-                "PATCH_FILE ist nicht konfiguriert. "
-                "Der Pfad konnte auch nicht aus paths.py gelesen werden."
-            )
-
-
-        if not patch_file:
-
-            return check_failed(
-                "PATCH_FILE ist nicht konfiguriert."
-            )
-
-        patch_file = os.path.abspath(
-            os.path.expanduser(
-                os.path.expandvars(
-                    str(patch_file)
-                )
-            )
-        )
+        patch_file = self._published_patch_path()
+        if patch_file is None:
+            return False
 
         write_log(
             _patch_check_text(self, "patch_file", patch_file=patch_file),
@@ -3476,14 +3497,9 @@ class PatchManagerPatchMixin:
         # KONFIGURATION
         # =========================================================
 
-        patch_file = globals().get(
-            "PATCH_FILE",
-            getattr(
-                self,
-                "PATCH_FILE",
-                ""
-            )
-        )
+        patch_file = self._published_patch_path()
+        if patch_file is None:
+            return False
 
         # ---------------------------------------------------------
         # WICHTIG:
@@ -3552,14 +3568,6 @@ class PatchManagerPatchMixin:
         # ---------------------------------------------------------
         # Pfade normalisieren
         # ---------------------------------------------------------
-
-        patch_file = os.path.abspath(
-            os.path.expanduser(
-                os.path.expandvars(
-                    str(patch_file)
-                )
-            )
-        )
 
         source_dir = os.path.abspath(
             os.path.expanduser(
@@ -3951,23 +3959,11 @@ class PatchManagerPatchMixin:
     def copy_patch_to_target(self, target):
         """Kopiert oscam-emu.patch in den gewählten S3-NCam- oder S4-Ordner."""
         import os
-        import shutil
         from PyQt6.QtWidgets import QMessageBox
-        from paths import PATCH_FILE as CONFIG_PATCH_FILE
 
-        is_de = str(getattr(self, "LANG", "de")).lower()[:2] == "de"
-
-        # Patch-Quelldatei ermitteln
-        source = (
-            getattr(self, "PATCH_FILE", None)
-            or globals().get("PATCH_FILE")
-            or CONFIG_PATCH_FILE
-        )
-        source = os.path.abspath(
-            os.path.expanduser(
-                os.path.expandvars(str(source))
-            )
-        )
+        source = self._published_patch_path()
+        if source is None:
+            return
 
         # Gespeicherte Konfiguration lesen
         cfg = getattr(self, "cfg", {})
@@ -4004,7 +4000,7 @@ class PatchManagerPatchMixin:
         )
 
         # Quelldatei prüfen
-        if not os.path.isfile(source):
+        if not os.path.isfile(source) or os.path.islink(source):
             QMessageBox.warning(
                 self,
                 _patch_rest_text(self, "message_3372_16"),
@@ -4034,11 +4030,16 @@ class PatchManagerPatchMixin:
                 destination_dir, "oscam-emu.patch"
             )
 
+            if os.path.exists(destination) and os.path.samefile(source, destination):
+                return
+            if os.path.islink(destination) or os.path.islink(destination + ".bak"):
+                raise OSError(destination)
             skipped = import_source_patch(source, destination, backup=True)
             if skipped:
+                from translations import TEXTS
                 self.append_info(
                     getattr(self, "info_text", None),
-                    f"Git submodule changes skipped: {skipped}",
+                    TEXTS.get(getattr(self, "LANG", "en"), TEXTS["en"])["choice_skipped"].format(count=skipped),
                     "info",
                 )
 

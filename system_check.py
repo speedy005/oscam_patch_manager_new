@@ -390,6 +390,8 @@ class SystemCheckWorker(QObject):
             # ============================================================
 
             for part in psutil.disk_partitions(all=False):
+                if re.fullmatch(r"/dev/loop[0-9]+(?:p[0-9]+)?", part.device or ""):
+                    continue
                 try:
                     usage = psutil.disk_usage(part.mountpoint)
 

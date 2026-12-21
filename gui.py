@@ -353,37 +353,24 @@ class PatchManagerGUI(
     QWidget,
 ):
     def update_emu_version_button(self):
-        version = configured_emu_version(self.current_config.get("emu_version"))
-        self.btn_emu_version.setText(self.TEXT["emu_version_button"].format(version=version))
-        self.btn_emu_version.setToolTip(self.TEXT["emu_version_tooltip"].format(version=version))
+        from gui_helpers import PATCH_CHOICES, patch_description
+        variant = self.current_config.get("patch_variant")
+        settings = self.current_config.get("webif_styles")
+        settings = settings.get("settings") if isinstance(settings, dict) else None
+        label = patch_description(self.TEXT, variant, settings if isinstance(settings, dict) else {})
+        self.btn_emu_version.setText(label.split(" · ")[0])
+        tip = [label]
+        if variant in PATCH_CHOICES:
+            tip.append(self.TEXT["choice_" + variant.removeprefix("speedy-")])
+        tip.extend((self.TEXT["choice_difference"], self.TEXT["choice_design_tip"]))
+        self.btn_emu_version.setToolTip("\n".join(tip))
+        refresh = getattr(self, "_refresh_patch_dialog", None)
+        if refresh:
+            refresh()
 
     def show_emu_version_settings(self):
-        from PyQt6.QtWidgets import QInputDialog
-
-        texts = self.TEXT
-        current = configured_emu_version(self.current_config.get("emu_version"))
-        dialog = QInputDialog(self)
-        dialog.setWindowTitle(texts["emu_version_title"])
-        dialog.setLabelText(texts["emu_version_tooltip"].format(version=current))
-        dialog.setComboBoxItems([f"EMU {version}" for version in EMU_VERSIONS])
-        dialog.setTextValue(f"EMU {current}")
-        dialog.setOkButtonText(texts["ok_button"])
-        dialog.setCancelButtonText(texts["cancel_button"])
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-
-        selected = int(dialog.textValue().split()[-1])
-        if selected == current:
-            return
-        if not save_config({"emu_version": selected}, silent=True):
-            QMessageBox.warning(self, texts["emu_version_title"], texts["emu_version_save_error"])
-            return
-        self.current_config["emu_version"] = selected
-        self.cfg["emu_version"] = selected
-        self.update_emu_version_button()
-        self.append_info(
-            self.info_text, texts["emu_version_saved"].format(version=selected), "info"
-        )
+        from gui_helpers import patch_selection
+        return patch_selection(self, CONFIG_FILE)
 
     def __init__(self):
         # 1. IMPORTS & INITIALER SCHUTZ

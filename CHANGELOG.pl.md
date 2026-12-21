@@ -1,3 +1,31 @@
+# OSCam Patch-Manager 2.7.3 (2026-12-21)
+
+- W systemie Windows aplikacja i katalog roboczy Git lub klon tymczasowy mogą być na różnych dyskach. Git nadal musi potwierdzić dokładny katalog główny repozytorium.
+- Po synchronizacji, zmianie rewizji, wykonaniu git pull lub utworzeniu łatki program ponownie porównuje lokalny commit ze zweryfikowanym źródłem. Ostrzeżenie pozostaje widoczne, jeśli historia jest inna.
+- Monitor systemu pomija urządzenia pętli zwrotnej Linux i ich partycje.
+- Po upływie czasu oczekiwania na blokadę pliku w systemie Windows program zamyka oczekujący uchwyt i zgłasza przekroczenie limitu czasu. Istniejąca blokada pozostaje aktywna.
+- W systemie Windows kopia zapasowa projektu używa sumy kontrolnej oryginalnych bajtów pliku. Porównanie podglądu z archiwum zachowuje końce wierszy CRLF i dane binarne. Migracja zachowuje też każdy bajt istniejących plików ZIP, poprawek i ustawień.
+- Edytor, weryfikacja, kopie lokalne i eksport ZIP używają ostatniej poprawki z folderu danych użytkownika również po zmianie wersji EMU lub stylu WebIF. Edytor chroni nowsze poprawki przed nadpisaniem.
+- Wybór jest zapisywany. Wersja standardowa zawiera wymaganą poprawkę formularza WebIF bez dodatków Speedy. Własny CSS jest opcjonalny dla obu wersji Speedy.
+
+Standardowa · Oryginalny EMU 802 z oscam-mirror bez lokalnych rozszerzeń, z oryginalnym CSS.
+
+Speedy EMU 802 · Wspólne rozszerzenia bez dodatkowego emulatora TVCAS/Conax. Oryginalny czytnik Conax pozostaje.
+
+Speedy EMU 803 · Wspólne rozszerzenia i dodatkowy emulator TVCAS/Conax.
+
+Obie wersje Speedy zawierają import CCcam.cfg i edytor WebIF, rejestrowanie ECM/CW, ECMBIN z ikoną, zmienioną diagnostykę plików i inicjalizację muteksu także bez Stream Relay.
+
+Kod Nagra-Tiger jest już w czytniku OSCam r12081. Jego dołączenie zależy od kompilacji. Kart i urządzeń nie testowano.
+
+Sprawdzone gałęzie Speedy dla r12081 różnią się tylko EMU_VERSION. Wpływa to na wyświetlaną wersję, dziennik i numer seryjny czytnika. Nie potwierdzono dodatkowych poprawek ani lepszej zgodności.
+
+- Dla r12082 oba źródła Git muszą być zgodne. Przed przeniesieniem zweryfikowanej poprawki program sprawdza zmienione pliki czytników i testów, wiersz wersji i poprzedni commit.
+
+Na właściwej bazie OSCam r12082 polecenie GNU `patch --fuzz=0` zastosowało wszystkie 1001 fragmentów zmian w pięciu kombinacjach łatek bez przesunięć wierszy ani odrzuconych fragmentów. Archiwalna łatka z wersji 2.7.2 dla r12081 pasowała dokładnie do r12081. Na r12082 próba z domyślnymi ustawieniami GNU patch wykazała `fuzz 2` w pliku `globals.h`, ponieważ zmienił się wiersz kontekstu `CS_VERSION`. Git i ścisła weryfikacja odrzuciły łatkę. Jeśli baza jest inna, wygeneruj łatkę ponownie dla właściwego commitu.
+
+---
+
 # OSCam Patch-Manager 2.7.2 (2026-12-21)
 
 - Lista rewizji OSCam korzysta z gałęzi master. Zapisane lub wklejone commity spoza jej historii są odrzucane przed zmianą rewizji.

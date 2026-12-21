@@ -38,14 +38,54 @@ FEATURES = {
 }
 
 
-def check_features(read, version, css=None):
+def check_selected_header(data, variant, version, css, base, globals_header):
+    """Match the generated header against the selected job and actual source."""
+    from patch_format import published_patch_version
+    expected = {"standard": 802, "speedy-802": 802, "speedy-803": 803}
+    release, number = published_patch_version(data)
+    versions = re.findall(rb'(?m)^#define[ \t]+CS_VERSION[ \t]+"([^"]+)"', globals_header)
+    lines = data.partition(b"\ndiff --git ")[0].splitlines()
+    if (expected.get(variant) != version or number != version or len(versions) != 1
+            or release != versions[0].decode("ascii") + "-" + str(version)
+            or (variant == "standard" and css is not None)):
+        raise ValueError("EMU_VERSION / CS_VERSION")
+    for field, value in (("variant", variant), ("base commit", base),
+                         ("webif design", "custom" if css is not None else "original")):
+        prefix = ("patch " + field + ": ").encode()
+        if [line for line in lines if line.startswith(prefix)] != [prefix + value.encode()]:
+            raise ValueError(field)
+
+
+def check_features(read, version, css=None, *, variant=None):
     if version not in (802, 803):
         raise ValueError("EMU")
     found = re.findall(rb"(?m)^[ \t]*#[ \t]*define[ \t]+EMU_VERSION[ \t]+(\d+)[ \t]*\r?$",
                        read("module-emulator-osemu.h"))
     if found != [str(version).encode()]:
         raise ValueError("EMU_VERSION")
+    if variant in ("standard", "speedy-802"):
+        if version != 802 or b"module-emulator-tvcas" in read("Makefile") or b"ConaxKeys" in read("module-emulator-osemu.c"):
+            raise ValueError("EMU 802 / TVCAS")
+    if variant == "standard":
+        for name, marker in (("Makefile", b"oscam-ecm-logging.c"),
+                             ("oscam-config-reader.c", b"cccam_cfg_import_line(")):
+            if marker in read(name):
+                raise ValueError(name)
+        for marker in (b"webif_wait", b"webif_remaining_ms", b"webif_ssl_accept"):
+            if marker not in read("module-webif.c"):
+                raise ValueError("TLS / module-webif.c")
+    else:
+        _check_addons(read, variant)
+    if css is not None:
+        _check_css(read, css)
+
+
+def _check_addons(read, variant):
     for group, files in FEATURES.items():
+        if group == "TVCAS/Conax" and variant == "speedy-802":
+            if not all(name in read("Makefile") for name in (b"reader-conax.c", b"oscam-ecm-logging.c")):
+                raise ValueError("Makefile")
+            continue
         for file, markers in files.items():
             body = read(file)
             missing = [m for m in markers if m.encode() not in body]
@@ -54,13 +94,15 @@ def check_features(read, version, css=None):
     if hashlib.sha256(read("webif/images/IC_ecmbin_local.tpl")).hexdigest() != (
             "17dfbfae4462cd6d538d3a36dccdae6ff202f9a349b69a125e09ac72f6e5049e"):
         raise ValueError("IC_ecmbin_local.tpl")
-    if css is not None:
-        files = re.findall(rb"(?m)^CSS[ \t]+([^\s]+)[ \t]*\r?$", read("webif/pages_index.txt"))
-        if len(files) != 1 or read("webif/" + files[0].decode()) != css:
-            raise ValueError("WebIF CSS")
 
 
-def checked_archive(run, tree, version, css, *, base=None, mirror_source=None):
+def _check_css(read, css):
+    files = re.findall(rb"(?m)^CSS[ \t]+([^\s]+)[ \t]*\r?$", read("webif/pages_index.txt"))
+    if len(files) != 1 or read("webif/" + files[0].decode()) != css:
+        raise ValueError("WebIF CSS")
+
+
+def checked_archive(run, tree, version, css, *, base=None, mirror_source=None, variant=None):
     """Package verified blobs, preserving executable bits and omitting only the wiki gitlink."""
     entries = {}
     verified = {}
@@ -99,7 +141,18 @@ def checked_archive(run, tree, version, css, *, base=None, mirror_source=None):
             dst.addfile(info, io.BytesIO(data))
     if entries:
         raise ValueError("Missing source files: " + str(sorted(entries)[:4]))
-    check_inventory(verified, version, css, base=base, mirror_source=mirror_source)
+    if variant is not None and base is not None:
+        import oscam_upstream_replay as replay
+        if base not in replay.PINS:
+            # Compare a separate inventory with the approved parent. The
+            # archive compiled below always contains the current Git blobs.
+            verified = replay.parent_inventory(verified, replay.reader_update(run, base))
+            base = replay.R12081
+    if variant in ("standard", "speedy-802"):
+        from oscam_mirror import check_variant_files
+        check_variant_files(verified, variant, version, css, base, mirror_source)
+    else:
+        check_inventory(verified, version, css, base=base, mirror_source=mirror_source)
     return result.getvalue()
 
 
@@ -119,7 +172,7 @@ def compile_candidate(archive):
     return digest
 
 
-def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=None):
+def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=None, variant=None):
     """Reapply to the exact base, compare trees and undo in a disposable index."""
     if not all(re.fullmatch("[a-f0-9]{40}", oid) for oid in (base, expected)):
         raise ValueError("Git ID")
@@ -147,17 +200,27 @@ def trial(repo, git, base, expected, patch, version, css=None, *, mirror_source=
         run("apply", "--cached", "--binary", "--whitespace=nowarn", "-", data=patch)
         if run("write-tree").strip() != expected.encode():
             raise ValueError("Git target tree")
-        if mirror_source is not None:
+        checked_tree, reference = expected, base
+        if variant is not None and base not in PINS:
+            import oscam_upstream_replay as replay
+            changes = replay.reader_update(run, base)
+            checked_tree = replay.transfer_tree(run, expected, changes, reverse=True)
+            reference = replay.R12081
+            run("read-tree", expected)
+        if variant in ("standard", "speedy-802"):
+            import oscam_mirror as mirror
+            mirror.check_variant_output(run, checked_tree, variant, version, css, reference, mirror_source)
+        elif mirror_source is not None:
             import oscam_mirror as mirror
             mirror.require(mirror_source == mirror.EMU, "EMU commit")
-            mirror.check_output(run, expected, version, css, base)
-        elif base in PINS:
-            current.check_output(run, expected, version, css, base)
-        check_features(lambda name: run("show", expected+":"+name), version, css)
+            mirror.check_output(run, checked_tree, version, css, reference)
+        elif reference in PINS:
+            current.check_output(run, checked_tree, version, css, reference)
+        check_features(lambda name: run("show", expected+":"+name), version, css, variant=variant)
         run("apply", "--cached", "--binary", "--reverse", "--whitespace=nowarn", "-", data=patch)
         if run("write-tree").strip() != original:
             raise ValueError("Git reverse tree")
-        archive = checked_archive(run, expected, version, css, base=base, mirror_source=mirror_source)
+        archive = checked_archive(run, expected, version, css, base=base, mirror_source=mirror_source, variant=variant)
     return compile_candidate(archive)
 
 
@@ -182,7 +245,7 @@ def snapshot(path):
 
 def verify_candidate(repo, git, base, expected, patch, version, css, language, target,
                      previous, resolve, emu_head, selected_emu, log, *, mirror_source=None,
-                     build_service=None, approved=False):
+                     build_service=None, approved=False, variant=None):
     from oscam_revision import error_kind
     from oscam_source_integration import IntegrationError
     try:
@@ -191,7 +254,9 @@ def verify_candidate(repo, git, base, expected, patch, version, css, language, t
             raise ValueError("Mirror source mismatch")
         if build_service is None:
             from build_service import OSCamBuildService
-            build_service = OSCamBuildService()
+            from functools import partial
+            build_service = (OSCamBuildService(trial=partial(trial, variant=variant))
+                             if variant is not None else OSCamBuildService())
         result = build_service.run_gui_confirmed(
             repo, git, base, expected, patch, version, css, mirror_source,
             approved=approved,

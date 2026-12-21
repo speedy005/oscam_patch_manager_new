@@ -349,7 +349,6 @@ class FileLock:
             raise PermissionError(f"Unsafe lock file: {self.path}")
         if hasattr(os, "fchmod"):
             os.fchmod(fd, 0o600)
-        self._fd = fd
         deadline = time.monotonic() + self.timeout
         while True:
             try:
@@ -363,10 +362,12 @@ class FileLock:
                 else:
                     import fcntl
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self._fd = fd
                 return self
             except (OSError, BlockingIOError):
                 if time.monotonic() >= deadline:
-                    self.release()
+                    # Windows rejects LK_UNLCK on a byte we never locked.
+                    os.close(fd)
                     raise TimeoutError(f"Timed out acquiring lock: {self.path}")
                 time.sleep(self.poll_interval)
 
@@ -506,7 +507,8 @@ def read_regular_file_nofollow(path, *, max_size=16 * 1024 * 1024, owner_only=Tr
     if (stat.S_ISLNK(before.st_mode) or not stat.S_ISREG(before.st_mode)
             or (reparse and getattr(before, "st_file_attributes", 0) & reparse)):
         raise PlatformServiceError(f"Unsafe or non-regular file: {path}")
-    flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
+    # os.read must return the original CRLF and Ctrl-Z bytes on Windows.
+    flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     fd = os.open(path, flags)
     try:
         info = os.fstat(fd)

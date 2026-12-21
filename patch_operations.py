@@ -2360,17 +2360,17 @@ def create_patch(
         ).strip()
         import oscam_r12076 as current
         from oscam_replay_pins import PINS
-        expected = (PINS[stream_commit].get("upstream_webif", current.UPSTREAM_WEBIF)
-                    if stream_commit in PINS else "40efffc38c6fe5b22ba2173fed8c5c7091a546c6")
+        expected = (PINS[anchor].get("upstream_webif", current.UPSTREAM_WEBIF)
+                    if anchor in PINS else "40efffc38c6fe5b22ba2173fed8c5c7091a546c6")
         if mirror_source is not None:
             if (upstream_blob != expected or run_git(
                     ["rev-parse", "HEAD:module-webif.c"], cwd=target_dir,
-                    check=True, timeout=60).strip() != mirror.WEBIF[stream_commit]):
+                    check=True, timeout=60).strip() != (mirror.STANDARD_WEBIF if plain else mirror.WEBIF[anchor])):
                 raise RuntimeError("oscam-mirror / module-webif.c")
             log(ui("tls"))
             return
-        if stream_commit in PINS:
-            output = PINS[stream_commit]["speedy"].get("webif", current.MERGED_WEBIF)
+        if anchor in PINS:
+            output = PINS[anchor]["speedy"].get("webif", current.MERGED_WEBIF)
             if (upstream_blob != expected or
                     run_git(["rev-parse", "HEAD:module-webif.c"], cwd=target_dir,
                             check=True, timeout=60).strip() != output):
@@ -3012,12 +3012,23 @@ def create_patch(
     try:
         from oscam_patch_qa import allowed_sources, check_features, snapshot, verify_candidate
         from oscam_revision import message as qa_message, error_kind
-        if verified and (getattr(gui_instance, "selected_streamboard_commit", None)
+        variant = getattr(gui_instance, "patch_variant", None)
+        plain = variant == "standard"
+        if variant not in (None, "standard", "speedy-802", "speedy-803"):
+            raise RuntimeError(TEXTS[current_lang]["choice_invalid"])
+        if (verified or plain) and (getattr(gui_instance, "selected_streamboard_commit", None)
                          or getattr(gui_instance, "selected_emu_commit", None)
                          or globals().get("SELECTED_STREAMBOARD_COMMIT")
                          or globals().get("SELECTED_EMU_COMMIT")):
             raise RuntimeError(qa_message(current_lang, "pinned"))
-        patch_css = selected_patch_style(ReceiverProfiles(Path(CONFIG_FILE)).settings())
+        style_settings = getattr(gui_instance, "patch_style_settings", None)
+        if style_settings is None:
+            style_settings = ReceiverProfiles(Path(CONFIG_FILE)).settings()
+        if plain:
+            style_settings = {}
+        patch_css = selected_patch_style(style_settings)
+        if style_settings.get("patch_design") is True and patch_css is None:
+            raise RuntimeError(TEXTS[current_lang]["choice_css_missing"])
 
         set_progress(
             0,
@@ -3053,7 +3064,7 @@ def create_patch(
 
         previous_patch = snapshot(patch_file)
         previous_alt = snapshot(patch_file + ".alt")
-        if verified:
+        if verified or plain:
             # The automatic action never resets either existing source checkout.
             qa_workspace = tempfile.TemporaryDirectory(prefix="oscam-trial-git-")
             stream_dir = os.path.join(qa_workspace.name, "oscam")
@@ -3095,6 +3106,9 @@ def create_patch(
         emu_repo_url = str(getattr(gui_instance, "selected_emu_repo_url", "") or
                            getattr(gui_instance, "EMUREPO", "") or "").strip()
         cfg = load_github_config() or {}
+        if plain:
+            from oscam_mirror import URL
+            emu_repo_url = URL
         if not emu_repo_url:
             emu_repo_url = str(cfg.get("emu_repo_url", "") or "").strip()
         if not emu_repo_url:
@@ -3123,14 +3137,18 @@ def create_patch(
                 "Keine OSCam-Emu Repository-URL gesetzt. Bitte im GitHub-Konfigurationsdialog eintragen."
             )
 
-        emu_repo_branch = selected_branch(
+        emu_repo_branch = "master" if plain else selected_branch(
             emu_repo_url, getattr(gui_instance, "selected_emu_repo_branch", ""), cfg)
-        if gui_instance is not None:
+        if gui_instance is not None and not plain:
             gui_instance.selected_emu_repo_url = emu_repo_url
             gui_instance.selected_emu_repo_branch = emu_repo_branch
         from oscam_source_integration import configured_emu_version
         from oscam_r12076 import REPOSITORY
         selected_version = configured_emu_version(getattr(gui_instance, "emu_version", None))
+        if variant is not None:
+            selected_version = 803 if variant == "speedy-803" else 802
+            choice = "standard" if plain else str(selected_version)
+            log(TEXTS[current_lang]["choice_" + choice])
         if (emu_repo_url.removesuffix(".git") == REPOSITORY and
                 emu_repo_branch in ("emu-802", "emu-803") and
                 emu_repo_branch != f"emu-{selected_version}"):
@@ -3406,7 +3424,7 @@ def create_patch(
             from oscam_source_integration import resolve_current_oscam_base
 
             stream_commit, stream_url = resolve_current_oscam_base(
-                stream_dir, git=git_executable, log=source_log
+                stream_dir, git=git_executable, log=source_log, require_agreement=variant is not None
             )
 
         set_progress(
@@ -3731,17 +3749,34 @@ def create_patch(
 
         import oscam_mirror as mirror
         origin = (stream_url, emu_repo_url, emu_repo_branch, selected_emu_source_commit)
+        import oscam_upstream_replay as replay
+        anchor = stream_commit
+        if variant is not None and stream_commit not in replay.PINS:
+            parent = integration_git("show", "-s", "--format=%P", stream_commit)
+            if parent == replay.R12081:
+                if selected_stream_commit or selected_emu_commit or not auto_fix:
+                    raise RuntimeError(TEXTS[current_lang]["choice_source"])
+                anchor = parent
+            elif variant in ("standard", "speedy-802") or integration_git(
+                    "merge-base", stream_commit, replay.R12081) == replay.R12081:
+                raise RuntimeError(TEXTS[current_lang]["choice_source"])
         mirror_source = (emu_commit if emu_commit == mirror.EMU
-                         and stream_commit in mirror.INVENTORY else None)
+                         and anchor in mirror.INVENTORY else None)
+        if variant in ("standard", "speedy-802"):
+            from oscam_upstream_replay import R12081
+            if (plain and mirror_source != mirror.EMU) or anchor != R12081 or not auto_fix:
+                raise RuntimeError(TEXTS[current_lang]["choice_source"])
         try:
             integration = integrate_source(
-                emu_dir, stream_commit, emu_commit,
+                emu_dir, anchor, emu_commit,
                 git=git_exe, auto_fix=auto_fix, origin=origin
             )
         except IntegrationConflictError as exc:
             report_source_conflict(exc)
             raise
         except NoCommonHistoryError:
+            if anchor != stream_commit:
+                raise
             reference_file = (
                 Path(__file__).resolve().parent
                 / "oscam_source_references.json"
@@ -3804,15 +3839,24 @@ def create_patch(
         messages = TEXTS.get(current_lang, TEXTS["en"])
         try:
             if mirror_source is not None:
-                mirror.validate_origin(emu_dir, git_exe, (mirror_source, stream_commit), origin)
+                mirror.validate_origin(emu_dir, git_exe, (mirror_source, anchor), origin)
             integration["tree"] = integrate_addons(
                 emu_dir, upstream_tree, git=git_exe, emu_version=selected_version, auto_fix=auto_fix,
-                source_commits=(emu_commit, stream_commit),
-                origin=origin
+                source_commits=(emu_commit, anchor),
+                origin=origin, variant=variant
             )
-            if mirror_source is not None:
-                mirror.require(integration["tree"] == mirror.TARGET[stream_commit, selected_version][0],
+            if variant in ("standard", "speedy-802"):
+                reference = mirror.variant_reference(variant, selected_version, patch_css, anchor, mirror_source)
+                mirror.require(integration["tree"] == reference.integration, "r12081")
+            elif mirror_source is not None:
+                mirror.require(integration["tree"] == mirror.TARGET[anchor, selected_version][0],
                                "post-addon tree")
+            if anchor != stream_commit:
+                try:
+                    integration["tree"] = replay.apply_reader_update(
+                        emu_dir, git_exe, stream_commit, selected_emu_source_commit, integration["tree"], origin)
+                except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+                    raise IntegrationError(messages["choice_source"] + " · " + str(exc)) from exc
         except IntegrationError as exc:
             if not isinstance(exc, EmuVersionError):
                 context = IntegrationConflictError(str(exc), merge_base=integration["base"],
@@ -3822,8 +3866,9 @@ def create_patch(
             raise IntegrationError(messages["emu_version_source_error"].format(
                 source=exc.source_version, version=exc.target_version
             )) from exc
-        log(messages["emu_version_integrated"].format(version=selected_version))
-        log(ui("integrated"))
+        if not plain:
+            log(messages["emu_version_integrated"].format(version=selected_version))
+            log(ui("integrated"))
         log(ui("mode") + " · " + (ui("mode_ready") if integration["mode"] == "already-integrated" else integration["mode"]))
         log(ui("base_label") + " · " + integration["base"])
         log("Git · " + integration["tree"])
@@ -4111,6 +4156,8 @@ def create_patch(
             ("patch streamboard url:", stream_url),
             ("patch emu repository url:", emu_repo_url),
             ("patch emu branch:", emu_repo_branch),
+            ("patch variant:", variant or "extended"),
+            ("patch webif design:", "custom" if patch_css is not None else "original"),
         ]
 
         for key, value in extra_header:
@@ -4234,19 +4281,23 @@ def create_patch(
             ).stdout
 
         try:
-            check_features(read_result, selected_version, patch_css)
+            if variant is not None:
+                from oscam_patch_qa import check_selected_header
+                check_selected_header(final_patch_data, variant, selected_version, patch_css,
+                                      stream_commit, read_result("globals.h"))
+            check_features(read_result, selected_version, patch_css, variant=variant)
         except (ValueError, subprocess.SubprocessError) as exc:
             raise RuntimeError(qa_message(current_lang, "invalid") + " · " + str(exc)) from exc
 
         import oscam_r12076 as current
         import oscam_upstream_replay as replay
-        verify_output = verified or stream_commit in replay.PINS
+        verify_output = verified or anchor in replay.PINS
         if verify_output:
             def remote_emu():
                 if mirror_source is not None:
-                    mirror.validate_origin(emu_dir, git_exe, (mirror_source, stream_commit), origin)
-                elif (replay.applicable(selected_emu_source_commit, stream_commit) or stream_commit in replay.BETWEEN):
-                    replay.validate(emu_dir, git_exe, (selected_emu_source_commit, stream_commit), origin)
+                    mirror.validate_origin(emu_dir, git_exe, (mirror_source, anchor), origin)
+                elif (replay.applicable(selected_emu_source_commit, anchor) or anchor in replay.BETWEEN):
+                    replay.validate(emu_dir, git_exe, (selected_emu_source_commit, anchor), origin)
                 ref = "refs/heads/" + emu_repo_branch
                 result = run_git(["ls-remote", "--exit-code", emu_repo_url, ref],
                                  cwd=emu_dir, check=True, timeout=30)
@@ -4260,8 +4311,10 @@ def create_patch(
                 stream_dir, git_executable, stream_commit, validated_patch_tree,
                 final_patch_data, selected_version, patch_css, current_lang,
                 published_patch_file, previous_patch,
-                lambda: resolve_current_oscam_base(stream_dir, git=git_executable, log=source_log)[0],
+                lambda: resolve_current_oscam_base(stream_dir, git=git_executable, log=source_log,
+                                                   require_agreement=anchor != stream_commit)[0],
                 remote_emu, selected_emu_source_commit, log, mirror_source=mirror_source,
+                variant=variant if anchor == replay.R12081 else None,
                 approved=True,
             )
 

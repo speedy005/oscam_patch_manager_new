@@ -1534,24 +1534,30 @@ class PatchManagerGitMixin:
         from gui_shutdown import closing
         if closing(self):
             return
-        worker = getattr(self, "_oscam_revision_worker", None)
-
-        if worker is not None and worker.isRunning():
+        # Auch nach Thread-Ende kann das alte Ergebnis noch in der Qt-Queue liegen.
+        if getattr(self, "_oscam_revision_worker", None) is not None:
+            self._oscam_revision_refresh_pending = True
             return
 
-        self._oscam_revision_worker = OSCamRevisionCheckWorker(
+        worker = OSCamRevisionCheckWorker(
             parent=self, language=getattr(self, "LANG", "en"), repo=TEMP_REPO
         )
-        self._oscam_revision_worker.setObjectName("oscam-revision-check")
-        self._oscam_revision_worker.checked.connect(self._finish_oscam_update_check)
-        previous = worker
-        if previous is not None:
-            previous.deleteLater()
-        self._oscam_revision_worker.start()
+        self._oscam_revision_worker = worker
+        worker.setObjectName("oscam-revision-check")
+        worker.checked.connect(self._finish_oscam_update_check)
+        worker.finished.connect(self._revision_worker_finished)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _revision_worker_finished(self):
+        self._oscam_revision_worker = None
+        if getattr(self, "_oscam_revision_refresh_pending", False):
+            self._oscam_revision_refresh_pending = False
+            self.start_oscam_update_check()
 
     def _finish_oscam_update_check(self, result):
         from gui_shutdown import closing
-        if closing(self):
+        if closing(self) or getattr(self, "_oscam_revision_refresh_pending", False):
             return
         self._oscam_revision_result = result
         self.current_rev = result.local_rev or "?"
@@ -1754,6 +1760,7 @@ class PatchManagerGitMixin:
             # Falls Git Änderungen meldet, diese als 'white' oder 'raw' anzeigen
             if process.stdout and "Already up to date" not in process.stdout:
                 self.append_info(process.stdout.strip(), "white")
+            self.start_oscam_update_check()
 
         except subprocess.CalledProcessError as e:
             self.header_label.setText(_git_rest_text(self, "update_failed_header"))
