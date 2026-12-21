@@ -1270,7 +1270,7 @@ class PatchManagerCoreMixin:
 
     def checkout_streamboard_revision(self):
         """
-        Wählt eine beliebige Streamboard-Git-Revision aus und checkt sie
+        Wählt eine Streamboard-Revision aus der master-Historie aus und checkt sie
         im lokalen STREAMREPO als detached HEAD aus.
 
         Wichtig:
@@ -1547,94 +1547,20 @@ class PatchManagerCoreMixin:
                             )
                         )
 
-                    # Getrennte lokale Referenzen für beide Quellen.
-                    source_key = (
-                        "speedy"
-                        if "speedy" in selected_name.casefold()
-                        else "streamboard"
-                    )
-                    remote_prefix = (
-                        f"refs/remotes/revision-picker/{source_key}"
-                    )
-
+                    from oscam_source_integration import stream_master
                     commit_list.clear()
                     sha_edit.clear()
-
-                    # Alle Branches der ausgewählten Quelle aktualisieren.
-                    git_run(
-                        [
-                            "fetch",
-                            "--prune",
-                            "--force",
-                            selected_url,
-                            f"+refs/heads/*:{remote_prefix}/*",
-                        ],
-                        timeout=1200,
-                    )
-
-                    refs_output = git_run(
-                        [
-                            "for-each-ref",
-                            "--format=%(refname)",
-                            remote_prefix,
-                        ],
-                        timeout=60,
-                    )
-
-                    if not refs_output:
-                        raise RuntimeError(
-                            _core_rest_text(getattr(self, "LANG", "de"), "checkout_1300")
-                        )
-
-                    commits_by_sha = {}
-
-                    for ref in refs_output.splitlines():
-                        ref = ref.strip()
-                        if not ref:
+                    tip = stream_master(git_run, selected_url, language=lang)
+                    fresh = git_run([
+                        "log", "--first-parent", "-100", "--date=format:%Y-%m-%d %H:%M",
+                        "--format=%H%x09%ad%x09%s", tip,
+                    ], timeout=120)
+                    for line in fresh.splitlines():
+                        parts = line.split("\t", 2)
+                        if len(parts) != 3 or not re.fullmatch(r"[0-9a-f]{40}", parts[0]):
                             continue
-
-                        branch_name = ref.removeprefix(
-                            remote_prefix + "/"
-                        )
-
-                        fresh = git_run(
-                            [
-                                "log",
-                                ref,
-                                "-100",
-                                "--date=format:%Y-%m-%d %H:%M",
-                                "--format=%H%x09%ad%x09%s",
-                            ],
-                            timeout=120,
-                        )
-
-                        for line in fresh.splitlines():
-                            parts = line.split("\t", 2)
-                            if len(parts) != 3:
-                                continue
-
-                            sha, date_text, subject = parts
-                            sha = sha.lower()
-
-                            if not re.fullmatch(r"[0-9a-f]{40}", sha):
-                                continue
-
-                            commits_by_sha.setdefault(
-                                sha,
-                                (sha, date_text, branch_name, subject)
-                            )
-
-                    commits = sorted(
-                        commits_by_sha.values(),
-                        key=lambda item: item[1],
-                        reverse=True,
-                    )
-
-                    for sha, date_text, branch_name, subject in commits:
-                        item = QListWidgetItem(
-                            f"{date_text}  [{branch_name}]  "
-                            f"{sha[:12]}  {subject}"
-                        )
+                        sha, date_text, subject = parts
+                        item = QListWidgetItem(f"{date_text}  [master]  {sha[:12]}  {subject}")
                         item.setData(0x0100, sha)
                         commit_list.addItem(item)
 
@@ -1692,27 +1618,8 @@ class PatchManagerCoreMixin:
 
             selected = selected.lower()
 
-            # Commit bei manueller Eingabe explizit vom Streamboard-Server holen.
-            local_selected = git_run(
-                ["rev-parse", "--verify", selected + "^{commit}"],
-                check=False,
-                timeout=60,
-            )
-            if local_selected != selected:
-                git_run(
-                    ["fetch", stream_url, selected],
-                    timeout=1200,
-                )
-                local_selected = git_run(
-                    ["rev-parse", "--verify", selected + "^{commit}"],
-                    check=False,
-                    timeout=60,
-                )
-
-            if local_selected != selected:
-                raise RuntimeError(
-                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1434")
-                )
+            from oscam_source_integration import stream_master
+            stream_master(git_run, stream_url, selected=selected, language=lang)
 
             # Exakt diesen Commit auschecken. Kein Reset --hard und kein git clean.
             git_run(

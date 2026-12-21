@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.2 (2026-12-21)
+
+- Lista rewizji OSCam korzysta z gałęzi master. Zapisane lub wklejone commity spoza jej historii są odrzucane przed zmianą rewizji.
+- AutoFix obsługuje sprawdzoną gałąź master oscam-mirror dla r12081. Dla zaktualizowanych gałęzi Speedy emu-802 i emu-803 program sprawdza dokładny commit, bazę OSCam i drzewo Git.
+
+---
+
 # OSCam Patch-Manager 2.7.1 (2026-12-21)
 
 - AutoFix rozwiązuje konflikty w czterech plikach dla OSCam r12081 z gałęzią Speedy `master` (EMU 802 i 803). Niezgodne źródło lub nieznany konflikt nadal zatrzymuje tworzenie poprawki.

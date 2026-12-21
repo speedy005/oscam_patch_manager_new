@@ -149,7 +149,7 @@ PINS['924d83aa8ba1cfaa242030b8ceb38a13565a4ac3'] = {'rev': 79,
                           'module-newcamd.c': '089c6f4cc7958ae5712506cc0e763285676000a2976c6fb7b8d9d1d3869e3830',
                           'module-webif.c': 'dc2b18b024c417702ecd0d7fa58631dc287a8109f745207924a7c3ec39844da7'}}}
 
-# r12081, Speedy master only. r12080 is evidence of ancestry, not a target.
+# r12081, reviewed Speedy and mirror snapshots. r12080 is evidence of ancestry, not a target.
 R12081 = 'b1a9fb7cc9f2c8e0e567f1d8bce0469846550328'
 PINS[R12081] = {'rev': 81,
  'tree': 'd1935015975e7434f633758d75cfce5cc8a16329',
@@ -192,3 +192,30 @@ PINS[R12081] = {'rev': 81,
                           'oscam-reader.c': '35d85bb6cf446cc9aba84ed4d43f2b9ab099a40b93ac4049c3f531affc35f06a',
                           'oscam.c': 'cec50fd8686fcfcbc58922c5ee824a2d2adf8c7c7938496d788fd27eb5aa3f0e',
                           'reader-common.c': 'bf61457cba7f7a17c649f4ebf0268a5a3fd95ebf341df8a79a207697d8078668'}}}
+
+# Verified uploads have the upstream base itself as their second parent.
+PINS[R12081]["sources"] = {
+    802: ("10541b818a0cff907694f9aa469992afaaf29643", PINS[R12081]["speedy"]["addon"][802]),
+    803: ("0cf8d1acf1bc243a21e67b8ccb09bfc344d5d139", PINS[R12081]["speedy"]["addon"][803]),
+}
+PINS[R12081]["mirror"] = {'conflict': 'f113109fdbab63fc44d5b4fd9723f911ce376b29',
+ 'integrated': '7503de0bf87d6b032e16fec7584b4b85545b2970',
+ 'addon': {802: '073695f53ce1836d1f4798ba5601de16c93d3c1c',
+           803: '1a26153c8c248bef07cde88753e2331b9033c2cd'},
+ 'index': {802: '76ede61946c2dbf3ae827d6d87932ce56ea7dcec85fa4a1201178f29bfabe91b',
+           803: '0266ec28ca25b142397f63752fe054648a9dbd3ccf76db1ddce917508cc68d5e'},
+ 'layout': {802: '3171a3873c41843c6fc94a53fe302aae56de6d97b74548698babf662a4ae7a23',
+            803: 'ed5e8e72cb2e26f59d7e4942d0c16fb685b50b9e19e8235c4cb08d47c77e4386'},
+ 'target': {802: ['073695f53ce1836d1f4798ba5601de16c93d3c1c',
+                  'eb93021d4b2f829463cad8b829118115d6df36c7'],
+            803: ['1a26153c8c248bef07cde88753e2331b9033c2cd',
+                  '3ac10ac79a8b9c83dea9b6ad049231dc11cfd1cb']},
+ 'globals': '5db80409709d5eb190b2b28bea773211e2435793805b3429423dc3c87f870310',
+ 'webif': '19a297c5f24d29f1ef01a9f1d8b884e59d324a03',
+ 'inventory': {'module-cccam.c': '8a886001a5ad7655d92610e96e35b5bcfb333c62a221e6203479adaac4a9a599',
+               'module-newcamd.c': '089c6f4cc7958ae5712506cc0e763285676000a2976c6fb7b8d9d1d3869e3830',
+               'module-webif.c': '9df85a4a783a957214ecbefc2256150727df7ef9bf74d9e291529729c796218f',
+               'oscam-config-reader.c': 'a5891fe05e5f87e999c041be09c9d66b78f1695fc2676a2fe0e612540f8c4c33',
+               'oscam-reader.c': '35d85bb6cf446cc9aba84ed4d43f2b9ab099a40b93ac4049c3f531affc35f06a',
+               'oscam.c': 'cec50fd8686fcfcbc58922c5ee824a2d2adf8c7c7938496d788fd27eb5aa3f0e',
+               'reader-common.c': 'bf61457cba7f7a17c649f4ebf0268a5a3fd95ebf341df8a79a207697d8078668'}}

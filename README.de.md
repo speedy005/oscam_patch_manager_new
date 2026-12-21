@@ -1,8 +1,10 @@
-# OSCam Patch Manager — 2.7.1
+# OSCam Patch Manager — 2.7.2
 
 ## AutoFix für OSCam r12081
 
-Wähle Speedy `master`, aktiviere AutoFix und wähle EMU 802 oder 803. Die Korrektur gilt für OSCam `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328` und EMU `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e`. Bei einem unbekannten Konflikt stoppt die Erstellung. Prüfe dann beide Commit-IDs.
+Für r12081 die automatische OSCam-Basiswahl verwenden. Der geprüfte Commit auf Streamboard `master` ist `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328`. Die manuelle Auswahl prüft auch gespeicherte Commits vor dem Checkout auf Zugehörigkeit zur master-Historie.
+
+Mit AutoFix unterstützen die geprüften master-Stände von Speedy und oscam-mirror EMU 802 und 803. Die aktualisierten Speedy-Branches `emu-802` und `emu-803` erfordern jeweils die passende EMU-Version. Die [englische README](README.md) nennt alle geprüften Commits. Der separate, bestätigungspflichtige Upload aktualisiert beide Versionsbranches gemeinsam und lässt `master` unverändert.
 
 Das WebIF behält die geschützte Textausgabe und die EMU-Einstellungen. Erst wenn die bisherigen Reader erfolgreich beendet sind, tauscht OSCam die Liste aus und lädt ECMBIN neu. Weitere Änderungen stehen im [Changelog](CHANGELOG.de.md).
 
@@ -22,7 +24,7 @@ Mit `python3 main.py --cli --json doctor --strict` prüfst du die Git-Auswahl in
 
 Für eine GUI-Installation zusätzlich `python3 main.py --cli --json doctor --strict --gui` mit dem vorgesehenen Python ausführen. Das prüft GUI-Importe und native Bibliotheken ohne Fenster. QtMultimedia benötigt unter Ubuntu 22.04 libpulse0 (libpulse.so.0). Bei fehlenden Voraussetzungen meldet die Prüfung Exitcode 3. Die hörbare Ausgabe ist separat zu prüfen. Der Installer kontrolliert die SHA256 der vollständigen Paketliste, prüft die Wheels mit pip und testet die Laufzeit vor dem Austausch der Programmdateien. Paketlisten unverändert belassen.
 
-Für den Windows-Installer einen kurzen Zielordner wie `C:\OPM271` wählen. Der aufgelöste Pfad darf mit Laufwerk und Trennzeichen höchstens 76 UTF-16-Einheiten lang sein. So bleiben auch die längsten Qt-Dateien bei der Installation und Rücknahme erreichbar. Windows-Einstellungen müssen dafür nicht geändert werden.
+Für den Windows-Installer einen kurzen Zielordner wie `C:\OPM272` wählen. Der aufgelöste Pfad darf mit Laufwerk und Trennzeichen höchstens 76 UTF-16-Einheiten lang sein. So bleiben auch die längsten Qt-Dateien bei der Installation und Rücknahme erreichbar. Windows-Einstellungen müssen dafür nicht geändert werden.
 
 Für die GUI müssen neben den Python-Paketen auch die Systembibliotheken für Qt und WebEngine verfügbar sein. Fehlende Bibliotheken ermittelt der Erststarter für das aktive Anzeigesystem. Zu den benötigten Paketen gehören libnspr4, libnss3, libasound2 und libxkbfile1. X11 benötigt je nach Installation weitere XCB-Bibliotheken. Eine Installation erfordert deine Zustimmung.
 
@@ -37,13 +39,13 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-
 python -m pip check
 ```
 
-Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.1. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.2. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
 
 ## Sichere Installer-Migration
 
-Der 2.7.1-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
+Der 2.7.2-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
 
-Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Verwende ausschließlich das veröffentlichte, signierte und per SHA256 geprüfte Vollpaket. Für die Aktualisierung von 2.7.0 auf 2.7.1 prüft der Updater das passende Delta. Lokale Testarchive bleiben von der Installation ausgeschlossen.
+Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Verwende ausschließlich das veröffentlichte, signierte und per SHA256 geprüfte Vollpaket. Für die Aktualisierung von 2.7.1 auf 2.7.2 prüft der Updater das passende Delta. Lokale Testarchive bleiben von der Installation ausgeschlossen.
 
 ## Start
 

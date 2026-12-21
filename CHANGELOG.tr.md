@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.2 (2026-12-21)
+
+- OSCam sürüm seçimi master dalını izler. Dal geçmişinde bulunmayan kayıtlı veya yapıştırılmış commit’ler geçişten önce reddedilir.
+- AutoFix, r12081 için doğrulanan oscam-mirror master dalını destekler. Güncellenen Speedy emu-802 ve emu-803 dallarının commit kimliği, OSCam tabanı ve Git ağacı doğrulanır.
+
+---
+
 # OSCam Patch-Manager 2.7.1 (2026-12-21)
 
 - AutoFix, Speedy `master` dalıyla OSCam r12081 için dört dosyadaki çakışmaları giderir (EMU 802 ve 803). Kaynak eşleşmezse veya bilinmeyen bir çakışma oluşursa işlem durur.

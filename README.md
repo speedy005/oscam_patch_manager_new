@@ -1,6 +1,6 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.1
+# ⚡ OSCam Emu Patch Manager 2.7.2
 
 **Build it. Check it. Ship it.**  
 *Install. Manage. Patch. Publish.*
@@ -23,7 +23,18 @@ The application provides a graphical interface for supported patch, backup, conf
 
 ## AutoFix for OSCam r12081
 
-Select Speedy `master`, enable AutoFix and choose EMU 802 or 803. This fix requires OSCam `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328` and EMU `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e`. An unexpected conflict stops patch creation. Check both commits before retrying.
+Use automatic OSCam base selection for r12081. The reviewed Streamboard `master` commit is `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328`. The revision number alone is ambiguous. The picker follows the first-parent history of `master` and checks pasted or saved commits against that branch before checkout. A side branch such as `l2b-skylink` requires a separate review.
+
+| EMU source | Reviewed commit | EMU version |
+|---|---|---|
+| speedy005/Oscam-emu · master | `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e` | 802 or 803 with AutoFix |
+| oscam-mirror/oscam-emu · master | `bcce1a42dc589f5abec2f1433cc1a771ce6131e6` | 802 or 803 with AutoFix |
+| speedy005/Oscam-emu · emu-802 | `10541b818a0cff907694f9aa469992afaaf29643` | 802 |
+| speedy005/Oscam-emu · emu-803 | `0cf8d1acf1bc243a21e67b8ccb09bfc344d5d139` | 803 |
+
+The two version branches already include r12081. Their commits, parentage, recorded OSCam base and source trees must match. A failed check stops patch creation. Check the URL, branch and full commit IDs before retrying. Keep signature verification enabled.
+
+Creating and applying a patch prepares a local source tree. The separate GitHub source upload requires confirmation and updates `emu-802` and `emu-803` together. The EMU repository’s `master` remains unchanged.
 
 WebIF retains output escaping and the EMU settings. Reader cleanup must succeed before the new reader list takes effect and ECMBIN reloads. See the [changelog](CHANGELOG.md) for details.
 
@@ -82,7 +93,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- For 2.7.1, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
+- For 2.7.2, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
 - System libraries for the graphical interface
 - Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -93,7 +104,7 @@ Run `python3 main.py --cli --json doctor --strict` to test Git selection in a te
 
 For a GUI installation, also run `python3 main.py --cli --json doctor --strict --gui` with the intended interpreter. It checks GUI imports and native libraries without opening a window. QtMultimedia on Ubuntu 22.04 needs libpulse0 (libpulse.so.0). Exit 3 indicates missing prerequisites. A successful check does not confirm sound output. The installer verifies the SHA256 of the entire platform lock, checks wheels with pip and tests the runtime before replacing any program files. Do not edit the locks.
 
-For the packaged Windows installer, choose a short project directory such as `C:\OPM271`. The resolved destination must fit in 76 UTF-16 code units, including the drive and separators. This leaves room for the longest Qt files during installation and recovery. No system-wide long-path setting is needed.
+For the packaged Windows installer, choose a short project directory such as `C:\OPM272`. The resolved destination must fit in 76 UTF-16 code units, including the drive and separators. This leaves room for the longest Qt files during installation and recovery. No system-wide long-path setting is needed.
 
 OSCam-Emu builds may require additional libraries, headers, compilers, or a project-specific SDK.
 
@@ -119,11 +130,11 @@ If the command is not recognized, install Python from the official website and c
 
 ### 2. Choose the installation source
 
-Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.1 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
+Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.2 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
 
 ### 3. Complete setup
 
-- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.1, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
+- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.2, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
 - Choose the desired installation directory.
 - Review overwrite prompts carefully.
 - Back up existing configuration and local changes.
@@ -216,7 +227,7 @@ Install a fresh development environment only from the lock matching your actual 
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Do not use the unpinned `requirements.txt` to create or repair a 2.7.1 development environment. Use the signed desktop updater for an existing installation.
+Do not use the unpinned `requirements.txt` to create or repair a 2.7.2 development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -530,7 +541,7 @@ apt-cache policy libusb-1.0-0-dev
 
 ## Signed desktop updates
 
-For 2.7.0 → 2.7.1 the delta is specific to 2.7.0. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
+For 2.7.1 → 2.7.2 the delta is specific to 2.7.1. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
 
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 

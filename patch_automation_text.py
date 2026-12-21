@@ -54,6 +54,12 @@ def automation_text(language):
 
 _LANGS = ("de", "en", "it", "pl", "tr", "gr")
 _MESSAGES = {
+    "outside_master": ("Die gewählte OSCam-Revision gehört nicht zu master. Bitte die Basis neu wählen.",
+                       "The selected OSCam revision is outside master. Select the base again.",
+                       "La revisione OSCam non appartiene a master. Seleziona di nuovo la base.",
+                       "Wybrana rewizja OSCam jest poza gałęzią master. Wybierz ponownie bazę.",
+                       "Seçilen OSCam sürümü master dalında değil. Tabanı yeniden seçin.",
+                       "Η επιλεγμένη αναθεώρηση OSCam δεν ανήκει στο master. Επιλέξτε ξανά βάση."),
     "inventory": ("Funktionsinventar abweichend. Bitte Dateien prüfen. Bisheriger Patch bleibt erhalten.",
                   "Feature inventory differs. Review the files. Previous patch retained.",
                   "Inventario delle funzioni diverso. Verificare i file. Patch precedente conservata.",

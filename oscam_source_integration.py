@@ -95,6 +95,23 @@ OSCAM_UPSTREAMS = (
 )
 
 
+def stream_master(run, url, *, selected=None, language="en"):
+    """Read the selected upstream's master, independent of other cached branches."""
+    from patch_automation_text import message
+
+    ref = "refs/heads/master"
+    run(["fetch", "--no-tags", "--no-recurse-submodules", "--refmap=", url, ref])
+    tip = run(["rev-parse", "--verify", "FETCH_HEAD^{commit}"])
+    remote = run(["ls-remote", "--exit-code", "--refs", url, ref])
+    if not re.fullmatch("[0-9a-f]{40}", tip) or remote.split() != [tip, ref]:
+        raise IntegrationError(message(language, "changed"))
+    if selected is not None and (
+            not re.fullmatch("[0-9a-f]{40}", selected) or
+            run(["merge-base", "--all", tip, selected], check=False) != selected):
+        raise IntegrationError(message(language, "outside_master") + " " + selected + " / master " + tip)
+    return tip
+
+
 def resolve_current_oscam_base(repo_dir, git="git", log=None, *, environment=None):
     """Compare both live HEADs before selecting the newest real OSCam source."""
     env = dict(os.environ if environment is None else environment, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
@@ -509,7 +526,20 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
 
         verified_base = None
 
-        if integration_commit in _VERIFIED_BRANCH_TREES:
+        from oscam_replay_pins import PINS, R12081
+        uploaded = dict(PINS[R12081]["sources"].values())
+        if stream_commit == R12081 and emu_commit not in uploaded:
+            raise IntegrationError("Unverified r12081 EMU snapshot: " + emu_commit)
+        if integration_commit in uploaded:
+            # Do not infer the base from the parent of the uploaded OSCam snapshot.
+            trailer = run("show", "-s", "--format=%(trailers:key=OSCam-Base,valueonly)", integration_commit)
+            snapshot = run("rev-parse", integration_commit + "^{tree}")
+            if (integration_commit == emu_commit and len(parent_list) == 2
+                    and parent_list[1] == stream_commit == R12081
+                    and not trailer.returncode and trailer.stdout.strip() == R12081
+                    and not snapshot.returncode and snapshot.stdout.strip() == uploaded[integration_commit]):
+                verified_base = stream_commit
+        elif integration_commit in _VERIFIED_BRANCH_TREES:
             # The uploader records the OSCam base as its second parent. Its
             # parent is never an alternate valid base for these snapshots.
             if len(parent_list) == 2 and parent_list[1] == stream_commit == _VERIFIED_BRANCH_BASE:

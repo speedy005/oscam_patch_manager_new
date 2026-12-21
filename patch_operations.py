@@ -3367,54 +3367,10 @@ def create_patch(
                 f"             {stream_commit}"
             )
 
-            # Exakten Commit lokal sicherstellen.
-            local_stream_commit = run_git(
-                [
-                    "rev-parse",
-                    "--verify",
-                    stream_commit + "^{commit}"
-                ],
-                cwd=stream_dir,
-                check=False,
-                timeout=60
-            ).strip()
-
-            if local_stream_commit != stream_commit:
-
-                log(
-                    "[GIT] Ausgewählte Revision ist lokal noch nicht "
-                    "vorhanden – hole sie direkt von Streamboard."
-                )
-
-                run_git(
-                    [
-                        "fetch",
-                        stream_url,
-                        stream_commit
-                    ],
-                    cwd=stream_dir,
-                    check=True,
-                    timeout=120
-                )
-
-                local_stream_commit = run_git(
-                    [
-                        "rev-parse",
-                        "--verify",
-                        stream_commit + "^{commit}"
-                    ],
-                    cwd=stream_dir,
-                    check=False,
-                    timeout=60
-                ).strip()
-
-            if local_stream_commit != stream_commit:
-                raise RuntimeError(
-                    "Die ausgewählte Streamboard-Revision konnte "
-                    "nicht lokal bereitgestellt werden.\n"
-                    f"Auswahl: {stream_commit}\n"
-                    f"Lokal:   {local_stream_commit or '<nicht gefunden>'}"
-                )
+            # Recheck persisted selections too, before touching the checkout.
+            from oscam_source_integration import stream_master
+            stream_master(lambda args, **kw: run_git(args, cwd=stream_dir, **kw),
+                          stream_url, selected=stream_commit, language=current_lang)
 
             # Sicherstellen, dass der ausgewählte Zustand weiterhin
             # ausgecheckt ist. Es wird KEIN reset --hard und KEIN clean

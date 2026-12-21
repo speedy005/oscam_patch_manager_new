@@ -35,10 +35,9 @@ def applicable(emu, base):
 
 def version_source(base, version):
     """Bind the reviewed branch commit and its actual common OSCam ancestor."""
-    require(base != R12081, "r12081 requires Speedy master")
     spec = PINS.get(base, {})
     if "sources" in spec:
-        return (*spec["sources"][version], spec["previous"])
+        return (*spec["sources"][version], base if base == R12081 else spec["previous"])
     return (*current.SOURCES[version], OLD)
 
 
@@ -47,7 +46,6 @@ def validate(repo, git, commits, origin):
 
     emu, base = commits
     require(base in PINS and origin and len(origin) == 4, "origin")
-    require(base != R12081 or emu == MASTER, "r12081 requires Speedy master")
     is_mirror = emu == mirror.EMU
     branch = "master"
     common, common_tree = COMMON, COMMON_TREE
@@ -141,11 +139,13 @@ def advance(repo, git, initial, base, expected):
                                   cwd=repo, env=env, timeout=120).stdout
 
         run("read-tree", initial)
-        if base == R12081:
+        # The raw mirror merge has no add-on hook yet.
+        move_hook = base == R12081 and initial != MIRROR_PRIOR
+        if move_hook:
             _reader_reload_hook(run, restore=False)
         delta = run(*PATCH_DIFF, OLD, base)
         run("apply", "--cached", "--3way", "--whitespace=nowarn", "-", data=delta)
-        if base == R12081:
+        if move_hook:
             _reader_reload_hook(run, restore=True)
         require(not run("ls-files", "-u") and run("write-tree").decode().strip() == expected, "replay")
         return expected
@@ -164,7 +164,7 @@ def resolve(repo, git, commits, origin, merged, folder):
     stages = list(mirror.STAGES if is_mirror else R12073_STAGES)
     webif = PINS[base].get("upstream_webif", current.UPSTREAM_WEBIF)
     stages[2] = "100644 " + webif + " 3\tmodule-webif.c"
-    stages = PINS[base].get("stages", tuple(stages))
+    stages = tuple(stages) if is_mirror else PINS[base].get("stages", tuple(stages))
     require(_conflict_tree(merged, stages) == pin["conflict"], "conflict tree / stages")
     require(sum(line.startswith("CONFLICT ") for line in merged.stdout.splitlines()) ==
             len(stages) // 3, "conflict count")

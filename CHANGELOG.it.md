@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.2 (2026-12-21)
+
+- La scelta della revisione OSCam segue master. I commit salvati o incollati estranei alla sua cronologia vengono rifiutati prima del checkout.
+- AutoFix supporta il master verificato di oscam-mirror per r12081. Per i rami Speedy emu-802 ed emu-803 aggiornati vengono verificati il commit esatto, la base OSCam e l’albero Git.
+
+---
+
 # OSCam Patch-Manager 2.7.1 (2026-12-21)
 
 - AutoFix risolve i conflitti in quattro file per OSCam r12081 con Speedy `master` (EMU 802 e 803). Se la sorgente non corrisponde o il conflitto è sconosciuto, la generazione si interrompe.
