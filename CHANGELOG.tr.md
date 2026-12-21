@@ -1,0 +1,276 @@
+# OSCam Patch-Manager 2.7.3 (2026-12-21)
+
+- Windows’ta uygulama ile Git çalışma dizini veya geçici klon farklı sürücülerde bulunabilir. Git yine de deponun kök dizinini tam olarak doğrulamalıdır.
+- Eşitleme, checkout, pull veya başarılı yama oluşturma işleminden sonra yerel commit doğrulanmış kaynakla yeniden karşılaştırılır. Geçmiş farklıysa uyarı görünür kalır.
+- Sistem izleyicisi Linux loop aygıtlarını ve bölümlerini gizler.
+- Windows’ta dosya kilidi için bekleme süresi dolduğunda program bekleyen tanıtıcıyı kapatır ve zaman aşımını bildirir. Mevcut kilit korunur.
+- Windows’ta proje yedeklemesi özgün dosya baytlarının özetini hesaplar. Önizleme ile arşiv karşılaştırılırken CRLF satır sonları ve ikili veriler korunur. Taşıma işlemi de mevcut ZIP dosyalarının, yamaların ve ayarların tüm baytlarını korur.
+- Düzenleyici, yama denetimi, yerel kopyalar ve ZIP dışa aktarımı, EMU sürümü veya WebIF tasarımı değişse bile kullanıcı verileri klasöründe son oluşturulan yamayı kullanır. Düzenleyici daha yeni yamaların üzerine yazılmasını önler.
+- Seçim kaydedilir. Standart sürüm gerekli WebIF form düzeltmesini içerir ve Speedy eklentilerini içermez. Özel CSS her iki Speedy seçeneği için isteğe bağlıdır.
+
+Standart · oscam-mirror kaynağından yerel eklentisiz özgün EMU 802 ve özgün CSS.
+
+Speedy EMU 802 · Ortak eklentiler dahildir. Ek TVCAS/Conax emülatörü yoktur. Özgün Conax okuyucusu korunur.
+
+Speedy EMU 803 · Ortak eklentiler ve ek TVCAS/Conax emülatörü.
+
+Her iki Speedy seçeneğinde CCcam.cfg içe aktarma ve WebIF düzenleme, ECM/CW kaydı, simgeli ECMBIN, yenilenmiş dosya tanılama ve Stream Relay olmadan da mutex başlatma bulunur.
+
+Nagra-Tiger kodu r12081 OSCam okuyucusunda zaten bulunur. Dahil edilmesi derlemeye bağlıdır. Kartlar ve cihazlar test edilmedi.
+
+r12081 için incelenen Speedy dallarında yalnızca EMU_VERSION farklıdır. Bu değer gösterilen sürümü, günlüğü ve okuyucu seri numarasını etkiler. Ek düzeltme veya uyumluluk avantajı doğrulanmadı.
+
+- r12082 için iki Git kaynağı aynı olmalıdır. Program, doğrulanmış yamayı aktarmadan önce değişen okuyucu ve test dosyalarını, sürüm satırını ve üst kaydı denetler.
+
+Doğru OSCam r12082 tabanında GNU `patch --fuzz=0` beş yama birleşimindeki 1001 değişiklik bloğunun tamamını satır kayması veya reddedilen blok olmadan uyguladı. 2.7.2 sürümünde r12081 için oluşturulan arşivlenmiş yama r12081 ile tam olarak eşleşti. r12082 üzerinde GNU patch varsayılan ayarlarıyla yapılan denemede `CS_VERSION` bağlam satırı değiştiği için `globals.h` dosyasında `fuzz 2` uyarısı görüldü. Hem Git hem de sıkı doğrulama yamayı reddetti. Taban farklıysa yamayı ilgili Git kaydı için yeniden oluşturun.
+
+---
+
+# OSCam Patch-Manager 2.7.2 (2026-12-21)
+
+- OSCam sürüm seçimi master dalını izler. Dal geçmişinde bulunmayan kayıtlı veya yapıştırılmış commit’ler geçişten önce reddedilir.
+- AutoFix, r12081 için doğrulanan oscam-mirror master dalını destekler. Güncellenen Speedy emu-802 ve emu-803 dallarının commit kimliği, OSCam tabanı ve Git ağacı doğrulanır.
+
+---
+
+# OSCam Patch-Manager 2.7.1 (2026-12-21)
+
+- AutoFix, Speedy `master` dalıyla OSCam r12081 için dört dosyadaki çakışmaları giderir (EMU 802 ve 803). Kaynak eşleşmezse veya bilinmeyen bir çakışma oluşursa işlem durur.
+- Okuyucular yeniden yüklenirken OSCam hata yönetimi korunur. ECMBIN yalnızca okuyucu listesi başarıyla değiştirildikten sonra yeniden yüklenir. WebIF, okuyucuları yeniden başlatmadan önce ayarları kaydeder ve görüntülenen metindeki özel karakterleri kodlar.
+- Windows başlatma betikleri CRLF kullanır, Python sürümünü (3.10–3.15) denetler ve bağımsız değişkenleri her çalışma dizininden iletir. Yükleyici tırnak içindeki yolları kabul eder.
+
+---
+
+# OSCam Patch-Manager 2.7.0 (2026-12-18)
+
+- Dosya ve klasör seçim pencerelerinde Qt, hicolor temasında varsa bilgisayar simgesinin PNG sürümünü kullanır. Böylece WSLg altında SVG arabellek uyarıları önlenir.
+- Windows kurulum programı Python ve pip için kısa geçici yollar kullanır ve hedef yolun geri alma için de uygun olduğunu önceden denetler.
+- Başlatıcı ve kurulum programı, QtMultimedia ve Linux’ta PulseAudio dahil grafik arayüz kitaplıklarını denetler. Kurulum programı, geçişten önce tüm paket listesinin SHA256 değerini ve yeni çalışma ortamını doğrular. Komut satırı artık `doctor --strict --gui` seçeneğini de destekler.
+- CLI komutu `doctor --strict`, Git sürümünün en az 2.40 olduğunu denetler ve iki birleştirme yöntemini de sınar. Sistem tanılaması armv8l ile ARM64 ayrımını yapar.
+- Doğrulanmış OSCam r12079 kaynaklarında Speedy ve Mirror için EMU 802 ve 803 oluşturulurken CCcam iki kez eklenmez. Her iki WebIF şablonu da korunur. Bilinmeyen çakışmalar işlemi durdurmaya devam eder.
+- Elle EMU seçerken depo, dal ve commit birlikte doğrulanır. Yama başlıkları arayüz dilinden bağımsızdır. Windows’ta proje yedekleme ve geri yükleme düzeltildi, ilerleme çubuğundaki hata iletilerinin kontrastı artırıldı.
+- Komut satırı (CLI) masaüstü olmadan çalışır. OSCam kontrol merkezindeki Patch Doctor, kaynak dosyalarını değiştirmeden Git kayıtlarını, nesnelerini ve SHA256 özetlerini kullanarak yamaları denetler.
+- Ana pencere ve kontrol merkezi ekrana uyum sağlar. WSLg üzerinde uyumlu hicolor temalarında SVG arabellek uyarılarını önlemek için bilgisayar simgesinin PNG sürümü kullanılır.
+- Ubuntu 22.04 üzerinde başlangıç denetimi libxkbfile1 paketini tanır. Git 2.40 veya daha yeni bir sürümün her iki birleştirme testini de geçmesi gerekir.
+- Platform ve Python sürümüne göre SHA256 bağımlılık kilitleri eklendi; kurulum hash doğrulaması ve yalnızca ikili paketler gerektirir.
+- Yükleyici ayrı bir sanal ortam hazırlar, etkinleştirmeden önce denetler, önceki ortamı yedek olarak saklar ve kesilen geçişleri kalıcı günlükten kurtarır.
+- Kullanıcı ayarları, yedekler ve mevcut başlatıcılar korunur. Güvensiz sembolik bağlantılar, geçersiz kilitler, yetersiz disk alanı veya güvensiz izinler işlemi güvenli biçimde durdurur.
+- Ayarlar okuma sırasında değişirse önizleme çakışmayı bildirir ve kaydedilen değişiklikleri korur.
+
+---
+
+# OSCam Patch-Manager 2.6.1 (2026-12-14)
+
+- EMU 802 ve 803 birlikte yüklenmek üzere hazırlanırken Windows’ta da Git dosyalarının satır sonları korunur. Dışa aktarılan dosyalar ile Git ağacı arasındaki farklar yine algılanır.
+- Live Auto-Fix, Git iletilerinin dilinden bağımsız olarak r12076 ve r12077 için Speedy master ve Mirror master dallarındaki bilinen çakışmaları tanır. Özel diff ayarları artık yama oluşturmayı etkilemez. İmzalı 14 kural ve kaynak doğrulama denetimleri değişmedi.
+- Sistem durumu LED’lerinin kapalı veya sabit yanma ayarı ve seçilen yanıp sönme aralığı yeniden başlatma ve güncelleme sonrasında korunur. Kaydetme başarısız olursa kaydırıcı son kaydedilen değere döner.
+- Başlatma tamamlandığında revizyon numarası ve karşılama iletisi birlikte tam üç kez yanıp söner. Her yanışta kısa bir ses duyulur. Dil değiştirildiğinde sesler tekrarlanmaz.
+- Tema değiştirildiğinde açılış sesi ayarı, ses düzeyi ve ses profilleri korunur. Windows’ta arka plan müziği, önceki sürümlerin kaydettiği dosya yollarında da doğru parçanın kaydedilen konumundan devam eder.
+
+---
+
+# OSCam Patch-Manager 2.6.0 (2026-12-13)
+
+- r12077 için yama oluşturma artık speedy005/master, emu-802, emu-803 ve oscam-mirror/master kaynaklarını destekler. Özel WebIF CSS kullanıldığında da EMU 802 ve 803 için CacheEx düzeltmeleri korunur.
+- Git denetimi eşitleme gecikmesini ayrışan geçmişlerden ayırır. Doğrulanmamış birleşimler engellenmeye devam eder.
+- Temizleme işlemi etkilenen dosya ve klasörleri gösterir, eş zamanlı işlemleri önler ve sonucu bir kez bildirir. Yeniden oluşturma başarısız olursa önceki yama ve .alt yedeği korunur.
+
+---
+
+# OSCam Patch-Manager 2.5.9 (2026-12-13)
+
+- Yama ve yerel Git deposu oluşturulurken her günlük iletisi yalnızca bir kez gösterilir.
+- İlerleme çubuğu, Git işlemleri ve yüklemeler sırasında yüzde değerlerini doğru işler.
+- EMU 802 ve 803 birlikte yüklenirken r12073 ile r12076 arasındaki doğrulanmış Speedy ve Mirror kaynakları, WebIF CSS kullanılsa da kullanılmasa da tanınır. Daha önce eklenmiş CCcam uzantıları yeniden uygulanmaz.
+
+---
+
+# OSCam Patch-Manager 2.5.8 (2026-12-13)
+
+- EMU 802 ve 803 için yama oluşturma işlemi, r12076 dahil olmak üzere doğrulanmış speedy005/master ve oscam-mirror kaynaklarını destekler. WebIF için HTTP keep-alive değişiklikleri korunur. Bilinmeyen çakışmalar yama oluşturmayı durdurur.
+- Seçilen EMU dalı ilgili depoyla eşleştirilir. Sürüm uyuşmazlığı durumunda mevcut yama ve yedeği korunur.
+- Sistem denetimi ve gösterge paneli Windows 11’i daha güvenilir biçimde tanır. Ana günlük penceresi yerleşim ve tıklamalarla ilgili dahili tanılama iletilerini gizler. Git ve derleyici çıktılarının tamamı görünür kalır.
+
+---
+
+# OSCam Patch-Manager 2.5.7 (2026-12-13)
+
+- Live Auto-Fix artık r12076 için doğrulanmış oscam-mirror/oscam-emu kaynak kodunu tanıyor. Üç yeni kural, WebIF, CCcam ve ECM kaydıyla ilgili çakışmaları yalnızca doğrulanmış kaynak sürümlerinde çözüyor. Önceki on bir kuralın tamamı korundu. Bilinmeyen çakışmalar yama oluşturmayı durduruyor.
+- Otomatik Git denetimi, OSCam revizyonu aynı kalsa bile yeni commit’leri algılar. DNS, ağ, zaman aşımı ve veri alma hatalarını ayrı ayrı bildirir.
+- r12076 için EMU 802 ve 803 yamaları WebIF CSS dosyasıyla veya dosyasız oluşturulabilir ve yenilenebilir. Onaydan sonra yamanın uygulanması, hedef ağaç, geri alma ve deneme derlemesi arka planda denetlenir.
+- İşlevler için gerekli 68 dosya denetlenir. Çakışma, kaynak değişikliği veya başarısız denetim durumunda önceki yama ve yedeği korunur. Güncellemeler özel yamaları ve kişisel ayarları korur. Başlangıçta LED ayarı yeniden yazılmadan okunur.
+- Seasonal Effects & Holiday Edition, özgün çizimler ve çevrilmiş kutlama mesajlarıyla sekiz tema sunar. Tarihe göre otomatik seçim, elle seçim veya kapalı durum kaydedilir. Yama oluşturulurken animasyonlar duraklar.
+- Yüksek kontrastlı günlük renkleri açık ve koyu temalara uyum sağlar. Standart çıktıda ve hata çıktısında zaman damgaları ve boş satırlar korunur. İletişim kutuları, ipuçları ve ilerleme bilgileri altı dilde sunulur. Git ve derleyici tanılama iletileri değişmeden kalır.
+
+# OSCam Patch-Manager 2.5.6 (2026-12-12)
+
+- Windows’ta bağımsız tam ZIP kurulumlarında açılış çökmesi giderildi. İsteğe bağlı yerel Build Station yoksa Build Tool düğmesi paketle gelen başlatıcıyı kullanır.
+- Üç çatışma kuralı taslağı, OSCam r12049 EMU aynası içe aktarımının r12073 ile birleştirilmesinde yeniden üretilen çatışmayı kapsar. Kesin commitleri, kaynak ağaçlarını, birleştirme tabanını, Git aşamalarını ve sonuçları doğrular.
+- Bildirilen çatışma, aynanın master dalındaki bcce1a42 commitiyle birebir yeniden üretildi. Çatışma ağacının tamamı ve üç Git aşaması eşleşiyor. Diğer kaynak commitleri, Git aşamaları aynı olsa bile reddediliyor.
+
+# OSCam Patch-Manager 2.5.5 (2026-12-12)
+
+- Live Auto-Fix, EMU 802 ve 803 için doğrulanmış iki geçmiş WebIF çakışma örüntüsünü destekler. Bilinmeyen çakışmalar yama oluşturmayı durdurmaya devam eder.
+- Çakışma günlüğü, kimlik bilgileri içermeyen kaynak URL’sini, dalı, seçilen commit’i ve Git birleştirme tabanını gösterir.
+- Bağımsız olarak doğrulanan r12073 tabanlı EMU 802 ve 803 dal durumları doğrudan seçilebilir. Kaynak doğrulaması, doğrulanmamış commit’leri reddetmeye devam eder.
+
+# OSCam Patch-Manager 2.5.4 (2026-12-11)
+
+- Patch Manager, Git 2.40 veya daha yeni bir sürüm gerektirir ve gerekli iki birleştirme kipini de sınar. Uyumlu kurulumu otomatik seçer. Böyle bir kurulum yoksa başlatıcı, onaydan sonra Git kurmayı veya güncellemeyi önerir.
+- Ubuntu 22.04’te başlatıcı, yapılandırılmış APT kaynaklarını denetler ve yalnızca eski Git sürümleri sunuluyorsa izlenecek adımları açıklar.
+
+# OSCam Patch-Manager 2.5.3 (2026-12-08)
+
+- Ayarlar, OSCam Git Sync için ayrı bir ayrıntılı belirtecin girilmesini, sınanmasını, değiştirilmesini ve silinmesini sağlar. Doğrulanan belirteçler yalnızca sistem kimlik bilgisi kasasında saklanır.
+- Yama uygulaması Git nesnelerinin aktarımını çalışma ağacının hazırlanmasından ayırır. Bilinen çakışmalar imzalı bir kural arşiviyle çözülebilir. OSCam Git Sync yalnızca doğrulanmış geliştirici hesabına açıktır.
+- OSCam r12073, çakışan üç dosya için doğrulanmış bir çözümle desteklenir. OSCam’ın yeni nice önceliği başlatma işlemi ve ECM kaydı korunur.
+- Doğrulanmış WebIF çakışma çözümü OSCam r12065’i de destekler. Git çakışma aşamalarını, dosya kiplerini ve sonuç blob’unu revizyon numarasından bağımsız olarak denetler. Bilinmeyen çakışmalarda yama oluşturma durur.
+
+---
+
+# OSCam Patch-Manager 2.5.2 (2026-12-08)
+
+- Çevrimiçi güncelleyici indirme, imza doğrulama, yedekleme, kurulum ve geri alma işlemlerini arka planda yürütür. Arayüz yanıt vermeye devam eder ve indirme ilerlemesini gösterir. Windows çevrimiçi testi yeniden başlatmayı ve zaman aşımında kontrollü iptali doğruladı.
+
+---
+
+# OSCam Patch-Manager 2.5.1 (2026-12-08)
+
+- yama oluşturma ve uygulama için dosyalar eklendi (`oscam_patch_addons/oscam-r12064-webif-resolution.patch`).
+- yama oluşturma ve uygulama güncellendi (`oscam_source_integration.py`, `patch_operations.py`).
+
+---
+
+# OSCam Patch-Manager 2.5.0 (2026-12-08)
+
+- Otomatik yama oluşturma, EMU 802 ve 803 için OSCam r12064’ü destekler. Doğrulanan WebIF çakışma çözümü kaynak projedeki okuyucu kaydetme, karakter kaçışlama ve API çıktısının yanı sıra CCcam içe aktarma, ECM günlükleme ve ECMBIN’i korur.
+- Tam Streamboard klonlaması için süre sınırı artık 120 saniyedir.
+
+---
+
+# OSCam Patch-Manager 2.4.9 (2026-12-08)
+
+- Varsayılan olarak kapalı olan “WebIF tasarımını yamaya ekle” seçeneği, normal EMU 802/803 yamasını oluştururken veya yenilerken seçilen GitHub ya da yerel CSS’yi ekler. Ayar config.json dosyasında saklanır.
+- WebIF Styles’tan kaynak dizininde CSS değiştirme ile kaynak dizini ve OSCam/EMU sürümü seçme seçenekleri kaldırıldı.
+- WebIF Styles, GitHub ve yerel dosyalardan CSS yükler. Alıcı profilleri FTP, FTPS, SFTP, korumalı parola saklama, şifreli yedekleme ve isteğe bağlı httpcss etkinleştirmesini destekler.
+- Alıcı profilleri oluşturulabilir, düzenlenebilir, çoğaltılabilir ve silinebilir. Arayüz profil sayısını gösterir ve sonraki açılışta son seçilen profili geri yükler.
+- Ekranı kaplayabilen HTML/CSS önizlemesi GitHub stilleri ve yerel CSS dosyaları için Durum, Okuyucular, Hizmetler, Yapılandırma ve Günlükler sayfalarını gösterir. Bannerları gömer, dış istekleri engeller ve JavaScript kullanmaz.
+- Windows, Linux ve WSL2 başlatıcıları Python, Git ve uygulama bağımlılıklarını denetler. Eksik paketler onaydan sonra kurulur. WebEngine, Qt ile aynı yama sürümünü kullanır.
+- İmzalı güncellemeler kurulu sürüm dosyasını eşitler ve kabuk başlatıcılarının çalıştırma iznini korur. Geri alma işlemi önceki sürüm dosyasını geri yükler.
+- Windows ilk başlatma denetimi Python çalışma ortamı ve geçici paket dosyaları için daha kısa yollar kullanır. Qt WebEngine, Windows uzun yol ayarı değiştirilmeden kurulabilir.
+- Doğrudan Python ile başlatma ve güncelleme sonrası yeniden başlatma dahil tüm başlatma yolları arayüz açılmadan önce bağımlılıkları denetler. Yüklenemeyen modüller onaydan sonra onarılabilir.
+- Alıcı dizini seçimi, FTP veya SFTP üzerinden erişilebilen standart OSCam, iCAM ve EMU yapılandırma dizinlerini bulur. Özel yollar kullanılabilir ve CSS yüklemesi hedef dizinin onaylanmasını gerektirir.
+- Alıcı profilleri parolanın kayıtlı olup olmadığını gösterir. Boş parola alanı kayıtlı parolayı korur. WebIF Styles penceresi yeniden boyutlandırılabilir ve ekranı kaplayabilir.
+- Alıcı profilleri ve WebIF Styles seçimleri config.json dosyasına kaydedilir. Mevcut profiller içe aktarılır ve parolalar sistem kimlik deposunda kalır. FTP hataları başarısız adımı gösterir. MLSD olmayan sunucular LIST kullanabilir.
+- Alıcı dizinleri sondaki eğik çizgi olsun ya da olmasın kabul edilir. FTP ve SFTP yapılandırma, yükleme ve yedekleme için standartlaştırılmış yollar kullanır.
+- Alıcıdaki FTP ve SFTP testleri, ayrı test dizinlerinde CSS yüklemesini, şifreli yedeklemeyi, httpcss ayarını ve bayt düzeyinde geri yüklemeyi doğruladı. OSCam yeniden başlatılmadı.
+
+---
+
+# OSCam Patch-Manager 2.4.8 (2026-12-08)
+
+- Ana pencere ve iletişim kutularındaki düğmeler için tutarlı, yüksek kontrastlı simgeler. Simgeler arayüzle birlikte ölçeklenir ve açık ve koyu renk şemalarında, imleç düğmenin üzerindeyken de görünür kalır.
+
+---
+
+# OSCam Patch-Manager 2.4.7 (2026-12-07)
+
+- Ölçek düğmesinden önceki yeni düğme etkin EMU sürümünü gösterir. Kaydedilen 802 veya 803 seçimi patch oluşturma ve yenileme için geçerlidir. Varsayılan sürüm 803’tür. Her iki sürüm de yerel OSCam eklentilerini içerir.
+- Patch’i S3’e kopyala, mevcut S3 patch’ini yedekler ve son oluşturulan patch’i kopyalar. Yeniden başlatma sonrası sürüm değişikliği, patch işlemleri, hedef ağaçlar ve S3 yedekleme ve kopyalama işlemleri Windows ve Linux’ta doğrulandı.
+- EMU 802 ve 803 için GitHub patch dosyaları ayrı yönetilir. Mevcut varsayılan bağlantı yalnızca 803 yüklenirken güncellenir. Çevrimiçi indirme her iki sürümü sunar ve sürümü, dosyanın eksiksizliğini ve diff biçimini denetler.
+- GitHub kaynak yüklemesi, EMU 802 ve 803 sürümlerini aynı OSCam tabanına göre doğrular. Onaydan sonra her iki kaynak dalını atomik olarak günceller. İş akışı üç patch dosyasını oluşturur ve yükleme master dalını ve varsayılan indirme bağlantılarını korur.
+- Kaynak doğrulaması, yalnızca GitHub iş akışlarını değiştiren commit’lerden sonra da entegre OSCam revizyonunu tanır. Eski revizyonlar ve doğrulanmamış kaynak kodu değişiklikleri reddedilmeye devam eder.
+- Patch oluşturma, kaynak yükleme ve GitHub iş akışı Streamboard ile GitHub aynasını karşılaştırır ve iki EMU sürümü için doğrulanmış aynı güncel OSCam tabanını kullanır. Eski, ayrışmış veya doğrulanamayan taban yüklemeyi engeller. İş akışı göndermeden önce kaynak değişirse mevcut patch dosyaları korunur.
+- OSCam r12049 için patch oluşturma, doğrulanan WebIF çakışmasını otomatik çözer. Kaynak projenin karakter kaçışları ve altı ECM günlük alanı korunur. Tanınmayan dosya durumları reddedilmeye devam eder. EMU 802 ve 803 uygulandı ve SSL ile ve SSL olmadan derlendi.
+
+---
+
+# OSCam Patch-Manager 2.4.6 (2026-12-06)
+
+- Windows’ta yama uygulanırken oluşan hedef ağaç uyuşmazlığı düzeltildi. Git dizini, yeni dosyalar dahil tüm dosya kiplerini doğrudan yamadan alıyor. Hedef ağacın birebir doğrulaması etkin kalıyor.
+- Standart ve EMU yamaları Windows ve Linux’ta başarıyla oluşturulup uygulandı. Her iki durumda da elde edilen Git ağacı beklenen hedef ağaçla eşleşti.
+
+---
+
+# OSCam Patch-Manager 2.4.5 (2026-12-06)
+
+- Yama oluşturulurken JSON yapılandırmasına başvuran yedek akış düzeltildi. Yerel bir `json` içe aktarımı, `oscam-emu.patch` yazılmadan önce işlemi durdurabiliyordu.
+- Arayüzdeki tamamlanma bildirimi düzeltildi. İşlem başarısız olduğunda artık başarı bildirimi gösterilmiyor, ilerleme %100’e çıkarılmıyor ve eksik yama açılmaya çalışılmıyor.
+
+---
+
+# OSCam Patch-Manager 2.4.4 (2026-12-06)
+
+- r12034 WebIF arayüzünde **Config → Global → Logging** altında altı yeni genel ayar bulunur. OSCam bu ayarları `oscam.conf` dosyasının `[global]` bölümüne kaydeder.
+- **ECM/CW kaydı.** `Ecmcw log dir`, `Record ecm start byte` ve `Record ecm end byte` metin kayıtlarının hedef klasörünü ve ECM bayt aralığını belirler.
+- **ECMBIN okuyucusu.** `Bin folder`, `Ecmbin start byte` ve `Ecmbin end byte` ikili dosyaların bulunduğu klasörü ve bayt aralığını belirler. Değişiklikler okuyucular yeniden yüklendiğinde uygulanır.
+- EMM günlük kaydı mevcut `emmlogdir` ayarını ve aynı çıktı yolunu kullanmaya devam eder.
+- CCcam-WebIF yamasının otomatik entegrasyonu, değişiklikler yinelenmeden Qt oluşturma ve yeniden oluşturma testlerini geçti. Standard, EMU ve AIO sürümleri canlı HTTP testlerini, SSL sürümü ise canlı HTTPS testini geçti.
+- İçe aktarma desteği derlendiğinde Dosyalar menüsünde CCcam.cfg görünür. OSCam yapılandırma dizinindeki dosyayı açmak ve kaydetmek için WebIF oturum bilgileri gerekir. Salt okunur mod kaydetmeyi engeller.
+
+---
+
+# OSCam Patch-Manager 2.4.3 (2026-12-06)
+
+- başlangıç ekranı güncellendi (`dialogs_splash.py`).
+- yama oluşturma ve uygulama güncellendi (`oscam-emu.patch`, `oscam_patch_addons/README.md`, `oscam_patch_addons/preimages.pack`, `oscam_source_integration.py`).
+- yama oluşturma ve uygulama için dosyalar eklendi (`oscam_patch_addons/oscam-cccam-webif.patch`).
+
+---
+
+# OSCam Patch-Manager 2.4.2 (2026-12-06)
+
+- belgeler güncellendi (`README.md`).
+
+---
+
+# OSCam Patch-Manager 2.3.9 (2026-12-06)
+
+- Başlangıç ekranı, altı tasarımın tamamında geçerli sürümü `APP_VERSION` üzerinden gösterir. Matrix tasarımında sürüm satırının konumu ve renkleri korunur. Nebula’da hareketli logo sürüm yazısını kapatmaz.
+
+---
+
+# OSCam Patch-Manager 2.3.8 (2026-12-06)
+
+## OSCam r12034 ve EMU 803
+
+- Yama oluşturma işlemi TVCAS/Conax desteğini ve CCcam.cfg içe aktarmayı Git’in üç yönlü birleştirmesiyle seçilen OSCam kaynak koduna otomatik olarak ekler. Zaten mevcut olan değişiklikleri tanır ve çakışma durumunda doğrulanmış son yamayı korur.
+- Her iki ek yama başarıyla uygulandıktan sonra EMU sürümü 802’den 803’e yükselir. Çıktı değiştirilmeden önce yamanın uygulandığı kaynak ağacı beklenen Git ağacıyla karşılaştırılır.
+- CCcam.cfg içe aktarma genel ayarlardan etkinleştirilir. Okuyucular yeniden yüklendiğinde yapılandırılan yeniden bağlanma sınırları içe aktarılan C okuyucularına uygulanır.
+
+## İmzalı masaüstü güncellemeleri
+
+- Güncelleyici kurulumdan önce SHA256 bildirim dosyasının imzasını, ZIP’in SHA256 sağlama toplamını ve ZIP imzasını uygulamada sabitlenmiş Ed25519 açık anahtarıyla doğrular. Uyumlu bir delta varsa onu, yoksa imzalı tam ZIP’i kullanır.
+- İmzalı silme listeleri belirtilen başlangıç sürümü için geçerlidir ve yalnızca içeriği değişmemiş, silinmesine izin verilen dosyaları kaldırır. Kurulum başarısız olursa geri alma işlemi silinen ve değiştirilen dosyaları geri yükler.
+
+---
+
+# OSCam Patch-Manager 2.3.7
+
+## OSCam r12033 – Kaynak kodu entegrasyonu ve GitHub'a yükleme
+
+- Otomatik üç yönlü birleştirme, ana kaynak kodundaki değişiklikleri ve EMU özelleştirmelerini korur. Doğrulanmış referanslar, test edilen bağımsız Git geçmişleri durumunu destekler; birleştirme çakışmaları entegrasyonu güvenli biçimde durdurur.
+- Yama uygulama ve yükleme işlemleri kaynak ağacını ve temel commit'i doğrular. GitHub yüklemeleri OSCam geçmişini, README dosyasını, banner'ı ve iş akışlarını korur; aynı ağaçlarda gereksiz yüklemeler önlenir veya eksik geçmiş bağlantısı tamamlanır.
+- Git satır sonları, WebIF TLS el sıkışması ve istek işleme sınırlı bekleme süreleriyle düzeltildi. EMU istek sınırı: 204800 bayt.
+- Windows GUI, standart ve CacheEX-AIO derlemeleri, beş yükleme güvenlik testi ve bağımsız doğrulamalı üretim yüklemesi başarıyla test edildi. Revizyon `2.26.12-12033-802`; yama boyutu yaklaşık 456 KB'den 364,76 KB'ye düşürüldü.
+
+## Güncelleme penceresi
+
+- Kaydırılabilir pencere, sürüm notlarını GitHub'dan seçili program dilinde yükler. Çeviri yoksa İngilizce notları gösterir. Sürüm notları olmadan da güncelleme yapılabilir.
+
+## Yama oluşturma, içe aktarma ve uygulama
+
+- OSCam kaynak yamaları, 160000 modundaki Gitlink bloklarını dosya yolundan bağımsız olarak işler. `wiki` ve diğer mevcut alt modüllerin revizyonları korunur.
+- Kaynak kodu, dosya modu ve ikili dosya değişiklikleri korunur. Yalnızca Gitlink içeren yamalar ve algılanan dosya türü değişiklikleri reddedilir.
+- Yama uygulanmış depoya geçiş başarısız olursa önceki çalışma kopyası geri yüklenir.
+
+## SpeedyNitro 0.1.3
+
+- Windows düğmesi 0.1.1 ve 0.1.2 sürümlerinden imzalı güncellemeleri destekler. İlerlemeyi ve hataları gösterir, HTTP denetimi başarılı olduğunda tarayıcıyı açar.
+- Hedef doğrulaması imzayı, commit'i, arşivi, manifesti ve başlatma sürecini birbirine bağlar. Güncelleme programı ve verileri yedekler, kurtarmayı ve geri almayı destekler.
+- İmzalı 0.1.3 sürümü panelin kaynak yollarını, gezinmeyi ve dil değiştirmeyi düzeltir. SHA256 ile doğrulanan Vu+ ARM araç zincirleri OpenSSL ve libatomic bağımlılıklarını otomatik olarak alır.
+
+## Güncelleme uyumluluğu
+
+- ZIP, `oscam_patch_manager_new-master/` kök dizinini korur. GitHub güncelleme denetimi sürüm dosyasından `2.3.7` değerini okur.
+- Masaüstü güncelleyicisi mevcut Speedy dizinlerini ve ayarlarını korur. Yeni düğme PYZ dosyasını `oscam_build_station/release_bootstrap/` dizininden yükler ve SHA256 ile doğrular.
