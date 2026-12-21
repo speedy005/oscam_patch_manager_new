@@ -1,0 +1,39 @@
+--- a/module-webif.c
++++ b/module-webif.c
+@@ -868,21 +868,15 @@
+ 	tpl_addVar(vars, TPLADD, "LOGDUPSCHECKED", (cfg.logduplicatelines == 1) ? "checked" : "");
+ 	tpl_printf(vars, TPLADD, "INITIALDEBUGLEVEL", "%u", cfg.initial_debuglevel);
+ 
+-<<<<<<< EMU
+-	if(cfg.cwlogdir != NULL) { tpl_addVar(vars, TPLADD, "CWLOGDIR", cfg.cwlogdir); }
+-	if(cfg.emmlogdir != NULL) { tpl_addVar(vars, TPLADD, "EMMLOGDIR", cfg.emmlogdir); }
++	if(cfg.cwlogdir != NULL) { tpl_addVar(vars, TPLADD, "CWLOGDIR", xml_encode(vars, cfg.cwlogdir)); }
++	if(cfg.emmlogdir != NULL) { tpl_addVar(vars, TPLADD, "EMMLOGDIR", xml_encode(vars, cfg.emmlogdir)); }
+ 	tpl_addVar(vars, TPLADD, "ECMCWLOGDIR", xml_encode(vars, cfg.ecm_logging.record_path));
+ 	tpl_printf(vars, TPLADD, "RECORDECMSTART", "%u", cfg.ecm_logging.record_start);
+ 	tpl_printf(vars, TPLADD, "RECORDECMEND", "%u", cfg.ecm_logging.record_end);
+ 	tpl_addVar(vars, TPLADD, "ECMBINFOLDER", xml_encode(vars, cfg.ecm_logging.bin_path));
+ 	tpl_printf(vars, TPLADD, "ECMBINSTART", "%u", cfg.ecm_logging.bin_start);
+ 	tpl_printf(vars, TPLADD, "ECMBINEND", "%u", cfg.ecm_logging.bin_end);
+-	tpl_addVar(vars, TPLADD, "ECMFMT", cfg.ecmfmt);
+-=======
+-	if(cfg.cwlogdir != NULL) { tpl_addVar(vars, TPLADD, "CWLOGDIR", xml_encode(vars, cfg.cwlogdir)); }
+-	if(cfg.emmlogdir != NULL) { tpl_addVar(vars, TPLADD, "EMMLOGDIR", xml_encode(vars, cfg.emmlogdir)); }
+ 	tpl_addVar(vars, TPLADD, "ECMFMT", xml_encode(vars, cfg.ecmfmt));
+->>>>>>> OSCam
+ 	tpl_printf(vars, TPLADD, "LOGHISTORYLINES", "%u", cfg.loghistorylines);
+ 	if(cfg.sysloghost != NULL) { tpl_addVar(vars, TPLADD, "SYSLOGHOST", xml_encode(vars, cfg.sysloghost)); }
+ 	tpl_printf(vars, TPLADD, "SYSLOGPORT", "%u", cfg.syslogport);
+@@ -8659,12 +8653,7 @@
+ 						truncated = true;
+ 						break;
+ 					}
+-<<<<<<< EMU
+-					tpl_addVar(vars, TPLAPPEND, "FILECONTENT",
+-						!apicall && menu_id == MNU_CFG_FCCCAMCFG ? xml_encode(vars, buffer) : buffer);
+-=======
+ 					tpl_addVar(vars, TPLAPPEND, "FILECONTENT", !apicall ? xml_encode(vars, buffer) : buffer);
+->>>>>>> OSCam
+ 					total_read += strlen(buffer);
+ 				}
+ 			}
