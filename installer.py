@@ -28,12 +28,12 @@ from pathlib import Path
 from version_metadata import check_version_files, read_marker
 
 # This standalone installer must reject an older pinned tree before copying it.
-INSTALL_VERSION = "2.7.0"
+INSTALL_VERSION = "2.7.1"
 OWNER = "speedy005"
 REPO = "oscam_patch_manager_new"
-# Separate 2.7.0 source snapshot. Publication is a separate release step.
-SOURCE_COMMIT = "073a0a194e41e08ccb30701bf55445db0beaa0fa"
-SOURCE_TREE = "43d805e03253c24278e5f5cda5e96ccedb4978d1"
+# Separate 2.7.1 source snapshot. Publication is a separate release step.
+SOURCE_COMMIT = "cc8031159caaa1f6d06db882af2d27588ff2cee5"
+SOURCE_TREE = "672a4fdf903a3127087c7e17e1de1f9bfe2f2cbf"
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 
 MIN_PYTHON = (3, 10)
@@ -711,10 +711,38 @@ def configure_environment(root, system_python, *, lock_root=None, on_verified=No
         raise RuntimeError(installer_text("dependency_failed") + f" ({exc})") from exc
 
 
+def windows_launcher(using_venv, command):
+    # Keep paths relative to this script, including after moving an installation.
+    exe = (r'"%~dp0.venv\Scripts\python.exe"' if using_venv else
+           'py.exe -3' if command == ['py', '-3'] else
+           'python3.exe' if command == ['python3'] else 'python.exe')
+    return (
+        "@echo off\r\n"
+        "setlocal EnableExtensions DisableDelayedExpansion\r\n"
+        'pushd "%~dp0" || exit /b 1\r\n'
+        f'{exe} "%~dp0main.py" %*\r\n'
+        'set "RC=%errorlevel%"\r\n'
+        'popd\r\n'
+        'if not "%RC%"=="0" if not "%~1"=="--check-only" pause\r\n'
+        'exit /b %RC%\r\n'
+    ).encode("ascii")
+
+
 def write_launcher(root, command):
     launch_name = "start_windows.bat" if os.name == "nt" else "start_linux.sh"
     launcher = root / launch_name
-    if launcher.is_file() and (root / "first_start.py").is_file() and (root / "first_start.sh").is_file():
+    if os.name == "nt" and launcher.is_symlink():
+        raise RuntimeError(f"Unsafe launcher path: {launcher}")
+    legacy_windows = (
+        os.name == "nt" and launcher.is_file()
+        and hashlib.sha256(launcher.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        in {
+            "935885cba1f9f472333f30b432c076aeecbea97d030a939f6af3ba4b741ed964",
+            "d4d767fae245b2a52ea38413852f6144013c02e80cdba8de29c3930390e87fb3",
+        }
+    )
+    if launcher.is_file() and not legacy_windows and (os.name == "nt" or (
+            (root / "first_start.py").is_file() and (root / "first_start.sh").is_file())):
         if os.name != "nt":
             launcher.chmod(0o755)
         print(installer_text("launcher_created", name=launch_name))
@@ -726,25 +754,7 @@ def write_launcher(root, command):
     )
 
     if os.name == "nt":
-        launcher = root / "start_windows.bat"
-
-        if using_venv:
-            python_line = '".venv\\Scripts\\python.exe" main.py %*'
-        elif command == ["py", "-3"]:
-            python_line = "py -3 main.py %*"
-        elif command == ["python3"]:
-            python_line = "python3 main.py %*"
-        else:
-            python_line = "python main.py %*"
-
-        content = (
-            "@echo off\r\n"
-            "chcp 65001 >nul\r\n"
-            'cd /d "%~dp0"\r\n'
-            f"{python_line}\r\n"
-            "if errorlevel 1 pause\r\n"
-        )
-        launcher.write_bytes(content.encode("utf-8"))
+        launcher.write_bytes(windows_launcher(using_venv, command))
     else:
         launcher = root / "start_linux.sh"
 
@@ -817,6 +827,8 @@ def main():
         say("cancel")
         return 1
 
+    if os.name == "nt" and len(entered) >= 2 and entered[0] == entered[-1] == '"':
+        entered = entered[1:-1]
     root = (Path(entered).expanduser() if entered else Path.cwd()).resolve()
     from installer_runtime import check_install_path
     check_install_path(root, LANG)

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.7.1 (2026-12-21)
+
+- AutoFix löst die vier Dateikonflikte für OSCam r12081 mit Speedy `master` (EMU 802 und 803). Bei einer abweichenden Quelle oder einem unbekannten Konflikt stoppt die Erstellung weiterhin.
+- Beim Neuladen der Reader bleibt die Fehlerbehandlung von OSCam erhalten. ECMBIN wird erst nach erfolgreichem Austausch der Reader-Liste neu geladen. Das WebIF speichert die Konfiguration vor dem Neustart und schützt die Textausgabe.
+- Die Windows-Startdateien verwenden CRLF, prüfen Python 3.10 bis 3.15 und reichen die Argumente weiter. Der Start funktioniert unabhängig vom Arbeitsverzeichnis. Auch in Anführungszeichen eingefügte Installationspfade werden erkannt.
+
+---
+
 # OSCam Patch-Manager 2.7.0 (2026-12-18)
 
 - In den Datei- und Ordnerdialogen verwendet Qt bei passendem hicolor-Design das vorhandene PNG für das Computersymbol. So entfallen SVG-Pufferwarnungen unter WSLg.

@@ -71,7 +71,7 @@ INDEX = {('63dc4e0bd11c0e31e5f8886db809a383aa9f7ca3', 802): '3cf000e100acca167d9
 def _register_intermediate_bases():
     from oscam_replay_pins import PINS
     for base, spec in PINS.items():
-        if base == BASE:
+        if "mirror" not in spec:
             continue
         pins = spec["mirror"]
         WEBIF[base] = pins.get("webif", WEBIF[BASE])

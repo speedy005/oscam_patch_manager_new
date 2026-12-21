@@ -37,6 +37,7 @@ def _contract(header, base, version):
     old = base == current.ANCESTOR
     is_mirror = source == mirror.EMU
     if is_mirror:
+        _require((base, version) in mirror.TARGET, "Mirror base")
         _require(url == mirror.URL.removesuffix(".git") and branch == "master", "Mirror")
         common = mirror.MERGE_BASE
         targets = {v: mirror.TARGET[base, v][0] for v in EMU_VERSIONS}

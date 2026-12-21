@@ -289,7 +289,8 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
         # changes overlapping their older diffs. Verify every affected blob.
         from oscam_r12076 import ADDONS, BASE, MERGED, check_source
         import oscam_upstream_replay as replay
-        if source_commits and (source_commits[1] in replay.BETWEEN or replay.applicable(*source_commits)):
+        if source_commits and (source_commits[1] in replay.BETWEEN or source_commits[1] == replay.R12081
+                               or replay.applicable(*source_commits)):
             try:
                 return replay.addons(repo_dir, git, source_commits, origin, tree, source_version,
                                      target_version, addons, auto_fix, run)

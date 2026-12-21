@@ -1,6 +1,12 @@
-# OSCam Patch Manager — Entwicklung 2.7.0
+# OSCam Patch Manager — 2.7.1
 
-> **Entwicklungsversion, nicht veröffentlicht.** Nicht über eine stabile Installation kopieren. Die Produktivversion 2.6.1 und ihre Benutzerdaten bleiben getrennt.
+## AutoFix für OSCam r12081
+
+Wähle Speedy `master`, aktiviere AutoFix und wähle EMU 802 oder 803. Die Korrektur gilt für OSCam `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328` und EMU `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e`. Bei einem unbekannten Konflikt stoppt die Erstellung. Prüfe dann beide Commit-IDs.
+
+Das WebIF behält die geschützte Textausgabe und die EMU-Einstellungen. Erst wenn die bisherigen Reader erfolgreich beendet sind, tauscht OSCam die Liste aus und lädt ECMBIN neu. Weitere Änderungen stehen im [Changelog](CHANGELOG.de.md).
+
+Unter Windows Python 3.10–3.15 x64 verwenden und die BAT-Dateien mit CRLF speichern. Der Aufruf `"D:\oscam2\start_windows.bat" --check-only` funktioniert auch aus einem anderen Verzeichnis. Python liest requirements.txt neben first_start.py. Der Installer akzeptiert Zielpfade in Anführungszeichen.
 
 Der OSCam Patch Manager unterstützt Patch-Erstellung und -Prüfung, lokale Anwendung, Backups, Build-Aktionen sowie signierte Updates. Die GUI enthält sechs Oberflächensprachen und 80 Farbschemata. Schreibende Operationen verwenden Vorschau, Freigabe und die jeweils vorhandenen Integritäts- und Rollbackprüfungen.
 
@@ -16,7 +22,7 @@ Mit `python3 main.py --cli --json doctor --strict` prüfst du die Git-Auswahl in
 
 Für eine GUI-Installation zusätzlich `python3 main.py --cli --json doctor --strict --gui` mit dem vorgesehenen Python ausführen. Das prüft GUI-Importe und native Bibliotheken ohne Fenster. QtMultimedia benötigt unter Ubuntu 22.04 libpulse0 (libpulse.so.0). Bei fehlenden Voraussetzungen meldet die Prüfung Exitcode 3. Die hörbare Ausgabe ist separat zu prüfen. Der Installer kontrolliert die SHA256 der vollständigen Paketliste, prüft die Wheels mit pip und testet die Laufzeit vor dem Austausch der Programmdateien. Paketlisten unverändert belassen.
 
-Für den Windows-Installer einen kurzen Zielordner wie `C:\OPM270` wählen. Der aufgelöste Pfad darf mit Laufwerk und Trennzeichen höchstens 76 UTF-16-Einheiten lang sein. So bleiben auch die längsten Qt-Dateien bei der Installation und Rücknahme erreichbar. Windows-Einstellungen müssen dafür nicht geändert werden.
+Für den Windows-Installer einen kurzen Zielordner wie `C:\OPM271` wählen. Der aufgelöste Pfad darf mit Laufwerk und Trennzeichen höchstens 76 UTF-16-Einheiten lang sein. So bleiben auch die längsten Qt-Dateien bei der Installation und Rücknahme erreichbar. Windows-Einstellungen müssen dafür nicht geändert werden.
 
 Für die GUI müssen neben den Python-Paketen auch die Systembibliotheken für Qt und WebEngine verfügbar sein. Fehlende Bibliotheken ermittelt der Erststarter für das aktive Anzeigesystem. Zu den benötigten Paketen gehören libnspr4, libnss3, libasound2 und libxkbfile1. X11 benötigt je nach Installation weitere XCB-Bibliotheken. Eine Installation erfordert deine Zustimmung.
 
@@ -31,13 +37,13 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-
 python -m pip check
 ```
 
-Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.0. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.1. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
 
 ## Sichere Installer-Migration
 
-Der 2.7.0-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
+Der 2.7.1-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
 
-Die Quellcommit-Bindung und das Installationspaket müssen vor einer künftigen Freigabe gemeinsam auf denselben final geprüften Commit zeigen. Bis dahin den Installer nur in einer separaten Testkopie verwenden; kein Upgrade der stabilen 2.6.1 durchführen. `installer.py` nicht direkt von einem veränderlichen GitHub-Branch laden; für 2.6.1 ausschließlich das signierte und SHA256-geprüfte Release-ZIP verwenden.
+Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Verwende ausschließlich das veröffentlichte, signierte und per SHA256 geprüfte Vollpaket. Für die Aktualisierung von 2.7.0 auf 2.7.1 prüft der Updater das passende Delta. Lokale Testarchive bleiben von der Installation ausgeschlossen.
 
 ## Start
 
@@ -54,7 +60,3 @@ python cli.py --help
 ## Daten und Einstellungen
 
 Benutzereinstellungen liegen getrennt vom Programmcode in den plattformspezifischen Benutzerordnern. Die Legacy-Migration kopiert nur anerkannte reguläre Dateien, überschreibt kein Ziel und löscht keine Quelle. Vor einem Update persönliche Backups behalten.
-
-## Abnahme
-
-Die Vollregression vom 17.12.2026 bestand mit 465 Tests und 42 Unterfällen, 507 JUnit-Fällen und Exitcode 0. Die Sprachprüfung umfasst sechs GUI-/CLI-Sprachen, 80 Designs und sechs unveröffentlichte Changelogs. Das ist keine native Windows-/ARM-Abnahme und keine Veröffentlichungsfreigabe. Details: `reports/phase6/localization_docs_20261217/PHASE6_LANGUAGE_DOCS_REPORT.md`.

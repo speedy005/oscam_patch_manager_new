@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.7.1 (2026-12-21)
+
+- AutoFix, Speedy `master` dalıyla OSCam r12081 için dört dosyadaki çakışmaları giderir (EMU 802 ve 803). Kaynak eşleşmezse veya bilinmeyen bir çakışma oluşursa işlem durur.
+- Okuyucular yeniden yüklenirken OSCam hata yönetimi korunur. ECMBIN yalnızca okuyucu listesi başarıyla değiştirildikten sonra yeniden yüklenir. WebIF, okuyucuları yeniden başlatmadan önce ayarları kaydeder ve görüntülenen metindeki özel karakterleri kodlar.
+- Windows başlatma betikleri CRLF kullanır, Python sürümünü (3.10–3.15) denetler ve bağımsız değişkenleri her çalışma dizininden iletir. Yükleyici tırnak içindeki yolları kabul eder.
+
+---
+
 # OSCam Patch-Manager 2.7.0 (2026-12-18)
 
 - Dosya ve klasör seçim pencerelerinde Qt, hicolor temasında varsa bilgisayar simgesinin PNG sürümünü kullanır. Böylece WSLg altında SVG arabellek uyarıları önlenir.

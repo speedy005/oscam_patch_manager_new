@@ -73,7 +73,7 @@ def check_inventory(files, version, css, *, base=None, mirror_source=None):
             if count != 1:
                 errors.append(path)
                 continue
-            expected = ref["normalized"]
+            expected = PINS.get(base, {}).get("normalized_globals", ref["normalized"])
         if hashlib.sha256(data).hexdigest() != expected:
             errors.append(path)
     if errors:

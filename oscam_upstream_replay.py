@@ -13,13 +13,13 @@ import tempfile
 import oscam_mirror as mirror
 import oscam_r12076 as current
 from git_compat import PATCH_DIFF, machine_git_env
-from oscam_replay_pins import PINS
+from oscam_replay_pins import PINS, R12081
 
 MASTER = "905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e"
 MASTER_TREE = "2425dddb2af448ccbe31c139972fc4d0d2056c70"
 COMMON = "e714abfaa5eaff491d77d6a3c3653f1286337175"
 COMMON_TREE = "8d6e87ee1890171cfcd2dfaa48782c3e153eb1a8"
-BETWEEN = frozenset(PINS) - {current.BASE}
+BETWEEN = frozenset(base for base, spec in PINS.items() if "mirror" in spec)
 OLD = current.ANCESTOR
 
 
@@ -35,6 +35,7 @@ def applicable(emu, base):
 
 def version_source(base, version):
     """Bind the reviewed branch commit and its actual common OSCam ancestor."""
+    require(base != R12081, "r12081 requires Speedy master")
     spec = PINS.get(base, {})
     if "sources" in spec:
         return (*spec["sources"][version], spec["previous"])
@@ -46,6 +47,7 @@ def validate(repo, git, commits, origin):
 
     emu, base = commits
     require(base in PINS and origin and len(origin) == 4, "origin")
+    require(base != R12081 or emu == MASTER, "r12081 requires Speedy master")
     is_mirror = emu == mirror.EMU
     branch = "master"
     common, common_tree = COMMON, COMMON_TREE
@@ -110,6 +112,26 @@ def resources(folder):
     return sorted(paths)
 
 
+def _reader_reload_hook(run, *, restore):
+    """Move the EMU hook across the upstream replacement of reload_readerdb."""
+    path = "oscam-config-reader.c"
+    data = run("show", ":" + path)
+    hook = b"\tecmbin_reload();\n"
+    start = b"\tinit_cardreader(); // start the readers\n"
+    anchor = start if restore else hook + start
+    require(data.count(anchor) == 1 and data.count(hook) == int(not restore), "reader reload")
+    if restore:
+        # Keep every upstream failure/rollback path intact. Only the successful
+        # list swap reaches init_cardreader, after retiring the old readers.
+        tail = b"void reload_readerdb(void)\n"
+        upstream = run("show", R12081 + ":" + path)
+        require(data.count(tail) == 1 and data.split(tail)[1:] == upstream.split(tail)[1:],
+                "upstream reload_readerdb")
+    updated = data.replace(anchor, hook + start if restore else start)
+    blob = run("hash-object", "-w", "--stdin", data=updated).decode().strip()
+    run("update-index", "--cacheinfo", "100644," + blob + "," + path)
+
+
 def advance(repo, git, initial, base, expected):
     with tempfile.TemporaryDirectory(prefix="oscam-replay-") as work:
         env = machine_git_env(GIT_INDEX_FILE=os.path.join(work, "index"))
@@ -119,8 +141,12 @@ def advance(repo, git, initial, base, expected):
                                   cwd=repo, env=env, timeout=120).stdout
 
         run("read-tree", initial)
+        if base == R12081:
+            _reader_reload_hook(run, restore=False)
         delta = run(*PATCH_DIFF, OLD, base)
         run("apply", "--cached", "--3way", "--whitespace=nowarn", "-", data=delta)
+        if base == R12081:
+            _reader_reload_hook(run, restore=True)
         require(not run("ls-files", "-u") and run("write-tree").decode().strip() == expected, "replay")
         return expected
 
@@ -138,9 +164,10 @@ def resolve(repo, git, commits, origin, merged, folder):
     stages = list(mirror.STAGES if is_mirror else R12073_STAGES)
     webif = PINS[base].get("upstream_webif", current.UPSTREAM_WEBIF)
     stages[2] = "100644 " + webif + " 3\tmodule-webif.c"
-    require(_conflict_tree(merged, tuple(stages)) == pin["conflict"], "conflict tree / stages")
+    stages = PINS[base].get("stages", tuple(stages))
+    require(_conflict_tree(merged, stages) == pin["conflict"], "conflict tree / stages")
     require(sum(line.startswith("CONFLICT ") for line in merged.stdout.splitlines()) ==
-            (1 if is_mirror else 3), "conflict count")
+            len(stages) // 3, "conflict count")
     old_merge = subprocess.run(
         [git, "-c", "merge.conflictStyle=merge", "merge-tree", "--write-tree", emu, OLD],
         cwd=repo, capture_output=True, text=True, timeout=120,

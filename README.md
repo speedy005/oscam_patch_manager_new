@@ -1,6 +1,6 @@
-![OSCam Emu Patch Manager](oscam-emu-patch-manager-banner.png)
+![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager
+# ⚡ OSCam Emu Patch Manager 2.7.1
 
 **Build it. Check it. Ship it.**  
 *Install. Manage. Patch. Publish.*
@@ -20,6 +20,12 @@ A desktop toolkit for managing the OSCam-Emu patch workflow — from creating an
 **OSCam Emu Patch Manager** is a Python-based desktop toolkit for managing OSCam-Emu patches and related Git workflows.
 
 The application provides a graphical interface for supported patch, backup, configuration, and build tasks. The available functionality depends on the installed version, configuration, and external tools.
+
+## AutoFix for OSCam r12081
+
+Select Speedy `master`, enable AutoFix and choose EMU 802 or 803. This fix requires OSCam `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328` and EMU `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e`. An unexpected conflict stops patch creation. Check both commits before retrying.
+
+WebIF retains output escaping and the EMU settings. Reader cleanup must succeed before the new reader list takes effect and ECMBIN reloads. See the [changelog](CHANGELOG.md) for details.
 
 ## ✨ Features
 
@@ -68,6 +74,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - Windows 10 or Windows 11
 - A supported Python version
+- Git 2.40 or newer
 - Internet access for installation downloads and any required GitHub operations
 - Write permissions for the installation and working directories
 
@@ -75,10 +82,18 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- Python dependencies from `requirements.txt`, including PyQt6 and `cryptography` for signed updates
+- For 2.7.1, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
 - System libraries for the graphical interface
-- Git and any additional build tools required
+- Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
+
+On Ubuntu 22.04, check `git --version` and `apt-cache policy git`. Git 2.34.1 is too old. If APT does not offer Git 2.40 or later, put a trusted compatible native Git on PATH. The launcher checks both merge modes and does not add repositories. Qt WebEngine needs system libraries including libnspr4, libnss3, libasound2 and libxkbfile1. X11 may require additional XCB packages. The launcher asks before installing system packages.
+
+Run `python3 main.py --cli --json doctor --strict` to test Git selection in a temporary repository. Missing or incompatible Git returns exit code 3. Without `--strict`, the inventory only reports tools found on the search path. The armv8l identifier does not qualify a host for ARM64 packages.
+
+For a GUI installation, also run `python3 main.py --cli --json doctor --strict --gui` with the intended interpreter. It checks GUI imports and native libraries without opening a window. QtMultimedia on Ubuntu 22.04 needs libpulse0 (libpulse.so.0). Exit 3 indicates missing prerequisites. A successful check does not confirm sound output. The installer verifies the SHA256 of the entire platform lock, checks wheels with pip and tests the runtime before replacing any program files. Do not edit the locks.
+
+For the packaged Windows installer, choose a short project directory such as `C:\OPM271`. The resolved destination must fit in 76 UTF-16 code units, including the drive and separators. This leaves room for the longest Qt files during installation and recovery. No system-wide long-path setting is needed.
 
 OSCam-Emu builds may require additional libraries, headers, compilers, or a project-specific SDK.
 
@@ -104,21 +119,11 @@ If the command is not recognized, install Python from the official website and c
 
 ### 2. Choose the installation source
 
-For a signed release, use the verified full ZIP described in [Updating](#-updating). The source installer below downloads files from the repository's `master` branch. Use it only when you trust and intend to install that source.
-
-```bat
-curl -fL "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/master/installer.py" -o "%TEMP%\oscam_installer.py"
-```
-
-Verify the source and then run it:
-
-```bat
-py -3 "%TEMP%\oscam_installer.py"
-```
+Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.1 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
 
 ### 3. Complete setup
 
-- For the source installer, follow its setup instructions. For a verified full ZIP, extract it into a separate directory and install its dependencies.
+- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.1, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
 - Choose the desired installation directory.
 - Review overwrite prompts carefully.
 - Back up existing configuration and local changes.
@@ -141,7 +146,7 @@ Run the startup script intended for your version. If `start_windows.bat` exists:
 start_windows.bat
 ```
 
-Not every version necessarily includes the same startup files.
+Use Python 3.10–3.15 x64. Keep the Windows batch files in CRLF format. You can run `"D:\oscam2\start_windows.bat" --check-only` from another directory. The launcher passes arguments through and Python reads requirements.txt next to first_start.py. The installer accepts a quoted destination path.
 
 ---
 
@@ -205,17 +210,13 @@ Activate it:
 source .venv/bin/activate
 ```
 
-Upgrade `pip`:
+Install a fresh development environment only from the lock matching your actual Python version and platform. Example for CPython 3.14 on Linux x64:
 
 ```bash
-python -m pip install --upgrade pip
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Install the project's Python dependencies.
-
-```bash
-python -m pip install -r requirements.txt
-```
+Do not use the unpinned `requirements.txt` to create or repair a 2.7.1 development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -331,11 +332,13 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Install the project's Python dependencies.
+For a fresh CPython 3.14 Linux x64 development environment, install from the matching SHA256 lock:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
+
+Choose the lock for the Python version and platform actually running. Do not install/update a development copy from unpinned `requirements.txt`.
 
 ### 6. Launch the graphical interface
 
@@ -527,6 +530,8 @@ apt-cache policy libusb-1.0-0-dev
 
 ## Signed desktop updates
 
+For 2.7.0 → 2.7.1 the delta is specific to 2.7.0. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
+
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 
 The updater uses a delta ZIP built for the installed version when it is compatible and available. Otherwise it uses the signed full ZIP. An integrity or signature failure stops the update. Signed deletion lists apply to the specified base version and remove only eligible files that still match their recorded checksums. If installation fails, rollback restores the replaced and removed files.
@@ -538,7 +543,7 @@ The older updater downloads the source archive from `master` without verifying a
 1. Back up your existing installation, configuration and patches.
 2. Obtain the release public key through a trusted channel and verify its fingerprint independently of the ZIP download.
 3. Verify the signature of `SHA256SUMS`, compare the full ZIP with its listed SHA256 checksum, and verify the full ZIP's Ed25519 signature. Stop if any check fails.
-4. Extract the verified full ZIP into a separate directory. Install the dependencies from `requirements.txt` and keep the previous installation until the new one starts successfully.
+4. Extract the verified full ZIP into a separate directory. Verify the SHA256 and Ed25519 signature before starting it. Keep the previous installation and its user data until the new installation has been checked.
 
 ---
 
@@ -592,3 +597,41 @@ Back up important files before modifying an existing installation. Successful co
 **Built with Python 3 · PyQt6 · Git · GitHub**
 
 🌍 **German · English · Italian · Polish · Turkish · Greek**
+
+## WebIF-Live-Vorschau · WebIF live preview
+
+Die Vorschau benötigt die aufeinander abgestimmten PyQt6- und Qt-WebEngine-Pakete aus `requirements.txt`. Den regulären Launcher verwenden, damit die Abhängigkeiten in der privaten Benutzer-Runtime bereitgestellt werden. Danach die Anwendung neu öffnen. Unter Linux läuft die Vorschau als normaler Benutzer.
+
+The preview requires the matched PyQt6 and Qt WebEngine packages in `requirements.txt`. Use the regular launcher to provision these dependencies into the private per-user runtime, then reopen the application. On Linux, run the preview as a regular user.
+
+```powershell
+# Dependencies are provisioned by start_windows.bat into the per-user runtime.
+```
+
+```bash
+# Dependencies are provisioned by start_linux.sh/start_wsl.sh into the per-user runtime.
+```
+
+## Erststart und Updates · First launch and updates
+
+Über `start_windows.bat`, `start_linux.sh` oder `start_wsl.sh` starten. Diese Startwege prüfen zuerst Python ab 3.10, Git und die zur Anwendung passenden Abhängigkeiten. Unter Windows können WinGet, unter Ubuntu/Debian APT und unter Fedora DNF fehlende Basispakete nach Bestätigung installieren. Python-Pakete werden bei Bedarf in einer separaten Benutzerumgebung installiert. WSL2 benötigt eine grafische Sitzung über WSLg oder einen eingerichteten Displayserver.
+
+Launch with `start_windows.bat`, `start_linux.sh`, or `start_wsl.sh`. These launchers check Python 3.10 or later, Git, and the application's dependencies. With your confirmation, WinGet on Windows, APT on Ubuntu/Debian, or DNF on Fedora can install missing base packages. Python dependencies are installed in an isolated user environment when needed. WSL2 requires a graphical session through WSLg or a configured display server.
+
+
+## Headless CLI · Headless-Befehlszeile
+
+Die CLI benötigt keine Qt-/WebEngine-Pakete und legt beim Aufruf von `--help`, `version` oder `doctor` keine Benutzerdatenordner an. Unter Linux/WSL kann sie direkt mit Python oder über den regulären Launcher gestartet werden:
+
+```bash
+python3 main.py --cli --help
+python3 main.py --cli --json doctor
+python3 main.py --cli config show
+python3 main.py --cli sources status /path/to/checkout
+python3 main.py --cli patch inspect /path/to/oscam-emu.patch
+python3 main.py --cli backup list
+```
+
+Die ersten CLI-Kommandos sind absichtlich lesend. Konfigurationsschlüssel mit Credential-/Token-Namen werden redigiert. Änderungen an Patch, Quellen, Sicherungen oder Releases werden erst mit den gleichwertigen Freigabe- und Sicherheitsverträgen ergänzt.
+
+The CLI does not require Qt/WebEngine and does not create user-data directories for `--help`, `version`, or `doctor`. It can run directly through Python or the regular launcher. Initial CLI commands are read-only; credential-like configuration keys are redacted. Mutating patch, source, backup, or release commands will be added only with the equivalent approval and security contracts.
