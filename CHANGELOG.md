@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.4 (2026-12-21)
+
+- On Windows and Linux, GitHub upload now verifies the completed r12082 patch without reapplying add-ons such as oscam-cccam-emu.patch.
+- Both branches are checked separately before the joint upload. Standard stays free of Speedy additions. Speedy 802 excludes the extra TVCAS/Conax changes, while Speedy 803 retains them. The selected WebIF style is preserved.
+
+---
+
 # OSCam Patch-Manager 2.7.3 (2026-12-21)
 
 - On Windows the application and its Git workspace or temporary clone can reside on different drives. Git must still confirm the exact repository root.

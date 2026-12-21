@@ -28,12 +28,12 @@ from pathlib import Path
 from version_metadata import check_version_files, read_marker
 
 # This standalone installer must reject an older pinned tree before copying it.
-INSTALL_VERSION = "2.7.3"
+INSTALL_VERSION = "2.7.4"
 OWNER = "speedy005"
 REPO = "oscam_patch_manager_new"
-# Separate 2.7.3 source snapshot. Publication is a separate release step.
-SOURCE_COMMIT = "c351fc277ab99b6335b661f44b10e40580614b11"
-SOURCE_TREE = "8fb9a51cd0af07ac994ba9913a76f7d44f81e7b2"
+# Separate 2.7.4 source snapshot. Publication is a separate release step.
+SOURCE_COMMIT = "0a940a6150d39e7eaa185d62372e81ec35f6d6e1"
+SOURCE_TREE = "66b8f5a9f44778f29eed08c0acc85c760b8f68ef"
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 
 MIN_PYTHON = (3, 10)

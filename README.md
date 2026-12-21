@@ -1,6 +1,6 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.3
+# ⚡ OSCam Emu Patch Manager 2.7.4
 
 **Build it. Check it. Ship it.**  
 *Install. Manage. Patch. Publish.*
@@ -20,6 +20,11 @@ A desktop toolkit for managing the OSCam-Emu patch workflow — from creating an
 **OSCam Emu Patch Manager** is a Python-based desktop toolkit for managing OSCam-Emu patches and related Git workflows.
 
 The application provides a graphical interface for supported patch, backup, configuration, and build tasks. The available functionality depends on the installed version, configuration, and external tools.
+
+## Changes in 2.7.4
+
+- On Windows and Linux, GitHub upload now verifies the completed r12082 patch without reapplying add-ons such as oscam-cccam-emu.patch.
+- Both branches are checked separately before the joint upload. Standard stays free of Speedy additions. Speedy 802 excludes the extra TVCAS/Conax changes, while Speedy 803 retains them. The selected WebIF style is preserved.
 
 ## Changes in 2.7.3
 
@@ -124,7 +129,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- For 2.7.3, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
+- For 2.7.4, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
 - System libraries for the graphical interface
 - Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -161,11 +166,11 @@ If the command is not recognized, install Python from the official website and c
 
 ### 2. Choose the installation source
 
-Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.3 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
+Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.4 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
 
 ### 3. Complete setup
 
-- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.3, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
+- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.4, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
 - Choose the desired installation directory.
 - Review overwrite prompts carefully.
 - Back up existing configuration and local changes.
@@ -258,7 +263,7 @@ Install a fresh development environment only from the lock matching your actual 
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Do not use the unpinned `requirements.txt` to create or repair a 2.7.3 development environment. Use the signed desktop updater for an existing installation.
+Do not use the unpinned `requirements.txt` to create or repair a 2.7.4 development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -572,7 +577,7 @@ apt-cache policy libusb-1.0-0-dev
 
 ## Signed desktop updates
 
-For 2.7.2 → 2.7.3 the delta is specific to 2.7.2. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
+For 2.7.3 → 2.7.4 the delta is specific to 2.7.3. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
 
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 

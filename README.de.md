@@ -1,4 +1,9 @@
-# OSCam Patch Manager — 2.7.3
+# OSCam Patch Manager — 2.7.4
+
+## Änderungen in 2.7.4
+
+- Unter Windows und Linux prüft der GitHub-Upload den fertigen r12082-Patch, ohne Erweiterungen wie oscam-cccam-emu.patch erneut anzuwenden.
+- Vor dem gemeinsamen Upload werden beide Branches einzeln geprüft. Standard bleibt frei von Speedy-Erweiterungen. Speedy 802 enthält keine zusätzlichen TVCAS/Conax-Änderungen, Speedy 803 behält sie. Das gewählte WebIF-Design bleibt erhalten.
 
 ## Änderungen in 2.7.3
 
@@ -70,13 +75,13 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-
 python -m pip check
 ```
 
-Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.3. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.4. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
 
 ## Sichere Installer-Migration
 
-Der 2.7.3-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
+Der 2.7.4-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
 
-Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Verwende ausschließlich das veröffentlichte, signierte und per SHA256 geprüfte Vollpaket. Für die Aktualisierung von 2.7.2 auf 2.7.3 prüft der Updater das passende Delta. Lokale Testarchive bleiben von der Installation ausgeschlossen.
+Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Verwende ausschließlich das veröffentlichte, signierte und per SHA256 geprüfte Vollpaket. Für die Aktualisierung von 2.7.3 auf 2.7.4 prüft der Updater das passende Delta. Lokale Testarchive bleiben von der Installation ausgeschlossen.
 
 ## Start
 

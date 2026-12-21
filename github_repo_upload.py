@@ -652,11 +652,16 @@ def github_upload_oscam_emu_folder(
             variant_trees = prepare_pair(repo_dir, expected_source_base, expected_source_tree, patch_bytes)
         except ValueError as exc:
             raise RuntimeError(f"{texts['emu_sources_tree_mismatch']} ({exc})") from exc
-        pair_difference = run_git(
-            ["diff", "--name-only", variant_trees[802], variant_trees[803]], repo_dir
-        ).stdout.splitlines()
-        if expected_source_tree not in variant_trees.values() or pair_difference != [emu_header]:
+        if set(variant_trees) != set(EMU_VERSIONS) or expected_source_tree not in variant_trees.values():
             raise RuntimeError(texts["emu_sources_tree_mismatch"])
+        # Legacy pairs differ only in EMU_VERSION. Variant patches have two
+        # independently verified layouts, including different feature sets.
+        if not any(line.startswith(b"patch variant:") for line in patch_header.splitlines()):
+            pair_difference = run_git(
+                ["diff", "--name-only", variant_trees[802], variant_trees[803]], repo_dir
+            ).stdout.splitlines()
+            if pair_difference != [emu_header]:
+                raise RuntimeError(texts["emu_sources_tree_mismatch"])
 
         versions = []
         for ref in (expected_source_base, expected_source_tree):

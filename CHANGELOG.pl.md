@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.4 (2026-12-21)
+
+- W systemach Windows i Linux podczas wysyłania do GitHub program sprawdza gotową łatkę r12082 bez ponownego stosowania dodatków takich jak oscam-cccam-emu.patch.
+- Przed wspólnym wysłaniem program sprawdza obie gałęzie oddzielnie. Wariant Standard pozostaje bez rozszerzeń Speedy. Speedy 802 nie zawiera dodatkowych zmian TVCAS/Conax, a Speedy 803 je zachowuje. Wybrany styl WebIF zostaje zachowany.
+
+---
+
 # OSCam Patch-Manager 2.7.3 (2026-12-21)
 
 - W systemie Windows aplikacja i katalog roboczy Git lub klon tymczasowy mogą być na różnych dyskach. Git nadal musi potwierdzić dokładny katalog główny repozytorium.

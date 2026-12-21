@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.4 (2026-12-21)
+
+- Su Windows e Linux il caricamento su GitHub verifica la patch r12082 già completata senza riapplicare estensioni come oscam-cccam-emu.patch.
+- I due rami vengono verificati separatamente prima del caricamento congiunto. Standard rimane priva delle estensioni Speedy. Speedy 802 esclude le modifiche aggiuntive TVCAS/Conax e Speedy 803 le conserva. Lo stile WebIF scelto viene mantenuto.
+
+---
+
 # OSCam Patch-Manager 2.7.3 (2026-12-21)
 
 - Su Windows il programma e la copia di lavoro Git o il clone temporaneo possono trovarsi su unità diverse. Git deve ancora confermare la radice esatta del repository.

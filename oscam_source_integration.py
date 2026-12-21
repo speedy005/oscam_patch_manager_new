@@ -229,6 +229,20 @@ def _read_verified_addons(run, version):
     return False
 
 
+def tvcas_delta(emu_patch):
+    """Only the verified TVCAS/Conax changes, retaining logging and mutex fixes."""
+    from oscam_r12076 import ADDONS
+    import oscam_mirror as mirror
+    data = Path(emu_patch).read_bytes()
+    mirror.require(sha256(data).hexdigest() == ADDONS[Path(emu_patch).name], "SHA-256")
+    keep = (b"@@ -228,", b"@@ -258,", b"@@ -799,", b"@@ -39,", b"@@ -732,", b"@@ -749,")
+    removal = b"".join(part for part in re.split(rb"(?m)(?=^@@ |^diff --git )", data)
+                       if not part.startswith(keep))
+    mirror.require(sha256(removal).hexdigest() ==
+                   "414a50ce29fa589c6944fd67f4da32897c9afb9d7726c0c7204b47303d04b07a", "TVCAS")
+    return removal
+
+
 def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None, origin=None, variant=None):
     """Apply the local source additions without touching a checkout or its index."""
     addons = ADDON_DIR
@@ -348,15 +362,7 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
                                      target_version, addons, auto_fix, run)
                 if not reduced:
                     return full
-                # Only after all provenance, signature, tree and index checks.
-                # Retain the three logging and three mutex hunks of the pinned patch.
-                data = Path(emu_patch).read_bytes()
-                mirror.require(sha256(data).hexdigest() == ADDONS[Path(emu_patch).name], "SHA-256")
-                keep = (b"@@ -228,", b"@@ -258,", b"@@ -799,", b"@@ -39,", b"@@ -732,", b"@@ -749,")
-                removal = b"".join(part for part in re.split(rb"(?m)(?=^@@ |^diff --git )", data)
-                                   if not part.startswith(keep))
-                mirror.require(sha256(removal).hexdigest() ==
-                               "414a50ce29fa589c6944fd67f4da32897c9afb9d7726c0c7204b47303d04b07a", "TVCAS")
+                removal = tvcas_delta(emu_patch)
                 run("apply", "--cached", "--reverse", "--whitespace=nowarn", "-", data=removal)
                 result = run("write-tree").stdout.decode().strip()
                 profile = mirror.variant_reference(variant, 802, None, source_commits[1],

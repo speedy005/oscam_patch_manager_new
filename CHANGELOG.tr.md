@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.7.4 (2026-12-21)
+
+- Windows ve Linux sistemlerinde GitHub yüklemesi, tamamlanan r12082 yamasını oscam-cccam-emu.patch gibi eklentileri yeniden uygulamadan doğrular.
+- Birlikte yüklenmeden önce iki dal ayrı ayrı doğrulanır. Standart yama Speedy eklentilerini içermez. Speedy 802 ek TVCAS/Conax değişikliklerini içermezken Speedy 803 bunları korur. Seçilen WebIF tasarımı korunur.
+
+---
+
 # OSCam Patch-Manager 2.7.3 (2026-12-21)
 
 - Windows’ta uygulama ile Git çalışma dizini veya geçici klon farklı sürücülerde bulunabilir. Git yine de deponun kök dizinini tam olarak doğrulamalıdır.
