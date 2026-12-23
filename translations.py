@@ -3169,13 +3169,77 @@ _CHOICE_TEXTS = {
         "Własny CSS jest opcjonalny tylko w Speedy. Wersja standardowa zawsze używa oryginalnego CSS.",
         "Özel CSS yalnızca Speedy için isteğe bağlıdır. Standart her zaman özgün CSS kullanır.",
     ),
-    "source": (
-        "Diese Variante erfordert übereinstimmende, geprüfte Quellen und AutoFix. Bitte Quelle und Zweig prüfen.",
-        "This variant requires matching, verified sources and AutoFix. Check the source and branch.",
-        "Questa variante richiede sorgenti verificati e concordanti e AutoFix. Controlla il sorgente e il ramo.",
-        "Η παραλλαγή απαιτεί ίδιες επαληθευμένες πηγές και AutoFix. Ελέγξτε την πηγή και τον κλάδο.",
-        "Ta wersja wymaga zgodnych, zweryfikowanych źródeł i AutoFix. Sprawdź źródło i gałąź.",
-        "Bu seçenek eşleşen doğrulanmış kaynaklar ve AutoFix gerektirir. Kaynağı ve dalı kontrol edin.",
+    "source_revision": (
+        "Die geprüfte Revisionsfolge deckt diese OSCam-Basis nicht ab.",
+        "This OSCam base is outside the verified revision sequence.",
+        "Questa base OSCam non rientra nella sequenza di revisioni verificata.",
+        "Η βάση OSCam είναι εκτός της επαληθευμένης ακολουθίας αναθεωρήσεων.",
+        "Ta baza OSCam jest poza zweryfikowaną sekwencją rewizji.",
+        "Bu OSCam tabanı doğrulanmış revizyon dizisinin dışında.",
+    ),
+    "source_revision_speedy_802": (
+        "Speedy EMU 802 kann den gewählten Stand nicht der geprüften Basis r12081 zuordnen.",
+        "Speedy EMU 802 cannot map the selected commit to the verified base r12081.",
+        "Speedy EMU 802 non può associare il commit selezionato alla base verificata r12081.",
+        "Το Speedy EMU 802 δεν μπορεί να αντιστοιχίσει την επιλεγμένη έκδοση στην επαληθευμένη βάση r12081.",
+        "Speedy EMU 802 nie może powiązać wybranego zatwierdzenia ze zweryfikowaną bazą r12081.",
+        "Speedy EMU 802, seçilen sürümü doğrulanmış r12081 tabanıyla eşleştiremiyor.",
+    ),
+    "source_revision_standard": (
+        "Standard EMU 802 kann den gewählten Stand nicht der geprüften Basis r12081 zuordnen.",
+        "Standard EMU 802 cannot map the selected commit to the verified base r12081.",
+        "Standard EMU 802 non può associare il commit selezionato alla base verificata r12081.",
+        "Το Standard EMU 802 δεν μπορεί να αντιστοιχίσει την επιλεγμένη έκδοση στην επαληθευμένη βάση r12081.",
+        "Standard EMU 802 nie może powiązać wybranego zatwierdzenia ze zweryfikowaną bazą r12081.",
+        "Standard EMU 802, seçilen sürümü doğrulanmış r12081 tabanıyla eşleştiremiyor.",
+    ),
+    "source_revision_speedy_803": (
+        "Für Speedy EMU 803 fehlt ein geprüfter Übergang von r12081 zum gewählten Stand.",
+        "Speedy EMU 803 has no verified transition from r12081 to the selected commit.",
+        "Per Speedy EMU 803 manca un passaggio verificato da r12081 al commit selezionato.",
+        "Για το Speedy EMU 803 δεν υπάρχει επαληθευμένη μετάβαση από την r12081 στην επιλεγμένη έκδοση.",
+        "Dla Speedy EMU 803 brakuje zweryfikowanego przejścia z r12081 do wybranej rewizji.",
+        "Speedy EMU 803 için r12081 sürümünden seçilen sürüme geçiş doğrulanmamış.",
+    ),
+    "source_pin": (
+        "Für diesen Revisionswechsel ist ein Commit manuell festgelegt.",
+        "A commit is manually selected for this revision change.",
+        "Per questo cambio di revisione è stato selezionato un commit manualmente.",
+        "Έχει επιλεγεί χειροκίνητα commit για αυτή την αλλαγή αναθεώρησης.",
+        "Dla tej zmiany rewizji wybrano ręcznie commit.",
+        "Bu revizyon değişikliği için bir commit elle seçilmiş.",
+    ),
+    "source_auto": (
+        "AutoFix ist für diesen Auftrag ausgeschaltet.",
+        "AutoFix is disabled for this job.",
+        "AutoFix è disattivato per questa operazione.",
+        "Το AutoFix είναι απενεργοποιημένο για αυτή την εργασία.",
+        "AutoFix jest wyłączony dla tego zadania.",
+        "Bu işlemde AutoFix kapalı.",
+    ),
+    "source_origin": (
+        "Die Herkunft der Quelle ist für die gewählte Variante nicht bestätigt.",
+        "Source provenance is unconfirmed for the selected variant.",
+        "La provenienza non è confermata per la variante selezionata.",
+        "Η προέλευση δεν έχει επιβεβαιωθεί για την επιλεγμένη παραλλαγή.",
+        "Pochodzenie źródła nie zostało potwierdzone dla wybranego wariantu.",
+        "Seçilen seçenek için kaynak kökeni doğrulanmadı.",
+    ),
+    "source_check": (
+        "Die Prüfung der Revisionsänderungen ist fehlgeschlagen.",
+        "Revision change verification failed.",
+        "Verifica delle modifiche della revisione non riuscita.",
+        "Αποτυχία ελέγχου αλλαγών αναθεώρησης.",
+        "Weryfikacja zmian rewizji nie powiodła się.",
+        "Revizyon değişiklikleri doğrulanamadı.",
+    ),
+    "invalid_auto": (
+        "Die gespeicherte AutoFix-Einstellung ist ungültig.",
+        "The saved AutoFix setting is invalid.",
+        "Impostazione AutoFix salvata non valida.",
+        "Η αποθηκευμένη ρύθμιση AutoFix δεν είναι έγκυρη.",
+        "Zapisane ustawienie AutoFix jest nieprawidłowe.",
+        "Kayıtlı AutoFix ayarı geçersiz.",
     ),
     "selected": (
         "Gewählte Variante",
@@ -3211,3 +3275,63 @@ _CHOICE_TEXTS = {
 for _key, _row in _CHOICE_TEXTS.items():
     for _lang, _value in zip(("de", "en", "it", "gr", "pl", "tr"), _row, strict=True):
         TEXTS[_lang]["choice_" + _key] = _value
+
+_GIT_PATCH_TEXTS = {
+    "patch_create": ("Patch erstellen", "Create Patch", "Crea patch", "Δημιουργία patch", "Utwórz łatkę", "Yama oluştur"),
+    "git_patch_workspace": (
+        "Bitte zuerst die OSCam-Revision auswählen", "Select the OSCam revision first",
+        "Seleziona prima la revisione OSCam", "Επιλέξτε πρώτα την αναθεώρηση OSCam",
+        "Najpierw wybierz rewizję OSCam", "Önce OSCam revizyonunu seçin"),
+    "git_patch_ok": (
+        "Git-Patch geprüft und gespeichert", "Git patch verified and saved",
+        "Patch Git verificata e salvata", "Το patch Git ελέγχθηκε και αποθηκεύτηκε",
+        "Łatka Git sprawdzona i zapisana", "Git yaması doğrulandı ve kaydedildi"),
+    "git_patch_empty": (
+        "Keine Unterschiede zwischen Basis und Ziel.", "No differences between base and target.",
+        "Nessuna differenza tra base e destinazione.", "Δεν υπάρχουν διαφορές μεταξύ βάσης και στόχου.",
+        "Brak różnic między bazą a celem.", "Temel ile hedef arasında fark yok."),
+    "git_patch_dirty": (
+        "Lokale Änderungen zuerst committen oder sichern.", "Commit or set aside local changes first.",
+        "Prima salva le modifiche locali o esegui il commit.", "Αποθηκεύστε πρώτα τις τοπικές αλλαγές ή κάντε commit.",
+        "Najpierw zatwierdź lub odłóż lokalne zmiany.", "Önce yerel değişiklikleri kaydedin veya ayırın."),
+    "git_patch_incomplete": (
+        "Das Ziel enthält nicht alle Änderungen der Basis. Bitte die Basis zuerst integrieren.",
+        "The target lacks changes from the base. Integrate the base first.",
+        "Nella destinazione mancano modifiche della base. Integra prima la base.",
+        "Λείπουν αλλαγές της βάσης από τον στόχο. Ενσωματώστε πρώτα τη βάση.",
+        "Cel nie zawiera wszystkich zmian bazy. Najpierw zintegruj bazę.",
+        "Hedef, temeldeki tüm değişiklikleri içermiyor. Önce temeli birleştirin."),
+    "git_patch_context": (
+        "Basisrevision r{revision} · Zielbranch {branch}",
+        "Base revision r{revision} · Target branch {branch}",
+        "Revisione di base r{revision} · Branch di destinazione {branch}",
+        "Αναθεώρηση βάσης r{revision} · Κλάδος προορισμού {branch}",
+        "Rewizja bazowa r{revision} · Gałąź docelowa {branch}",
+        "Temel revizyon r{revision} · Hedef dal {branch}"),
+    "git_patch_conflict": (
+        "Git-Konflikt. Kein Patch erstellt.", "Git conflict. No patch created.",
+        "Conflitto Git. Patch non creata.", "Διένεξη Git. Το patch δεν δημιουργήθηκε.",
+        "Konflikt Git. Nie utworzono łatki.", "Git çakışması. Yama oluşturulmadı."),
+}
+for _key, _row in _GIT_PATCH_TEXTS.items():
+    for _lang, _value in zip(("de", "en", "it", "gr", "pl", "tr"), _row, strict=True):
+        TEXTS[_lang][_key] = _value
+
+# Separate source-only upload, without changes to the saved patch destinations.
+_SOURCE_UPLOAD_TEXTS = {
+    "": ("Nur OSCam-Quellen hochladen", "Upload OSCam sources only", "Carica solo sorgenti OSCam", "Μεταφόρτωση μόνο πηγών OSCam", "Wyślij tylko źródła OSCam", "Yalnız OSCam kaynaklarını yükle"),
+    "_select": ("Bitte zuerst die Quellrevision auswählen.", "Select the source revision first.", "Seleziona la revisione sorgente.", "Επιλέξτε αναθεώρηση πηγής.", "Wybierz rewizję źródeł.", "Önce kaynak revizyonunu seçin."),
+    "_load": ("Branches laden", "Load branches", "Carica rami", "Φόρτωση κλάδων", "Wczytaj gałęzie", "Dalları yükle"),
+    "_master": ("Für master bitte master eingeben", "Type master to select master", "Digita master per scegliere master", "Πληκτρολογήστε master για τον κλάδο master", "Wpisz master, aby wybrać master", "master için master yazın"),
+    "_review": ("Ziel und Commit prüfen", "Review target and commit", "Verifica destinazione e commit", "Έλεγχος προορισμού και commit", "Sprawdź cel i commit", "Hedefi ve commit’i denetle"),
+    "_confirm": ("Diesen Branch jetzt aktualisieren?", "Update this branch now?", "Aggiornare questo ramo?", "Ενημέρωση αυτού του κλάδου;", "Zaktualizować tę gałąź?", "Bu dal güncellensin mi?"),
+    "_busy": ("Bitte warten …", "Please wait …", "Attendi …", "Περιμένετε …", "Proszę czekać …", "Lütfen bekleyin …"),
+    "_invalid": ("GitHub-Ziel als Besitzer/Repository ohne Zugangsdaten eingeben.", "Enter owner/repository without credentials.", "Inserisci proprietario/repository senza credenziali.", "Εισαγάγετε κάτοχο/αποθετήριο χωρίς διαπιστευτήρια.", "Podaj właściciel/repozytorium bez danych logowania.", "Kimlik bilgisi olmadan sahip/depo girin."),
+    "_list_error": ("Keine lesbaren Zielbranches. Repository und Zugriff prüfen.", "No readable branches. Check repository and access.", "Nessun ramo leggibile. Verifica repository e accesso.", "Ελέγξτε το αποθετήριο και την πρόσβαση.", "Sprawdź repozytorium i dostęp.", "Depoyu ve erişimi denetleyin."),
+    "_check_error": ("Quelle oder Ziel nicht bestätigt. Branch neu laden und Fast-Forward prüfen.", "Source or target not verified. Reload and check fast-forward.", "Ricarica e verifica il fast-forward.", "Επαναφόρτωση και έλεγχος fast-forward.", "Odśwież i sprawdź fast-forward.", "Yenileyin ve fast-forward durumunu denetleyin."),
+    "_send_error": ("Upload nicht bestätigt. Zielstand und GitHub-Zugang prüfen.", "Upload unconfirmed. Check destination and access.", "Caricamento non confermato. Verifica destinazione e accesso.", "Ανεπιβεβαίωτη μεταφόρτωση. Ελέγξτε προορισμό και πρόσβαση.", "Nie potwierdzono wysłania. Sprawdź cel i dostęp.", "Yükleme doğrulanamadı. Hedefi ve erişimi denetleyin."),
+    "_done": ("Ziel-Commit bestätigt.", "Target commit verified.", "Commit verificato.", "Το commit επιβεβαιώθηκε.", "Commit potwierdzony.", "Hedef commit doğrulandı."),
+}
+for _key, _row in _SOURCE_UPLOAD_TEXTS.items():
+    for _lang, _value in zip(("de", "en", "it", "gr", "pl", "tr"), _row, strict=True):
+        TEXTS[_lang]["source_upload" + _key] = _value

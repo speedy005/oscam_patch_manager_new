@@ -94,12 +94,12 @@ class ConfigStore:
                 raise ConfigurationError(f"Could not save configuration: {exc}") from exc
         return output
 
-    def update(self, updates, *, preserve_keys=("webif_styles",)):
+    def update(self, updates, *, preserve_keys=("webif_styles",), default=None):
         if not isinstance(updates, dict):
             raise TypeError("Configuration updates must be a dict")
         lock = self.path.with_name(self.path.name + ".lock")
         with FileLock(lock, timeout=self.lock_timeout):
-            previous = self.read(default={})
+            previous = self.read(default=default)
             current = dict(previous)
             current.update(updates)
             for key in preserve_keys:
@@ -135,6 +135,22 @@ class ConfigStore:
             except (OSError, ValueError) as exc:
                 raise ConfigurationError(f"Could not save configuration: {exc}") from exc
             return current
+
+    AUTOMATION_KEYS = ("patch_auto_fix", "developer_oscam_git_sync")
+
+    def commit_automation(self, original, updates):
+        """Check the dialog fields, then guard the final read/write under the config lock."""
+        if set(updates) != set(self.AUTOMATION_KEYS) or any(type(v) is not bool for v in updates.values()):
+            raise ConfigurationError("Invalid automation preferences.")
+
+        def fields(config):
+            # Preserve the distinction between absent, false, zero and malformed values.
+            return self.fingerprint_of({k: config[k] for k in self.AUTOMATION_KEYS if k in config})
+
+        current = self.read(default=default_build_paths())
+        if fields(original) != fields(current):
+            raise ServiceError("conflict", "Automation preferences changed while the dialog was open.")
+        return self.update_if_fingerprint(updates, self.fingerprint_of(current))
 
     def fingerprint(self):
         """Return a stable digest of the saved config or the fresh profile defaults."""
@@ -395,8 +411,9 @@ class SourceService:
 
     @staticmethod
     def _safe_git_env():
-        env = dict(os.environ)
-        env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith("GIT_") or k in ("GIT_ALLOW_PROTOCOL", "GIT_PROTOCOL_FROM_USER")}
+        env.update({"GIT_NO_REPLACE_OBJECTS": "1", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
                     "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0",
                     "GIT_ATTR_NOSYSTEM": "1"})
         return env
@@ -445,6 +462,18 @@ class SourceService:
         return result.stdout
 
 
+class PatchApplicationError(ServiceError):
+    """Distinguish a rejected preview from an unverified write in both clients."""
+    def __init__(self, code, reason, detail=""):
+        self.reason = reason
+        self.detail = detail
+        super().__init__(code, detail or self.localized("en"))
+
+    def localized(self, language):
+        from patch_automation_text import message
+        return message(language, self.reason)
+
+
 class PatchApplicationService:
     """Shared, Qt-free preview/apply path for Git patches used by GUI and CLI."""
     def __init__(self, runtime_dir, *, runner=None):
@@ -488,9 +517,99 @@ class PatchApplicationService:
         for entry in result.stdout.split(b"\0"):
             if entry.startswith(b"160000 ") and b"\t" in entry:
                 links.add(entry.split(b"\t", 1)[1])
-        return links
+        self._complete(result.stdout)
+        return links, hashlib.sha256(result.stdout).hexdigest()
 
-    def _prepare(self, patch_path, target):
+    def _complete(self, output):
+        # ProcessRunner retains only the tail on overflow. A partial manifest is unsafe.
+        if len(output) >= getattr(self.runner, "output_limit", 512 * 1024):
+            raise PatchApplicationError("integrity", "apply_snapshot")
+
+    def _paths(self, target, normalized):
+        paths = set()
+        # Git reports the destination of a rename/copy. The reverse listing also
+        # binds its source, without parsing quoted filenames from diff headers.
+        directions = [()]
+        if re.search(rb"(?m)^(?:rename|copy) from ", normalized):
+            directions.append(("--reverse",))
+        for direction in directions:
+            result = self.runner.run(
+                ("git", "-c", "core.fsmonitor=false", "-C", str(target), "apply", "--binary",
+                 "--numstat", "-z", *direction, "-"),
+                env=self._git_environment(), timeout=120, input_bytes=normalized)
+            self._complete(result.stdout)
+            if result.returncode or not result.stdout.endswith(b"\0"):
+                raise PatchApplicationError("integrity", "apply_snapshot")
+            for row in result.stdout[:-1].split(b"\0"):
+                parts = row.split(b"\t", 2)
+                if len(parts) != 3:
+                    raise PatchApplicationError("integrity", "apply_snapshot")
+                name = os.fsdecode(parts[2])
+                if (Path(name).anchor or any(part in ("", ".", "..") or part.casefold() == ".git"
+                                             for part in name.split("/"))
+                        or (os.name == "nt" and ("\\" in name or ":" in name))):
+                    raise PatchApplicationError("integrity", "apply_snapshot")
+                paths.add(name)
+        return sorted(paths)
+
+    @staticmethod
+    def _snapshot(folder, names, copy_to=None):
+        state = {}
+        for name in names:
+            path = folder / name
+            for parent in path.parents:
+                if parent == folder:
+                    break
+                if parent.is_symlink() or getattr(parent, "is_junction", lambda: False)():
+                    raise PatchApplicationError("integrity", "apply_snapshot")
+            try:
+                mode = path.lstat().st_mode
+            except FileNotFoundError:
+                state[name] = None
+                continue
+            if stat.S_ISLNK(mode):
+                link = os.readlink(path)
+                state[name] = ("link", link)
+            elif stat.S_ISREG(mode):
+                data = read_regular_file_nofollow(path, owner_only=False, max_size=path.lstat().st_size)
+                state[name] = ("file", bool(mode & stat.S_IXUSR), hashlib.sha256(data).hexdigest())
+            else:
+                raise PatchApplicationError("integrity", "apply_snapshot")
+            if copy_to is not None:
+                out = copy_to / name
+                out.parent.mkdir(parents=True, exist_ok=True)
+                if stat.S_ISLNK(mode):
+                    out.symlink_to(link)
+                else:
+                    with out.open("xb") as stream:
+                        stream.write(data)
+                    out.chmod(0o700 if mode & stat.S_IXUSR else 0o600)
+        return state
+
+    @staticmethod
+    def _fingerprint(state):
+        return hashlib.sha256(json.dumps(state, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def _trial(self, target, normalized, names):
+        # Work only on private copies. Preserve uncommitted contents and leave
+        # the user's index, branch and object database alone.
+        with tempfile.TemporaryDirectory(prefix="opm-apply-") as directory:
+            scratch = Path(directory)
+            before = self._snapshot(target, names, scratch)
+            env = self._git_environment()
+            env["GIT_CEILING_DIRECTORIES"] = str(scratch.parent.resolve())
+            trial = ProcessRunner().run(("git", "-C", directory, "apply", "--binary", "-"),
+                                        env=env, input_bytes=normalized, timeout=120)
+            if trial.returncode:
+                raise PatchApplicationError("integrity", "apply_snapshot",
+                                            trial.stderr.decode("utf-8", "replace")[-4096:].strip())
+            after = self._snapshot(scratch, names)
+            return {"input_sha256": self._fingerprint(before),
+                    "result_sha256": self._fingerprint(after),
+                    "affected_paths": names,
+                    "removed_paths": [n for n in names if before[n] is not None and after[n] is None]}
+
+    def _prepare(self, patch_path, target, *, checked=None):
         from patch_gitlinks import source_patch
 
         target = self._target(target)
@@ -500,19 +619,38 @@ class PatchApplicationService:
         except (OSError, ValueError, PlatformServiceError) as exc:
             raise ServiceError("integrity", f"Patch input is not a safe regular file: {exc}") from exc
         try:
-            normalized, excluded = source_patch(patch_data, gitlinks=self._gitlinks(target))
+            links, index_hash = self._gitlinks(target)
+            normalized, excluded = source_patch(patch_data, gitlinks=links)
         except ValueError as exc:
             raise ServiceError("integrity", f"Patch content is invalid: {exc}") from exc
         head = self.sources.head(target)
         status = self.sources.status(target)
+        self._complete(status)
         status_hash = hashlib.sha256(status).hexdigest()
         check = self.runner.run(("git", "-c", "core.fsmonitor=false", "-C", str(target),
                                  "apply", "--check", "--binary", "-"),
                                 env=self._git_environment(), timeout=120, input_bytes=normalized)
         if check.returncode:
             detail = check.stderr.decode("utf-8", "replace")[-4096:].strip()
-            raise ServiceError("conflict", detail or "Patch does not apply cleanly to the selected source tree.")
+            raise PatchApplicationError("conflict", "apply_conflict", detail)
+        try:
+            names = self._paths(target, normalized)
+            if checked is None:
+                trial = self._trial(target, normalized, names)
+            else:
+                # The result of this call's own private trial can be reused only
+                # for identical input. Re-read all paths and compare the entire
+                # plan under the lock. Never accept a plan supplied by the UI.
+                before = self._fingerprint(self._snapshot(target, names))
+                if before != checked["input_sha256"] or names != checked["affected_paths"]:
+                    raise PatchApplicationError("conflict", "apply_stale")
+                trial = {"input_sha256": before, "affected_paths": names,
+                         "result_sha256": checked["result_sha256"],
+                         "removed_paths": checked["removed_paths"]}
+        except (OSError, PlatformServiceError, ValueError) as exc:
+            raise PatchApplicationError("integrity", "apply_snapshot") from exc
         plan = {"operation": "patch.apply", "target": str(target), "head": head,
+                **trial, "index_sha256": index_hash,
                 "status_sha256": status_hash,
                 "patch_sha256": hashlib.sha256(patch_data).hexdigest(),
                 "filtered_gitlinks": excluded}
@@ -525,9 +663,9 @@ class PatchApplicationService:
         return {**plan, "confirmation_token": token}
 
     def apply(self, patch_path, target, confirmation_token):
-        plan, token, _ = self._prepare(patch_path, target)
+        plan, token, payload = self._prepare(patch_path, target)
         if not isinstance(confirmation_token, str) or not __import__("hmac").compare_digest(token, confirmation_token):
-            raise ServiceError("conflict", "Patch or target changed after preview; preview again.")
+            raise PatchApplicationError("conflict", "apply_stale")
         safe_runtime = self.paths.ensure_runtime_dir() if self.paths else self.runtime_dir
         try:
             if self.paths is None and not safe_runtime.exists():
@@ -541,21 +679,45 @@ class PatchApplicationService:
                 os.chmod(safe_runtime, 0o700)
             lock_name = "patch-apply-" + hashlib.sha256(plan["target"].encode()).hexdigest() + ".lock"
             with FileLock(safe_runtime / lock_name, timeout=0):
-                plan_now, token_now, normalized = self._prepare(patch_path, target)
-                if plan_now != plan or not __import__("hmac").compare_digest(token_now, confirmation_token):
-                    raise ServiceError("conflict", "Patch target changed after preview; preview again.")
+                plan_now, token_now, normalized = self._prepare(patch_path, target, checked=plan)
+                if (normalized != payload or plan_now != plan
+                        or not __import__("hmac").compare_digest(token_now, confirmation_token)):
+                    raise PatchApplicationError("conflict", "apply_stale")
+                folder = Path(plan["target"])
+                names = plan["affected_paths"]
+                if (self.sources.head(folder) != plan["head"]
+                        or self._gitlinks(folder)[1] != plan["index_sha256"]
+                        or self._fingerprint(self._snapshot(folder, names)) != plan["input_sha256"]):
+                    raise PatchApplicationError("conflict", "apply_stale")
                 result = self.runner.run(("git", "-c", "core.fsmonitor=false", "-C", plan["target"],
                                           "apply", "--binary", "-"),
                                          env=self._git_environment(), timeout=180,
                                          input_bytes=normalized)
                 if result.returncode:
                     detail = result.stderr.decode("utf-8", "replace")[-4096:].strip()
-                    raise ServiceError("conflict", detail or "Git could not apply the patch.")
-                if self.sources.head(plan["target"]) != plan["head"]:
-                    raise ServiceError("integrity", "Git HEAD changed unexpectedly during patch application.")
+                    raise PatchApplicationError("conflict", "apply_conflict", detail)
+                # Git has written the working tree. Verify the inverse without applying
+                # it. Never overwrite concurrent edits to perform an automatic rollback.
+                try:
+                    inverse = self.runner.run(
+                        ("git", "-c", "core.fsmonitor=false", "-C", plan["target"],
+                         "apply", "--reverse", "--check", "--binary", "-"),
+                        env=self._git_environment(), timeout=120, input_bytes=normalized)
+                    if inverse.returncode:
+                        raise PatchApplicationError("integrity", "apply_unverified",
+                                                    inverse.stderr.decode("utf-8", "replace")[-4096:].strip())
+                    if self.sources.head(plan["target"]) != plan["head"]:
+                        raise PatchApplicationError("integrity", "apply_unverified", "Git HEAD changed.")
+                    actual = self._fingerprint(self._snapshot(folder, names))
+                    if actual != plan["result_sha256"] or self._gitlinks(folder)[1] != plan["index_sha256"]:
+                        raise PatchApplicationError("integrity", "apply_unverified")
+                except (ServiceError, OSError, TimeoutError, PlatformServiceError, ValueError) as exc:
+                    if isinstance(exc, PatchApplicationError) and exc.reason == "apply_unverified":
+                        raise
+                    raise PatchApplicationError("integrity", "apply_unverified") from exc
                 return {"status": "ok", "operation": plan["operation"],
                         "target": plan["target"], "head": plan["head"],
-                        "patch_sha256": plan["patch_sha256"],
+                        "patch_sha256": plan["patch_sha256"], "result_sha256": actual,
                         "filtered_gitlinks": plan["filtered_gitlinks"]}
         except ServiceError:
             raise
@@ -1383,6 +1545,8 @@ class ApplicationServices:
         self.update_staging = UpdateStagingService(paths, self.updates)
         self.update_installation = UpdateInstallationService()
         self.conflicts = ConflictPolicyService()
+        from rule_updates import RuleUpdates
+        self.rule_updates = RuleUpdates(paths)
         self.sources = SourceService(runner)
         self.patches = PatchInspectionService()
         self.patch_application = PatchApplicationService(paths, runner=runner)

@@ -93,7 +93,7 @@ ACTION_ICONS = {
     "clean_folder": "trash", "change_old_dir": "open", "exit": "close",
     "git_status": "branch", "plugin_update": "download", "restart_tool": "refresh",
     "restart_tool_admin": "lock", "edit_patch_header": "edit", "github_emu_config": "settings",
-    "github_upload_patch": "upload", "github_upload_emu": "upload",
+    "github_upload_patch": "upload", "github_upload_emu": "upload", "source_upload": "upload",
     "oscam_emu_git_patch": "play", "oscam_emu_git_clear": "trash",
     "s3_menu": "terminal", "s4_menu": "terminal", "ncam_menu": "terminal",
     "fix_perms": "lock", "speedy_oscam_build": "chip", "streamboard_checkout": "branch",

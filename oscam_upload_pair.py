@@ -154,6 +154,8 @@ def _variant_pair(git, base, tree, header, body, variant, version):
 
 def prepare_pair(repo, base, tree, patch):
     """No fallback from a failed pinned contract. Older bases retain their original checks."""
+    from patch_plan import PATCH_CHOICES
+    _require({"speedy-802", "speedy-803"}.issubset(PATCH_CHOICES), "Test 2.7.7 · Standard only")
     header, separator, body = patch.partition(b"diff --git ")
     variants = [line for line in header.splitlines() if line.startswith(b"patch variant:")]
     legacy_base = base not in replay.PINS and base != current.ANCESTOR

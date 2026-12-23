@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 2.7.4."""
+"""Qt-free command-line entry point for OSCam Patch Manager 2.7.7."""
 from __future__ import annotations
 
 import argparse
@@ -9,9 +9,11 @@ from pathlib import Path
 import platform
 import sys
 
-from application_services import ApplicationServices, ConfigurationError, ServiceError
+from application_services import ApplicationServices, ConfigurationError, PatchApplicationError, ServiceError
 from paths import APP_PATHS, APP_VERSION
 from platform_services import PlatformInfo
+from rule_updates import RuleError, candidate as rule_candidate
+from rule_update_ui import label as rule_label
 
 LANGUAGES = ("de", "en", "it", "pl", "tr", "gr")
 MESSAGES = {
@@ -209,6 +211,12 @@ def _parser(language):
     source_commands = sources.add_subparsers(dest="sources_command", required=True)
     status = source_commands.add_parser("status", help=m["help_sources_status"])
     status.add_argument("path", nargs="?", type=Path, default=APP_PATHS.workspace_dir)
+    rules = commands.add_parser("rules", help=rule_label(language, "title"))
+    actions = rules.add_subparsers(dest="rules_action", required=True)
+    actions.add_parser("status", help=rule_label(language, "status"))
+    install = actions.add_parser("update", help=rule_label(language, "online"))
+    install.add_argument("--file", type=Path, help=rule_label(language, "file"))
+    install.add_argument("--confirm-token", help=rule_label(language, "confirm"))
     patch = commands.add_parser("patch", help=m["patch"])
     patch_commands = patch.add_subparsers(dest="patch_command", required=True)
     inspect = patch_commands.add_parser("inspect", help=m["help_patch_inspect"])
@@ -293,6 +301,18 @@ def _emit(value, *, as_json, language, stream=None):
 
 def _run(args, language):
     services = ApplicationServices(APP_PATHS)
+    if args.command == "rules":
+        if args.rules_action == "status":
+            return services.rule_updates.active().summary(), EXIT_OK
+        raw = rule_candidate(args.file)
+        if raw is None:
+            if args.confirm_token is not None:
+                raise RuleError("stale")
+            return {"status": "unavailable", "message": rule_label(language, "missing")}, EXIT_OK
+        result = services.rule_updates.transact(raw, args.confirm_token)
+        if args.confirm_token is None and result["operation"] != "current":
+            result["confirmation_required"] = rule_label(language, "confirm")
+        return result, EXIT_OK
     if args.command == "version":
         return {"version": APP_VERSION}, EXIT_OK
     if args.command == "doctor":
@@ -492,11 +512,18 @@ def main(argv=None):
         result, code = _run(args, language)
         _emit(result, as_json=args.json, language=language)
         return code
+    except RuleError as exc:
+        print(f"{m['error']}: {rule_label(language, exc.reason)}", file=sys.stderr)
+        if exc.reason == "stale":
+            return EXIT_CONFLICT
+        return EXIT_SYSTEM if exc.reason in ("storage", "network") else EXIT_INTEGRITY
     except ConfigurationError as exc:
         print(f"{m['error']}: {MESSAGES[language]['failure_config']}", file=sys.stderr)
         return EXIT_SECURITY
     except ServiceError as exc:
-        if exc.code == "integrity":
+        if isinstance(exc, PatchApplicationError):
+            print(f"{m['error']}: {exc.localized(language)}", file=sys.stderr)
+        elif exc.code == "integrity":
             print(f"{m['unsafe']}: {MESSAGES[language]['failure_integrity']}", file=sys.stderr)
         elif exc.code in {"conflict", "recovery_required"}:
             print(f"{m['error']}: {MESSAGES[language]['failure_conflict']}", file=sys.stderr)

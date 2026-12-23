@@ -1196,337 +1196,61 @@ class PatchManagerGitMixin:
             QApplication.processEvents()
 
     def get_local_revision(self):
-        """
-        Liefert die aktuelle OSCam-Revision.
-
-        Priorität:
-
-        1. Aktueller Streamboard-Git-Stand aus TEMP_REPO
-        2. oscam_rev.txt neben dem Patch Manager
-        3. "?" wenn keine Revision ermittelt werden kann
-
-        WICHTIG:
-
-            TEMP_REPO
-                = OSCam / Streamboard
-
-            PATCH_EMU_GIT_DIR
-                = OSCam-Emu
-
-        Deshalb darf für die aktuelle OSCam-Revision
-        NICHT PATCH_EMU_GIT_DIR verwendet werden.
-        """
-
-        import os
-        import re
-
-        # ============================================================
-        # 1. AKTUELLEN STREAMBOARD-GIT-STAND VERWENDEN
-        # ============================================================
-
+        """Read the exact local HEAD without contacting a remote."""
+        import subprocess
+        from oscam_revision import local_revision
         try:
-
-            repo_dir = TEMP_REPO
-
-            git_dir = os.path.join(
-                repo_dir,
-                ".git"
-            )
-
-            if os.path.isdir(git_dir):
-
-                # ----------------------------------------------------
-                # HEAD des Streamboard-Repositories
-                # ----------------------------------------------------
-
-                commit = git_commit_id(
-                    repo_dir,
-                    "HEAD"
-                )
-
-                # ----------------------------------------------------
-                # OSCam-Version aus globals.h
-                # ----------------------------------------------------
-
-                version = get_oscam_version(
-                    repo_dir,
-                    commit
-                )
-
-                if version:
-
-                    version_text = str(
-                        version
-                    ).strip()
-
-                    # ------------------------------------------------
-                    # Beispiel:
-                    #
-                    # 2.26.09-11968
-                    #
-                    # Ergebnis:
-                    #
-                    # 11968
-                    # ------------------------------------------------
-
-                    match = re.search(
-                        r"-(\d+)$",
-                        version_text
-                    )
-
-                    if match:
-
-                        revision = match.group(1)
-
-                        if revision.isdigit():
-
-                            # ----------------------------------------
-                            # Aktuelle Revision auch lokal speichern
-                            # ----------------------------------------
-
-                            try:
-                                self.save_local_revision(
-                                    revision
-                                )
-                            except Exception:
-                                pass
-
-                            return revision
-
-        except Exception:
-            pass
-
-        # ============================================================
-        # 2. oscam_rev.txt ALS FALLBACK
-        # ============================================================
-
-        try:
-
-            script_dir = os.path.dirname(
-                os.path.realpath(__file__)
-            )
-
-            rev_file = os.path.join(
-                script_dir,
-                "oscam_rev.txt"
-            )
-
-            if os.path.isfile(rev_file):
-
-                with open(
-                    rev_file,
-                    "r",
-                    encoding="utf-8"
-                ) as f:
-
-                    content = f.read().strip()
-
-                # ----------------------------------------------------
-                # Nur reine Zahlen akzeptieren
-                # ----------------------------------------------------
-
-                if content.isdigit():
-
-                    return content
-
-        except Exception:
-            pass
-
-        # ============================================================
-        # 3. KEIN WERT VERFÜGBAR
-        # ============================================================
-
-        return "?"
+            return local_revision(TEMP_REPO, find_git_executable()) or "?"
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            return "?"
 
     def get_latest_remote_revision(self):
-        """
-        Ermittelt die aktuelle OSCam-Revision.
-
-        Priorität:
-        1. Streamboard OSCam Git
-        2. GitHub-Fallback speedy005/oscam-git
-
-        Bei Nichterreichbarkeit wird automatisch die nächste
-        Quelle verwendet.
-        """
-
-        import os
-        import re
-        import subprocess
-        import tempfile
-
-        sources = [
-            (
-                "Streamboard",
-                "https://git.streamboard.tv/common/oscam.git"
-            ),
-            (
-                "GitHub-Fallback",
-                "https://github.com/speedy005/oscam-git.git"
-            ),
-        ]
-
-        for source_name, repo_url in sources:
-
-            temp_dir = None
-
-            try:
-                print(
-                    f"[REVISION] Prüfe {source_name}: {repo_url}",
-                    flush=True
-                )
-
-                temp_dir = tempfile.TemporaryDirectory(
-                    prefix="oscam_revision_"
-                )
-
-                repo_dir = temp_dir.name
-
-                result = subprocess.run(
-                    [
-                        "git",
-                        "clone",
-                        "--depth", "1",
-                        "--no-tags",
-                        repo_url,
-                        repo_dir
-                    ],
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                    timeout=1200
-                )
-
-                if result.returncode != 0:
-                    raise RuntimeError(
-                        result.stderr.strip()
-                        or "Git-Clone fehlgeschlagen."
-                    )
-
-                commit = git_commit_id(
-                    repo_dir,
-                    "HEAD"
-                )
-
-                version = get_oscam_version(
-                    repo_dir,
-                    commit
-                )
-
-                if not version:
-                    raise RuntimeError(
-                        "Keine OSCam-Version im Commit gefunden."
-                    )
-
-                match = re.search(
-                    r"-(\d+)$",
-                    str(version).strip()
-                )
-
-                if not match:
-                    raise RuntimeError(
-                        f"Ungültige OSCam-Version: {version}"
-                    )
-
-                revision = match.group(1)
-
-                if not revision.isdigit():
-                    raise RuntimeError(
-                        "Ungültige Revisionsnummer."
-                    )
-
-                print(
-                    f"[REVISION] Erfolgreich: {source_name} "
-                    f"Revision {revision}",
-                    flush=True
-                )
-
-                return revision
-
-            except Exception as exc:
-                print(
-                    f"[REVISION] {source_name} fehlgeschlagen: {exc}",
-                    flush=True
-                )
-
-                print(
-                    "[REVISION] Versuche nächste Quelle ...",
-                    flush=True
-                )
-
-            finally:
-                if temp_dir is not None:
-                    temp_dir.cleanup()
-
-        print(
-            "[REVISION] FEHLER: Keine Quelle erreichbar!",
-            flush=True
-        )
-
+        """Use only the last completed comparison. Never clone in a GUI getter."""
+        result = getattr(self, "_oscam_revision_result", None)
+        if (result and result.state in ("current", "update", "local")
+                and not getattr(self, "_oscam_revision_worker", None)
+                and not getattr(self, "_oscam_revision_refresh_pending", False)):
+            return result.remote_rev or None
         return None
 
     def save_local_revision(self, revision):
         """
         Speichert die aktuelle OSCam-Revision in:
 
-            <Plugin-Verzeichnis>/oscam_rev.txt
+            <Datenverzeichnis>/oscam_rev.txt
 
         Nicht os.getcwd() verwenden, da das Arbeitsverzeichnis
         beim Start der Anwendung ein anderes Verzeichnis sein kann.
         """
 
+        from pathlib import Path
         import os
+        import tempfile
 
+        value = str(revision).strip()
+        if value and not (value.isascii() and value.isdigit()):
+            return False
+        from paths import APP_PATHS
+        target = APP_PATHS.data_dir / "oscam_rev.txt"
+        pending = None
         try:
-
-            # ========================================================
-            # Revision validieren
-            # ========================================================
-
-            revision = str(
-                revision
-            ).strip()
-
-            if not revision.isdigit():
-
-                return False
-
-            # ========================================================
-            # Immer Plugin-Verzeichnis verwenden
-            # ========================================================
-
-            script_dir = os.path.dirname(
-                os.path.realpath(__file__)
-            )
-
-            rev_file = os.path.join(
-                script_dir,
-                "oscam_rev.txt"
-            )
-
-            # ========================================================
-            # Speichern
-            # ========================================================
-
-            with open(
-                rev_file,
-                "w",
-                encoding="utf-8",
-                newline="\n"
-            ) as f:
-
-                f.write(
-                    revision
-                )
-
+            if not value and not target.exists():
+                return True
+            with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".oscam-rev-",
+                                             delete=False) as handle:
+                pending = Path(handle.name)
+                handle.write(value.encode("ascii"))
+            os.replace(pending, target)
             return True
-
-        except Exception as e:
-
-            print(
-                _git_rest_text(self, "revision_save_error", detail=e)
-            )
+        except OSError as exc:
+            print(_git_rest_text(self, "revision_save_error", detail=exc))
+            return False
+        finally:
+            if pending is not None:
+                try:
+                    pending.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def start_oscam_update_check(self):
         """Startet die OSCam-Revisionsprüfung ohne die GUI zu blockieren."""
@@ -1540,7 +1264,8 @@ class PatchManagerGitMixin:
             return
 
         worker = OSCamRevisionCheckWorker(
-            parent=self, language=getattr(self, "LANG", "en"), repo=TEMP_REPO
+            parent=self, language=getattr(self, "LANG", "en"), repo=TEMP_REPO,
+            require_master=getattr(self, "_manual_commit_pending", False),
         )
         self._oscam_revision_worker = worker
         worker.setObjectName("oscam-revision-check")
@@ -1567,9 +1292,20 @@ class PatchManagerGitMixin:
         self._oscam_check_completed = True
         self._last_oscam_info_html = self._pending_oscam_info_html = None
         self._pending_revision_update_line = None
-        if result.local_rev:
-            self.save_local_revision(result.local_rev)
-        self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
+        # The legacy file is output only. An unknown local state invalidates it.
+        self.save_local_revision(result.local_rev)
+        refresh = getattr(self, "_update_stream_revision_button", None)
+        if refresh is not None:
+            refresh()
+        if getattr(self, "_manual_commit_pending", False):
+            try:
+                self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev,
+                                              refresh_only=True)
+                self._show_commit_result(result)
+            finally:
+                self._manual_commit_pending = False
+        else:
+            self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
 
     def change_modifier_name(self):
         """Öffnet Autor-Dialog mit Regenbogen-Progress, Sound und DE/EN Support."""
@@ -1583,7 +1319,7 @@ class PatchManagerGitMixin:
         from PyQt6.QtCore import QTimer
 
         # 1. SETUP & SPRACHE
-        current_author = getattr(self, "patch_modifier", "speedy005")
+        current_author = getattr(self, "patch_modifier", "")
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         is_de = lang == "de"
         pbar = getattr(self, "progress_bar", None)
@@ -1644,38 +1380,35 @@ class PatchManagerGitMixin:
 
         if dialog.exec():
             new_name = dialog.textValue().strip()
-            if new_name:
-                if pbar:
-                    pbar.setValue(60)
-                self.patch_modifier = new_name
+            if pbar:
+                pbar.setValue(60)
+            if hasattr(self, "cfg"):
+                try:
+                    if not save_config({"patch_modifier": new_name}, gui_instance=self):
+                        raise OSError("patch_modifier")
+                    self.patch_modifier = new_name
 
-                if hasattr(self, "cfg"):
-                    self.cfg["patch_modifier"] = self.patch_modifier
-                    try:
-                        if "save_config" in globals():
-                            globals()["save_config"](self.cfg, gui_instance=self)
+                    if hasattr(self, "update_language"):
+                        self.update_language()
 
-                        if hasattr(self, "update_language"):
-                            self.update_language()
+                    # --- ERFOLG ---
+                    if "safe_play" in globals():
+                        safe_play("complete.oga")
+                    if pbar:
+                        pbar.setValue(100)
+                        pbar.setFormat(f"✅ {T_DONE}")
+                        QApplication.processEvents()
 
-                        # --- ERFOLG ---
-                        if "safe_play" in globals():
-                            safe_play("complete.oga")
-                        if pbar:
-                            pbar.setValue(100)
-                            pbar.setFormat(f"✅ {T_DONE}")
-                            QApplication.processEvents()
+                except Exception as e:
+                    if "safe_play" in globals():
+                        safe_play("dialog-error.oga")
+                    if pbar:
+                        pbar.setStyleSheet(
+                            "QProgressBar { color: red; font-weight: 900; }"
+                        )
 
-                    except Exception as e:
-                        if "safe_play" in globals():
-                            safe_play("dialog-error.oga")
-                        if pbar:
-                            pbar.setStyleSheet(
-                                "QProgressBar { color: red; font-weight: 900; }"
-                            )
-
-                # Auto-Reset nach Erfolg
-                QTimer.singleShot(3000, restore_style)
+            # Auto-Reset nach Erfolg
+            QTimer.singleShot(3000, restore_style)
         else:
             # --- 4. SPEZIELLER ABBRUCH-ABLAUF ---
             if "safe_play" in globals():
@@ -1752,7 +1485,7 @@ class PatchManagerGitMixin:
                     "success",
                 )
 
-            self.header_label.setText(_git_rest_text(self, "system_current"))
+            self.header_label.setText(_git_rest_text(self, "repository_update_success"))
 
             # Erfolgsmeldung in den Infoscreen (Level 'success' für Grün)
             self.append_info(_git_rest_text(self, "repository_update_success"), "success")
@@ -1760,7 +1493,6 @@ class PatchManagerGitMixin:
             # Falls Git Änderungen meldet, diese als 'white' oder 'raw' anzeigen
             if process.stdout and "Already up to date" not in process.stdout:
                 self.append_info(process.stdout.strip(), "white")
-            self.start_oscam_update_check()
 
         except subprocess.CalledProcessError as e:
             self.header_label.setText(_git_rest_text(self, "update_failed_header"))
@@ -1771,6 +1503,9 @@ class PatchManagerGitMixin:
             self.header_label.setText(_git_rest_text(self, "error_header"))
             self.append_info(_git_rest_text(self, "unexpected_git_error", detail=str(e)), "error")
 
+        finally:
+            self.start_oscam_update_check()
+
     def log_to_info(self, message, color="white"):
         """Hilfsmethode zum Schreiben in den Infoscreen (QTextEdit)."""
         # Falls dein QTextEdit 'infoscreen' heißt:
@@ -1780,655 +1515,141 @@ class PatchManagerGitMixin:
         # Automatisch nach unten scrollen
         self.infoscreen.moveCursor(QTextCursor.MoveOperation.End)
 
+    def _commit_progress(self, value, text):
+        from PyQt6 import sip
+        from gui_shutdown import closing
+        pbar = getattr(self, "progress_bar", None)
+        if pbar is None or closing(self):
+            return
+        self._commit_progress_id = getattr(self, "_commit_progress_id", 0) + 1
+        request = self._commit_progress_id
+        rainbow = (
+            "qlineargradient("
+            "x1:0, y1:0, x2:1, y2:0, "
+            "stop:0 #FF0000, "
+            "stop:0.2 #FF7F00, "
+            "stop:0.4 #FFFF00, "
+            "stop:0.6 #00FF00, "
+            "stop:0.8 #0000FF, "
+            "stop:1 #8B00FF)"
+        )
+
+        pbar.setStyleSheet(
+            f"""
+            QProgressBar {{
+                text-align: center;
+                font-weight: bold;
+                border: 2px solid #222;
+                border-radius: 6px;
+                background-color: #111;
+                color: black;
+                font-size: 15pt;
+            }}
+
+            QProgressBar::chunk {{
+                background-color: {rainbow};
+                border-radius: 4px;
+            }}
+            """
+        )
+
+        pbar.setValue(value)
+        pbar.setFormat(text)
+        pbar.show()
+        if value != 100:
+            return
+
+        def clear_bar():
+            if (sip.isdeleted(pbar) or closing(self) or request != self._commit_progress_id
+                    or pbar.value() != value or pbar.format() != text):
+                return
+            pbar.setStyleSheet(
+                """
+                QProgressBar {
+                    text-align: center;
+                    font-weight: bold;
+                    border: 2px solid #222;
+                    border-radius: 6px;
+                    background-color: #111;
+                    color: black;
+                    font-size: 15pt;
+                }
+
+                QProgressBar::chunk {
+                    background-color: transparent;
+                }
+                """
+            )
+
+            pbar.setValue(0)
+            pbar.setFormat("")
+
+        QTimer.singleShot(3000, clear_bar)
+
     def check_for_new_commit(self):
-            """
-            Prüft den aktuellsten Commit von Streamboard.
+        """Use the same queued check as startup, pull, checkout and sync."""
+        from gui_shutdown import closing
+        if closing(self) or getattr(self, "_manual_commit_pending", False):
+            return
+        self._manual_commit_pending = True
+        if hasattr(self, "hide_final_label"):
+            self.hide_final_label()
+        self._commit_progress(30, _git_rest_text(self, "message_1784"))
+        self.start_oscam_update_check()
 
-            Der Netzwerk/Git-Check läuft in einem QThread,
-            damit die PyQt-Oberfläche nicht einfriert.
-
-            Repository:
-                https://git.streamboard.tv/common/oscam.git
-            Branch:
-                master
-            """
-
-            from PyQt6.QtCore import QThread, pyqtSignal
-            from PyQt6.QtWidgets import QMessageBox, QApplication
-            import subprocess
-
-            # ---------------------------------------------------------
-            # Final Label verstecken
-            # ---------------------------------------------------------
-            if hasattr(self, "hide_final_label"):
-                self.hide_final_label()
-
-            # ---------------------------------------------------------
-            # Sprache
-            # ---------------------------------------------------------
-            lang = getattr(self, "LANG", "de").lower()
-            self.TEXT = globals().get("TEXTS", {}).get(lang, {})
-            is_de = lang.startswith("de")
-
-            # ---------------------------------------------------------
-            # ProgressBar
-            # ---------------------------------------------------------
-            pbar = getattr(self, "progress_bar", None)
-
-            rainbow = (
-                "qlineargradient("
-                "x1:0, y1:0, x2:1, y2:0, "
-                "stop:0 #FF0000, "
-                "stop:0.2 #FF7F00, "
-                "stop:0.4 #FFFF00, "
-                "stop:0.6 #00FF00, "
-                "stop:0.8 #0000FF, "
-                "stop:1 #8B00FF)"
+    def _remember_stream_commit(self, newest):
+        """Only change the two history entries, once, against a fresh configuration."""
+        from application_services import ConfigStore
+        from platform_services import default_build_paths
+        store = ConfigStore(CONFIG_FILE)
+        saved = store.read(default=default_build_paths())
+        previous = str(saved.get("last_stream_commit") or "").strip().lower()
+        if previous != newest:
+            saved = store.update_if_fingerprint(
+                {"previous_stream_commit": previous, "last_stream_commit": newest},
+                store.fingerprint_of(saved),
             )
-
-            def set_progress(value, text=None):
-                if pbar is None:
-                    return
-
-                pbar.setStyleSheet(
-                    f"""
-                    QProgressBar {{
-                        text-align: center;
-                        font-weight: bold;
-                        border: 2px solid #222;
-                        border-radius: 6px;
-                        background-color: #111;
-                        color: black;
-                        font-size: 15pt;
-                    }}
-
-                    QProgressBar::chunk {{
-                        background-color: {rainbow};
-                        border-radius: 4px;
-                    }}
-                    """
-                )
-
-                pbar.setValue(value)
-
-                if text is not None:
-                    pbar.setFormat(text)
-
-                pbar.show()
-                QApplication.processEvents()
-
-            def finalize_pbar(text, visible_seconds=3):
-                if pbar is None:
-                    return
-
-                pbar.setStyleSheet(
-                    f"""
-                    QProgressBar {{
-                        text-align: center;
-                        font-weight: bold;
-                        border: 2px solid #222;
-                        border-radius: 6px;
-                        background-color: #111;
-                        color: black;
-                        font-size: 15pt;
-                    }}
-
-                    QProgressBar::chunk {{
-                        background-color: {rainbow};
-                        border-radius: 4px;
-                    }}
-                    """
-                )
-
-                pbar.setValue(100)
-                pbar.setFormat(text)
-
-                from PyQt6.QtCore import QTimer
-
-                def clear_bar():
-                    if pbar is None:
-                        return
-
-                    pbar.setStyleSheet(
-                        """
-                        QProgressBar {
-                            text-align: center;
-                            font-weight: bold;
-                            border: 2px solid #222;
-                            border-radius: 6px;
-                            background-color: #111;
-                            color: black;
-                            font-size: 15pt;
-                        }
-
-                        QProgressBar::chunk {
-                            background-color: transparent;
-                        }
-                        """
-                    )
-
-                    pbar.setValue(0)
-                    pbar.setFormat("")
-
-                QTimer.singleShot(
-                    visible_seconds * 1000,
-                    clear_bar
-                )
-
-            # ---------------------------------------------------------
-            # Git Worker
-            # ---------------------------------------------------------
-            class CommitWorker(QThread):
-
-                success = pyqtSignal(str)
-                error = pyqtSignal(str)
-
-            
-                def run(self):
-                    sources = [
-                        (
-                            "Streamboard",
-                            "https://git.streamboard.tv/common/oscam.git"
-                        ),
-                        (
-                            "GitHub-Fallback",
-                            "https://github.com/speedy005/oscam-git"
-                        ),
-                    ]
-
-                    errors = []
-
-                    for source_name, repo_url in sources:
-                        try:
-                            print(
-                                f"[COMMIT] Prüfe Quelle: {repo_url}",
-                                flush=True
-                            )
-
-                            result = subprocess.run(
-                                [
-                                    "git",
-                                    "ls-remote",
-                                    repo_url,
-                                    "refs/heads/master"
-                                ],
-                                capture_output=True,
-                                text=True,
-                                encoding="utf-8",
-                                errors="replace",
-                                timeout=10
-                            )
-
-                            if result.returncode != 0:
-                                error_text = (
-                                    result.stderr.strip()
-                                    or "git ls-remote fehlgeschlagen."
-                                )
-
-                                errors.append(
-                                    f"{source_name}: {error_text}"
-                                )
-
-                                print(
-                                    f"[COMMIT] Quelle fehlgeschlagen: "
-                                    f"{source_name}: {error_text}",
-                                    flush=True
-                                )
-                                continue
-
-                            output = result.stdout.strip()
-                            parts = output.split()
-
-                            if not parts:
-                                errors.append(
-                                    f"{source_name}: Kein Commit-Hash erhalten."
-                                )
-                                continue
-
-                            commit_hash = parts[0].strip().lower()
-
-                            if (
-                                len(commit_hash) != 40
-                                or any(
-                                    c not in "0123456789abcdef"
-                                    for c in commit_hash
-                                )
-                            ):
-                                errors.append(
-                                    f"{source_name}: Ungültiger Commit-Hash."
-                                )
-                                continue
-
-                            print(
-                                f"[COMMIT] Erfolgreiche Quelle: {source_name}",
-                                flush=True
-                            )
-                            print(
-                                f"[COMMIT] Remote-HEAD: {commit_hash}",
-                                flush=True
-                            )
-
-                            if source_name != "Streamboard":
-                                print(
-                                    "[COMMIT] Streamboard nicht erreichbar. "
-                                    "Ersatzquelle wurde verwendet.",
-                                    flush=True
-                                )
-
-                            self.success.emit(commit_hash)
-                            return
-
-                        except subprocess.TimeoutExpired:
-                            error_text = (
-                                f"{source_name}: Zeitlimit von 10 Sekunden "
-                                "überschritten."
-                            )
-
-                            errors.append(error_text)
-
-                            print(
-                                f"[COMMIT] TIMEOUT: {repo_url}",
-                                flush=True
-                            )
-
-                        except FileNotFoundError:
-                            self.error.emit(
-                                "Git wurde nicht gefunden. "
-                                "Bitte prüfen, ob Git installiert ist."
-                            )
-                            return
-
-                        except Exception as e:
-                            errors.append(f"{source_name}: {e}")
-
-                            print(
-                                f"[COMMIT] Fehler bei {source_name}: {e}",
-                                flush=True
-                            )
-
-                    self.error.emit(
-                        "Keine OSCam-Quelle konnte abgefragt werden:\n"
-                        + "\n".join(errors)
-                    )
-
-
-            # ---------------------------------------------------------
-            # Progress starten
-            # ---------------------------------------------------------
-            if pbar:
-                set_progress(
-                    10,
-                    _git_rest_text(self, "message_1776")
-                )
-
-                set_progress(
-                    30,
-                    _git_rest_text(self, "message_1784")
-                )
-
-            # ---------------------------------------------------------
-            # Worker erzeugen
-            # ---------------------------------------------------------
-            worker = CommitWorker(self)
-
-            # Referenz behalten, damit Python den Thread nicht
-            # vorzeitig freigibt.
-            self._commit_check_worker = worker
-
-            # ---------------------------------------------------------
-            # Erfolgreicher Check
-            # ---------------------------------------------------------
-        
-      
-            def commit_received(newest_hash):
-
-                try:
-                    if pbar:
-                        set_progress(75)
-
-                    # -------------------------------------------------
-                    # NEUER COMMIT VON STREAMBOARD
-                    # -------------------------------------------------
-                    new_hash = str(
-                        newest_hash
-                    ).strip().lower()
-
-                    # -------------------------------------------------
-                    # BISHERIGER AKTUELLER COMMIT AUS CONFIG
-                    # -------------------------------------------------
-                    old_hash = str(
-                        self.cfg.get(
-                            "last_stream_commit",
-                            ""
-                        )
-                    ).strip().lower()
-
-                    # -------------------------------------------------
-                    # ANZEIGE
-                    # -------------------------------------------------
-                    new_display = (
-                        new_hash[:8]
-                        if new_hash
-                        else "---"
-                    )
-
-                    old_display = (
-                        old_hash[:8]
-                        if old_hash
-                        else "---"
-                    )
-
-                    # -------------------------------------------------
-                    # TEXTE
-                    # -------------------------------------------------
-                    msg_new = self.TEXT.get(
-                        "check_commit_new_found",
-                        "Neuer Commit gefunden!"
-                    )
-
-                    msg_up = self.TEXT.get(
-                        "check_commit_up_to_date",
-                        "Kein neuer Commit vorhanden."
-                    )
-
-                    lbl_new = self.TEXT.get(
-                        "check_commit_new_hash",
-                        "Neu:"
-                    )
-
-                    lbl_old = self.TEXT.get(
-                        "check_commit_old_hash",
-                        "Alt:"
-                    )
-
-                    # -------------------------------------------------
-                    # PRÜFEN
-                    # -------------------------------------------------
-                    is_new_commit = (
-                        new_hash != old_hash
-                    )
-
-                    print(
-                        "[COMMIT] Streamboard:",
-                        new_hash,
-                        flush=True
-                    )
-
-                    print(
-                        "[COMMIT] bisher last_stream_commit:",
-                        old_hash,
-                        flush=True
-                    )
-
-                    print(
-                        "[COMMIT] neuer Commit:",
-                        is_new_commit,
-                        flush=True
-                    )
-
-                    # =================================================
-                    # NEUER COMMIT
-                    # =================================================
-                    if is_new_commit:
-
-                        safe_play(
-                            "complete.oga"
-                        )
-
-                        self.log_message(
-                            "<span style='color:cyan;'>"
-                            f"🆕 {msg_new} "
-                            f"({new_display})"
-                            "</span>"
-                        )
-
-                        info_text = (
-                            f"{msg_new}\n\n"
-                            f"{lbl_new} {new_display}\n"
-                            f"{lbl_old} {old_display}"
-                        )
-
-                    # =================================================
-                    # KEIN NEUER COMMIT
-                    # =================================================
-                    else:
-
-                        safe_play(
-                            "dialog-information.oga"
-                        )
-
-                        self.log_message(
-                            "<span style='color:cyan;'>"
-                            f"ℹ️ {msg_up} "
-                            f"({new_display})"
-                            "</span>"
-                        )
-
-                        info_text = (
-                            f"{msg_up}\n\n"
-                            f"{lbl_new} {new_display}\n"
-                            f"{lbl_old} {old_display}"
-                        )
-
-                    # -------------------------------------------------
-                    # DIALOG
-                    # -------------------------------------------------
-                    QMessageBox.information(
-                        self,
-                        self.TEXT.get(
-                            "check_commit_title",
-                            "OSCam Commit-Check"
-                        ),
-                        info_text
-                    )
-
-                
-                    # =================================================
-                    # COMMIT-HISTORIE AKTUALISIEREN
-                    # NUR wenn tatsächlich ein neuer Commit vorhanden ist
-                    # =================================================
-
-                    if is_new_commit:
-
-                        # Bisheriger aktueller Commit wird zum vorherigen
-                        self.cfg[
-                            "previous_stream_commit"
-                        ] = old_hash
-
-                        # Neuer Streamboard-Commit wird aktuell
-                        self.cfg[
-                            "last_stream_commit"
-                        ] = new_hash
-
-                        print(
-                            "[COMMIT] Neuer Commit erkannt",
-                            flush=True
-                        )
-
-                        print(
-                            "[COMMIT] previous_stream_commit:",
-                            self.cfg[
-                                "previous_stream_commit"
-                            ],
-                            flush=True
-                        )
-
-                        print(
-                            "[COMMIT] last_stream_commit:",
-                            self.cfg[
-                                "last_stream_commit"
-                            ],
-                            flush=True
-                        )
-
-                        # -------------------------------------------------
-                        # CONFIG NUR BEI NEUEM COMMIT SPEICHERN
-                        # -------------------------------------------------
-                        save_config_func = globals().get(
-                            "save_config"
-                        )
-
-                        if not save_config_func:
-                            raise RuntimeError(
-                                "save_config wurde nicht gefunden."
-                            )
-
-                        result = save_config_func(
-                            self.cfg,
-                            gui_instance=self,
-                            silent=True
-                        )
-
-                        print(
-                            "[COMMIT] save_config:",
-                            result,
-                            flush=True
-                        )
-
-                    else:
-
-                        print(
-                            "[COMMIT] Kein neuer Commit - "
-                            "Historie bleibt unverändert.",
-                            flush=True
-                        )
-
-
-                    # -------------------------------------------------
-                    # CONFIG SPEICHERN
-                    # -------------------------------------------------
-                    save_config_func = globals().get(
-                        "save_config"
-                    )
-
-                    if not save_config_func:
-                        raise RuntimeError(
-                            "save_config wurde nicht gefunden."
-                        )
-
-                    result = save_config_func(
-                        self.cfg,
-                        gui_instance=self,
-                        silent=True
-                    )
-
-                    print(
-                        "[COMMIT] save_config:",
-                        result,
-                        flush=True
-                    )
-
-                    # -------------------------------------------------
-                    # PROGRESS
-                    # -------------------------------------------------
-                    if pbar:
-
-                        if is_new_commit:
-
-                            finalize_pbar(
-                                f"🆕 {msg_new}",
-                                3
-                            )
-
-                        else:
-
-                            finalize_pbar(
-                                f"✅ {msg_up}",
-                                3
-                            )
-
-                except Exception as e:
-
-                    safe_play(
-                        "dialog-error.oga"
-                    )
-
-                    error_text = str(e)
-
-                    self.log_message(
-                        "<span style='color:red;'>"
-                        f"❌ {error_text}"
-                        "</span>"
-                    )
-
-                    QMessageBox.critical(
-                        self,
-                        self.TEXT.get(
-                            "check_commit_title",
-                            "OSCam Commit-Check"
-                        ),
-                        error_text
-                    )
-
-                    if pbar:
-                        finalize_pbar(
-                            "❌ Fehler"
-                        )
-
-
-
-
-
-
-            # ---------------------------------------------------------
-            # Fehler vom Worker
-            # ---------------------------------------------------------
-            def commit_error(error_text):
-
-                safe_play(
-                    "dialog-error.oga"
-                )
-
-                err_lbl = self.TEXT.get(
-                    "check_commit_error",
-                    "Fehler beim Check:"
-                )
-
-                self.log_message(
-                    "<span style='color:red;'>"
-                    f"❌ {err_lbl} {error_text}"
-                    "</span>"
-                )
-
-                QMessageBox.critical(
-                    self,
-                    self.TEXT.get(
-                        "check_commit_title",
-                        "OSCam Commit-Check"
-                    ),
-                    f"{err_lbl}\n{error_text}"
-                )
-
-                if pbar:
-                    finalize_pbar(
-                        "❌ Fehler"
-                    )
-
-            # ---------------------------------------------------------
-            # Signale verbinden
-            # ---------------------------------------------------------
-            worker.success.connect(
-                commit_received
-            )
-
-            worker.error.connect(
-                commit_error
-            )
-
-            # ---------------------------------------------------------
-            # Thread nach Ende aufräumen
-            # ---------------------------------------------------------
-            def worker_finished():
-                self._commit_check_worker = None
-
-            worker.finished.connect(
-                worker_finished
-            )
-
-            # ---------------------------------------------------------
-            # Start
-            # ---------------------------------------------------------
-            worker.start()
+        for field in ("cfg", "current_config"):
+            config = getattr(self, field, None)
+            if isinstance(config, dict):
+                for key in ("previous_stream_commit", "last_stream_commit"):
+                    config[key] = saved.get(key, "")
+        return previous
+
+    def _show_commit_result(self, result):
+        from html import escape
+        from oscam_revision import message
+        lang = getattr(self, "LANG", "en")
+        labels = self.TEXT
+        title = labels["check_commit_title"]
+        newest = result.remote
+        error = ""
+        if result.state not in ("current", "update", "local"):
+            error = message(lang, result.state)
+        elif not newest or result.heads != (newest, newest):
+            error = message(lang, "invalid")
+        else:
+            try:
+                previous = self._remember_stream_commit(newest)
+            except (OSError, RuntimeError, ValueError, TimeoutError) as exc:
+                error = _git_rest_text(self, "revision_save_error", detail=exc)
+        if error:
+            safe_play("dialog-error.oga")
+            detail = f"{labels['check_commit_error']} {error}"
+            self.log_message(f"<span style='color:red;'>❌ {escape(detail)}</span>")
+            self._commit_progress(100, "❌ " + labels["check_commit_error"])
+            QMessageBox.critical(self, title, escape(detail))
+            return
+        changed = newest != previous
+        summary = labels["check_commit_new_found" if changed else "check_commit_up_to_date"]
+        caption = ("🆕 " if changed else "✅ ") + summary
+        safe_play("complete.oga" if changed else "dialog-information.oga")
+        self.log_message(f"<span style='color:cyan;'>{escape(caption)} ({newest[:8]})</span>")
+        self._commit_progress(100, caption)
+        QMessageBox.information(self, title, (
+            f"{summary}\n\n{labels['check_commit_new_hash']} {newest[:8]}\n"
+            f"{labels['check_commit_old_hash']} {previous[:8] or '---'}"
+        ))
 
     def check_emu_credentials(self):
         cfg = load_github_config()

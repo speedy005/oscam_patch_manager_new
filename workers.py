@@ -881,10 +881,11 @@ class OSCamRevisionCheckWorker(QThread):
     checked = pyqtSignal(object)
     result_signal = pyqtSignal(str)  # Legacy numeric revision subscribers.
 
-    def __init__(self, parent=None, *, language=None, repo=None):
+    def __init__(self, parent=None, *, language=None, repo=None, require_master=False):
         super().__init__(parent)
         self.language = _worker_dependency_language(language)
         self.repo = repo
+        self.require_master = require_master
 
     def run(self):
         from oscam_revision import RevisionResult, inspect_revision
@@ -896,7 +897,8 @@ class OSCamRevisionCheckWorker(QThread):
             candidate, _ = select_git()
             if self.isInterruptionRequested():
                 return
-            result = (inspect_revision(self.repo or TEMP_REPO, candidate.path)
+            result = (inspect_revision(self.repo or TEMP_REPO, candidate.path,
+                                       require_master=self.require_master)
                       if candidate else RevisionResult("invalid"))
         except (OSError, RuntimeError, subprocess.SubprocessError):
             result = RevisionResult("fetch")

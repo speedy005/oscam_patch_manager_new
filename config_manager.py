@@ -115,11 +115,20 @@ def _config_manager_text(owner, text_key, **kwargs):
     return _CONFIG_MANAGER_TEXTS[language][text_key].format(**kwargs)
 
 
-def _write_config_with_webif(path, cfg):
-    """Persist GUI config through the same no-follow atomic service as the CLI."""
+def _update_preferences(path, changes, *, default=None):
+    """Merge explicit fields with the latest profile under its existing file lock."""
     from application_services import ConfigStore
+    protected = (*ConfigStore.AUTOMATION_KEYS, "patch_variant", "emu_version",
+                 "webif_styles", "previous_stream_commit", "last_stream_commit")
+    updates = {k: v for k, v in changes.items() if k not in protected}
+    return ConfigStore(path, lock_timeout=0).update(updates, default=default, preserve_keys=protected)
 
-    ConfigStore(path, lock_timeout=0).write(cfg, preserve_keys=("webif_styles",))
+
+def _write_config_with_webif(path, cfg):
+    """Compatibility entry point. Synchronize the caller with the committed profile."""
+    written = _update_preferences(path, cfg)
+    cfg.clear()
+    cfg.update(written)
 
 
 def save_config(cfg_updates, gui_instance=None, silent=False):
@@ -144,17 +153,6 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             )
         cfg_updates = dict(cfg_updates)
 
-        # 1. Bestehende Config laden
-        current_cfg = default_build_paths()
-        if os.path.exists(CONFIG_FILE):
-            try:
-                with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
-                    current_cfg = json.load(f)
-            except Exception as exc:
-                raise ValueError(
-                    _config_manager_text(gui_instance, 'invalid_config', error=str(exc))
-                ) from exc
-
         # --- OS-SCHUTZ: Pfade vor dem Mergen plattformunabhängig säubern ---
         is_win = platform.system() == "Windows"
         path_keys = [
@@ -177,11 +175,15 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
                     path_val = os.path.normpath(path_val)
                 cfg_updates[key] = path_val
 
-        # 2. Mergen der neuen Updates
-        current_cfg.update(cfg_updates)
-
-        # 3. Globale Variablen setzen (mit korrigiertem simplebuild4 Fallback)
+        # Do not publish paths or UI changes until persistence succeeds.
         defaults = default_build_paths()
+        change_theme = gui_instance is not None and ("theme_mode" in cfg_updates or "color" in cfg_updates)
+        if change_theme and "theme_mode" in cfg_updates:
+            matrix = any("matrix" in str(cfg_updates.get(k, "")).lower() for k in ("theme_mode", "color"))
+            cfg_updates["theme_mode"] = "matrix" if matrix else "standard"
+        elif change_theme and "matrix" in str(cfg_updates.get("color", "")).lower():
+            cfg_updates["theme_mode"] = "matrix"
+        current_cfg = _update_preferences(CONFIG_FILE, cfg_updates, default=defaults)
 
         globals()["S3_PATH"] = current_cfg.get("s3_custom_path", defaults["s3_custom_path"])
         globals()["NCAM_PATH"] = current_cfg.get("ncam_custom_path", defaults["ncam_custom_path"])
@@ -196,28 +198,15 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             gui_instance.NCAM_PATH = current_cfg.get("ncam_custom_path", defaults["ncam_custom_path"])
             gui_instance.S4_PATH = current_cfg.get("s4_custom_path", defaults["s4_custom_path"])
 
-            # --- THEME FIX ---
-            # Theme nicht bei jedem beliebigen Config-Update neu anwenden.
-            # Besonders wichtig bei Commit-Anzahl/Pfadänderungen: dadurch werden
-            # keine unnötigen Repaints und keine QMainWindow-only Methoden aufgerufen.
-            if "theme_mode" in cfg_updates or "color" in cfg_updates:
+            if change_theme:
                 theme = str(current_cfg.get("theme_mode", "standard")).lower()
                 color = str(current_cfg.get("color", "Classics")).lower()
-
                 if "matrix" in theme or "matrix" in color:
                     if hasattr(gui_instance, "enable_matrix_theme"):
                         gui_instance.enable_matrix_theme()
-                    current_cfg["theme_mode"] = "matrix"
-                else:
-                    if hasattr(gui_instance, "enable_standard_theme"):
-                        gui_instance.enable_standard_theme()
-                    current_cfg["theme_mode"] = "standard"
+                elif hasattr(gui_instance, "enable_standard_theme"):
+                    gui_instance.enable_standard_theme()
 
-        # 5. Speichern in die Datei
-        _write_config_with_webif(CONFIG_FILE, current_cfg)
-
-        # 6. UI & Feedback Logik
-        if gui_instance:
             # Beide Attribute müssen auf dasselbe Dictionary zeigen.
             # Sonst arbeitet ein Teil der GUI mit einer veralteten Config.
             gui_instance.current_config = current_cfg
@@ -313,7 +302,7 @@ def load_config(gui_instance=None):
         "ncam_custom_path": defaults["ncam_custom_path"],
         "s4_custom_path": defaults["s4_custom_path"],
         "s3_repository_name": "S3 Standard (Original)",
-        "patch_modifier": "speedy005",
+        "patch_modifier": "",
         "EMUREPO": CORRECT_URL,
         "theme_mode": "standard",
         "blink_speed": 500,
@@ -330,23 +319,12 @@ def load_config(gui_instance=None):
     }
 
 
-    # --- Config-Datei erstellen, falls nicht vorhanden ---
-    if not os.path.exists(CONFIG_FILE):
-        try:
-            _write_config_with_webif(CONFIG_FILE, default_cfg)
-        except Exception as e:
-            print(_config_manager_text(gui_instance, 'create_config_error', error=e))
-        return default_cfg.copy()
-
+    # Do not overwrite another writer while filling missing defaults at startup.
+    from application_services import ConfigStore, ServiceError
+    store = ConfigStore(CONFIG_FILE)
     try:
-        # --- Config laden ---
-        with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
-            cfg = json.load(f)
-
-        if not isinstance(cfg, dict):
-            cfg = default_cfg.copy()
-
-                # --- Fehlende Keys ergänzen & Pfade normalisieren ---
+        cfg = store.read(default=defaults)
+        fingerprint = store.fingerprint_of(cfg)
         needs_save = False
 
         path_keys = [
@@ -396,7 +374,11 @@ def load_config(gui_instance=None):
 
         if needs_save:
             try:
-                _write_config_with_webif(CONFIG_FILE, cfg)
+                cfg = store.update_if_fingerprint(cfg, fingerprint)
+            except ServiceError as exc:
+                if exc.code != "conflict":
+                    raise
+                cfg = {**default_cfg, **store.read(default=defaults)}
             except Exception as e:
                 print(_config_manager_text(gui_instance, 'save_config_error', error=e))
 

@@ -565,7 +565,7 @@ class PatchManagerSettingsMixin:
                     self.current_config = config_obj
                 save_config_func = globals().get("save_config")
                 if callable(save_config_func) and not getattr(self, "is_loading", False):
-                    save_config_func(config_obj, gui_instance=self, silent=True)
+                    save_config_func({"language": self.LANG}, gui_instance=self, silent=True)
             except Exception as save_exc:
                 print(f"[change_language] Sprache konnte nicht gespeichert werden: {save_exc}")
             is_de = self.LANG == "de"
@@ -1481,7 +1481,7 @@ class PatchManagerSettingsMixin:
             if callable(save_config_func):
                 try:
                     save_config_func(
-                        cfg,
+                        {"theme_mode": cfg["theme_mode"]},
                         gui_instance=self,
                         silent=True
                     )
@@ -2048,6 +2048,14 @@ class PatchManagerSettingsMixin:
                     try:
                         if key == "plugin_update":
                             continue
+                        if key in ("streamboard_checkout", "oscam_emu_revision"):
+                            # Only translate the caption. Revision changes belong to the Git callbacks.
+                            button = val[0]
+                            base = get_t(key, val[1])
+                            revision = button.property("revision_number")
+                            button.setProperty("base_text", base)
+                            button.setText(f"{base} ({revision})" if revision else base)
+                            continue
                         if key == "patch_automation":
                             from patch_automation_text import automation_text
 
@@ -2095,7 +2103,7 @@ class PatchManagerSettingsMixin:
         )
 
         # Patch Autor
-        current_name = getattr(self, "patch_modifier", "speedy005")
+        current_name = getattr(self, "patch_modifier", "")
         safe_ui("btn_modifier", "setText", get_t("modifier_button_text"))
         safe_ui(
             "btn_modifier",

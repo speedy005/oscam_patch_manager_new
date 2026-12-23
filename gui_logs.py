@@ -2318,7 +2318,8 @@ class PatchManagerLogsMixin:
                 from datetime import datetime
                 from pathlib import Path
 
-                log_root = Path(os.path.dirname(os.path.abspath(__file__))) / "event_history"
+                from paths import APP_PATHS
+                log_root = APP_PATHS.log_dir / "event_history"
                 log_root.mkdir(parents=True, exist_ok=True)
                 event_file = log_root / "events.jsonl"
                 max_bytes = 2 * 1024 * 1024
@@ -3365,7 +3366,8 @@ class PatchManagerLogsMixin:
         layout.addWidget(output, 1)
         status = QLabel()
         layout.addWidget(status)
-        event_dir = Path(__file__).resolve().parent / "event_history"
+        from paths import APP_PATHS
+        event_dir = APP_PATHS.log_dir / "event_history"
         files = [event_dir / "events.previous.jsonl", event_dir / "events.jsonl"]
         records = []
         for file_path in files:

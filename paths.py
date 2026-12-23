@@ -16,7 +16,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "2.7.4"
+APP_VERSION = "2.7.7"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -109,7 +109,7 @@ GITHUB_CONFIG_OLD = os.path.join(
 # ============================================================
 
 CHECK_TOOLS_SCRIPT = os.path.join(PLUGIN_DIR, "check_tools.sh")
-PATCH_MODIFIER = "speedy005"
+PATCH_MODIFIER = ""
 
 
 # ============================================================
@@ -530,7 +530,7 @@ def get_selected_stream_repo_url():
     """Read the selected OSCam repository from config.json."""
     try:
         if os.path.isfile(CONFIG_FILE):
-            with open(CONFIG_FILE, "r", encoding="utf-8") as handle:
+            with open(CONFIG_FILE, "r", encoding="utf-8-sig") as handle:
                 config = json.load(handle)
 
             if not isinstance(config, dict):

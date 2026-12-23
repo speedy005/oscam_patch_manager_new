@@ -12,6 +12,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import QAbstractButton
 from PyQt6.QtMultimedia import QSoundEffect
 from oscam_source_integration import configured_emu_version
+from patch_plan import PATCH_CHOICES, VARIANTS, select_variant
 from ui_components import ui_debug_enabled
 
 def fit_revision_label(label, text):
@@ -49,8 +50,9 @@ def translated_patch_line(value, previous, current):
     after = TEXTS.get(current, {})
     for key in _CHOICE_TEXTS:
         label = "choice_" + key
-        if label in after and body == before.get(label):
-            return prefix + after[label]
+        original = before.get(label)
+        if original and label in after and (body == original or body.startswith(original + " · ")):
+            return prefix + after[label] + body[len(original):]
     for key in _MESSAGES:
         source = message(previous, key)
         if body == source or body.startswith((source + " · ", source + "\n")):
@@ -72,6 +74,14 @@ def patch_progress_text(bar, text, tip=None):
         bar.setAccessibleDescription(full)
 
 
+def read_auto_fix(saved, active=None):
+    """Read only the conflict-handling preference. Never infer it from a revision or a variant."""
+    value = saved.get("patch_auto_fix", (active or {}).get("patch_auto_fix", True))
+    if type(value) is not bool:
+        raise ValueError("patch_auto_fix")
+    return value
+
+
 class _PatchCreateBridge(QObject):
     """Thread-safe bridge for create_patch logging/progress callbacks."""
     log_message = pyqtSignal(object, str, str)
@@ -79,15 +89,21 @@ class _PatchCreateBridge(QObject):
     progress_text = pyqtSignal(str)
     revisions_ready = pyqtSignal(str, str)
 
-    def __init__(self, gui):
+    def __init__(self, gui, *, git_patch=False):
         super().__init__(gui)
-        settings = getattr(gui, "current_config", None) or {}
-        self.auto_fix = settings.get("patch_auto_fix") is not False
+        self.git_patch_path = ""
+        if git_patch:
+            from git_patch import target_source
+            self.git_patch_notice = ""
+            self.git_target = target_source(gui)
+            self.patch_modifier = getattr(gui, "patch_modifier", "")
+        settings = {} if git_patch else (getattr(gui, "current_config", None) or {})
+        self.auto_fix = read_auto_fix(settings)
         from copy import deepcopy
         self.patch_variant = settings.get("patch_variant")
-        self.emu_version = configured_emu_version(settings.get("emu_version"))
-        if self.patch_variant in PATCH_CHOICES:
-            self.emu_version = 803 if self.patch_variant == "speedy-803" else 802
+        self.emu_version = select_variant(
+            self.patch_variant, configured_emu_version(settings.get("emu_version"))
+        ).version
         webif = settings.get("webif_styles")
         self.patch_style_settings = deepcopy(webif.get("settings")) if isinstance(webif, dict) else None
         self.LANG = getattr(gui, "LANG", "de")
@@ -116,11 +132,11 @@ class _PatchCreateWorker(QThread):
     done = pyqtSignal(object)
     failed = pyqtSignal(str)
 
-    def __init__(self, gui, create_patch_func):
+    def __init__(self, gui, create_patch_func, *, git_patch=False):
         super().__init__(gui)
         self.gui = gui
         self.create_patch_func = create_patch_func
-        self.bridge = _PatchCreateBridge(gui)
+        self.bridge = _PatchCreateBridge(gui, git_patch=git_patch)
         self.bridge.setParent(self)
         self.finished.connect(self._sync_selection)
         self.bridge.log_message.connect(self._append_log)
@@ -542,14 +558,11 @@ class SystemSoundManager(QObject):
 
 
 
-PATCH_CHOICES = ("standard", "speedy-802", "speedy-803")
-
-
 def patch_description(texts, variant, settings):
     if variant not in PATCH_CHOICES:
         return texts["choice_title"]
     label = texts["choice_base"] if variant == "standard" else "Speedy EMU " + variant[-3:]
-    custom = variant != "standard" and settings.get("patch_design") is True
+    custom = VARIANTS[variant].custom_design(settings)
     return label + " · " + texts["choice_design" if custom else "choice_original"]
 
 
@@ -577,6 +590,8 @@ def patch_selection(owner, config_path):
     dlg = QDialog(owner)
     dlg.setMinimumWidth(530)
     layout = QVBoxLayout(dlg)
+    from PyQt6.QtWidgets import QButtonGroup
+    group = QButtonGroup(dlg)
     radios = {}
     explanations = {}
     def note():
@@ -589,6 +604,7 @@ def patch_selection(owner, config_path):
     for key in PATCH_CHOICES:
         radios[key] = QRadioButton()
         radios[key].setObjectName(key)
+        group.addButton(radios[key])
         layout.addWidget(radios[key])
         explanations[key] = note()
     initial = config.get("patch_variant")
@@ -623,7 +639,7 @@ def patch_selection(owner, config_path):
         common.setText(t["choice_common"])
         common.setToolTip(t["choice_difference"])
         tiger.setText(t["choice_tiger"])
-        speedy = selected() != "standard"
+        speedy = VARIANTS[selected()].supports_css
         design.setEnabled(speedy)
         design.setText(t["choice_design"])
         design.setToolTip(t["choice_design_tip"])
@@ -645,8 +661,15 @@ def patch_selection(owner, config_path):
 
     def commit():
         t = owner.TEXT
+        # This dialog may have opened after another window changed AutoFix.
+        # Use the same profile snapshot that the locked save checks below.
+        try:
+            auto_fix = read_auto_fix(config, owner.current_config)
+        except ValueError:
+            QMessageBox.warning(dlg, t["choice_title"], t["choice_invalid_auto"])
+            return
         variant = selected()
-        custom = variant != "standard" and design.isChecked()
+        custom = VARIANTS[variant].supports_css and design.isChecked()
         new_settings = dict(settings, patch_design=custom)
         if custom:
             new_settings["style"] = style
@@ -669,29 +692,31 @@ def patch_selection(owner, config_path):
         confirm.exec()
         if confirm.clickedButton() != accept:
             return
-        updates = dict(patch_variant=variant, emu_version=803 if variant == "speedy-803" else 802,
+        updates = dict(patch_variant=variant, emu_version=VARIANTS[variant].version,
                        webif_styles=dict(section, settings=new_settings))
         try:
             store.update_if_fingerprint(updates, fingerprint, preserve_keys=())
         except (OSError, RuntimeError, ValueError, PlatformServiceError):
             QMessageBox.warning(dlg, t["choice_title"], t["emu_version_save_error"])
             return
-        owner.current_config.update(updates)
-        if isinstance(getattr(owner, "cfg", None), dict):
-            owner.cfg.update(updates)
+        # Only refresh the in-memory job settings after a successful save.
+        # Do not write automation preferences from the variant dialog.
+        for profile in (owner.current_config, getattr(owner, "cfg", None)):
+            if isinstance(profile, dict):
+                profile.update(updates, patch_auto_fix=auto_fix)
         owner.update_emu_version_button()
         owner.append_info(owner.info_text, t["choice_selected"] + " · " + summary.text(), "info")
         dlg.accept()
 
     def switched(checked):
         if checked:
-            if selected() == "standard":
+            if not VARIANTS[selected()].supports_css:
                 design.setChecked(False)
             render()
 
     for radio in radios.values():
         radio.toggled.connect(switched)
-    if initial == "standard":
+    if not VARIANTS[initial].supports_css:
         design.setChecked(False)
     design.toggled.connect(render)
     browse.clicked.connect(choose_css)

@@ -1,3 +1,18 @@
+# OSCam Patch-Manager 2.7.7 (2026-12-23)
+
+- **Oficjalna aktualizacja 2.7.4 → 2.7.7.** Bezpośrednia aktualizacja za pomocą wbudowanego narzędzia zachowuje profile, ustawienia i dane logowania. Do nowej instalacji służy pełny podpisany pakiet.
+- **Utwórz łatkę** tworzy łatkę Git w wariancie Standard, również dla plików binarnych. Program sprawdza zastosowanie łatki, zgodność całego drzewa docelowego oraz możliwość cofnięcia zmian.
+- Automatyczny nagłówek zawiera identyfikatory obu commitów. Pola autora i adresu e-mail pozostają dostępne. Łatka zachowuje wygenerowaną nazwę w katalogu uruchomionego programu. Dziennik pokazuje pełną ścieżkę.
+- **Odśwież patch**, **Speedy 802** i **Speedy 803** pozostają wyłączone. Można tworzyć wyłącznie łatki Standard.
+
+---
+
+# OSCam Patch-Manager 2.7.6 (2026-12-23)
+
+- Wersja testowa standardowych poprawek Git z automatycznym nagłówkiem.
+
+---
+
 # OSCam Patch-Manager 2.7.4 (2026-12-21)
 
 - W systemach Windows i Linux podczas wysyłania do GitHub program sprawdza gotową łatkę r12082 bez ponownego stosowania dodatków takich jak oscam-cccam-emu.patch.

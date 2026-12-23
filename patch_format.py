@@ -68,8 +68,13 @@ def _extract_patch_diff(patch_path):
 
 def _write_patch_file(path, header, diff):
     from pathlib import Path
-    target=Path(path).resolve(); target.parent.mkdir(parents=True,exist_ok=True)
-    target.write_text(header.rstrip()+"\n"+diff.rstrip()+"\n",encoding="utf-8",newline="\n")
+    target = Path(path).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Whitespace in the final hunk and terminators of binary blocks are patch data.
+    body = diff.encode("utf-8", errors="surrogateescape") if isinstance(diff, str) else bytes(diff)
+    if body and not body.endswith(b"\n"):
+        body += b"\n"
+    target.write_bytes((header.rstrip() + "\n").encode("utf-8") + body)
     try:
         import os; os.chmod(target,0o666)
     except Exception: pass
@@ -415,8 +420,8 @@ def load_github_config():
             cfg.setdefault("emu_branch", "master")
             cfg.setdefault("username", "")
             cfg.setdefault("token", "")
-            cfg.setdefault("user_name", "speedy005")
-            cfg.setdefault("user_email", "67871007+speedy005@users.noreply.github.com")
+            cfg.setdefault("user_name", "")
+            cfg.setdefault("user_email", "")
             return cfg
         except:
             return {}
@@ -604,8 +609,10 @@ def _github_upload(
 
     # Commit
     update_p(75, _patch_format_upload_text(gui_instance, "commit"))
-    run(f'git config user.name "{cfg.get("user_name", "speedy005")}"')
-    run(f'git config user.email "{cfg.get("user_email", "67871007+speedy005@users.noreply.github.com")}"')
+    if cfg.get("user_name"):
+        run(f'git config user.name "{cfg.get("user_name", "")}"')
+    if cfg.get("user_email"):
+        run(f'git config user.email "{cfg.get("user_email", "")}"')
     run("git add -A")
     run(f'git commit -m "{commit_msg}" --allow-empty')
 

@@ -134,7 +134,8 @@ def _find_sounds_dir():
 
 
 def _config_path():
-    return Path(__file__).resolve().parent / "github_upload_config.json"
+    from paths import GITHUB_CONF_FILE
+    return Path(GITHUB_CONF_FILE)
 
 
 if "TEXTS" not in globals():
@@ -209,45 +210,16 @@ if "TEXTS" not in globals():
 if "load_github_config" not in globals():
 
     def load_github_config():
-        path = _config_path()
-
-        if not path.exists():
-            return {}
-
-        try:
-            with path.open("r", encoding="utf-8") as file:
-                data = json.load(file)
-
-            return data if isinstance(data, dict) else {}
-
-        except (OSError, ValueError):
-            return {}
+        from application_services import ConfigStore
+        return ConfigStore(_config_path()).read()
 
 
 if "save_github_config" not in globals():
 
     def save_github_config(config):
-        """Speichert die Konfiguration atomar."""
-        path = _config_path()
-        temporary_path = path.with_suffix(".json.tmp")
-
-        try:
-            with temporary_path.open("w", encoding="utf-8") as file:
-                json.dump(
-                    config,
-                    file,
-                    ensure_ascii=False,
-                    indent=2,
-                )
-
-            os.replace(temporary_path, path)
-
-        finally:
-            try:
-                if temporary_path.exists():
-                    temporary_path.unlink()
-            except OSError:
-                pass
+        """Share the private, locked profile with the GitHub services."""
+        from application_services import ConfigStore
+        ConfigStore(_config_path()).update(config)
 
 
 # ============================================================
@@ -349,8 +321,8 @@ class GithubConfigDialog(QDialog):
         self.token = QLineEdit()
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
 
-        self.user_name = QLineEdit("speedy005")
-        self.user_email = QLineEdit("67871007+speedy005@users.noreply.github.com")
+        self.user_name = QLineEdit("")
+        self.user_email = QLineEdit("")
 
         try:
             cfg = load_github_config() or {}
@@ -365,10 +337,10 @@ class GithubConfigDialog(QDialog):
             self.token.setText(cfg.get("token", ""))
 
             self.user_name.setText(
-                cfg.get("user_name", "speedy005")
+                cfg.get("user_name", "")
             )
             self.user_email.setText(
-                cfg.get("user_email", "67871007+speedy005@users.noreply.github.com")
+                cfg.get("user_email", "")
             )
 
         except Exception as exc:

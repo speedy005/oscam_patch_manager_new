@@ -1028,6 +1028,42 @@ def _patch_direct_text(owner, text_key, **kwargs):
     texts = _PATCH_DIRECT_TEXTS.get(language, _PATCH_DIRECT_TEXTS["en"])
     return texts[text_key].format(**kwargs)
 
+def confirm_patch_application(owner, plan):
+    """Show the actual checked patch and destination before accepting its token."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QMessageBox
+    from gui_layout import _layout_rest_text
+    from patch_automation_text import message
+    import json
+
+    lang = owner.LANG
+    def names(paths):
+        return "\n".join(json.dumps(name, ensure_ascii=False) for name in paths)
+
+    confirm = QMessageBox(owner)
+    confirm.setIcon(QMessageBox.Icon.Warning)
+    confirm.setWindowTitle(_layout_rest_text(owner, "apply_title"))
+    confirm.setTextFormat(Qt.TextFormat.PlainText)
+    confirm.setText(_layout_rest_text(owner, "apply_warning"))
+    removed = plan["removed_paths"]
+    summary = message(lang, "apply_files").format(total=len(plan["affected_paths"]), removed=len(removed))
+    confirm.setInformativeText(plan["target"] + "\n" + summary)
+    details = ["HEAD  " + plan["head"], "SHA256  " + plan["patch_sha256"]]
+    if removed:
+        details.extend(["", message(lang, "apply_removed"), names(removed)])
+    details.extend(["", summary, names(plan["affected_paths"])])
+    confirm.setDetailedText("\n".join(details))
+    confirm.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+    confirm.setDefaultButton(QMessageBox.StandardButton.No)
+    confirm.setEscapeButton(QMessageBox.StandardButton.No)
+    confirm.button(QMessageBox.StandardButton.Yes).setText(_layout_rest_text(owner, "yes"))
+    confirm.button(QMessageBox.StandardButton.No).setText(_layout_rest_text(owner, "no"))
+    try:
+        return confirm.exec() == QMessageBox.StandardButton.Yes
+    finally:
+        confirm.deleteLater()
+
+
 class PatchManagerPatchMixin:
     """Patch Manager Patch"""
 
@@ -1918,13 +1954,17 @@ class PatchManagerPatchMixin:
             # Wir nutzen save_config, um die Datei sicher zu schreiben
             new_cfg_data = {"s3_patch_path": directory, "old_patch_dir": directory}
 
-            # Falls save_config existiert, nutzen wir sie (triggert auch Sound/Log)
-            if "save_config" in globals():
-                save_config(new_cfg_data, gui_instance=self)
-            else:
-                # Fallback falls save_config nicht global erreichbar
-                self.cfg.update(new_cfg_data)
-                self.OLD_PATCH_DIR = directory
+            if not save_config(new_cfg_data, gui_instance=self):
+                from gui_actions import _gui_action_text
+                if pbar:
+                    pbar.setValue(0)
+                    pbar.setFormat("❌")
+                QMessageBox.warning(self, _gui_action_text(self, "config_error_title"),
+                                    _gui_action_text(self, "folder_change_error", error=directory))
+                if hasattr(self, "pbar_idle"):
+                    QTimer.singleShot(2500, self.pbar_idle)
+                return
+            self.OLD_PATCH_DIR = directory
 
             # Pfade für die App-Logik setzen
             self.OLD_PATCH_FILE = os.path.join(directory, "oscam-emu.patch")
@@ -3766,6 +3806,11 @@ class PatchManagerPatchMixin:
 
             patch_service = PatchApplicationService(APP_PATHS)
             operation_preview = patch_service.preview(patch_file, source_dir)
+            if not confirm_patch_application(self, operation_preview):
+                from gui_layout import _layout_rest_text
+                self.append_info(info_widget, _layout_rest_text(self, "apply_cancel_direct"), "warning")
+                update_p(0)
+                return False
             skipped = operation_preview["filtered_gitlinks"]
             if skipped:
                 logger(f"Git submodule changes skipped: {skipped}")
@@ -3864,13 +3909,15 @@ class PatchManagerPatchMixin:
 
         except Exception as exc:
 
-            self.append_info(
-                info_widget,
-                (
-                    _patch_apply_text(self, "critical_apply_error", exc=exc)
-                ),
-                "error"
-            )
+            from application_services import PatchApplicationError
+            if isinstance(exc, PatchApplicationError):
+                from html import escape
+                detail = "❌ " + exc.localized(lang)
+                if exc.detail:
+                    detail += "\n" + escape(exc.detail)
+            else:
+                detail = _patch_apply_text(self, "critical_apply_error", exc=exc)
+            self.append_info(info_widget, detail, "error")
 
             update_p(
                 100,

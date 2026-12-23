@@ -245,6 +245,9 @@ def tvcas_delta(emu_patch):
 
 def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=True, source_commits=None, origin=None, variant=None):
     """Apply the local source additions without touching a checkout or its index."""
+    from patch_plan import PATCH_CHOICES
+    if variant not in PATCH_CHOICES or emu_version != 802:
+        raise IntegrationError("Test 2.7.7 · Standard only")
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
     emu_patch = str(addons / "oscam-emu-803.patch")
@@ -531,6 +534,18 @@ def _resolve_r12073(repo_dir, git, merge):
 
 
 def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix=True, origin=None):
+    """Existing product integration, including the reviewed historical snapshots."""
+    return _integrate_source(repo_dir, stream_commit, emu_commit, git, auto_fix, origin,
+                             historical=True)
+
+
+def integrate_standard_source(repo_dir, stream_commit, emu_commit, git, *, auto_fix, origin):
+    """Manual renewal uses exact Git provenance and signed conflict rules only."""
+    return _integrate_source(repo_dir, stream_commit, emu_commit, git, auto_fix, origin,
+                             historical=False)
+
+
+def _integrate_source(repo_dir, stream_commit, emu_commit, git, auto_fix, origin, *, historical):
     def run(*args):
         return subprocess.run(
             [git, *args],
@@ -584,11 +599,13 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
 
         verified_base = None
 
-        from oscam_replay_pins import PINS, R12081
-        uploaded = dict(PINS[R12081]["sources"].values())
-        if stream_commit == R12081 and emu_commit not in uploaded:
-            raise IntegrationError("Unverified r12081 EMU snapshot: " + emu_commit)
-        if integration_commit in uploaded:
+        uploaded = {}
+        if historical:
+            from oscam_replay_pins import PINS, R12081
+            uploaded = dict(PINS[R12081]["sources"].values())
+            if stream_commit == R12081 and emu_commit not in uploaded:
+                raise IntegrationError("Unverified r12081 EMU snapshot: " + emu_commit)
+        if historical and integration_commit in uploaded:
             # Do not infer the base from the parent of the uploaded OSCam snapshot.
             trailer = run("show", "-s", "--format=%(trailers:key=OSCam-Base,valueonly)", integration_commit)
             snapshot = run("rev-parse", integration_commit + "^{tree}")
@@ -597,7 +614,7 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
                     and not trailer.returncode and trailer.stdout.strip() == R12081
                     and not snapshot.returncode and snapshot.stdout.strip() == uploaded[integration_commit]):
                 verified_base = stream_commit
-        elif integration_commit in _VERIFIED_BRANCH_TREES:
+        elif historical and integration_commit in _VERIFIED_BRANCH_TREES:
             # The uploader records the OSCam base as its second parent. Its
             # parent is never an alternate valid base for these snapshots.
             if len(parent_list) == 2 and parent_list[1] == stream_commit == _VERIFIED_BRANCH_BASE:
@@ -668,12 +685,12 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
         from signed_updates import RELEASE_PUBLIC_KEY
 
         import oscam_mirror as mirror
-        scoped = (emu_commit, stream_commit) == (mirror.EMU, mirror.BASE)
+        scoped = historical and (emu_commit, stream_commit) == (mirror.EMU, mirror.BASE)
         try:
             if scoped:
                 mirror.check_merge(repo_dir, git, (emu_commit, stream_commit), origin, merged)
             import oscam_upstream_replay as replay
-            if replay.applicable(emu_commit, stream_commit):
+            if historical and replay.applicable(emu_commit, stream_commit):
                 tree = replay.resolve(repo_dir, git, (emu_commit, stream_commit), origin, merged, ADDON_DIR)
             else:
                 tree = resolve_signed_conflict(
@@ -684,7 +701,7 @@ def integrate_source(repo_dir, stream_commit, emu_commit, git="git", *, auto_fix
                 raise ValueError("Unexpected mirror merge")
         except Exception as error:
             raise IntegrationConflictError("Signed conflict rule verification or application failed.", **context) from error
-        if scoped and tree is None:
+        if (not historical or scoped) and tree is None:
             raise IntegrationConflictError("Source integration failed:\n" + merged.stdout, **context)
         if tree is None:
             tree = _resolve_r12049_webif(repo_dir, git, merged, stream_commit, emu_commit)

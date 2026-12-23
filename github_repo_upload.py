@@ -447,6 +447,11 @@ def github_upload_oscam_emu_folder(
         except Exception:
             pass
 
+    from patch_plan import PATCH_CHOICES
+    if not {"speedy-802", "speedy-803"}.issubset(PATCH_CHOICES):
+        log(texts["choice_invalid"], "error")
+        return False
+
     try:
         if gui_instance and hasattr(gui_instance, "hide_final_label"):
             try:

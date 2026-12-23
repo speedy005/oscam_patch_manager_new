@@ -349,18 +349,12 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
                         'pl': '📌 <b>Rewizja OSCam-Emu:</b> Wybiera dowolny commit OSCam-Emu jako podstawę patcha.',
                         'tr': '📌 <b>OSCam-Emu revizyonu:</b> Herhangi bir OSCam-Emu commitini patch temeli olarak '
                               'seçer.'},
- 'patch_create': {'de': 'Erstellt einen neuen Patch aus den aktuellen Änderungen',
-                  'en': 'Creates a new patch from current changes',
-                  'it': 'Crea una nuova patch dalle modifiche correnti',
-                  'gr': 'Δημιουργεί νέο patch από τις τρέχουσες αλλαγές',
-                  'pl': 'Tworzy nowy patch z bieżących zmian',
-                  'tr': 'Mevcut değişikliklerden yeni bir patch oluşturur'},
- 'patch_renew': {'de': 'Erneuert den vorhandenen Patch im Arbeitsverzeichnis',
-                 'en': 'Renews the existing patch in work directory',
-                 'it': 'Rinnova la patch esistente nella directory di lavoro',
-                 'gr': 'Ανανεώνει το υπάρχον patch στον κατάλογο εργασίας',
-                 'pl': 'Odświeża istniejący patch w katalogu roboczym',
-                 'tr': 'Çalışma dizinindeki mevcut patchi yeniler'},
+ 'patch_create': {'de': 'Prüft den Git-Patch von der gewählten Revision bis zum lokalen HEAD in streamboard-git. Änderungen vorher committen.',
+                  'en': 'Verify a Git patch from the selected revision to local HEAD in streamboard-git. Commit changes first.',
+                  'it': 'Verifica la patch dalla revisione scelta a HEAD in streamboard-git. Prima esegui il commit.',
+                  'gr': 'Έλεγχος patch από την επιλεγμένη αναθεώρηση έως το HEAD στο streamboard-git. Κάντε πρώτα commit.',
+                  'pl': 'Sprawdź łatkę od wybranej rewizji do HEAD w streamboard-git. Najpierw zatwierdź zmiany.',
+                  'tr': 'Seçilen revizyondan streamboard-git içindeki HEAD’e kadar yamayı doğrular. Önce değişiklikleri kaydedin.'},
  'patch_check': {'de': 'Prüft, ob der Patch sauber auf den Quellcode anwendbar ist',
                  'en': 'Checks if the patch can be applied cleanly',
                  'it': 'Verifica se la patch può essere applicata correttamente al codice sorgente',
@@ -400,6 +394,10 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
+    if key == "patch_renew":
+        from git_patch import RENEW_DISABLED
+        lang = getattr(owner, "LANG", "de")
+        return RENEW_DISABLED.get("gr" if lang == "el" else lang, RENEW_DISABLED["en"])
     if key in ("oscam_emu_git_clear", "clean_folder"):
         from patch_automation_text import message
         repo = "streamboard-git" if key == "clean_folder" else "oscam-emu-source"
@@ -420,6 +418,8 @@ def _layout_action_tooltip(owner, key, de_text, en_text):
         return TEXT.get("el" if language == "gr" else language, TEXT["en"])[1]
     if key == "backup_old":
         return owner.get_t("backup_old_tooltip")
+    if key == "source_upload":
+        return owner.get_t(key)
     if key == "github_upload_emu":
         return owner.get_t("github_upload_emu_tooltip")
 
@@ -993,20 +993,33 @@ class PatchManagerLayoutMixin:
 
         return f"#{r:02X}{g:02X}{b:02X}"
 
+    def _update_stream_revision_button(self):
+        """Display a manual selection or the latest local observation, never a previous job."""
+        import os
+        import subprocess
+        from oscam_revision import local_revision
+        selected = getattr(self, "selected_streamboard_commit", None)
+        result = getattr(self, "_oscam_revision_result", None)
+        revision = result.local_rev if result else ""
+        # Before the first background result, display only the actual local
+        # commit. Never resurrect an old job or replace a missing checkout.
+        if selected or (result is None and STREAMREPO and os.path.exists(os.path.join(STREAMREPO, ".git"))):
+            try:
+                revision = local_revision(STREAMREPO, find_git_executable(), selected)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                revision = ""
+        self.streamboard_revision_number = revision
+        entry = getattr(self, "option_buttons", {}).get("streamboard_checkout")
+        if entry:
+            btn = entry[0] if isinstance(entry, tuple) else entry
+            base = self.get_t("streamboard_checkout", "Streamboard Revision")
+            btn.setText(f"{base} ({revision})" if revision else base)
+            btn.setProperty("revision_number", revision)
+            btn.setProperty("base_text", base)
+
     def update_revision_button_labels(self):
-        """
-        Aktualisiert die beiden Revisions-Buttons mit der Versionsnummer aus
-        globals.h des aktuell verwendeten Git-Commits.
-
-        Beispiel:
-            Streamboard Revision (11968)
-            OSCam-Emu Revision (11968)
-
-        Die ermittelte Revisionsnummer wird zusätzlich im GUI-Objekt
-        gespeichert. Dadurch bleibt die Anzeige auch nach einem
-        Sprachwechsel erhalten, selbst wenn globals.h kurzfristig nicht
-        erneut gelesen werden kann.
-        """
+        """Refresh both labels without replacing a selected revision."""
+        self._update_stream_revision_button()
         import os
         import re
 
@@ -1032,7 +1045,6 @@ class PatchManagerLayoutMixin:
                     version = ""
 
                 if version:
-                    # Üblicher OSCam-Wert: 2.xx.xx-11968
                     match = re.search(r"(?:^|[-_.])([0-9]+)$", version)
                     if match:
                         revision = match.group(1)
@@ -1052,15 +1064,6 @@ class PatchManagerLayoutMixin:
                 revision = str(getattr(self, cache_attr, "") or "").strip()
 
             return revision
-
-        stream_revision = revision_for(
-            globals().get("STREAMREPO", ""),
-            (
-                getattr(self, "selected_streamboard_commit", None)
-                or getattr(self, "display_streamboard_commit", None)
-            ),
-            "streamboard_revision_number",
-        )
 
         from paths import EMU_SOURCE_DIR
         emu_dir = EMU_SOURCE_DIR
@@ -1094,11 +1097,6 @@ class PatchManagerLayoutMixin:
         # dass nur der Text vor der Klammer übersetzt würde; die Revision
         # selbst bleibt unverändert erhalten.
         set_revision(
-            "streamboard_checkout",
-            "Streamboard Revision",
-            stream_revision,
-        )
-        set_revision(
             "oscam_emu_revision",
             "OSCam-Emu Revision",
             emu_revision,
@@ -1112,6 +1110,10 @@ class PatchManagerLayoutMixin:
         WebIFStyleManager(self, DIFF_COLORS.get(palette_name, {})).exec()
         if hasattr(self, "btn_emu_version"):
             self._refresh_patch_settings()
+
+    def show_source_upload(self):
+        from source_upload import show_source_upload
+        show_source_upload(self)
 
     def setup_option_buttons(self, parent_layout):
         """Erstellt die mittleren Buttons mit HTML-Tooltips, Regenbogen-Progress und Sound."""
@@ -1192,6 +1194,9 @@ class PatchManagerLayoutMixin:
                 "white",
                 "⬆️ <b>Upload:</b> Lädt die aktuelle Patch-Datei in dein GitHub Repo.",
                 "⬆️ <b>Upload:</b> Uploads the current patch file to your GitHub repo.",
+            ),
+            (
+                "source_upload", "source_upload", "#1E90FF", self.show_source_upload, "white", "", "",
             ),
             (
                 "github_upload_emu",
@@ -1484,7 +1489,7 @@ class PatchManagerLayoutMixin:
                 parent=self,
                 text=raw_text,
                 color=color,
-                callback=None if speedy_operation is not None or key == 'seasonal' else create_cb(callback),
+                callback=None if speedy_operation is not None or key in ('seasonal', 'source_upload') else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
                 action_key=key,
@@ -1492,6 +1497,8 @@ class PatchManagerLayoutMixin:
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
 
+            if key == "source_upload":
+                btn.clicked.connect(callback)
             if key == "seasonal":
                 self.seasonal.attach(btn, self.color_box)
             if key == "oscam_git_sync":
@@ -1613,7 +1620,7 @@ class PatchManagerLayoutMixin:
         # ---------------------------------------------------------
         parent_layout.addWidget(container)
 
-        # Revisions direkt im Button anzeigen, z. B. "Streamboard Revision (11968)".
+        # Revisionen direkt im Button anzeigen.
         self.update_revision_button_labels()
 
     def update_all_texts(self):
@@ -1721,12 +1728,31 @@ class PatchManagerLayoutMixin:
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             self.append_info(self.info_text, self.TEXT["choice_invalid"], "error")
             return False
-        self.current_config.update(webif_styles=profiles, patch_variant=saved.get("patch_variant"))
+        # Take all job settings from the same read. A missing key retains the
+        # active setting, including an explicit False in older profiles.
+        from gui_helpers import read_auto_fix
+        try:
+            auto_fix = read_auto_fix(saved, self.current_config)
+        except ValueError:
+            self.append_info(self.info_text, self.TEXT["choice_invalid_auto"], "error")
+            return False
+        for config in (self.current_config, getattr(self, "cfg", None)):
+            if isinstance(config, dict):
+                config.update(webif_styles=profiles, patch_variant=saved.get("patch_variant"),
+                              patch_auto_fix=auto_fix)
+                if "emu_version" in saved:
+                    config["emu_version"] = saved["emu_version"]
+                else:
+                    config.pop("emu_version", None)
         self.update_emu_version_button()
         return True
 
-    def _start_patch_create(self, *, verified=False):
+    def _start_patch_create(self, *, verified=False, git_patch=False, renew=False):
+        if renew:
+            from git_patch import renew_standard_patch
+            return renew_standard_patch(self)
         from gui_shutdown import closing
+        git_patch = git_patch and not verified
         if closing(self):
             return
         if getattr(self, "_cleanup_active", False):
@@ -1737,7 +1763,7 @@ class PatchManagerLayoutMixin:
         if current is not None:
             self.append_info(self.info_text, _layout_rest_text(self, "patch_running"), "warning")
             return current
-        if hasattr(self, "show_emu_version_settings"):
+        if not git_patch and hasattr(self, "show_emu_version_settings"):
             from gui_helpers import PATCH_CHOICES
             if not self._refresh_patch_settings():
                 return
@@ -1749,7 +1775,11 @@ class PatchManagerLayoutMixin:
         bar.setFormat("%p%")
         bar.setToolTip("")
         bar.setAccessibleDescription("")
-        worker = _PatchCreateWorker(self, create_patch)
+        if git_patch:
+            from git_patch import create_git_patch
+            worker = _PatchCreateWorker(self, create_git_patch, git_patch=True)
+        else:
+            worker = _PatchCreateWorker(self, create_patch)
         worker.bridge.verified_build = verified
 
         def failed(message):
@@ -1757,6 +1787,9 @@ class PatchManagerLayoutMixin:
             if verified:
                 detail = worker.localized(detail)
             cause = detail.splitlines()[0].removeprefix("❌ ").split(" · make (", 1)[0]
+            # Keep the reason in the caption and technical details in the tooltip.
+            if " · AutoFix=" in cause:
+                cause = cause.split(" · ", 1)[0]
             caption = _layout_rest_text(self, "patch_failed", message=cause)
             bar.setValue(0)
             from oscam_revision import message as localized
@@ -1769,11 +1802,22 @@ class PatchManagerLayoutMixin:
                 self.append_info(self.info_text, caption, "error")
 
         def done(result):
+            if git_patch and worker.bridge.git_patch_notice:
+                notice = worker.bridge.git_patch_notice
+                bar.setValue(0)
+                bar.setFormat(notice)
+                bar.setToolTip(notice)
+                bar.setAccessibleDescription(notice)
+                return
             if result is not True:
                 failed(worker.bridge.last_error)
                 return
             bar.setValue(100)
             bar.setFormat("%p%")
+            if git_patch:
+                bar.setToolTip(worker.bridge.git_patch_path)
+                bar.setAccessibleDescription(worker.bridge.git_patch_path)
+                return
             if verified:
                 bar.setToolTip("")
                 bar.setAccessibleDescription("")
@@ -1791,13 +1835,14 @@ class PatchManagerLayoutMixin:
                         self.append_info(self.info_text, _layout_rest_text(self, "revision_missing"), "warning")
             except OSError as exc:
                 self.append_info(self.info_text, _layout_rest_text(self, "revision_error", error=exc), "warning")
-            # A verified build may use a temporary checkout. Read the actual workspace.
-            if hasattr(self, "start_oscam_update_check"):
-                self.start_oscam_update_check()
 
         def clear():
             if getattr(self, "_patch_create_worker", None) is worker:
                 self._patch_create_worker = None
+                # A job can change the local checkout before an error. Re-read
+                # the workspace once after success, rejection or an exception.
+                if not git_patch and hasattr(self, "start_oscam_update_check"):
+                    self.start_oscam_update_check()
 
         worker.failed.connect(failed)
         worker.done.connect(done)
@@ -1919,11 +1964,11 @@ class PatchManagerLayoutMixin:
 
             def callback_patch_create():
                 ui_debug("[GRID CALLBACK] patch_create START", flush=True)
-                return self._start_patch_create()
+                return self._start_patch_create(git_patch=True)
 
             def callback_patch_renew():
                 ui_debug("[GRID CALLBACK] patch_renew START", flush=True)
-                return self._start_patch_create()
+                return self._start_patch_create(renew=True)
 
             def callback_patch_check():
 
@@ -2114,31 +2159,6 @@ class PatchManagerLayoutMixin:
                     flush=True
                 )
 
-                is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-                confirm = QMessageBox(self)
-                confirm.setIcon(QMessageBox.Icon.Warning)
-                confirm.setWindowTitle(_layout_rest_text(self, "apply_title"))
-                confirm.setText(
-                    _layout_rest_text(self, "apply_warning")
-                )
-                confirm.setStandardButtons(
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-                )
-                confirm.setDefaultButton(QMessageBox.StandardButton.No)
-                confirm.button(QMessageBox.StandardButton.Yes).setText(_layout_rest_text(self, "yes"))
-                confirm.button(QMessageBox.StandardButton.No).setText(_layout_rest_text(self, "no"))
-                answer = confirm.exec()
-                if answer != QMessageBox.StandardButton.Yes:
-                    try:
-                        self.append_info(
-                            self.info_text,
-                            _layout_rest_text(self, "apply_cancel_direct"),
-                            "warning",
-                        )
-                    except Exception:
-                        pass
-                    return False
-
                 try:
                     if self.progress_bar:
                         self.progress_bar.setValue(0)
@@ -2290,15 +2310,15 @@ class PatchManagerLayoutMixin:
                 (
                     "patch_create",
                     callback_patch_create,
-                    "Erstellt einen neuen Patch aus den aktuellen Änderungen",
-                    "Creates a new patch from current changes",
+                    _LAYOUT_ACTION_TOOLTIPS["patch_create"]["de"],
+                    _LAYOUT_ACTION_TOOLTIPS["patch_create"]["en"],
                 ),
 
                 (
                     "patch_renew",
                     callback_patch_renew,
-                    "Erneuert den vorhandenen Patch im Arbeitsverzeichnis",
-                    "Renews the existing patch in work directory",
+                    "",
+                    "",
                 ),
 
                 (
@@ -2642,6 +2662,8 @@ class PatchManagerLayoutMixin:
                 # TOOLTIP
                 # =====================================================
 
+                if key == "patch_renew":
+                    btn.setEnabled(False)
                 btn._layout_action_tooltip_data = (
                     key, tt_de, tt_en
                 )

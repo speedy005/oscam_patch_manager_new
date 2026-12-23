@@ -83,7 +83,6 @@ import io
 
 # --- GLOBALE VARIABLEN & CONFIG ---
 HAS_SOUND_SUPPORT = False
-CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
 _SETTINGS_CACHE = {}  # Speicher-Cache für bessere Performance
 
 ONLINE_PATCHES = {
@@ -410,41 +409,25 @@ def raise_file_limit():
 def load_settings():
     """Lädt die Einstellungen einmalig in den Cache."""
     global _SETTINGS_CACHE
-    if os.path.exists(CONFIG_FILE):
-        try:
-            with open(CONFIG_FILE, "r") as f:
-                _SETTINGS_CACHE = json.load(f)
-        except Exception:
-            _SETTINGS_CACHE = {}
+    from application_services import ConfigStore
+    try:
+        _SETTINGS_CACHE = ConfigStore(CONFIG_FILE).read()
+    except (OSError, RuntimeError, ValueError):
+        _SETTINGS_CACHE = {"allow_telemetry": False}
+
 
 def get_setting(key, default=True):
+    if not _SETTINGS_CACHE:
+        load_settings()
     return _SETTINGS_CACHE.get(key, default)
 
+
 def save_setting(key, value):
-    """Speichert einen einzelnen Wert, ohne andere Config-Einträge zu verlieren."""
+    """Leave the cache unchanged on failure and let the caller report it."""
     global _SETTINGS_CACHE
+    from config_manager import _update_preferences
+    _SETTINGS_CACHE = _update_preferences(CONFIG_FILE, {key: value})
 
-    try:
-        current = {}
-
-        if os.path.isfile(CONFIG_FILE):
-            try:
-                with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-                    loaded = json.load(f)
-                if isinstance(loaded, dict):
-                    current = loaded
-            except (OSError, json.JSONDecodeError):
-                current = dict(_SETTINGS_CACHE) if isinstance(_SETTINGS_CACHE, dict) else {}
-
-        current[key] = value
-
-        from config_manager import _write_config_with_webif
-        _write_config_with_webif(CONFIG_FILE, current)
-
-        _SETTINGS_CACHE = current
-
-    except Exception as e:
-        print(_bootstrap_text("save_error", error=e))
 
 # ============================================================
 # FONT INSTALLER

@@ -54,6 +54,13 @@ def automation_text(language):
 
 _LANGS = ("de", "en", "it", "pl", "tr", "gr")
 _MESSAGES = {
+    "automation_changed": (
+        "Die Einstellungen wurden inzwischen geändert. Öffne die Patch-Automatik erneut. Es wurde nichts gespeichert.",
+        "The settings changed. Reopen Patch automation. Nothing was saved.",
+        "Le impostazioni sono cambiate. Riapri Automazione patch. Nessuna modifica salvata.",
+        "Ustawienia zmieniły się. Otwórz ponownie automatyzację łatek. Nie zapisano zmian.",
+        "Ayarlar değişti. Yama otomasyonunu yeniden açın. Değişiklik kaydedilmedi.",
+        "Οι ρυθμίσεις άλλαξαν. Ανοίξτε ξανά τον αυτοματισμό. Δεν αποθηκεύτηκαν αλλαγές."),
     "outside_master": ("Die gewählte OSCam-Revision gehört nicht zu master. Bitte die Basis neu wählen.",
                        "The selected OSCam revision is outside master. Select the base again.",
                        "La revisione OSCam non appartiene a master. Seleziona di nuovo la base.",
@@ -190,4 +197,47 @@ _MESSAGES.update({
         "Usuwa lokalną łatkę, jej kopię .alt, archiwa ZIP łatek i katalogi robocze, w tym {repo}.",
         "Yerel yamayı, .alt yedeğini, yama ZIP dosyalarını ve {repo} dahil çalışma klasörlerini siler.",
         "Διαγράφει την τοπική ενημέρωση κώδικα, το αντίγραφο .alt, τα ZIP και τους φακέλους εργασίας, μαζί με το {repo}."),
+})
+
+# Shared by the GUI and CLI. Keep Git's raw diagnostics out of CLI summaries.
+_MESSAGES.update({
+    "apply_files": (
+        "Betroffene Pfade {total} · Davon entfallen {removed}. Siehe Details.",
+        "Affected paths {total} · Paths removed {removed}. See details.",
+        "Percorsi interessati {total} · Rimossi {removed}. Vedi dettagli.",
+        "Zmieniane ścieżki {total} · Usuwane {removed}. Zobacz szczegóły.",
+        "Etkilenen yol {total} · Kaldırılan yol {removed}. Ayrıntılara bakın.",
+        "Διαδρομές που επηρεάζονται {total} · Καταργούνται {removed}. Δείτε λεπτομέρειες."),
+    "apply_removed": (
+        "Entfallende Pfade einschließlich Umbenennungen", "Removed paths including renames",
+        "Percorsi rimossi e rinominati", "Usunięte ścieżki wraz ze zmianami nazw",
+        "Yeniden adlandırmalar dahil kaldırılan yollar", "Αφαιρούμενες διαδρομές και μετονομασίες"),
+    "apply_snapshot": (
+        "Die betroffenen Dateien konnten nicht sicher für die Vorschau geprüft werden. Der Patch wurde nicht angewendet.",
+        "Could not safely preview the affected files. The patch was not applied.",
+        "Impossibile verificare i file in anteprima. Patch non applicata.",
+        "Nie można bezpiecznie sprawdzić plików. Nie zastosowano łatki.",
+        "Dosyalar güvenli biçimde önizlenemedi. Yama uygulanmadı.",
+        "Αδυναμία ασφαλούς προεπισκόπησης των αρχείων. Η αλλαγή δεν εφαρμόστηκε."),
+    "apply_conflict": (
+        "Der Patch passt nicht zum Arbeitsstand. Prüfe die gewählte Revision und bereits vorhandene Änderungen.",
+        "The patch does not match the working tree. Check the selected revision and existing changes.",
+        "La patch non corrisponde alla copia di lavoro. Verifica la revisione scelta e le modifiche esistenti.",
+        "Łatka nie pasuje do kopii roboczej. Sprawdź wybraną rewizję i istniejące zmiany.",
+        "Yama çalışma ağacıyla eşleşmiyor. Seçilen revizyonu ve mevcut değişiklikleri kontrol edin.",
+        "Η ενημέρωση δεν ταιριάζει στο δέντρο εργασίας. Ελέγξτε την επιλεγμένη αναθεώρηση και τις υπάρχουσες αλλαγές."),
+    "apply_stale": (
+        "Die Bestätigung passt nicht mehr zu Patch und Ziel. Erstelle eine neue Vorschau.",
+        "The confirmation no longer matches the patch and target. Preview again.",
+        "La conferma non corrisponde più alla patch e alla destinazione. Ripeti l’anteprima.",
+        "Potwierdzenie nie pasuje już do łatki i celu. Ponownie wyświetl podgląd.",
+        "Onay artık yama ve hedefle eşleşmiyor. Yeniden önizleyin.",
+        "Η επιβεβαίωση δεν αντιστοιχεί πλέον στην ενημέρωση και στον στόχο. Επαναλάβετε την προεπισκόπηση."),
+    "apply_unverified": (
+        "Der Patch wurde angewendet, aber die Ergebnisprüfung ist fehlgeschlagen. Prüfe die lokalen Änderungen vor einem weiteren Versuch.",
+        "The patch was applied but verification failed. Review local changes before retrying.",
+        "Patch applicata, ma verifica fallita. Controlla le modifiche locali prima di riprovare.",
+        "Zastosowano łatkę, ale weryfikacja nie powiodła się. Sprawdź lokalne zmiany przed ponowną próbą.",
+        "Yama uygulandı ancak doğrulama başarısız oldu. Tekrar denemeden önce yerel değişiklikleri inceleyin.",
+        "Η ενημέρωση εφαρμόστηκε αλλά η επαλήθευση απέτυχε. Ελέγξτε τις τοπικές αλλαγές πριν δοκιμάσετε ξανά."),
 })

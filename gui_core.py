@@ -727,6 +727,9 @@ class PatchManagerCoreMixin:
                     tooltip = (_core_rest_text(getattr(self, "LANG", "de"), "core_215"))
                 if btn is getattr(self, "buttons", {}).get("backup_old"):
                     btn.setToolTip(self.get_t("backup_old_tooltip"))
+                elif btn is getattr(self, "buttons", {}).get("patch_renew"):
+                    from gui_layout import _layout_action_tooltip
+                    btn.setToolTip(_layout_action_tooltip(self, "patch_renew", "", ""))
                 elif getattr(btn, "_layout_action_tooltip_data", ())[0:1] == ("github_upload_emu",):
                     btn.setToolTip(self.get_t("github_upload_emu_tooltip"))
                 elif btn not in install_buttons and btn is not getattr(self, "btn_emu_version", None):
@@ -922,13 +925,8 @@ class PatchManagerCoreMixin:
             # Nutzt die CONFIG_FILE Konstante aus dem globalen Scope
             config_path = globals().get("CONFIG_FILE", "config.json")
             if os.path.exists(config_path):
-                with open(config_path, "r", encoding="utf-8") as f:
-                    cfg = json.load(f)
-
-                cfg["theme_mode"] = new_mode
-
-                from config_manager import _write_config_with_webif
-                _write_config_with_webif(config_path, cfg)
+                from config_manager import _update_preferences
+                _update_preferences(config_path, {"theme_mode": new_mode})
         except Exception as e:
             print(f"⚠️ Fehler beim Speichern des Themes: {e}")
 
@@ -1308,9 +1306,9 @@ class PatchManagerCoreMixin:
                 de_fallback if is_de else en_fallback
             )
 
-        stream_dir = os.path.abspath(
-            globals().get("STREAMREPO", "")
-        )
+        from oscam_revision import message as revision_message
+        configured = globals().get("STREAMREPO")
+        stream_dir = os.path.abspath(configured) if configured else ""
         stream_choices = dict(STREAM_REPO_CHOICES)
         stream_url = str(get_selected_stream_repo_url()).strip()
 
@@ -1361,6 +1359,18 @@ class PatchManagerCoreMixin:
                 raise RuntimeError(err or out or "Git command failed")
             return out
 
+        def checkout_ready(expected=None):
+            top = git_run(["rev-parse", "--show-toplevel"], timeout=30)
+            if not top or not os.path.samefile(top, stream_dir):
+                raise RuntimeError(revision_message(lang, "invalid"))
+            head = git_run(["rev-parse", "--verify", "HEAD^{commit}"], timeout=30)
+            if expected is not None and head != expected:
+                raise RuntimeError(revision_message(lang, "changed"))
+            if git_run(["status", "--porcelain", "--untracked-files=all"], timeout=60):
+                QMessageBox.warning(self, "Streamboard", _core_rest_text(lang, "checkout_1078"))
+                return None
+            return head
+
         try:
             # Repository bei Bedarf anlegen/klonen.
             if not os.path.isdir(stream_dir) or not os.path.isdir(
@@ -1373,14 +1383,8 @@ class PatchManagerCoreMixin:
                     clone_timeout=1200,
                 )
 
-            # Sicherheitsprüfung: niemals uncommitted Änderungen überschreiben.
-            status = git_run(["status", "--porcelain"], timeout=60)
-            if status:
-                QMessageBox.warning(
-                    self,
-                    "Streamboard",
-                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1078")
-                )
+            initial_head = checkout_ready()
+            if not initial_head:
                 return False
 
             dialog = QDialog(self)
@@ -1503,8 +1507,6 @@ class PatchManagerCoreMixin:
 
             layout.addWidget(buttons)
 
-            layout.addWidget(buttons)
-
             def use_list_selection():
                 item = commit_list.currentItem()
                 if item is not None:
@@ -1620,6 +1622,10 @@ class PatchManagerCoreMixin:
 
             from oscam_source_integration import stream_master
             stream_master(git_run, stream_url, selected=selected, language=lang)
+
+            # The dialog and the network check may outlive the original local state.
+            if not checkout_ready(initial_head):
+                return False
 
             # Exakt diesen Commit auschecken. Kein Reset --hard und kein git clean.
             git_run(

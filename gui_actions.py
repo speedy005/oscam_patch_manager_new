@@ -880,7 +880,16 @@ class PatchManagerActionsMixin:
         """Schaltet Stats um und speichert den Zustand dauerhaft."""
         try:
             checked = bool(checked)
-            save_setting("allow_telemetry", checked)
+            try:
+                save_setting("allow_telemetry", checked)
+            except Exception:
+                from PyQt6.QtCore import QSignalBlocker
+                with QSignalBlocker(self.telemetry_cb):
+                    self.telemetry_cb.setChecked(not checked)
+                raise
+            for profile in (getattr(self, "current_config", None), getattr(self, "cfg", None)):
+                if isinstance(profile, dict):
+                    profile["allow_telemetry"] = checked
             is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
             status = _gui_action_text(self, "enabled" if checked else "disabled")
             if hasattr(self, "info_text") and self.info_text is not None:
@@ -965,18 +974,11 @@ class PatchManagerActionsMixin:
                     return
 
                 folder = os.path.normpath(folder)
-                self.WORK_DIR = folder
-
-                if not isinstance(getattr(self, "current_config", None), dict):
-                    self.current_config = {}
-
-                self.current_config["work_dir"] = folder
-
-                save_config(
-                    self.current_config,
-                    gui_instance=self,
-                    silent=True
-                )
+                if save_config({"work_dir": folder}, gui_instance=self, silent=True):
+                    self.WORK_DIR = folder
+                else:
+                    QMessageBox.warning(work_button, _gui_action_text(self, "config_error_title"),
+                                        _gui_action_text(self, "folder_change_error", error=folder))
 
             work_button.customContextMenuRequested.connect(choose_work_dir)
 
@@ -1056,6 +1058,9 @@ class PatchManagerActionsMixin:
                     tooltip = text
                     if result.local and result.remote:
                         tooltip += "\n" + message(lang, "commits").format(local=result.local, remote=result.remote)
+                    heads = getattr(result, "heads", ())
+                    if len(heads) == 2 and heads[0] != heads[1]:
+                        tooltip += f"\nStreamboard · {heads[0]}\nGitHub · {heads[1]}"
                     label.setToolTip(tooltip)
                     label.show()
                 self._last_oscam_info_html = f'<div style="color:#ffaa00">⚠ {text}</div>'
@@ -1072,12 +1077,8 @@ class PatchManagerActionsMixin:
             timestamp = datetime.now().strftime("%H:%M:%S")
             self.last_timestamp = timestamp  # Für Sprachwechsel speichern!
 
-            # 1. Die alte Revision für die Anzeige zwischenspeichern
-            old_rev = getattr(self, "current_rev", "11943")
-
-            # 2. Die neue Revision für die Zukunft speichern
-            if update_available and new_rev and not result:
-                self.current_rev = new_rev
+            # Keep the remote revision separate until a local Git read confirms it.
+            old_rev = result.local_rev if result else getattr(self, "current_rev", "?")
             summary = result.display() if result else f"r{old_rev} → r{new_rev}"
             if result and getattr(self, "status_label", None) is not None:
                 self.status_label.setToolTip(message(lang, "commits").format(local=result.local, remote=result.remote))
@@ -1734,30 +1735,16 @@ class PatchManagerActionsMixin:
             if pbar:
                 set_progress(50, "🔄 " + (_gui_action_text(self, "folder_updating")))
         
-            # Pfade aktualisieren
-            self.OLD_PATCH_DIR = new_dir
-            self.OLD_PATCH_FILE = os.path.join(new_dir, "oscam-emu.patch")
-            self.ALT_PATCH_FILE = os.path.join(new_dir, "oscam-emu.altpatch")
-            self.PATCH_MANAGER_OLD = os.path.join(new_dir, "oscam_patch_manager_old.py")
-            self.CONFIG_OLD = os.path.join(new_dir, "config_old.json")
-            self.GITHUB_CONFIG_OLD = os.path.join(new_dir, "github_upload_config_old.json")
-
-            # Config sicher aktualisieren: aktuelle Datei laden und nur
-            # den geänderten Wert ergänzen.
             try:
-                config_path = CONFIG_FILE
-                current_cfg = {}
-
-                if os.path.isfile(config_path):
-                    with open(config_path, "r", encoding="utf-8") as f:
-                        loaded = json.load(f)
-                    if isinstance(loaded, dict):
-                        current_cfg = loaded
-
-                current_cfg["s3_patch_path"] = new_dir
-
-                from config_manager import _write_config_with_webif
-                _write_config_with_webif(config_path, current_cfg)
+                from config_manager import _update_preferences
+                current_cfg = _update_preferences(CONFIG_FILE, {"s3_patch_path": new_dir})
+                # Pfade aktualisieren
+                self.OLD_PATCH_DIR = new_dir
+                self.OLD_PATCH_FILE = os.path.join(new_dir, "oscam-emu.patch")
+                self.ALT_PATCH_FILE = os.path.join(new_dir, "oscam-emu.altpatch")
+                self.PATCH_MANAGER_OLD = os.path.join(new_dir, "oscam_patch_manager_old.py")
+                self.CONFIG_OLD = os.path.join(new_dir, "config_old.json")
+                self.GITHUB_CONFIG_OLD = os.path.join(new_dir, "github_upload_config_old.json")
 
                 self.cfg = current_cfg
                 self.current_config = current_cfg
@@ -2159,7 +2146,7 @@ class PatchManagerActionsMixin:
                 # Sicherer Zugriff auf Config
                 cfg_obj = getattr(self, "cfg", {})
                 author = cfg_obj.get(
-                    "patch_modifier", getattr(self, "patch_modifier", "speedy005")
+                    "patch_modifier", getattr(self, "patch_modifier", "")
                 )
                 repo_url = cfg_obj.get(
                     "EMUREPO",
@@ -2203,19 +2190,20 @@ class PatchManagerActionsMixin:
                 if is_new:
                     self.show_update_dialog(latest_v, current_v)
 
-                # Update-Revision als allerletzten Logeintrag anzeigen.
+                # This check compares application versions, not OSCam revisions.
                 if is_new:
                     from datetime import datetime
                     import html
 
                     timestamp = datetime.now().strftime("%H:%M:%S")
+                    versions = txt.get("state_plugin_update_available", "{current} → {latest}").format(
+                        current=f"v{current_v}", latest=f"v{latest_v}"
+                    )
                     revision_line = (
                         '<div style="width:100%; text-align:left; margin:6px 0; '
                         'font-family:Arial,Segoe UI,sans-serif; '
                         'font-size:26px; font-weight:bold; color:#FFAA00;">'
-                        f'🚀 [{html.escape(timestamp)}] '
-                        f'Update verfügbar! (r{html.escape(str(getattr(self, "current_rev", "unbekannt")))} '
-                        f'→ r{html.escape(str(latest_v))})'
+                        f'🚀 [{html.escape(timestamp)}] {html.escape(versions)}'
                         '</div>'
                     )
                     if hasattr(self, "append_info") and getattr(self, "info_text", None):
@@ -2343,77 +2331,11 @@ class PatchManagerActionsMixin:
 
     def _confirmed_exit(self):
         from PyQt6.QtWidgets import QApplication
-        # Aktuelle GUI-Werte speichern
-        # ------------------------------------------------------------
-        exit_updates = {
-            "s3_custom_path": getattr(
-                self,
-                "S3_PATH",
-                r"C:\s3"
-            ),
+        # Each dialog commits its own changes. A different window may have
+        # updated the profile since this window last read it.
+        self.is_closing = True
+        save_config({"last_session_exit": "success"}, silent=True)
 
-            "ncam_custom_path": getattr(
-                self,
-                "NCAM_PATH",
-                r"C:\opt\ncam"
-            ),
-
-            "s4_custom_path": getattr(
-                self,
-                "S4_PATH",
-                r"C:\opt\simplebuild4"
-            ),
-
-            "last_session_exit": "success",
-        }
-
-        # ------------------------------------------------------------
-        # Bereits vorhandene Konfiguration übernehmen
-        # ------------------------------------------------------------
-        old_cfg = getattr(
-            self,
-            "cfg",
-            getattr(
-                self,
-                "current_config",
-                {}
-            )
-        )
-
-        if isinstance(old_cfg, dict):
-            for key in (
-                "color",
-                "language",
-                "commit_count",
-                "theme_mode",
-                "EMUREPO",
-                "patch_modifier",
-                "s3_patch_path",
-            ):
-                if key in old_cfg:
-                    exit_updates[key] = old_cfg[key]
-
-        # ------------------------------------------------------------
-        # Konfiguration speichern
-        # ------------------------------------------------------------
-        try:
-            save_config_func = globals().get("save_config")
-
-            if callable(save_config_func):
-                self.is_closing = True
-
-                save_config_func(
-                    exit_updates,
-                    gui_instance=self,
-                    silent=True
-                )
-
-        except Exception as e:
-            print(
-                f"[WARN] Config save failed: {e}"
-            )
-
-        
         # ------------------------------------------------------------
         # Beenden-Sound
         # ------------------------------------------------------------

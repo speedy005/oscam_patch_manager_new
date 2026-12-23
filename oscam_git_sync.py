@@ -4,8 +4,6 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from queue import Empty, SimpleQueue
 import re
-import subprocess
-import tempfile
 from threading import Event
 from time import monotonic
 
@@ -70,31 +68,16 @@ def verified_workflow(token):
 
 
 def verify_synced_revision():
-    from oscam_source_integration import OSCAM_UPSTREAMS, resolve_current_oscam_base
+    from oscam_revision import inspect_revision
     from paths import find_git_executable
 
-    with tempfile.TemporaryDirectory(prefix="oscam-sync-check-") as directory:
-        git = find_git_executable()
-
-        def run(*args):
-            return subprocess.check_output(
-                [git, *args], cwd=directory, text=True, timeout=30,
-                stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            ).strip()
-
-        run("init", "--quiet")
-        observations = []
-        commit, _ = resolve_current_oscam_base(directory, git, observations.append)
-        heads = [run("ls-remote", "--exit-code", url, "HEAD") for url in OSCAM_UPSTREAMS]
-        if heads != [f"{commit}\tHEAD"] * len(OSCAM_UPSTREAMS) or any(
-            not entry.endswith(commit) for entry in observations if " HEAD:" in entry
-        ):
-            raise SyncError("mirror")
-        globals_h = run("show", f"{commit}:globals.h")
-        revision = re.search(r'(?m)^#define\s+CS_VERSION\s+"[^"]*-(\d+)"', globals_h)
-        if revision is None:
-            raise SyncError("mirror")
-        return commit, revision.group(1)
+    # No local checkout is required to verify the two public tips. The workflow
+    # still requires the canonical CS_VERSION declaration and two stable reads.
+    result = inspect_revision(None, find_git_executable(), sync=True)
+    if (result.state != "local" or not result.remote or not result.remote_rev
+            or result.heads != (result.remote, result.remote)):
+        raise SyncError("mirror")
+    return result.remote, result.remote_rev
 
 
 def dispatch_and_verify(token, report, stop):
@@ -245,7 +228,15 @@ class SyncController:
         self.button.setToolTip(tooltip)
 
     def developer_enabled(self):
-        return self.owner.current_config.get("developer_oscam_git_sync") is True
+        if self.owner.current_config.get("developer_oscam_git_sync") is not True:
+            return False
+        # A stale window cannot re-enable a preference disabled in another window.
+        from application_services import ConfigStore
+        from paths import CONFIG_FILE
+        try:
+            return ConfigStore(CONFIG_FILE).read().get("developer_oscam_git_sync") is True
+        except (OSError, RuntimeError, ValueError):
+            return False
 
     def update_visibility(self):
         visible = self.developer_enabled() and self.verified
@@ -276,8 +267,7 @@ class SyncController:
     def start(self, mode, new_token=None):
         if self.future is not None or self.stop.is_set():
             return
-        if (mode in ("verify", "sync")
-                and self.owner.current_config.get("developer_oscam_git_sync") is not True):
+        if mode in ("verify", "sync") and not self.developer_enabled():
             self.button.hide()
             return
         if mode in ("delete", "replace"):

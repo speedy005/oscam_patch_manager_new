@@ -102,13 +102,13 @@ def _read_signed_rules(root, public_key):
     return validated_rules(read(RULES), read, signature=read(SIGNATURE), public_key=public_key)["rules"]
 
 
-def _apply_rule(run, root, rule):
+def _apply_rule(run, root, rule, *, verified_data=None):
     for stage in rule["stages"]:
         mode, blob, number, name = STAGE.fullmatch(stage).groups()
         if number == "3":
             run("update-index", "--cacheinfo", f"{mode},{blob},{name}")
     changed_paths = [f"--include={name}" for name in rule["results"]]
-    data = (root / rule["patch"]).read_bytes()
+    data = (root / rule["patch"]).read_bytes() if verified_data is None else verified_data
     if sha256(data).hexdigest() != rule["sha256"]:
         raise ValueError("Conflict patch changed during verification")
     run("apply", "--cached", *changed_paths, "-", data=data)
@@ -143,8 +143,26 @@ def _matches_source_scope(rule, repo, git, source_commits, integrated_tree=None)
     return read_git("merge-base", "--all", *source_commits) == scope["merge_base"]
 
 
-def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, source_commits=None, origin=None):
+def _merge_recipes(root, public_key):
+    # The embedded catalog always has priority. Keep add-on readers and their
+    # source approvals independent of the supplemental general text catalog.
     for rule in _read_signed_rules(root, public_key):
+        yield rule, None
+    from paths import APP_PATHS
+    from signed_updates import RELEASE_PUBLIC_KEY
+    if public_key == RELEASE_PUBLIC_KEY and Path(root).resolve() == APP_PATHS.install_dir.resolve():
+        from rule_updates import RuleUpdates
+        snapshot = RuleUpdates(APP_PATHS).active()
+        for rule in snapshot.entries:
+            yield rule, snapshot.patches[rule["patch"]]
+
+
+def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, source_commits=None, origin=None):
+    # Only Git exit 1 denotes an actual merge conflict. Success and errors
+    # must never cause a rule lookup, even for direct callers of this service.
+    if merge.returncode != 1:
+        return None
+    for rule, data in _merge_recipes(root, public_key):
         if rule.get("addon") is not None:
             continue
         tree = match_tree(merge, tuple(rule["stages"]))
@@ -163,8 +181,13 @@ def resolve_signed_conflict(merge, repo, git, root, public_key, match_tree, *, s
                 return outcome.stdout.decode("utf-8").rstrip("\n")
 
             run("read-tree", tree)
-            _apply_rule(run, root, rule)
+            _apply_rule(run, root, rule, verified_data=data)
             resolved = run("write-tree")
+            if data is not None:
+                changed = run("diff-tree", "--no-commit-id", "--no-renames", "-r",
+                              "--name-only", "-z", tree, resolved)
+                if set(changed.rstrip("\0").split("\0")) != set(rule["results"]):
+                    raise ValueError("Unexpected paths after general conflict resolution")
             if rule.get("source_scope") and resolved != rule["source_scope"]["integrated_tree"]:
                 raise ValueError("Unexpected integrated tree for scoped conflict rule")
             return resolved

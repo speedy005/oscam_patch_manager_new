@@ -28,7 +28,7 @@ from git_compat import PATCH_DIFF
 
 from git_manager import check_git_available, find_git_executable, git_command
 from pathlib import Path
-from webif_style_patch import embed_patch_style, selected_patch_style
+from patch_plan import PATCH_CHOICES, PatchPlan, PatchBase, select_variant
 from ui_components import ui_debug, ui_debug_enabled
 from webif_style_profiles import ReceiverProfiles
 from webif_style_texts import text as webif_text
@@ -47,30 +47,6 @@ from paths import (
     is_valid_git_repository,
 )
 
-
-import os
-import subprocess
-import re
-
-repo = STREAMREPO
-commit = "51f78f6ecb4ec5a0c06b2a6106b1744cfdc893e9"
-
-ui_debug("[DEBUG] Repository:", repo)
-ui_debug("[DEBUG] Repository existiert:", os.path.isdir(repo))
-ui_debug("[DEBUG] Git-Verzeichnis:", os.path.isdir(os.path.join(repo, ".git")))
-
-result = subprocess.run(
-    [
-        find_git_executable(),
-        "-C", repo,
-        "show",
-        f"{commit}:globals.h",
-    ],
-    capture_output=True,
-    text=True,
-    encoding="utf-8",
-    errors="replace",
-)
 
 def git_command(
     args,
@@ -1376,6 +1352,9 @@ def clean_patch_folder(
     # ABSCHLUSS
     # ---------------------------------------------------------
 
+    if clear_streamboard and hasattr(gui_instance, "start_oscam_update_check"):
+        gui_instance.start_oscam_update_check()
+
     if failed_count == 0:
         final_text = (
             _clean_text("success", deleted_count=deleted_count)
@@ -1622,6 +1601,71 @@ def _patch_log(gui, widget, text, level, *, flush=False):
         pass  # Keep the original text available on stdout if the widget went away.
     if not delivered or sys.stdout is not getattr(gui, "stdout_redir", None):
         print(text, flush=flush)
+
+
+def _patch_source_commits(repo, git, stream_commit, variant, *, pinned, auto_fix, source_error):
+    """Return integration anchor and source of the reviewed content.
+
+    Only consecutive single-parent commits with the exact same Git tree can
+    share content. Never rebind the selected commit, patch header or final QA.
+    """
+    import oscam_upstream_replay as replay
+    from git_compat import machine_git_env
+
+    if variant is None or stream_commit in replay.PINS:
+        return stream_commit, stream_commit
+
+    def read(*args):
+        return subprocess.run(
+            [git, *args], cwd=repo, capture_output=True, check=True, timeout=120,
+            env=machine_git_env(), text=True, encoding="ascii",
+        ).stdout.strip()
+
+    content = stream_commit
+    while True:
+        tree, *parents = read("show", "-s", "--no-show-signature", "--format=%T %P", content).split()
+        if parents == [replay.R12081]:
+            if pinned or not auto_fix:
+                raise RuntimeError(source_error("pin" if pinned else "auto"))
+            return replay.R12081, content
+        if len(parents) != 1 or parents[0] in replay.PINS:
+            break
+        parent = parents[0]
+        if read("rev-parse", "--verify", parent + "^{tree}") != tree:
+            break
+        content = parent
+
+    # No proof of identical input. Retain the existing source policy.
+    if variant in ("standard", "speedy-802") or read(
+            "merge-base", stream_commit, replay.R12081) == replay.R12081:
+        raise RuntimeError(source_error("revision"))
+    return stream_commit, stream_commit
+
+
+def validate_patch_with_git_apply(repo_dir, patch_file, base_commit, *, git):
+    """Check touched paths against the actual selected commit, including the index."""
+    from git_compat import machine_git_env
+
+    def run(cwd, *args, check=True):
+        result = subprocess.run(
+            [git, *args], cwd=cwd, capture_output=True, timeout=1200,
+            env=machine_git_env(), text=True, encoding="utf-8", errors="replace",
+        )
+        if check and result.returncode:
+            raise RuntimeError("git " + " ".join(args) + "\n" +
+                               (result.stderr or result.stdout).strip())
+        return result
+
+    # The candidate is in the staging directory, outside the detached worktree.
+    patch = os.path.abspath(patch_file)
+    with tempfile.TemporaryDirectory(prefix="oscam_patch_applycheck_") as folder:
+        worktree = os.path.join(folder, "check")
+        run(repo_dir, "worktree", "add", "--detach", worktree, base_commit)
+        try:
+            run(worktree, "apply", "--check", "--index", "--binary",
+                "--whitespace=nowarn", "--", patch)
+        finally:
+            run(repo_dir, "worktree", "remove", "--force", worktree, check=False)
 
 
 def create_patch(
@@ -2620,6 +2664,25 @@ def create_patch(
         log(ui("tls_wait"))
         log("EMU · HTTP · 204800 B")
 
+    def align_source_version(source_dir, source_commit, worktree):
+        source = subprocess.run(
+            [git_executable, "show", f"{source_commit}:globals.h"], cwd=source_dir,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=60
+        ).stdout
+        match = re.search(rb'(?m)^#define\s+CS_VERSION\s+"([^"]+)"', source)
+        if not match:
+            raise RuntimeError("CS_VERSION konnte in globals.h des Streamboard-Basis-Commits nicht gefunden werden.")
+        version = match.group(1)
+        path = Path(worktree) / "globals.h"
+        data, count = re.subn(
+            rb'(?m)^(#define\s+CS_VERSION\s+")[^"]+(")',
+            lambda m: m.group(1) + version + m.group(2), path.read_bytes(), count=1
+        )
+        if count != 1:
+            raise RuntimeError("CS_VERSION konnte im temporären Ziel-Worktree nicht ersetzt werden.")
+        path.write_bytes(data)
+        return version
+
     def prepare_validation_target(repo_dir, emu_commit, repo_url):
         temp_dir = tempfile.mkdtemp(prefix="oscam_patch_expected_")
         run_git(
@@ -2629,8 +2692,7 @@ def create_patch(
         try:
             repair_emu_webif_tls(repo_dir, temp_dir)
             normalize_emu_metadata(temp_dir, repo_url)
-            if patch_css is not None:
-                embed_patch_style(temp_dir, patch_css)
+            plan.apply_style(temp_dir)
             return temp_dir
         except Exception:
             try:
@@ -2639,118 +2701,6 @@ def create_patch(
                 pass
             shutil.rmtree(temp_dir, ignore_errors=True)
             raise
-
-    # ============================================================
-    # Patch validieren
-    # ============================================================
-
-    def validate_patch_with_git_apply(
-        repo_dir,
-        patch_file,
-        base_commit=None
-    ):
-        """
-        Prüft einen Patch gegen den EXAKTEN Basis-Commit.
-
-        Niemals gegen den zufälligen aktuellen Working Tree prüfen:
-        genau das hatte zuvor den globals.h-Fehler verursacht.
-        """
-
-        log(
-            ui("check")
-        )
-
-        validation_worktree = None
-
-        try:
-            if base_commit:
-                validation_worktree = tempfile.mkdtemp(
-                    prefix="oscam_patch_applycheck_"
-                )
-
-                # Das Zielverzeichnis wird von git worktree add angelegt.
-                # Daher den von mkdtemp erzeugten leeren Ordner entfernen.
-                shutil.rmtree(
-                    validation_worktree,
-                    ignore_errors=True
-                )
-
-                run_git(
-                    [
-                        "worktree",
-                        "add",
-                        "--detach",
-                        validation_worktree,
-                        base_commit
-                    ],
-                    cwd=repo_dir,
-                    check=True,
-                    timeout=1200
-                )
-
-                validation_cwd = validation_worktree
-            else:
-                validation_cwd = repo_dir
-
-            run_git(
-                [
-                    "apply",
-                    "--check",
-                    "--index",
-                    "--binary",
-                    "--whitespace=nowarn",
-                    patch_file
-                ],
-                cwd=validation_cwd,
-                check=True,
-                timeout=1200
-            )
-
-            if base_commit:
-                log(
-                    "[PATCH] git apply --check: OK "
-                    + "(" + ui("base_label") + " " + base_commit + ")"
-                )
-            else:
-                log(
-                    "[PATCH] git apply --check: OK"
-                )
-
-        finally:
-            if validation_worktree:
-                try:
-                    run_git(
-                        [
-                            "worktree",
-                            "remove",
-                            "--force",
-                            validation_worktree
-                        ],
-                        cwd=repo_dir,
-                        check=False,
-                        timeout=1200
-                    )
-                except Exception:
-                    pass
-
-                shutil.rmtree(
-                    validation_worktree,
-                    ignore_errors=True
-                )
-
-                try:
-                    run_git(
-                        [
-                            "worktree",
-                            "prune"
-                        ],
-                        cwd=repo_dir,
-                        check=False,
-                        timeout=1200
-                    )
-                except Exception:
-                    pass
-
 
     # ============================================================
     # Patch gegen Zielzustand validieren
@@ -2828,79 +2778,8 @@ def create_patch(
 
 
             try:
-                # CS_VERSION im erwarteten Zielzustand genauso
-                # angleichen wie im Ziel-Worktree der Patch-Erstellung.
-                stream_globals = subprocess.run(
-                    [
-                        git_executable,
-                        "show",
-                        f"{stream_commit}:globals.h"
-                    ],
-                    cwd=emu_repo_dir,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    check=True,
-                    timeout=60
-                ).stdout
-
-                version_match = re.search(
-                    rb'(?m)^#define\s+CS_VERSION\s+"([^"]+)"',
-                    stream_globals
-                )
-
-                if not version_match:
-                    raise RuntimeError(
-                        "CS_VERSION konnte im Streamboard-Basis-Commit "
-                        "während der Validierung nicht gefunden werden."
-                    )
-
-                expected_globals = os.path.join(
-                    expected_worktree,
-                    "globals.h"
-                )
-
-                with open(expected_globals, "rb") as f:
-                    expected_data = f.read()
-
-                expected_data, replacements = re.subn(
-                    rb'(?m)^(#define\s+CS_VERSION\s+")[^"]+(")',
-                    lambda m: m.group(1) + version_match.group(1) + m.group(2),
-                    expected_data,
-                    count=1
-                )
-
-                if replacements != 1:
-                    raise RuntimeError(
-                        "CS_VERSION konnte im erwarteten "
-                        "Validierungs-Worktree nicht ersetzt werden."
-                    )
-
-                with open(expected_globals, "wb") as f:
-                    f.write(expected_data)
-
+                align_source_version(emu_repo_dir, stream_commit, expected_worktree)
                 run_git(["add", "-A"], cwd=expected_worktree, check=True, timeout=1200)
-
-                differences = run_git(
-                    [
-                        "diff", "--cached", "--name-status",
-                        "--no-renames",
-                        "--", ".",
-                        ":(exclude).github/**",
-                        ":(exclude).gitlab/**"
-                    ],
-                    cwd=temp_worktree, check=True, timeout=1200
-                ).strip()
-
-                expected_diff = run_git(
-                    [
-                        "diff", "--cached", "--name-status",
-                        "--no-renames",
-                        "--", ".",
-                        ":(exclude).github/**",
-                        ":(exclude).gitlab/**"
-                    ],
-                    cwd=expected_worktree, check=True, timeout=1200
-                ).strip()
 
                 # Robuster Vergleich über den vollständigen Tree.
                 tree_a = run_git(["write-tree"], cwd=temp_worktree, check=True, timeout=1200).strip()
@@ -2916,6 +2795,16 @@ def create_patch(
                     remaining, _ = filter_gitlinks(comparison.stdout)
 
                 if remaining.strip():
+                    # Diagnostics only. The independent tree comparisons above are unconditional.
+                    def status_for(worktree):
+                        return run_git(
+                            ["diff", "--cached", "--name-status", "--no-renames", "--", ".",
+                             ":(exclude).github/**", ":(exclude).gitlab/**"],
+                            cwd=worktree, check=True, timeout=1200
+                        ).strip()
+
+                    differences = status_for(temp_worktree)
+                    expected_diff = status_for(expected_worktree)
                     changed_files = run_git(
                         ["diff", "--no-renames", "--name-status", tree_a, tree_b],
                         cwd=emu_repo_dir, check=True, timeout=1200
@@ -3014,7 +2903,7 @@ def create_patch(
         from oscam_revision import message as qa_message, error_kind
         variant = getattr(gui_instance, "patch_variant", None)
         plain = variant == "standard"
-        if variant not in (None, "standard", "speedy-802", "speedy-803"):
+        if variant not in PATCH_CHOICES:
             raise RuntimeError(TEXTS[current_lang]["choice_invalid"])
         if (verified or plain) and (getattr(gui_instance, "selected_streamboard_commit", None)
                          or getattr(gui_instance, "selected_emu_commit", None)
@@ -3024,11 +2913,16 @@ def create_patch(
         style_settings = getattr(gui_instance, "patch_style_settings", None)
         if style_settings is None:
             style_settings = ReceiverProfiles(Path(CONFIG_FILE)).settings()
-        if plain:
-            style_settings = {}
-        patch_css = selected_patch_style(style_settings)
-        if style_settings.get("patch_design") is True and patch_css is None:
-            raise RuntimeError(TEXTS[current_lang]["choice_css_missing"])
+        from oscam_source_integration import configured_emu_version
+        choice_spec = select_variant(variant, configured_emu_version(getattr(gui_instance, "emu_version", None)))
+        auto_fix = getattr(gui_instance, "auto_fix", True)
+        try:
+            plan = PatchPlan.capture(choice_spec, auto_fix, style_settings)
+        except ValueError as exc:
+            key = "choice_css_missing" if str(exc) == "choice_css_missing" else "choice_invalid"
+            raise RuntimeError(TEXTS[current_lang][key]) from exc
+        patch_css = plan.css
+        selected_version = plan.variant.version
 
         set_progress(
             0,
@@ -3142,11 +3036,8 @@ def create_patch(
         if gui_instance is not None and not plain:
             gui_instance.selected_emu_repo_url = emu_repo_url
             gui_instance.selected_emu_repo_branch = emu_repo_branch
-        from oscam_source_integration import configured_emu_version
         from oscam_r12076 import REPOSITORY
-        selected_version = configured_emu_version(getattr(gui_instance, "emu_version", None))
         if variant is not None:
-            selected_version = 803 if variant == "speedy-803" else 802
             choice = "standard" if plain else str(selected_version)
             log(TEXTS[current_lang]["choice_" + choice])
         if (emu_repo_url.removesuffix(".git") == REPOSITORY and
@@ -3699,7 +3590,6 @@ def create_patch(
         # Ausgewaehlte Quellen vor der Patch-Erstellung integrieren.
         from oscam_source_integration import (
             EmuVersionError,
-            integrate_addons,
             resolve_current_oscam_base,
             integrate_source,
             integrate_with_reference,
@@ -3711,7 +3601,16 @@ def create_patch(
         from patch_automation_text import automation_text
 
         automation = automation_text(current_lang)
-        auto_fix = getattr(gui_instance, "auto_fix", True)
+        runtime_status = f"AutoFix={auto_fix!r}" if type(auto_fix) is bool else "AutoFix=?"
+        log("[OSCam] " + runtime_status)
+
+        def source_error(reason):
+            texts = TEXTS[current_lang]
+            key = "choice_source_" + reason
+            message = texts[key]
+            if reason == "revision" and variant:
+                message = texts.get(key + "_" + variant.replace("-", "_"), message)
+            return " · ".join((message, stream_commit, runtime_status))
 
         selected_emu_source_commit = emu_commit
         git_exe = git_executable
@@ -3750,22 +3649,21 @@ def create_patch(
         import oscam_mirror as mirror
         origin = (stream_url, emu_repo_url, emu_repo_branch, selected_emu_source_commit)
         import oscam_upstream_replay as replay
-        anchor = stream_commit
-        if variant is not None and stream_commit not in replay.PINS:
-            parent = integration_git("show", "-s", "--format=%P", stream_commit)
-            if parent == replay.R12081:
-                if selected_stream_commit or selected_emu_commit or not auto_fix:
-                    raise RuntimeError(TEXTS[current_lang]["choice_source"])
-                anchor = parent
-            elif variant in ("standard", "speedy-802") or integration_git(
-                    "merge-base", stream_commit, replay.R12081) == replay.R12081:
-                raise RuntimeError(TEXTS[current_lang]["choice_source"])
+        anchor, content_commit = _patch_source_commits(
+            emu_dir, git_exe, stream_commit, variant,
+            pinned=bool(selected_stream_commit or selected_emu_commit),
+            auto_fix=auto_fix, source_error=source_error,
+        )
+        if content_commit != stream_commit:
+            log(f"[Git] {stream_commit}^{{tree}} = {content_commit}^{{tree}}")
         mirror_source = (emu_commit if emu_commit == mirror.EMU
                          and anchor in mirror.INVENTORY else None)
         if variant in ("standard", "speedy-802"):
             from oscam_upstream_replay import R12081
             if (plain and mirror_source != mirror.EMU) or anchor != R12081 or not auto_fix:
-                raise RuntimeError(TEXTS[current_lang]["choice_source"])
+                reason = ("origin" if plain and mirror_source != mirror.EMU else
+                          "revision" if anchor != R12081 else "auto")
+                raise RuntimeError(source_error(reason))
         try:
             integration = integrate_source(
                 emu_dir, anchor, emu_commit,
@@ -3835,31 +3733,27 @@ def create_patch(
 
         if integration.get("conflict_resolved"):
             log(automation[6])
-        upstream_tree = integration["tree"]
+        patch_base = PatchBase.capture(integration, (emu_commit, anchor), origin)
         messages = TEXTS.get(current_lang, TEXTS["en"])
         try:
             if mirror_source is not None:
                 mirror.validate_origin(emu_dir, git_exe, (mirror_source, anchor), origin)
-            integration["tree"] = integrate_addons(
-                emu_dir, upstream_tree, git=git_exe, emu_version=selected_version, auto_fix=auto_fix,
-                source_commits=(emu_commit, anchor),
-                origin=origin, variant=variant
-            )
+            target_tree = patch_base.derive_tree(plan, emu_dir, git_exe)
             if variant in ("standard", "speedy-802"):
                 reference = mirror.variant_reference(variant, selected_version, patch_css, anchor, mirror_source)
-                mirror.require(integration["tree"] == reference.integration, "r12081")
+                mirror.require(target_tree == reference.integration, "r12081")
             elif mirror_source is not None:
-                mirror.require(integration["tree"] == mirror.TARGET[anchor, selected_version][0],
+                mirror.require(target_tree == mirror.TARGET[anchor, selected_version][0],
                                "post-addon tree")
             if anchor != stream_commit:
                 try:
-                    integration["tree"] = replay.apply_reader_update(
-                        emu_dir, git_exe, stream_commit, selected_emu_source_commit, integration["tree"], origin)
+                    target_tree = replay.apply_reader_update(
+                        emu_dir, git_exe, content_commit, selected_emu_source_commit, target_tree, origin)
                 except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
-                    raise IntegrationError(messages["choice_source"] + " · " + str(exc)) from exc
+                    raise IntegrationError(source_error("check") + " · " + str(exc)) from exc
         except IntegrationError as exc:
             if not isinstance(exc, EmuVersionError):
-                context = IntegrationConflictError(str(exc), merge_base=integration["base"],
+                context = IntegrationConflictError(str(exc), merge_base=patch_base.merge_base,
                                                    emu_commit=emu_commit, stream_commit=stream_commit)
                 diagnostics = _conflict_diagnostics(emu_repo_url, emu_repo_branch, selected_emu_source_commit, context)
                 raise IntegrationError(diagnostics + "\n" + str(exc)) from exc
@@ -3869,15 +3763,15 @@ def create_patch(
         if not plain:
             log(messages["emu_version_integrated"].format(version=selected_version))
             log(ui("integrated"))
-        log(ui("mode") + " · " + (ui("mode_ready") if integration["mode"] == "already-integrated" else integration["mode"]))
-        log(ui("base_label") + " · " + integration["base"])
-        log("Git · " + integration["tree"])
+        log(ui("mode") + " · " + (ui("mode_ready") if patch_base.mode == "already-integrated" else patch_base.mode))
+        log(ui("base_label") + " · " + patch_base.merge_base)
+        log("Git · " + target_tree)
 
-        if integration["mode"] != "already-integrated" or integration["tree"] != upstream_tree:
+        if patch_base.mode != "already-integrated" or target_tree != patch_base.tree:
             emu_commit = integration_git(
                 "-c", "user.name=OSCam Patch Manager",
                 "-c", "user.email=integration@example.invalid",
-                "commit-tree", integration["tree"],
+                "commit-tree", target_tree,
                 "-p", selected_emu_source_commit,
                 "-p", stream_commit,
                 "-m", "Integrate selected OSCam upstream source"
@@ -3885,7 +3779,7 @@ def create_patch(
 
             if integration_git(
                 "rev-parse", emu_commit + "^{tree}"
-            ) != integration["tree"]:
+            ) != target_tree:
                 raise RuntimeError("Integration tree mismatch.")
 
         log(ui("target_label") + " · " + emu_commit)
@@ -3936,56 +3830,7 @@ def create_patch(
             # OSCAM-VERSION VOM STREAMBOARD-BASIS-COMMIT ÜBERNEHMEN
             # ========================================================
 
-            stream_globals = subprocess.run(
-                [
-                    git_executable,
-                    "show",
-                    f"{stream_commit}:globals.h"
-                ],
-                cwd=stream_dir,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=True,
-                timeout=60
-            ).stdout
-
-            version_match = re.search(
-                rb'(?m)^#define\s+CS_VERSION\s+"([^"]+)"',
-                stream_globals
-            )
-
-            if not version_match:
-                raise RuntimeError(
-                    "CS_VERSION konnte in globals.h "
-                    "des Streamboard-Basis-Commits nicht gefunden werden."
-                )
-
-            stream_version = version_match.group(1)
-
-            globals_file = os.path.join(
-                target_worktree_for_patch,
-                "globals.h"
-            )
-
-            with open(globals_file, "rb") as f:
-                globals_data = f.read()
-
-            globals_data, replacements = re.subn(
-                rb'(?m)^(#define\s+CS_VERSION\s+")[^"]+(")',
-                lambda m: m.group(1) + stream_version + m.group(2),
-                globals_data,
-                count=1
-            )
-
-            if replacements != 1:
-                raise RuntimeError(
-                    "CS_VERSION konnte im temporären "
-                    "Emu-Ziel-Worktree nicht eindeutig ersetzt werden."
-                )
-
-            with open(globals_file, "wb") as f:
-                f.write(globals_data)
-
+            stream_version = align_source_version(stream_dir, stream_commit, target_worktree_for_patch)
             log("CS_VERSION · " + stream_version.decode("ascii"))
 
             # Diff gegen den exakten Basis-Commit und den vorbereiteten
@@ -4092,11 +3937,9 @@ def create_patch(
         # Roh-Patch validieren
         # ========================================================
 
-        validate_patch_with_git_apply(
-            stream_dir,
-            patch_file,
-            base_commit=stream_commit
-        )
+        log(ui("check"))
+        validate_patch_with_git_apply(stream_dir, patch_file, stream_commit, git=git_executable)
+        log("[PATCH] git apply --check: OK (" + ui("base_label") + " " + stream_commit + ")")
 
         set_progress(
             65,
@@ -4151,8 +3994,8 @@ def create_patch(
             ("patch base commit:", stream_commit),
             ("patch target commit:", selected_emu_source_commit),
             ("patch integration commit:", emu_commit),
-            ("patch integration base:", integration["base"]),
-            ("patch integration tree:", integration["tree"]),
+            ("patch integration base:", patch_base.merge_base),
+            ("patch integration tree:", target_tree),
             ("patch streamboard url:", stream_url),
             ("patch emu repository url:", emu_repo_url),
             ("patch emu branch:", emu_repo_branch),
@@ -4202,11 +4045,9 @@ def create_patch(
         # Finalen Patch erneut validieren
         # ========================================================
 
-        validate_patch_with_git_apply(
-            stream_dir,
-            patch_file,
-            base_commit=stream_commit,
-        )
+        log(ui("check"))
+        validate_patch_with_git_apply(stream_dir, patch_file, stream_commit, git=git_executable)
+        log("[PATCH] git apply --check: OK (" + ui("base_label") + " " + stream_commit + ")")
 
         set_progress(
             80,
@@ -4409,7 +4250,7 @@ def create_patch(
             elif "exact provenance" in error_text or "recorded OSCam base" in error_text:
                 error_text = ui("origin") + "\n" + error_text
             elif not any(error_text.startswith(text) for key,text in TEXTS[current_lang].items()
-                         if key.startswith("qa_")) and not isinstance(exc, StyleError):
+                         if key.startswith(("qa_", "choice_source_"))) and not isinstance(exc, StyleError):
                 from patch_automation_text import automation_text
                 if not error_text.startswith(automation_text(current_lang)[7:10]):
                     error_text = ui("error") + " · " + ui("details") + "\n" + error_text
@@ -5589,35 +5430,13 @@ def add_patch_header(
     # Bearbeiter
     # ============================================================
 
-    if not modified_by:
-
-        cfg_func = globals().get(
-            "load_github_config"
-        )
-
-        if callable(cfg_func):
-
-            try:
-
-                cfg = cfg_func() or {}
-
-                modified_by = (
-                    cfg.get("user_name")
-                    or cfg.get("username")
-                    or "speedy005"
-                )
-
-            except Exception:
-
-                modified_by = "speedy005"
-
-        else:
-
-            modified_by = "speedy005"
-
-    modified_by = str(
-        modified_by
-    ).strip()
+    if modified_by is None:
+        from application_services import ConfigStore
+        from paths import CONFIG_FILE
+        modified_by = ConfigStore(CONFIG_FILE).read().get("patch_modifier", "")
+    modified_by = str(modified_by or "").strip()
+    if not modified_by.isprintable() and modified_by:
+        raise ValueError("Invalid patch metadata")
 
     # ============================================================
     # Patch lesen
@@ -6827,33 +6646,35 @@ def patch_oscam_emu_git(
             cfg.get(
                 "user_name"
             )
-            or "speedy005"
+            or ""
         )
 
         user_email = (
             cfg.get(
                 "user_email"
             )
-            or "67871007+speedy005@users.noreply.github.com"
+            or ""
         )
 
-        run_git(
-            [
-                "config",
-                "user.name",
-                user_name
-            ],
-            cwd=temp_dir
-        )
+        if user_name:
+            run_git(
+                [
+                    "config",
+                    "user.name",
+                    user_name
+                ],
+                cwd=temp_dir
+            )
 
-        run_git(
-            [
-                "config",
-                "user.email",
-                user_email
-            ],
-            cwd=temp_dir
-        )
+        if user_email:
+            run_git(
+                [
+                    "config",
+                    "user.email",
+                    user_email
+                ],
+                cwd=temp_dir
+            )
 
         # ========================================================
         # COMMIT

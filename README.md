@@ -1,11 +1,10 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.4
+# ⚡ OSCam Emu Patch Manager 2.7.7
 
-**Build it. Check it. Ship it.**  
-*Install. Manage. Patch. Publish.*
+**Official update path 2.7.4 → 2.7.7** — [Update instructions](#signed-desktop-updates) · [Release notes](CHANGELOG.md) · [Deutsch](README.de.md)
 
-A desktop toolkit for managing the OSCam-Emu patch workflow — from creating and validating patches to applying changes locally and publishing updates to GitHub.
+Version 2.7.7 supports **Standard** patches. **Renew Patch**, **Speedy 802** and **Speedy 803** remain disabled.
 
 🌍 **Available in 6 Languages**
 
@@ -21,63 +20,18 @@ A desktop toolkit for managing the OSCam-Emu patch workflow — from creating an
 
 The application provides a graphical interface for supported patch, backup, configuration, and build tasks. The available functionality depends on the installed version, configuration, and external tools.
 
-## Changes in 2.7.4
+## Creating a Standard patch
 
-- On Windows and Linux, GitHub upload now verifies the completed r12082 patch without reapplying add-ons such as oscam-cccam-emu.patch.
-- Both branches are checked separately before the joint upload. Standard stays free of Speedy additions. Speedy 802 excludes the extra TVCAS/Conax changes, while Speedy 803 retains them. The selected WebIF style is preserved.
+1. Select the OSCam base and the OSCam-Emu target. Check the target branch and the two commits.
+2. Choose **Create Patch**. The application compares the two Git trees directly, including binary changes. Identical trees produce a “No differences” message and no new patch.
+3. Before saving, the application checks that the patch applies to a fresh copy of the base, reproduces the exact target tree and can be reversed.
+4. Find the generated file in the directory containing the running copy of OSCam Patch Manager New. The directory must be writable. The log shows the full path.
 
-## Changes in 2.7.3
-
-- On Windows the application and its Git workspace or temporary clone can reside on different drives. Git must still confirm the exact repository root.
-- After synchronization, checkout, pull or successful patch creation, the status compares the local commit with the verified source again. A different history still triggers a warning.
-- System Monitor skips Linux loop devices and their partitions.
-- When a file lock times out on Windows, the application closes the waiting handle and reports the timeout. The existing lock stays in place.
-- Windows project backups now hash the original file bytes, preserving CRLF line endings and binary data when checking the preview against the archive. Migration also preserves every byte of existing ZIP files, patches and settings.
-- The editor, patch checks, local copies and ZIP export use the latest generated patch in the user data folder, including after switching EMU versions or WebIF designs. The editor protects newer patches from being overwritten.
-
-## Patch selection for r12081 and r12082
-
-Save one variant for creation and renewal. The first run asks for a choice. The patch header records the variant, actual source, validated tree and design. Selecting a different variant affects the next build. Until a new build succeeds the editor, copies and ZIP continue to use the last published patch.
-
-| Variant | Source and content | WebIF CSS |
-| --- | --- | --- |
-| Standard | Verified mirror 802. Only the necessary reader form compatibility fix after the signed merge. No Speedy extensions. | Original only |
-| Speedy EMU 802 | Shared extensions without the extra TVCAS/Conax emulator. The original Conax smartcard reader remains. | Original or custom |
-| Speedy EMU 803 | Shared extensions and the additional TVCAS/Conax emulator. | Original or custom |
-
-Standard uses the pinned mirror in a temporary workspace. Speedy uses the configured source. For a version-specific branch select the matching number. Standard and the filtered Speedy 802 require verified inputs and AutoFix. A missing or invalid selected stylesheet stops creation. The original signed conflict rules remain mandatory.
-
-Both Speedy variants include CCcam.cfg import and WebIF editing, ECM/CW logging, ECMBIN with icon, revised file diagnostics and mutex initialization even without Stream Relay.
-
-The reviewed Speedy branches for r12081 differ only in EMU_VERSION. This affects the displayed version, log and reader serial number. No additional fixes or compatibility benefits have been established.
-
-Nagra-Tiger code is already in the r12081 OSCam reader. Inclusion depends on the build. Cards and devices have not been tested.
-
-## Verified transition to r12082
-
-For r12082 both Git sources must agree. The patch manager checks the changed reader and test files, the version line and the parent before transferring the verified patch. The patch header uses the version read from the selected source. Signed rules still apply only to their original inputs. The original smartcard readers, including the Nagra-Tiger code, remain unchanged. No physical devices or older compilers were tested.
-
-## AutoFix for OSCam r12081
-
-Use automatic OSCam base selection for r12081. The reviewed Streamboard `master` commit is `b1a9fb7cc9f2c8e0e567f1d8bce0469846550328`. The revision number alone is ambiguous. The picker follows the first-parent history of `master` and checks pasted or saved commits against that branch before checkout. A side branch such as `l2b-skylink` requires a separate review.
-
-| EMU source | Reviewed commit | EMU version |
-|---|---|---|
-| speedy005/Oscam-emu · master | `905026e497b22ea2c3639d7e84d5fe9c1ffd4a0e` | 802 or 803 with AutoFix |
-| oscam-mirror/oscam-emu · master | `bcce1a42dc589f5abec2f1433cc1a771ce6131e6` | 802 or 803 with AutoFix |
-| speedy005/Oscam-emu · emu-802 | `10541b818a0cff907694f9aa469992afaaf29643` | 802 |
-| speedy005/Oscam-emu · emu-803 | `0cf8d1acf1bc243a21e67b8ccb09bfc344d5d139` | 803 |
-
-The two version branches already include r12081. Their commits, parentage, recorded OSCam base and source trees must match. A failed check stops patch creation. Check the URL, branch and full commit IDs before retrying. Keep signature verification enabled.
-
-Creating and applying a patch prepares a local source tree. The separate GitHub source upload requires confirmation and updates `emu-802` and `emu-803` together. The EMU repository’s `master` remains unchanged.
-
-WebIF retains output escaping and the EMU settings. In Speedy builds, reader cleanup must succeed before the new reader list takes effect and ECMBIN reloads. See the [changelog](CHANGELOG.md) for details.
+The automatic header identifies the base and target commits. The patch author, Git author and email settings remain available. Creating a Standard patch does not activate the [Speedy add-ons](oscam_patch_addons/README.md) or publish anything.
 
 ## ✨ Features
 
-- 🧩 Create, validate, and apply patches
-- 🔧 Choose Standard, Speedy EMU 802 or Speedy EMU 803
+- 🧩 Create and validate Standard Git patches with automatic headers
 - 📦 Create backups and export them as ZIP archives
 - 🔐 Install verified desktop updates from signed full or delta ZIPs
 - ✏️ Edit patch headers and metadata
@@ -129,7 +83,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- For 2.7.4, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. Native Windows and ARM64 acceptance is still in progress.
+- For 2.7.7, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. The direct update was tested on Windows x64 and Linux x64. ARM64 is assessed separately.
 - System libraries for the graphical interface
 - Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -140,7 +94,7 @@ Run `python3 main.py --cli --json doctor --strict` to test Git selection in a te
 
 For a GUI installation, also run `python3 main.py --cli --json doctor --strict --gui` with the intended interpreter. It checks GUI imports and native libraries without opening a window. QtMultimedia on Ubuntu 22.04 needs libpulse0 (libpulse.so.0). Exit 3 indicates missing prerequisites. A successful check does not confirm sound output. The installer verifies the SHA256 of the entire platform lock, checks wheels with pip and tests the runtime before replacing any program files. Do not edit the locks.
 
-For the packaged Windows installer, choose a short project directory such as `C:\OPM273`. The resolved destination must fit in 76 UTF-16 code units, including the drive and separators. This leaves room for the longest Qt files during installation and recovery. No system-wide long-path setting is needed.
+For the packaged Windows installer, choose a short project directory such as `C:\OPM272`. The resolved destination must fit in 76 UTF-16 code units, including the drive and separators. This leaves room for the longest Qt files during installation and recovery. No system-wide long-path setting is needed.
 
 OSCam-Emu builds may require additional libraries, headers, compilers, or a project-specific SDK.
 
@@ -166,11 +120,11 @@ If the command is not recognized, install Python from the official website and c
 
 ### 2. Choose the installation source
 
-Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.4 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
+Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.7 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
 
 ### 3. Complete setup
 
-- For a stable installation, use only the signed release ZIP and verify its published SHA256 and Ed25519 signature. For 2.7.4, use the platform/Python hash lock in a separate test directory; native platform acceptance is incomplete.
+- Use the signed full ZIP for a new installation. Verify its SHA256 checksum and Ed25519 signature before starting the installer.
 - Choose the desired installation directory.
 - Review overwrite prompts carefully.
 - Back up existing configuration and local changes.
@@ -263,7 +217,7 @@ Install a fresh development environment only from the lock matching your actual 
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Do not use the unpinned `requirements.txt` to create or repair a 2.7.4 development environment. Use the signed desktop updater for an existing installation.
+Do not use the unpinned `requirements.txt` to create or repair a 2.7.7 development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -577,7 +531,11 @@ apt-cache policy libusb-1.0-0-dev
 
 ## Signed desktop updates
 
-For 2.7.3 → 2.7.4 the delta is specific to 2.7.3. Use only published, signed packages. Local test archives cannot be installed by the signed updater.
+**Official update path 2.7.4 → 2.7.7**
+
+- **Installed version 2.7.4** — Use the built-in updater. It can install `oscam_patch_manager_new-2.7.4-to-2.7.7-delta.zip` directly. No intermediate release is needed.
+- **New installation** — Use `oscam_patch_manager_new-2.7.7-full.zip`. If the installed version is different, let the updater select a compatible package. The delta is specific to 2.7.4.
+- **Existing data** — The updater preserves user profiles, settings and stored credentials. The direct update was checked on Windows x64 and Linux x64 with isolated test profiles.
 
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 

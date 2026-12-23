@@ -1,3 +1,18 @@
+# OSCam Patch-Manager 2.7.7 (2026-12-23)
+
+- **Resmî güncelleme yolu 2.7.4 → 2.7.7.** Yerleşik araçla doğrudan güncelleme profilleri, ayarları ve oturum açma bilgilerini korur. Yeni kurulum için imzalı tam paketi kullanın.
+- **Yama oluştur**, ikili dosyalardaki değişiklikleri de içeren bir Standard Git yaması oluşturur. Program yamanın uygulanabildiğini, sonucun hedef ağaçla tam olarak eşleştiğini ve değişikliklerin geri alınabildiğini doğrular.
+- Otomatik başlık her iki commit kimliğini içerir. Yazar ve e-posta alanları kullanılabilir. Yama, çalışan programın klasörüne otomatik oluşturulan dosya adıyla kaydedilir. Günlükte tam yol gösterilir.
+- Yama yenileme, **Speedy 802** ve **Speedy 803** devre dışı kalır. Yalnızca Standard yama oluşturulabilir.
+
+---
+
+# OSCam Patch-Manager 2.7.6 (2026-12-23)
+
+- Otomatik başlıklı standart Git yamaları için test sürümü.
+
+---
+
 # OSCam Patch-Manager 2.7.4 (2026-12-21)
 
 - Windows ve Linux sistemlerinde GitHub yüklemesi, tamamlanan r12082 yamasını oscam-cccam-emu.patch gibi eklentileri yeniden uygulamadan doğrular.

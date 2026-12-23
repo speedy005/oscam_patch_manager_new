@@ -984,17 +984,8 @@ class SystemCheckWorker(QObject):
             # LOCAL COUNTER
             # ============================================================
 
-            try:
-                tool_dir = os.path.dirname(
-                    os.path.abspath(__file__)
-                )
-            except NameError:
-                tool_dir = os.getcwd()
-
-            counter_file = os.path.join(
-                tool_dir,
-                "install_counter.txt",
-            )
+            from paths import APP_PATHS
+            counter_file = APP_PATHS.data_dir / "install_counter.txt"
 
             try:
 

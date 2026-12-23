@@ -1,3 +1,18 @@
+# OSCam Patch-Manager 2.7.7 (2026-12-23)
+
+- **Offizieller Updatepfad 2.7.4 → 2.7.7.** Der integrierte Updater installiert das Update direkt. Profile, Einstellungen und Zugangsdaten bleiben erhalten. Für Neuinstallationen ist die signierte Vollversion vorgesehen.
+- **Patch erstellen** erzeugt einen Standard-Git-Patch einschließlich binärer Änderungen. Das Programm prüft die Anwendung, den exakten Zielbaum und die Möglichkeit der Rücknahme.
+- Der automatische Header enthält beide Commits. Die Felder für Autor und E-Mail bleiben verfügbar. Der Patch behält seinen erzeugten Dateinamen und liegt im Hauptordner der gestarteten Programmkopie. Das Log zeigt den vollständigen Pfad.
+- **Patch erneuern**, **Speedy 802** und **Speedy 803** bleiben deaktiviert. Für die Patch-Erstellung steht ausschließlich Standard zur Verfügung.
+
+---
+
+# OSCam Patch-Manager 2.7.6 (2026-12-23)
+
+- Testversion für Standard-Git-Patches mit automatischem Header.
+
+---
+
 # OSCam Patch-Manager 2.7.4 (2026-12-21)
 
 - Unter Windows und Linux prüft der GitHub-Upload den fertigen r12082-Patch, ohne Erweiterungen wie oscam-cccam-emu.patch erneut anzuwenden.

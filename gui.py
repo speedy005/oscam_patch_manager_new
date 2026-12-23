@@ -469,7 +469,7 @@ class PatchManagerGUI(
         # --- TIMER-SEKTION ---
         # 3. INFOSCREEN & REDIRECTOR FIX
         self.current_rev = getattr(
-            self, "current_rev", "11943"
+            self, "current_rev", "?"
         )  # Falls nicht schon gesetzt
         self.info_text = QTextEdit()
         self.info_text.setReadOnly(True)
@@ -584,7 +584,7 @@ class PatchManagerGUI(
             TEXTS.get("en", {})
         )
 
-        self.patch_modifier = self.current_config.get("patch_modifier", "Default")
+        self.patch_modifier = self.current_config.get("patch_modifier", "")
         self.base_dir = os.path.dirname(os.path.abspath(__file__))
         self.PLUGIN_DIR = self.base_dir  # immutable application resources
         from paths import APP_PATHS
@@ -1840,15 +1840,11 @@ class PatchManagerGUI(
             return
         try:
             config_path = globals().get("CONFIG_FILE", "config.json")
-            config = {}
-            if os.path.isfile(config_path):
-                with open(config_path, "r", encoding="utf-8") as handle:
-                    loaded = json.load(handle)
-                    if isinstance(loaded, dict):
-                        config = loaded
-            config["oscam_source"] = selected
-            from config_manager import _write_config_with_webif
-            _write_config_with_webif(config_path, config)
+            from config_manager import _update_preferences
+            _update_preferences(config_path, {"oscam_source": selected})
+            for profile in (getattr(self, "current_config", None), getattr(self, "cfg", None)):
+                if isinstance(profile, dict):
+                    profile["oscam_source"] = selected
 
             globals()["STREAMREPO_URL"] = STREAM_REPO_CHOICES[selected]
             self.oscam_source_button.setText(
@@ -2575,14 +2571,14 @@ class PatchManagerGUI(
         #
         # Während des Startvorgangs nicht unnötig speichern.
         # ============================================================
-        if not getattr(self, "is_loading", False):
+        if config_changed and not getattr(self, "is_loading", False):
 
             try:
                 save_config_func = globals().get("save_config")
 
                 if save_config_func:
                     save_config_func(
-                        config_obj,
+                        {k: config_obj[k] for k in ("color", "theme_color", "theme_mode")},
                         gui_instance=self,
                         silent=True
                     )
@@ -2732,9 +2728,14 @@ class PatchManagerGUI(
         from oscam_upstream_replay import selected_branch
         previous = getattr(self, "selected_emu_repo_url", None) or getattr(self, "EMUREPO", "")
         branch = getattr(self, "selected_emu_repo_branch", "") if new_url == previous else ""
+        selected_repo_branch = selected_branch(new_url, branch, load_github_config() or {})
+        if not save_config({"EMUREPO": new_url, "emu_repo_url": new_url}, gui_instance=self, silent=True):
+            QMessageBox.warning(self, lang_dict.get("emu_git_title", "OSCam-Emu Git"),
+                                lang_dict.get("oscam_source_save_error", "Could not save setting: {error}").format(error=CONFIG_FILE))
+            return False
         self.EMUREPO = new_url
         self.selected_emu_repo_url = new_url
-        self.selected_emu_repo_branch = selected_branch(new_url, branch, load_github_config() or {})
+        self.selected_emu_repo_branch = selected_repo_branch
 
         # Eine OSCam-Emu-Revision gehört immer zu genau EINEM Repository.
         # Wird über "Repo URL" das Repository gewechselt, darf eine zuvor
@@ -2750,12 +2751,6 @@ class PatchManagerGUI(
         globals()["EMUREPO"] = new_url
         globals()["SELECTED_EMU_REPO_URL"] = new_url
         globals()["SELECTED_EMU_REPO_BRANCH"] = self.selected_emu_repo_branch
-        if hasattr(self,"cfg"):
-            self.cfg["EMUREPO"]=new_url
-            self.cfg["emu_repo_url"]=new_url
-            saver=globals().get("save_config")
-            if callable(saver):
-                saver(self.cfg,gui_instance=self)
 
         pbar=getattr(self,"progress_bar",None)
         if pbar:
@@ -2948,7 +2943,21 @@ class PatchManagerGUI(
         from patch_automation_text import automation_text
         from patch_automation_dialogs import AutomationCheckBox, localize_buttons, show_warning, style_dialog
 
+        from application_services import ConfigStore, ServiceError
+        from gui_helpers import read_auto_fix
         title, tooltip, fix_label, developer_label, saved, error, *_ = automation_text(self.LANG)
+        try:
+            store = ConfigStore(CONFIG_FILE)
+            stored = store.read()
+        except (OSError, RuntimeError, ValueError):
+            show_warning(self, title, error)
+            return
+        try:
+            initial_auto_fix = read_auto_fix(stored, self.current_config)
+        except ValueError:
+            # Allow correction in this dialog, without enabling a malformed preference.
+            show_warning(self, title, self.TEXT["choice_invalid_auto"])
+            initial_auto_fix = False
         dialog = QDialog(self)
         dialog.setObjectName("patchAutomationSettings")
         dialog.setWindowTitle(title)
@@ -2956,11 +2965,18 @@ class PatchManagerGUI(
         layout = QVBoxLayout(dialog)
         auto_fix = AutomationCheckBox(self, fix_label, dialog)
         auto_fix.setToolTip(tooltip)
-        auto_fix.setChecked(self.current_config.get("patch_auto_fix") is not False)
+        auto_fix.setChecked(initial_auto_fix)
         developer = AutomationCheckBox(self, developer_label, dialog)
         developer.setToolTip(tooltip)
-        developer.setChecked(self.current_config.get("developer_oscam_git_sync") is True)
+        developer.setChecked(stored.get("developer_oscam_git_sync") is True)
         layout.addWidget(auto_fix)
+        import rule_update_ui
+        rules_button = icon_button("check", rule_update_ui.label(self.LANG, "title"), dialog)
+        rules_button.setObjectName("generalRuleUpdates")
+        rules_button.setAutoDefault(False)
+        set_button_icon(rules_button, "check", dialog_icon_size(rules_button, 20))
+        rule_update_ui.attach(self, dialog, rules_button)
+        layout.addWidget(rules_button)
         layout.addWidget(developer)
         controller = self.oscam_git_sync
         token_labels = controller.token_labels()
@@ -3061,20 +3077,35 @@ class PatchManagerGUI(
 
         controller.settings_status = show_connection_result
         try:
-            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                return
+            settings = {"patch_auto_fix": auto_fix.isChecked(),
+                        "developer_oscam_git_sync": developer.isChecked()}
         finally:
             controller.settings_status = None
             dialog.deleteLater()
-        if not accepted:
-            return
 
-        settings = {"patch_auto_fix": auto_fix.isChecked(),
-                    "developer_oscam_git_sync": developer.isChecked()}
-        if not save_config(settings, silent=True):
-            show_warning(self, title, error)
+        def sync_preferences(values):
+            self.current_config.update(values)
+            if isinstance(getattr(self, "cfg", None), dict):
+                self.cfg.update(values)
+
+        try:
+            store.commit_automation(stored, settings)
+        except (OSError, RuntimeError, ValueError) as exc:
+            if isinstance(exc, ServiceError) and exc.code == "conflict":
+                try:
+                    latest = store.read()
+                    sync_preferences(dict(patch_auto_fix=read_auto_fix(latest, self.current_config),
+                                          developer_oscam_git_sync=latest.get("developer_oscam_git_sync") is True))
+                except (OSError, RuntimeError, ValueError):
+                    sync_preferences(dict(patch_auto_fix=False, developer_oscam_git_sync=False))
+                controller.update_visibility()
+                show_warning(self, title, message(self.LANG, "automation_changed"))
+            else:
+                show_warning(self, title, error)
             return
-        self.current_config.update(settings)
-        self.cfg.update(settings)
+        sync_preferences(settings)
         controller.configuration_changed()
         self.append_info(self.info_text, saved, "info")
         if controller.verified and not controller.developer_enabled():
@@ -5180,7 +5211,7 @@ class PatchManagerGUI(
         )
 
         self.setWindowTitle(
-            f"OSCam Toolkit v{APP_VERSION} | {getattr(self, 'patch_modifier', 'speedy005')}"
+            f"OSCam Toolkit v{APP_VERSION} | {getattr(self, 'patch_modifier', '')}"
         )
 
         # Fenstereinstellungen laden; Wiederherstellung erfolgt nach show().

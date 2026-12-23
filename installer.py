@@ -28,12 +28,12 @@ from pathlib import Path
 from version_metadata import check_version_files, read_marker
 
 # This standalone installer must reject an older pinned tree before copying it.
-INSTALL_VERSION = "2.7.4"
+INSTALL_VERSION = "2.7.7"
 OWNER = "speedy005"
 REPO = "oscam_patch_manager_new"
-# Separate 2.7.4 source snapshot. Publication is a separate release step.
-SOURCE_COMMIT = "0a940a6150d39e7eaa185d62372e81ec35f6d6e1"
-SOURCE_TREE = "66b8f5a9f44778f29eed08c0acc85c760b8f68ef"
+# Separate 2.7.7 source snapshot. Publication is a separate release step.
+SOURCE_COMMIT = "d1655bea7f9d06189083de46e8fbdb890984f78e"
+SOURCE_TREE = "1d087500b656338a41c660e7ca7ee52f8a5d03c2"
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 
 MIN_PYTHON = (3, 10)
@@ -359,7 +359,8 @@ def required_files():
     return {"main.py", "first_start.py", "paths.py", "version.txt", "requirements.txt",
             "installer_runtime.py", "version_metadata.py", "signed_updates.py",
             "platform_services.py", "config_manager.py", "application_services.py",
-            "update_installation.py", "oscam_source_integration.py", "patch_operations.py",
+            "update_installation.py", "oscam_source_integration.py", "patch_operations.py", "patch_plan.py", "git_patch.py", "source_upload.py",
+            "rule_updates.py", "rule_update_ui.py",
             "gui_diagnostic_text.py", "gui_screen_fit.py", select_lock_name()}
 
 

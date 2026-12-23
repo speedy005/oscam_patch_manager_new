@@ -1,3 +1,18 @@
+# OSCam Patch-Manager 2.7.7 (2026-12-23)
+
+- **Aggiornamento ufficiale 2.7.4 → 2.7.7.** L’aggiornamento diretto tramite lo strumento integrato conserva profili, impostazioni e credenziali. Per una nuova installazione usare il pacchetto completo firmato.
+- **Crea patch** genera una patch Git Standard anche per i file binari. Il programma verifica l’applicazione, la corrispondenza esatta con l’albero di destinazione e la possibilità di annullare la patch.
+- L’intestazione automatica riporta entrambi i commit. Restano disponibili i campi per autore ed e-mail. La patch mantiene il nome generato nella cartella del programma in esecuzione. Il registro mostra il percorso completo.
+- **Rinnova patch**, **Speedy 802** e **Speedy 803** restano disattivati. È possibile creare solo patch Standard.
+
+---
+
+# OSCam Patch-Manager 2.7.6 (2026-12-23)
+
+- Versione di prova per patch Git standard con intestazione automatica.
+
+---
+
 # OSCam Patch-Manager 2.7.4 (2026-12-21)
 
 - Su Windows e Linux il caricamento su GitHub verifica la patch r12082 già completata senza riapplicare estensioni come oscam-cccam-emu.patch.
