@@ -1,0 +1,73 @@
+# OSCam Patch Manager — 2.7.7
+
+## Offizieller Updatepfad 2.7.4 → 2.7.7
+
+- **Bei installierter Version 2.7.4** den integrierten Updater verwenden. Er kann `oscam_patch_manager_new-2.7.4-to-2.7.7-delta.zip` direkt installieren. Eine Zwischenversion ist nicht erforderlich.
+- **Für eine Neuinstallation** das signierte Paket `oscam_patch_manager_new-2.7.7-full.zip` verwenden. Bei einer anderen Ausgangsversion wählt der Updater das passende Paket. Das Delta gilt ausschließlich für 2.7.4.
+- **Profile, Einstellungen und gespeicherte Zugangsdaten** bleiben beim Update erhalten. Der direkte Updatepfad wurde unter Windows x64 und Linux x64 mit isolierten Testprofilen geprüft.
+
+## Standard-Patch erstellen
+
+1. OSCam-Basis und OSCam-Emu-Ziel auswählen. Zielbranch und beide Commits prüfen.
+2. **Patch erstellen** anklicken. Das Programm vergleicht die beiden Git-Bäume direkt und berücksichtigt Binärdateien. Bei identischen Bäumen meldet es „Keine Unterschiede“ und erzeugt keine neue Datei.
+3. Vor dem Speichern prüft das Programm die Anwendung auf einer frischen Kopie der Basis, den exakten Zielbaum und die Möglichkeit der Rücknahme.
+4. Der Patch liegt unter dem automatisch erzeugten Dateinamen direkt im Hauptordner der gestarteten Programmkopie. Der Ordner muss beschreibbar sein. Das Log zeigt den vollständigen Pfad.
+
+Der automatische Header enthält Basis- und Ziel-Commit. Die Eingabefelder für Patch-Autor, Git-Autor und E-Mail bleiben verfügbar.
+
+**Patch erneuern**, **Speedy 802** und **Speedy 803** bleiben deaktiviert. Der Standard-Patch bindet keine [Speedy-Zusatzpatches](oscam_patch_addons/README.md) automatisch ein. Die Patch-Erstellung löst keinen Upload aus. Weitere Informationen stehen in den [Release Notes](CHANGELOG.de.md).
+
+Unter Windows Python 3.10–3.15 x64 verwenden und die BAT-Dateien mit CRLF speichern. Der Aufruf `"D:\oscam2\start_windows.bat" --check-only` funktioniert auch aus einem anderen Verzeichnis. Python liest requirements.txt neben first_start.py. Der Installer akzeptiert Zielpfade in Anführungszeichen.
+
+Der OSCam Patch Manager unterstützt Patch-Erstellung und -Prüfung, lokale Anwendung, Backups, Build-Aktionen sowie signierte Updates. Die GUI enthält sechs Oberflächensprachen und 80 Farbschemata. Schreibende Operationen verwenden Vorschau, Freigabe und die jeweils vorhandenen Integritäts- und Rollbackprüfungen.
+
+## Plattform- und Python-Status
+
+Für CPython 3.10 bis 3.15 gibt es Hash-Locks für Windows x64, Linux x64 und die Qt-freie CLI auf Linux ARM64. Die tatsächliche Laufzeitprüfung ist je Plattform getrennt zu betrachten. ARM32 bleibt gesperrt.
+
+### Ubuntu 22.04 und WSL
+
+Für die Patch-Erstellung ist natives Git ab 2.40 erforderlich. Der Startcheck prüft beide Merge-Verfahren mit echten Git-Objekten. Prüfe mit `git --version` und `apt-cache policy git` die aktive Version und den verfügbaren Paketstand. Git 2.34.1 genügt nicht. Bei zu altem APT-Angebot ein geprüftes neueres Git über PATH bereitstellen. Die Anwendung fügt keine Paketquellen hinzu.
+
+Mit `python3 main.py --cli --json doctor --strict` prüfst du die Git-Auswahl in einem temporären Repository. Bei fehlendem oder inkompatiblem Git meldet die CLI Exitcode 3. Ohne `--strict` zeigt sie nur die gefundenen Programme an. Die Kennung armv8l ist keine Freigabe für ARM64.
+
+Für eine GUI-Installation zusätzlich `python3 main.py --cli --json doctor --strict --gui` mit dem vorgesehenen Python ausführen. Das prüft GUI-Importe und native Bibliotheken ohne Fenster. QtMultimedia benötigt unter Ubuntu 22.04 libpulse0 (libpulse.so.0). Bei fehlenden Voraussetzungen meldet die Prüfung Exitcode 3. Die hörbare Ausgabe ist separat zu prüfen. Der Installer kontrolliert die SHA256 der vollständigen Paketliste, prüft die Wheels mit pip und testet die Laufzeit vor dem Austausch der Programmdateien. Paketlisten unverändert belassen.
+
+Für den Windows-Installer einen kurzen Zielordner wie `C:\OPM272` wählen. Der aufgelöste Pfad darf mit Laufwerk und Trennzeichen höchstens 76 UTF-16-Einheiten lang sein. So bleiben auch die längsten Qt-Dateien bei der Installation und Rücknahme erreichbar. Windows-Einstellungen müssen dafür nicht geändert werden.
+
+Für die GUI müssen neben den Python-Paketen auch die Systembibliotheken für Qt und WebEngine verfügbar sein. Fehlende Bibliotheken ermittelt der Erststarter für das aktive Anzeigesystem. Zu den benötigten Paketen gehören libnspr4, libnss3, libasound2 und libxkbfile1. X11 benötigt je nach Installation weitere XCB-Bibliotheken. Eine Installation erfordert deine Zustimmung.
+
+## Frische Linux-x64-Entwicklungsumgebung
+
+Im separaten Entwicklungsverzeichnis und mit der tatsächlich verwendeten CPython-Version:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
+python -m pip check
+```
+
+Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.7. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+
+## Sichere Installer-Migration
+
+Der 2.7.7-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
+
+Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Der Updater prüft die Signatur von `SHA256SUMS`, die SHA256-Prüfsumme des gewählten ZIPs und dessen Ed25519-Signatur. Schlägt eine Integritätsprüfung fehl, bricht das Update ab.
+
+## Start
+
+```bash
+python main.py
+```
+
+Für CLI-/Headless-Befehle:
+
+```bash
+python cli.py --help
+```
+
+## Daten und Einstellungen
+
+Benutzereinstellungen liegen getrennt vom Programmcode in den plattformspezifischen Benutzerordnern. Die Legacy-Migration kopiert nur anerkannte reguläre Dateien, überschreibt kein Ziel und löscht keine Quelle. Vor einem Update persönliche Backups behalten.

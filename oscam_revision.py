@@ -1,0 +1,211 @@
+"""Read-only comparison of local and verified upstream OSCam source commits."""
+from dataclasses import dataclass
+from pathlib import Path
+import os
+import re
+import subprocess
+import tempfile
+
+from paths import STREAMBOARD_OSCAM_URL, SPEEDY_OSCAM_URL
+
+from patch_automation_text import _LANGS, _MESSAGES, message
+
+# The two status readers use the same fixed public endpoints as the GUI.
+UPSTREAMS = (STREAMBOARD_OSCAM_URL, SPEEDY_OSCAM_URL.removesuffix(".git") + ".git")
+
+
+@dataclass(frozen=True)
+class RevisionResult:
+    state: str
+    local_rev: str = ""
+    remote_rev: str = ""
+    local: str = ""
+    remote: str = ""
+    heads: tuple[str, ...] = ()
+
+    def display(self):
+        def label(rev, commit):
+            return f"r{rev} · {commit[:10]}" if rev and commit else "?"
+        before = label(self.local_rev, self.local)
+        after = label(self.remote_rev, self.remote)
+        return before if self.state == "current" else f"{before} → {after}"
+
+
+def error_kind(exc):
+    text = str(exc).lower()
+    if isinstance(exc, subprocess.TimeoutExpired) or "timed out" in text or "timeout" in text:
+        return "timeout"
+    if any(v in text for v in ("could not resolve", "name resolution", "name or service not known", "getaddrinfo", "no such host")):
+        return "dns"
+    if any(v in text for v in ("couldn't connect", "failed to connect", "connection refused", "connection reset", "network is unreachable", "no route to host", "ssl", "tls")):
+        return "network"
+    if "oscam upstream sync pending:" in text:
+        return "sync_pending"
+    if "diverged" in text:
+        return "history"
+    if isinstance(exc, ValueError) or "no unique" in text or "no verifiable" in text or "invalid oscam" in text:
+        return "invalid"
+    return "fetch"
+
+
+class _StatusError(RuntimeError):
+    def __init__(self, state):
+        super().__init__(state)
+        self.state = state
+
+
+def revision_at(run, commit, *, sync=False):
+    """Use one unambiguous version from the committed header, never the worktree."""
+    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("commit")
+    header = run("show", commit + ":globals.h")
+    for macro in ("CS_VERSION", "OSCAM_VERSION", "VERSION"):
+        definitions = re.findall(r'(?m)^[ \t]*#[ \t]*define[ \t]+' + macro + r'\b(.*)$', header)
+        if not definitions:
+            continue
+        if len(definitions) != 1:
+            raise ValueError("globals.h")
+        revision = re.fullmatch(r'[ \t]+"[^"\s]+-([0-9]{1,10})"[ \t]*(?:(?://.*)|(?:/\*.*\*/))?', definitions[0])
+        if not revision:
+            raise ValueError("globals.h")
+        if sync:
+            # Keep the existing stricter CS_VERSION requirement of the sync workflow.
+            strict = re.search(r'(?m)^#define\s+CS_VERSION\s+"[^"]*-(\d+)"', header)
+            if macro != "CS_VERSION" or not strict or strict[1] != revision[1]:
+                raise ValueError("CS_VERSION")
+        return revision[1]
+    raise ValueError("globals.h")
+
+
+def _git(git, path, *args, check=True):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1", LC_ALL="C")
+    return subprocess.run([git, "-C", str(path), *args], env=env, capture_output=True,
+                          text=True, errors="replace", timeout=60 if args[0]=="fetch" else 30,
+                          stdin=subprocess.DEVNULL, check=check)
+
+
+def _local_head(repo, git):
+    if not repo or not (Path(repo) / ".git").exists():
+        return ""
+    top = _git(git, repo, "rev-parse", "--show-toplevel").stdout.strip()
+    if not top or not Path(top).samefile(repo):
+        raise ValueError("root")
+    return _git(git, repo, "rev-parse", "--verify", "HEAD^{commit}").stdout.strip()
+
+
+def local_revision(repo, git, selected=None):
+    """For local controls only. Never fetch, change HEAD or fall back to a cache."""
+    head = _local_head(repo, git)
+    if not head:
+        return ""
+    def run(*args):
+        return _git(git, repo, *args).stdout
+    return revision_at(run, selected or head)
+
+
+def _heads(run, require_master=False):
+    """The manual commit dialog also promises to inspect master explicitly."""
+    wanted = ("HEAD", "refs/heads/master") if require_master else ("HEAD",)
+    result = []
+    for url in UPSTREAMS:
+        reply = run("ls-remote", "--exit-code", url, *wanted)
+        refs = {}
+        for line in reply.splitlines():
+            oid, sep, name = line.partition("\t")
+            if (not sep or name not in wanted or name in refs
+                    or not re.fullmatch(r"[a-f0-9]{40}", oid)):
+                raise ValueError("HEAD")
+            refs[name] = oid
+        if refs.keys() != set(wanted) or len(set(refs.values())) != 1:
+            raise ValueError("HEAD/master")
+        result.append(refs["HEAD"])
+    return tuple(result)
+
+
+def _ancestor(git, repo, older, newer):
+    rc = _git(git, repo, "merge-base", "--is-ancestor", older, newer, check=False).returncode
+    if rc not in (0, 1):
+        raise _StatusError("fetch")
+    return rc == 0
+
+
+def _remote(git, tmp, run, heads, sync, require_master):
+    # Status never selects a winner from a pair of different tips.
+    for url, sha in zip(UPSTREAMS, heads, strict=True):
+        if _git(git, tmp, "cat-file", "-e", sha + "^{commit}", check=False).returncode:
+            run("fetch", "--no-tags", "--no-recurse-submodules", url, sha)
+        if run("rev-parse", "--verify", sha + "^{commit}").strip() != sha:
+            raise ValueError("commit")
+    left, right = heads
+    if left != right:
+        if _ancestor(git, tmp, left, right):
+            newer = right
+        elif _ancestor(git, tmp, right, left):
+            newer = left
+        else:
+            raise _StatusError("history")
+        # Only the read-only status check may observe a mirror catching up.
+        # The sync workflow still rejects any initial disagreement.
+        if sync:
+            raise _StatusError("sync_pending")
+        observed = _heads(run, require_master)
+        if observed == heads:
+            raise _StatusError("sync_pending")
+        if observed != (newer, newer):
+            raise _StatusError("changed")
+        # Both objects were verified above. Require a second matching pair
+        # after checking the version and mandatory files, just as on a clean start.
+        heads = observed
+        left = newer
+    # Reject an incomplete tip rather than displaying a previous commit as current.
+    for filename in ("globals.h", "module-webif.c"):
+        obj = _git(git, tmp, "cat-file", "-t", left + ":" + filename, check=False)
+        if obj.returncode or obj.stdout.strip() != "blob":
+            raise ValueError(filename)
+    revision = revision_at(run, left, sync=sync)
+    if _heads(run, require_master) != heads:
+        raise _StatusError("changed")
+    return left, revision, heads
+
+
+def inspect_revision(repo, git, *, sync=False, require_master=False):
+    """Observe Git only. This result never grants permission to build or publish."""
+    local = local_rev = remote = remote_rev = ""
+    heads = ()
+    if not git:
+        return RevisionResult("invalid")
+    try:
+        with tempfile.TemporaryDirectory(prefix="oscam-revision-") as tmp:
+            def run(*args):
+                return _git(git, tmp, *args).stdout
+
+            run("init", "--bare", "--quiet", "--template=", "--object-format=sha1")
+            local = _local_head(repo, git)
+            if local:
+                obj = _git(git, repo, "rev-parse", "--path-format=absolute", "--git-path", "objects").stdout.strip()
+                if not Path(obj).is_absolute() or not Path(obj).is_dir() or any(c in obj for c in "\r\n"):
+                    raise ValueError("objects")
+                Path(tmp, "objects/info/alternates").write_bytes((Path(obj).as_posix()+"\n").encode())
+                local_rev = revision_at(run, local)
+            heads = _heads(run, require_master)
+            remote, remote_rev, heads = _remote(git, tmp, run, heads, sync, require_master)
+            if not local:
+                state = "local"
+            elif local == remote:
+                state = "current"
+            elif int(remote_rev) < int(local_rev) or not _ancestor(git, tmp, local, remote):
+                state = "history"
+            else:
+                state = "update"
+            if local != _local_head(repo, git):
+                return RevisionResult("changed", heads=heads)
+    except _StatusError as exc:
+        state = exc.state
+        if state == "changed":
+            return RevisionResult(state, heads=heads)
+    except subprocess.CalledProcessError as exc:
+        state = error_kind(exc.stderr or exc)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        state = error_kind(exc)
+    return RevisionResult(state, local_rev, remote_rev, local, remote, heads)

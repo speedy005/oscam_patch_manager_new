@@ -1,0 +1,67 @@
+"""Constrain top-level windows in Qt logical pixels, including frame margins."""
+from PyQt6.QtCore import QPoint, QSize, QTimer
+from PyQt6.QtWidgets import QDialog, QFrame, QScrollArea, QVBoxLayout, QWidget
+
+
+def usable_size(screen_rect):
+    # Leave room for native borders, title bar and taskbar rounding.
+    return QSize(max(1, screen_rect.width() - 32), max(1, screen_rect.height() - 72))
+
+
+class ScreenDialog(QDialog):
+    """Keep content accessible on small desktops and after monitor changes."""
+
+    def make_content(self):
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.scroll = QScrollArea()
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setWidgetResizable(True)
+        self.body = QWidget()
+        self.body.setObjectName("scrollBody")
+        layout = QVBoxLayout(self.body)
+        self.scroll.setWidget(self.body)
+        outer.addWidget(self.scroll)
+        return layout
+
+    def fit_screen(self, center=False):
+        if self.isMaximized() or self.isFullScreen():
+            return
+        screen = self.screen()
+        if not screen:
+            return
+        area = screen.availableGeometry()
+        limit = usable_size(area)
+        self.setMinimumSize(QSize(640, 400).boundedTo(limit))
+        self.resize(self.size().boundedTo(limit))
+        frame = self.frameGeometry()
+        point = frame.topLeft()
+        if center:
+            point = area.center() - QPoint(frame.width() // 2, frame.height() // 2)
+        self.move(max(area.left(), min(point.x(), area.right() - frame.width() + 1)),
+                  max(area.top(), min(point.y(), area.bottom() - frame.height() + 1)))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.fit_screen(center=True)
+        if not hasattr(self, "_screen_handle"):
+            self._screen_handle = self.windowHandle()
+            self._screen_handle.screenChanged.connect(self._screen_changed)
+        self._screen_changed(self.screen())
+
+    def _screen_changed(self, screen):
+        previous = getattr(self, "_observed_screen", None)
+        if previous is not screen:
+            if previous is not None:
+                try:
+                    previous.availableGeometryChanged.disconnect(self._queue_fit)
+                except (RuntimeError, TypeError):
+                    pass  # Qt may already have removed the monitor.
+            self._observed_screen = screen
+            if screen is not None:
+                screen.availableGeometryChanged.connect(self._queue_fit)
+        self._queue_fit()
+
+    def _queue_fit(self, *_):
+        if self.isVisible():
+            QTimer.singleShot(0, self.fit_screen)
