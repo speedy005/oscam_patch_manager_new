@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.9.7
+
+## New in 2.9.7 – Progress display update
+
+- Hide the startup completion banner when a wrapped action is clicked, so it cannot cover its activity indicator.
+- Show a readable, animated task caption while progress is unknown, without claiming an arbitrary percentage.
+- Let actual progress values and explicit status messages replace the activity indicator.
+- Remove automatic 15% and 100% values and success sounds from the generic action wrappers. Callback return values are not proof that background work finished.
+- Preserve the startup revision check and synchronized blinking on successful startup.
+- Report system-check errors rather than an unconditional 100% completion.
+- Existing operation-specific behavior, permissions, repository settings and patch restrictions are unchanged.
+
+The actual Windows/PyQt6 rendering and individual long-running tasks still need a practical GUI test. Synchronous actions that block the UI thread cannot animate while blocked; the initial caption is drawn before invoking the callback.
+
+130 automated tests passed (including 6 new presentation tests).
+
+---
+
 # OSCam Patch-Manager 2.9.6
 
 ## New in 2.9.6

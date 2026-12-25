@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.7
+
+- La barra di avanzamento condivisa è visibile quando si avvia un’azione. Rimossi i valori automatici del 15% e del 100%; i dati reali di avanzamento hanno la precedenza.
+
+---
+
 # OSCam Patch-Manager 2.9.6
 
 - Controllo anticipato e stato provvisorio del mirror GitHub in parallelo. La verifica completa resta necessaria.

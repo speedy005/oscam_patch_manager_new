@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.7
+
+- Ortak ilerleme çubuğu işlem başlatıldığında görünür. Otomatik %15 ve %100 değerleri kaldırıldı; gerçek ilerleme bildirimleri önceliklidir.
+
+---
+
 # OSCam Patch-Manager 2.9.6
 
 - Daha erken kontrol ve paralel geçici GitHub ayna durumu. Tam doğrulama gerekliliği değişmedi.

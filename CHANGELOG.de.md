@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.7
+
+- Die gemeinsame Fortschrittsanzeige wird beim Anklicken sichtbar. Gebundene Aktionen melden nicht mehr automatisch 15 % oder 100 %. Tatsächliche Fortschrittsmeldungen haben Vorrang; unbekannter Fortschritt wird als Aktivität dargestellt.
+
+---
+
 # OSCam Patch-Manager 2.9.6
 
 - Die Online-Revisionsprüfung startet früher. Der GitHub-Mirror wird parallel für einen gelben, ausdrücklich vorläufigen Anzeigestatus geprüft. Die vollständige Bestätigung beider Quellen bleibt erforderlich; synchrones Blinken unverändert.

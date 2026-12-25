@@ -278,7 +278,77 @@ class RainbowProgressBar(QProgressBar):
 
     _error_caption = None
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from progress_display import ActivityDisplay
+        self._activity = ActivityDisplay()
+        self._activity_phase = 0
+        self._activity_timer = QTimer(self)
+        self._activity_timer.setInterval(60)
+        self._activity_timer.timeout.connect(self._advance_activity)
+
+    def _advance_activity(self):
+        self._activity_phase = (self._activity_phase + 1) % 40
+        self.update()
+
+    def _clear_activity(self):
+        state = getattr(self, "_activity", None)
+        if state is not None:
+            state.clear()
+            self._activity_timer.stop()
+
+    def begin_activity(self, caption):
+        self._error_caption = None
+        ticket = self._activity.begin(caption)
+        self._activity_phase = 0
+        self.setTextVisible(True)
+        self.setStyleSheet(
+            "QProgressBar { background: #111; color: white; font-weight: bold; "
+            "border: 1px solid #444; border-radius: 6px; text-align: center; }"
+        )
+        self.show()
+        self._activity_timer.start()
+        self.repaint()
+        return ticket
+
+    def finish_activity(self, ticket, owner):
+        # A returned callback may have started a worker. Never report success
+        # or invent a percentage. Existing progress signals take precedence.
+        if not self._activity.active_for(ticket):
+            return
+        if closing(owner):
+            self._clear_activity()
+            return
+        threads = list(owner.findChildren(QThread))
+        threads.extend(obj for obj in vars(owner).values() if isinstance(obj, QThread))
+        for thread in threads:
+            try:
+                if thread.isRunning():
+                    QTimer.singleShot(250, lambda: self.finish_activity(ticket, owner))
+                    return
+            except RuntimeError:
+                # The worker may have been deleted after delivering its result.
+                continue
+        lang = str(getattr(owner, "LANG", "en")).lower()[:2]
+        caption = {
+            "de": "Status siehe Protokoll",
+            "en": "See log for task status",
+            "it": "Stato nel registro",
+            "pl": "Status w dzienniku",
+            "tr": "Durum için günlüğe bakın",
+            "gr": "Κατάσταση στο αρχείο καταγραφής",
+            "el": "Κατάσταση στο αρχείο καταγραφής",
+        }.get(lang, "See log for task status")
+        if self._activity.settle(ticket, caption):
+            self._activity_timer.stop()
+            self.update()
+
+    def setValue(self, value):
+        self._clear_activity()
+        super().setValue(value)
+
     def setFormat(self, text):
+        self._clear_activity()
         self._error_caption = None
         super().setFormat(text)
         self.update()
@@ -289,6 +359,33 @@ class RainbowProgressBar(QProgressBar):
         self.update()
 
     def paintEvent(self, event):
+        activity = getattr(self, "_activity", None)
+        if activity is not None and activity.caption and self.isTextVisible():
+            from PyQt6.QtGui import QLinearGradient
+            painter = QPainter(self)
+            try:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor("#171B23"))
+                painter.drawRoundedRect(self.rect(), 6, 6)
+                if activity.busy:
+                    # Moving accent, not a determinate progress value.
+                    width = max(1, self.width() // 4)
+                    x = int((self.width() + width) * self._activity_phase / 39) - width
+                    gradient = QLinearGradient(float(x), 0.0, float(x + width), 0.0)
+                    for stop, color in ((0, "#FF453A"), (.25, "#FF9F0A"),
+                                        (.5, "#FFD60A"), (.75, "#32D74B"), (1, "#64D2FF")):
+                        gradient.setColorAt(stop, QColor(color))
+                    painter.setBrush(gradient)
+                    painter.drawRect(x, max(0, self.height()-5), width, 5)
+                painter.setPen(QColor("#FFFFFF"))
+                area = self.rect().adjusted(8, 0, -8, -5 if activity.busy else 0)
+                caption = self.fontMetrics().elidedText(
+                    activity.caption, Qt.TextElideMode.ElideRight, max(0, area.width()))
+                painter.drawText(area, Qt.AlignmentFlag.AlignCenter, caption)
+            finally:
+                painter.end()
+            return
         if not self._error_caption or not self.isTextVisible():
             return super().paintEvent(event)
         # Native styles choose different text brushes on the filled and empty parts.
@@ -1506,6 +1603,9 @@ class PatchManagerGUI(
         if pbar is None:
             return
 
+        if getattr(getattr(pbar, "_activity", None), "busy", False):
+            return
+
         update = getattr(self, "_oscam_update_available", False) is True
         text = _gui_action_text(self, "revision_banner" if update else "build_today")
         color = "#F70606" if update else "cyan"
@@ -1552,10 +1652,14 @@ class PatchManagerGUI(
         )
 
         if pbar:
-            pbar.setValue(100)
-
-            # 100 % bleibt die letzte Anzeige im Fortschrittsbalken.
-            pbar.setFormat("%p%")
+            if getattr(self, "_system_check_had_error", False):
+                pbar.setValue(0)
+                pbar.set_error_caption(
+                    "Systemcheck: Fehler – siehe Protokoll"
+                    if self.LANG == "de" else "System check: error – see log")
+            else:
+                pbar.setValue(100)
+                pbar.setFormat("%p%")
 
         # ------------------------------------------------------------
         # Status zurücksetzen
@@ -1593,7 +1697,10 @@ class PatchManagerGUI(
 
         # Abschlussmeldung erst nach dem beendeten Systemcheck anzeigen.
         try:
-            self._show_final_label_after_system_check()
+            if getattr(self, "_system_check_had_error", False):
+                self.hide_final_label()
+            else:
+                self._show_final_label_after_system_check()
 
         except Exception as label_exc:
             log_error(

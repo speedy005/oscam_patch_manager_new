@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.7
+
+- Wspólny pasek postępu jest widoczny po uruchomieniu akcji. Usunięto automatyczne wartości 15% i 100%; rzeczywisty postęp ma pierwszeństwo.
+
+---
+
 # OSCam Patch-Manager 2.9.6
 
 - Wcześniejszy start kontroli i równoległy, tymczasowy stan mirroru GitHub. Pełne potwierdzenie nadal wymagane.

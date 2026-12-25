@@ -5,6 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 
 from button_icons import action_icon, icon_button
+from progress_display import visible_action
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 from gui_helpers import _PatchCreateWorker
 from ui_components import ui_debug, ui_debug_enabled
@@ -759,10 +760,6 @@ class PatchManagerLayoutMixin:
         radius=8,
         action_key=None,
     ):
-        # --- Final Label verstecken ---
-        if hasattr(self, "hide_final_label"):
-            self.hide_final_label()
-
         btn = icon_button(action_icon(action_key), text, parent)
         btn.setProperty("action_button", True)
 
@@ -804,27 +801,9 @@ class PatchManagerLayoutMixin:
         btn.setFixedHeight(45)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        # --- DER AUTOMATISCHE REGENBOGEN-TRIGGER ---
+        # Presentation only: do not infer task completion from a click.
         def enhanced_callback():
-            # 1. Regenbogen-Progress sofort starten
-            pbar = getattr(self, "progress_bar", None)
-            if pbar:
-                rainbow = (
-                    "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
-                    "stop:0.0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00, "
-                    "stop:0.6 #00FF00, stop:0.8 #0000FF, stop:1.0 #8B00FF);"
-                )
-                pbar.setStyleSheet(
-                    f"QProgressBar {{ text-align: center; font-weight: 700; border: 2px solid #222; "
-                    f"border-radius: 6px; background: #111; color: black; font-size: 15pt; }} "
-                    f"QProgressBar::chunk {{ background: {rainbow}; }}"
-                )
-                pbar.setValue(15)
-                pbar.show()
-
-            # 2. Original-Funktion ausführen
-            if callback:
-                callback()
+            return visible_action(self, callback, btn.text())
 
         if callback:
             btn.clicked.connect(enhanced_callback)
@@ -1352,104 +1331,28 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             def create_cb(c, k=key):
                 def wrapper():
-
                     if "safe_play" in globals():
                         safe_play("service-login.oga")
 
                     pbar = getattr(self, "progress_bar", None)
-
-                    if pbar:
-                        rainbow = (
-                            "qlineargradient("
-                            "x1:0, y1:0, x2:1, y2:0, "
-                            "stop:0.0 #FF0000, "
-                            "stop:0.2 #FF7F00, "
-                            "stop:0.4 #FFFF00, "
-                            "stop:0.6 #00FF00, "
-                            "stop:0.8 #0000FF, "
-                            "stop:1.0 #8B00FF);"
-                        )
-
-                        pbar.setStyleSheet(
-                            f"""
-                            QProgressBar {{
-                                text-align: center;
-                                font-weight: 700;
-                                border: 2px solid #222;
-                                border-radius: 6px;
-                                background-color: #111;
-                                color: black;
-                                font-size: 15pt;
-                            }}
-
-                            QProgressBar::chunk {{
-                                background-color: {rainbow};
-                                border-radius: 4px;
-                            }}
-                            """
-                        )
-
-                        msg = (
-                            _layout_rest_text(self, "processing")
-                        )
-
-                        pbar.setFormat(f"⚙️ {msg} %p%")
-                        pbar.setValue(15)
-                        pbar.show()
-
-                        QApplication.processEvents()
-
                     try:
-
                         if hasattr(c, "__self__") or k == "online_patch_dl":
-                            c()
-
-                        else:
-                            # All three free actions report percentages, never byte counts.
-                            callback_func = pbar.setValue if pbar is not None else None
-
-                            result = c(
-                                gui_instance=self,
-                                info_widget=self.info_text,
-                                progress_callback=callback_func,
-                            )
-
-                            if result is False:
-                                return
-
-                        if "safe_play" in globals():
-                            safe_play("complete.oga")
-
-                        if pbar:
-                            pbar.setValue(100)
-                            pbar.setFormat(
-                                _layout_rest_text(self, "done")
-                            )
-
+                            return c()
+                        callback_func = pbar.setValue if pbar is not None else None
+                        return c(
+                            gui_instance=self,
+                            info_widget=self.info_text,
+                            progress_callback=callback_func,
+                        )
                     except Exception as e:
-
                         if "safe_play" in globals():
                             safe_play("dialog-error.oga")
-
                         if pbar:
-                            pbar.setStyleSheet(
-                                """
-                                QProgressBar {
-                                    color: red;
-                                    font-weight: 700;
-                                }
-                                """
-                            )
-
+                            pbar.set_error_caption(
+                                "Fehler – siehe Protokoll" if self.LANG == "de"
+                                else "Error – see log")
                         print(f"Fehler bei {k}: {e}")
-
-                    if pbar:
-                        QTimer.singleShot(
-                            3000,
-                            self.pbar_idle
-                            if hasattr(self, "pbar_idle")
-                            else lambda: pbar.setValue(0),
-                        )
+                        return False
 
                 return wrapper
 
