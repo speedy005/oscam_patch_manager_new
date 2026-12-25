@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 2.8.5
+
+## New in 2.8.5
+
+- Fixed a location mismatch introduced in v2.8.4: the GitHub-compatible local output is now saved to the application's canonical user-data file, oscam-emu.patch, not the program directory.
+- Existing file tools use the same path. Previous output is still backed up before replacement.
+- Existing program-directory copies are left untouched. Explicit patch-folder cleanup still removes the active file.
+- No changes to the comparison algorithm, metadata header, signing key or upload behavior.
+- 68 automated offline tests passed; the corrected location still needs a Windows live check.
+
+---
+
 # OSCam Patch-Manager 2.8.4
 
 ## New in 2.8.4

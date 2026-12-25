@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.5
+
+- GitHub uyumlu yerel karşılaştırma artık oscam-emu.patch dosyasını ortak kullanıcı veri dizinine kaydeder. Yedekleme devam eder.
+
+---
+
 # OSCam Patch-Manager 2.8.4
 
 - GitHub uyumlu yerel karşılaştırma oscam-emu.patch olarak kaydedilir; farklı mevcut dosya önce yedeklenir. Önceki yöntem değişmez.

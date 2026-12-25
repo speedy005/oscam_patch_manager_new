@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from workflow_comparison import compare, format_export, application_header, publish_named, _environment, _run, _oid
+from workflow_comparison import compare, format_export, application_header, publish_named, publish_active, _environment, _run, _oid
 
 GIT = shutil.which("git")
 
@@ -150,6 +150,25 @@ class NamedOutputTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
+    def test_shared_user_data_path_not_install_directory(self):
+        from platform_services import AppPaths
+        install = self.root / "program"
+        install.mkdir()
+        (install / "oscam-emu.patch").write_bytes(b"old program file")
+        paths = AppPaths.discover(install, system="Windows",
+                                 environ={"LOCALAPPDATA": str(self.root / "local"),
+                                          "APPDATA": str(self.root / "roaming")},
+                                 home=self.root)
+        paths.patch_file.parent.mkdir(parents=True)
+        path, backup = publish_active(paths, b"verified fixture")
+        self.assertEqual(path, paths.patch_file.resolve())
+        self.assertEqual(paths.patch_file.read_bytes(), b"verified fixture")
+        self.assertEqual((install / "oscam-emu.patch").read_bytes(), b"old program file")
+        self.assertIsNone(backup)
+        _, backup = publish_active(paths, b"second fixture")
+        self.assertEqual(backup.read_bytes(), b"verified fixture")
+        self.assertEqual(paths.patch_file.read_bytes(), b"second fixture")
 
     def test_fixed_name_and_exact_bytes(self):
         payload = b"fixture\n"

@@ -197,6 +197,14 @@ def publish_named(directory, payload):
         return target, backup
 
 
+def publish_active(paths, payload):
+    """Use the same canonical application data path as the existing file tools."""
+    target = Path(paths.patch_file)
+    if target.name != "oscam-emu.patch":
+        raise ValueError("Unexpected application patch filename.")
+    return publish_named(target.parent, payload)
+
+
 def create_workflow_comparison(gui, _widget=None, progress_callback=None):
     """Export a reviewed-source comparison locally; never push or start Actions."""
     de = gui.LANG == "de"
@@ -239,7 +247,7 @@ def create_workflow_comparison(gui, _widget=None, progress_callback=None):
             progress(75)
             header = application_header(git, repo, base, target, author, machine_header)
             payload = format_export(header, base, target, tree, body)
-            path, backup = publish_named(APP_PATHS.install_dir, payload)
+            path, backup = publish_active(APP_PATHS, payload)
             if backup is not None:
                 log("Vorherige Datei gesichert: "+str(backup),
                     "Previous file backed up: "+str(backup))

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.5
+
+- Lokalne porównanie zgodne z GitHub zapisuje teraz oscam-emu.patch we wspólnym katalogu danych użytkownika. Kopie zapasowe pozostają aktywne.
+
+---
+
 # OSCam Patch-Manager 2.8.4
 
 - Lokalne porównanie zgodne z GitHub zapisuje oscam-emu.patch i tworzy kopię zapasową poprzedniego pliku, jeśli się różni. Dotychczasowa metoda pozostaje bez zmian.

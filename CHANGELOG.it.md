@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.5
+
+- Il confronto locale compatibile con GitHub salva ora oscam-emu.patch nella cartella dati utente condivisa con gli strumenti esistenti. Il backup rimane attivo.
+
+---
+
 # OSCam Patch-Manager 2.8.4
 
 - Il confronto locale compatibile con GitHub salva oscam-emu.patch, con backup del file esistente se diverso. Il metodo precedente rimane invariato.
