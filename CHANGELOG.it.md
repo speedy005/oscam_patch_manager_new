@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.3
+
+- La riga del copyright e il messaggio finale del controllo di sistema sono centrati. I quattro messaggi audio Qt per info, login, start e success vengono nascosti; i suoni e le diagnostiche degli errori restano attivi.
+
+---
+
 # OSCam Patch-Manager 3.0.2
 
 - Aiuto è sulla stessa riga subito dopo gli obiettivi. I dieci moduli del centro di controllo offrono testo più grande, A−/A+, ripristino a 16 pt, dimensione del testo salvata per modulo e contenuti scorrevoli.

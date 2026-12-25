@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.3
+
+- Telif hakkı satırı ve sistem denetimi tamamlanma mesajı ortalanır. info, login, start ve success için dört normal Qt ses mesajı gizlenir; sesler ve hata tanıları korunur.
+
+---
+
 # OSCam Patch-Manager 3.0.2
 
 - Yardım, Başarımlar düğmesinden hemen sonra aynı satırdadır. Kontrol merkezinin on modülünde daha büyük yazı, A−/A+, 16 pt varsayılana dönme, modüle özel yazı boyutu kaydı ve kaydırılabilir içerik bulunur.

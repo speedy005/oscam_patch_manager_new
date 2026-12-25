@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.3
+
+- Die Copyright-Zeile und die Abschlussmeldung des Systemchecks sind explizit zentriert. Die vier normalen Qt-Audio-Ausgaben für info, login, start und success entfallen; die Töne und Fehlerdiagnosen bleiben erhalten.
+
+---
+
 # OSCam Patch-Manager 3.0.2
 
 - Hilfe steht auf derselben Toolbar-Zeile direkt nach Erfolge. Alle zehn Kontrollzentrum-Modulfenster unterstützen größere Schrift, A−/A+, Standard (16 pt), eigene gespeicherte Schriftgröße und scrollbare Inhalte.

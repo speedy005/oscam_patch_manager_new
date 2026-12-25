@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.3
+
+- Wiersz praw autorskich oraz końcowy komunikat kontroli systemu są wyśrodkowane. Cztery standardowe komunikaty audio Qt dla info, login, start i success są ukryte; dźwięki oraz diagnostyka błędów pozostają.
+
+---
+
 # OSCam Patch-Manager 3.0.2
 
 - Pomoc znajduje się w tym samym wierszu po osiągnięciach. Wszystkie dziesięć modułów centrum sterowania ma większy tekst, A−/A+, przywrócenie 16 pt, osobny zapis rozmiaru czcionki i przewijanie.

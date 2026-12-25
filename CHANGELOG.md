@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.0.3
+
+## 3.0.3 – Cleaner startup console
+
+- Explicitly center the copyright notice and the system-check completion message using Qt-compatible paragraph alignment.
+- Hide the four routine Qt Multimedia log messages for info, login, start and success.
+- Keep audio playback, volume settings, fallback diagnostics and the revision sound unchanged.
+- No changes to the existing system-check operations.
+
+---
+
 # OSCam Patch-Manager 3.0.2
 
 ## 3.0.2 – Readable module windows and grouped help button

@@ -114,6 +114,9 @@ class SystemSoundManager(QObject):
             wav.writeframes(frames)
 
     def _report(self, name, backend):
+        # Keep startup and completion sounds, but omit routine Qt success noise.
+        if backend == "Qt Multimedia" and name in ("info", "login", "start", "success"):
+            return
         key = (name, backend)
         if key not in self._reported:
             self._reported.add(key)
