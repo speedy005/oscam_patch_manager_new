@@ -17,7 +17,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class UpdateTimeMachineDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class UpdateTimeMachineDialog(ModuleViewDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
 
@@ -458,7 +461,7 @@ class UpdateTimeMachineDialog(QDialog):
         return translations.get(de, {}).get(lang, en)
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
 
         header = QLabel(
             self.tr(

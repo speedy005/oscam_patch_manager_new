@@ -139,7 +139,10 @@ def _overlap(a, b):
     )
 
 
-class PatchCompatibilityDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class PatchCompatibilityDialog(ModuleViewDialog):
     """Read-only compatibility analysis of selected patch files."""
 
     def __init__(self, parent=None, language="de", colors=None):
@@ -157,7 +160,7 @@ class PatchCompatibilityDialog(QDialog):
         ))
         self.resize(850, 620)
 
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
 
         title = QLabel(self._tr(
             "PATCH-KOMPATIBILITÄTSPRÜFUNG",

@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 3.0.2
+
+## 3.0.2 – Readable module windows and grouped help button
+
+- Compare Patches, Achievements and Help now stay together on the same toolbar row, with the six preceding tools grouped above them.
+- All ten Control Center module windows use scrollable, screen-fitting content.
+- Module fonts inherit the Control Center default (16 pt out of the box); A− and A+ allow 12–24 pt, and Default restores 16 pt.
+- Each module stores its own text size. Enlarged text includes labels, buttons, input controls, tables, headers and plain text/log views. Legacy font-size declarations are adjusted without changing colors; graphical status lamps are preserved.
+- All six languages and the offline Help Center are updated.
+- No changes to existing module functions, task handlers, build operations, revision validation, or startup optimizations.
+- 172 automated tests passed (6 new tests since 3.0.1). Native Qt rendering, long translated labels, zoom and table layout require practical verification on the target system.
+
+---
+
 # OSCam Patch-Manager 3.0.1
 
 ## 3.0.1 – Control Center readability, cleaner toolbar and faster startup status

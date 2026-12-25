@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.2
+
+- Pomoc znajduje się w tym samym wierszu po osiągnięciach. Wszystkie dziesięć modułów centrum sterowania ma większy tekst, A−/A+, przywrócenie 16 pt, osobny zapis rozmiaru czcionki i przewijanie.
+
+---
+
 # OSCam Patch-Manager 3.0.1
 
 - Centrum sterowania OSCam ma większą, regulowaną czcionkę (16 pt, A−/A+, 12–24 pt), elastyczne karty i zapis rozmiaru okna, maksymalizacji oraz czcionki. Osiągnięcia są obok porównania patchy; asystent AI usunięto z interfejsu.

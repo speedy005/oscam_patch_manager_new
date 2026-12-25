@@ -23,7 +23,10 @@ from paths import CONFIG_FILE
 from config_manager import save_config
 
 
-class StartupSettingsDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class StartupSettingsDialog(ModuleViewDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
         lang = str(language).strip().lower()[:2]
@@ -84,7 +87,7 @@ class StartupSettingsDialog(QDialog):
             return default
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.setContentsMargins(22, 20, 22, 20)
         layout.setSpacing(14)
 

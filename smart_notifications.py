@@ -17,7 +17,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class SmartNotificationsDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class SmartNotificationsDialog(ModuleViewDialog):
     """Collect build and backup alerts and persist their read state."""
 
     def __init__(self, parent=None, language="de", colors=None):
@@ -328,7 +331,7 @@ class SmartNotificationsDialog(QDialog):
         ))
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.setSpacing(10)
 
         title = QLabel(self.tr(

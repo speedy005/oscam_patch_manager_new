@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.2
+
+- Yardım, Başarımlar düğmesinden hemen sonra aynı satırdadır. Kontrol merkezinin on modülünde daha büyük yazı, A−/A+, 16 pt varsayılana dönme, modüle özel yazı boyutu kaydı ve kaydırılabilir içerik bulunur.
+
+---
+
 # OSCam Patch-Manager 3.0.1
 
 - OSCam Kontrol Merkezi daha büyük ve ayarlanabilir yazı (16 pt, A−/A+, 12–24 pt), uyarlanabilir kartlar ve pencere boyutu, büyütme durumu ve yazı boyutunu kaydetme özelliği sunar. Başarımlar yama karşılaştırmasının yanında; AI asistanı arayüzden kaldırıldı.

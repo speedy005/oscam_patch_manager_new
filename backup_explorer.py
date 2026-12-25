@@ -16,7 +16,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class BackupExplorerDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class BackupExplorerDialog(ModuleViewDialog):
     """Browse existing backups without modifying them."""
 
     SOURCES = [
@@ -171,7 +174,7 @@ class BackupExplorerDialog(QDialog):
         return translations.get(de, {}).get(self.language, en)
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.setSpacing(10)
 
         title = QLabel(self.tr(

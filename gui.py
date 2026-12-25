@@ -4313,8 +4313,9 @@ class PatchManagerGUI(
             tool_button.ensurePolished()
             tool_button.adjustSize()
 
-        # Keep Compare Patches and Achievements together in row one.
-        buttons_per_row = 8
+        # Keep Compare Patches, Achievements and Help together in one row.
+        # The preceding six tools occupy the first row to avoid clipping on HD displays.
+        buttons_per_row = 6
 
         for row_start in range(0, len(tool_buttons), buttons_per_row):
             button_row = QHBoxLayout()

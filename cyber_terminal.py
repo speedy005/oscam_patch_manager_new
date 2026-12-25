@@ -69,7 +69,10 @@ def _cyber_terminal_category(language, category):
     return _CYBER_TERMINAL_CATEGORIES[lang].get(category, category)
 
 
-class CyberTerminalDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class CyberTerminalDialog(ModuleViewDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
@@ -196,7 +199,7 @@ class CyberTerminalDialog(QDialog):
         return translations.get(de, {}).get(self.language, en)
 
     def build_ui(self):
-        root = QVBoxLayout(self)
+        root = self.make_content()
         root.setContentsMargins(18, 16, 18, 16)
         root.setSpacing(10)
 

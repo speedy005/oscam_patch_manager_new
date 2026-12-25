@@ -14,7 +14,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class BuildStatisticsDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class BuildStatisticsDialog(ModuleViewDialog):
     SUCCESS = "success"
     FAILED = "failed"
     INCOMPLETE = "incomplete"
@@ -100,7 +103,7 @@ class BuildStatisticsDialog(QDialog):
         return translations.get(de, {}).get(self.language, en)
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.setSpacing(12)
 
         title = QLabel(self.tr(

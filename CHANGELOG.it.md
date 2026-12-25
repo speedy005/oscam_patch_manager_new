@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.2
+
+- Aiuto è sulla stessa riga subito dopo gli obiettivi. I dieci moduli del centro di controllo offrono testo più grande, A−/A+, ripristino a 16 pt, dimensione del testo salvata per modulo e contenuti scorrevoli.
+
+---
+
 # OSCam Patch-Manager 3.0.1
 
 - Il centro di controllo OSCam offre testo più grande e regolabile (16 pt, A−/A+, 12–24 pt), schede adattabili e salvataggio di dimensioni, stato massimizzato e dimensione del testo. Gli obiettivi sono accanto al confronto patch; l’assistente AI non è più accessibile dall’interfaccia.

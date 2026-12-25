@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.2
+
+- Hilfe steht auf derselben Toolbar-Zeile direkt nach Erfolge. Alle zehn Kontrollzentrum-Modulfenster unterstützen größere Schrift, A−/A+, Standard (16 pt), eigene gespeicherte Schriftgröße und scrollbare Inhalte.
+
+---
+
 # OSCam Patch-Manager 3.0.1
 
 - Das OSCam-Kontrollzentrum hat größere, skalierbare Schrift (16 pt, A−/A+, 12–24 pt), flexible Karten und gespeicherte Fenstergröße, Maximierung und Schriftgröße. Erfolge steht direkt neben Patch vergleichen; der KI-Assistent ist nicht mehr in der Oberfläche erreichbar.

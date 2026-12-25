@@ -23,12 +23,12 @@ def configure_window_layout(window, info_text, toolbar_buttons):
         button.setMinimumHeight(min(button.minimumHeight(), 45))
         button.setMaximumHeight(45)
 
-    # Benötigte Breite der ersten Toolbar-Reihe.
-    widths = [
-        max(button.minimumWidth(), button.sizeHint().width())
-        for button in toolbar_buttons[:8]
-    ]
-    toolbar_width = sum(widths) + max(0, len(widths) - 1) * 8 + 50
+    # Match the grouped toolbar: six general tools, then Compare/Achievements/Help.
+    def row_width(buttons):
+        widths = [max(button.minimumWidth(), button.sizeHint().width())
+                  for button in buttons]
+        return sum(widths) + max(0, len(widths) - 1) * 8 + 50
+    toolbar_width = max(row_width(toolbar_buttons[:6]), row_width(toolbar_buttons[6:]))
 
     min_width = min(sw, max(1000, min(toolbar_width, int(sw * 0.94))))
     min_height = min(sh, max(560, int(sh * 0.68)))

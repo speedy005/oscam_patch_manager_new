@@ -45,8 +45,8 @@ class ControlCenterViewTests(unittest.TestCase):
         code = (ROOT / "gui.py").read_text(encoding="utf-8")
         ast.parse(code)
         self.assertNotIn("ai_assistant", code)
-        self.assertIn("            patch_diff_button,\n            achievement_button,", code)
-        self.assertIn("buttons_per_row = 8", code)
+        self.assertIn("            patch_diff_button,\n            achievement_button,\n            self.help_button,", code)
+        self.assertIn("buttons_per_row = 6", code)
         self.assertNotIn("ai_assistant_button", (ROOT / "translations.py").read_text(encoding="utf-8"))
 
     def test_help_updated_in_all_locales(self):

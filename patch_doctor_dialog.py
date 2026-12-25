@@ -25,7 +25,10 @@ TEXT = {
 }
 
 
-class PatchDoctorDialog(ScreenDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class PatchDoctorDialog(ModuleViewDialog):
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
         lang = str(language).strip().lower()[:2]

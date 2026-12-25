@@ -11,7 +11,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class SystemDashboardDialog(QDialog):
+from module_view_dialog import ModuleViewDialog
+
+
+class SystemDashboardDialog(ModuleViewDialog):
 
     def __init__(self, parent=None, language="de", colors=None):
         super().__init__(parent)
@@ -46,7 +49,7 @@ class SystemDashboardDialog(QDialog):
         return translations.get(de, {}).get(lang, en)
 
     def build_ui(self):
-        root = QVBoxLayout(self)
+        root = self.make_content()
         root.setContentsMargins(20, 18, 20, 18)
         root.setSpacing(14)
 
