@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.0
+
+- Neue lokale Git-Diagnose: Ordnerzustand und lesbarer HEAD werden getrennt von der letzten Online-Prüfung angezeigt. Die Meldung bei fehlendem Repository ist eindeutig. Kein Checkout, keine Änderung der Erstellungsmethoden.
+
+---
+
 # OSCam Patch-Manager 2.8.9
 
 - Die bestehende Startanimation blinkt auch bei bestätigter Online-Basis ohne lokales Checkout. Online-Revision bleibt blau und der fehlende lokale Stand sichtbar; keine Änderung an Revisionsprüfung oder Patch-Erstellung.

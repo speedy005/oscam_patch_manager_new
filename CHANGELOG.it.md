@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.0
+
+- Nuova diagnostica Git locale: stato della cartella e HEAD separati dall’ultimo controllo online. Messaggio chiaro se manca il repository. Nessun checkout o modifica dei metodi.
+
+---
+
 # OSCam Patch-Manager 2.8.9
 
 - Ripristinata l’animazione di avvio anche con base online verificata e checkout locale assente. Revisione online in blu e stato locale visibile; controlli invariati.

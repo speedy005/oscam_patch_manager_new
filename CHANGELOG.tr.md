@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.0
+
+- Yeni yerel Git tanılaması: klasör durumu ve HEAD son çevrimiçi kontrolden ayrı gösterilir. Depo yoksa açık mesaj. Checkout veya oluşturma yöntemi değişikliği yok.
+
+---
+
 # OSCam Patch-Manager 2.8.9
 
 - Yerel checkout olmadan doğrulanmış çevrimiçi taban için başlangıç animasyonu geri getirildi. Çevrimiçi revizyon mavi, eksik yerel durum görünür; kontroller değişmedi.

@@ -1757,6 +1757,7 @@ class PatchManagerLayoutMixin:
         from PyQt6.QtCore import Qt
         from revision_overview import revision_overview, refresh_labels
         from gui_shutdown import closing
+        from local_git_diagnostics import button_label, show_local_git_diagnostics
         if closing(self):
             return
         if getattr(self, "_patch_create_worker", None) is not None:
@@ -1786,6 +1787,7 @@ class PatchManagerLayoutMixin:
                                  QMessageBox.ButtonRole.ActionRole)
         refresh = box.addButton(refresh_label, QMessageBox.ButtonRole.ActionRole)
         refresh.setEnabled(not pending)
+        diagnostics = box.addButton(button_label(lang), QMessageBox.ButtonRole.ActionRole)
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(standard)
         box.setEscapeButton(cancel)
@@ -1795,6 +1797,10 @@ class PatchManagerLayoutMixin:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
                 self.start_oscam_update_check()
                 self.append_info(self.info_text, refresh_notice, "info")
+            return
+        if clicked is diagnostics:
+            if not closing(self):
+                show_local_git_diagnostics(self, STREAMREPO)
             return
         if clicked is standard:
             return self._start_patch_create(git_patch=True)

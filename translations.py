@@ -3279,9 +3279,12 @@ for _key, _row in _CHOICE_TEXTS.items():
 _GIT_PATCH_TEXTS = {
     "patch_create": ("Patch erstellen", "Create Patch", "Crea patch", "Δημιουργία patch", "Utwórz łatkę", "Yama oluştur"),
     "git_patch_workspace": (
-        "Bitte zuerst die OSCam-Revision auswählen", "Select the OSCam revision first",
-        "Seleziona prima la revisione OSCam", "Επιλέξτε πρώτα την αναθεώρηση OSCam",
-        "Najpierw wybierz rewizję OSCam", "Önce OSCam revizyonunu seçin"),
+        "Lokales Git-Repository fehlt. Online-Prüfung ersetzt kein lokales Repository.",
+        "Local Git repository missing. Online verification does not replace a local repository.",
+        "Repository Git locale assente. La verifica online non sostituisce un repository locale.",
+        "Λείπει το τοπικό αποθετήριο Git. Ο online έλεγχος δεν το αντικαθιστά.",
+        "Brak lokalnego repozytorium Git. Weryfikacja online go nie zastępuje.",
+        "Yerel Git deposu yok. Çevrimiçi doğrulama yerel deponun yerine geçmez."),
     "git_patch_ok": (
         "Git-Patch geprüft und gespeichert", "Git patch verified and saved",
         "Patch Git verificata e salvata", "Το patch Git ελέγχθηκε και αποθηκεύτηκε",
