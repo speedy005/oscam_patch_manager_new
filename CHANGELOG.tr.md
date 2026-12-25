@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.4
+
+- Program klasörü açılırken ve diğer etkinlik göstergelerinde oluşan Qt hatası düzeltildi (QPainter içe aktarımı).
+
+---
+
 # OSCam Patch-Manager 3.0.3
 
 - Telif hakkı satırı ve sistem denetimi tamamlanma mesajı ortalanır. info, login, start ve success için dört normal Qt ses mesajı gizlenir; sesler ve hata tanıları korunur.

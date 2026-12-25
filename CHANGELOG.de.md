@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.4
+
+- Qt-Ausnahme beim Öffnen des Programmordners und bei anderen Aktivitätsanzeigen behoben (QPainter-Import).
+
+---
+
 # OSCam Patch-Manager 3.0.3
 
 - Die Copyright-Zeile und die Abschlussmeldung des Systemchecks sind explizit zentriert. Die vier normalen Qt-Audio-Ausgaben für info, login, start und success entfallen; die Töne und Fehlerdiagnosen bleiben erhalten.

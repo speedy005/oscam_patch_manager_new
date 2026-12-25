@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.0.4
+
+## 3.0.4 – Qt progress bar hotfix
+
+- Fix the QPainter scope error triggered by the Program Folder button and other activity displays.
+- Use the existing module-level QPainter import and import QLinearGradient alongside it.
+- Preserve busy, settled, error and native progress rendering, with four regression tests covering the paint paths.
+- Keep the startup console and audio refinements from 3.0.3 unchanged.
+
+---
+
 # OSCam Patch-Manager 3.0.3
 
 ## 3.0.3 – Cleaner startup console

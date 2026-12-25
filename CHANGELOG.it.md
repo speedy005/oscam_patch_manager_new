@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.4
+
+- Corretta l’eccezione Qt all’apertura della cartella del programma e in altre indicazioni di attività (importazione QPainter).
+
+---
+
 # OSCam Patch-Manager 3.0.3
 
 - La riga del copyright e il messaggio finale del controllo di sistema sono centrati. I quattro messaggi audio Qt per info, login, start e success vengono nascosti; i suoni e le diagnostiche degli errori restano attivi.

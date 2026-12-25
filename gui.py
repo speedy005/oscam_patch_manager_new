@@ -91,7 +91,7 @@ import threading
 import time
 import zipfile
 from PyQt6.QtCore import QDateTime, QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, QSize, QThread, QTime, QTimer, QUrl, Qt, pyqtProperty, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCursor
+from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPen, QPolygon, QTextCursor
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
@@ -348,7 +348,6 @@ class RainbowProgressBar(QProgressBar):
     def paintEvent(self, event):
         activity = getattr(self, "_activity", None)
         if activity is not None and activity.caption and self.isTextVisible():
-            from PyQt6.QtGui import QLinearGradient
             painter = QPainter(self)
             try:
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -377,7 +376,6 @@ class RainbowProgressBar(QProgressBar):
             return super().paintEvent(event)
         # Native styles choose different text brushes on the filled and empty parts.
         # Keep a contrasting error surface even at 0% and across theme changes.
-        from PyQt6.QtGui import QPainter
         painter = QPainter(self)
         try:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
