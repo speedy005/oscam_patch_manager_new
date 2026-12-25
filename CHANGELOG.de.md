@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.4
+
+- Die Pfadübersicht zeigt Konflikte zwischen aktivem Arbeitsordner und Programmordner direkt an. Beide vorhandenen Ordner lassen sich getrennt öffnen. Keine Änderung an gespeicherten Arbeits- oder Ausführungspfaden.
+
+---
+
 # OSCam Patch-Manager 2.9.3
 
 - Die separate Konsolenmeldung zur lokalen Basis erscheint jetzt in 26 px, fett und orange statt 16 px. Nur Darstellung, keine Änderung der Pfade oder Revisionsprüfung.

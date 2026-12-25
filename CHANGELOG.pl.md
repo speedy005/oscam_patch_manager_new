@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.4
+
+- Przegląd ścieżek wskazuje konflikty katalogów i pozwala otwierać istniejące foldery oddzielnie, bez zmiany konfiguracji.
+
+---
+
 # OSCam Patch-Manager 2.9.3
 
 - Oddzielna informacja o lokalnej bazie jest teraz wyświetlana pogrubioną pomarańczową czcionką 26 px.

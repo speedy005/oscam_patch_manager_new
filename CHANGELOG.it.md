@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.4
+
+- La panoramica segnala i conflitti tra cartelle e consente di aprire separatamente quelle esistenti, senza modificare la configurazione.
+
+---
+
 # OSCam Patch-Manager 2.9.3
 
 - L'avviso separato sulla base locale viene ora visualizzato in grassetto arancione a 26 px.

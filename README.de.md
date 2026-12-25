@@ -1,4 +1,4 @@
-# OSCam Patch Manager — 2.9.3
+# OSCam Patch Manager — 2.9.4
 
 Version 2.8.1 ergänzt Fork-Vergleich und Sync fork für den verifizierten Inhaber speedy005. Repository speedy005/oscam-emu-new und master wählen, Workflows laden, Änderungen prüfen und die Synchronisierung auf GitHub manuell bestätigen. Signiertes Delta von 2.8.0; unveränderter Signaturschlüssel.
 

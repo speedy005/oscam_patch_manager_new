@@ -1,3 +1,16 @@
+# OSCam Patch-Manager 2.9.4
+
+## New in 2.9.4
+
+- Clearly identify the conflict between the configured workspace and the application folder in the read-only path overview.
+- Show both folder locations and provide separate navigation buttons for existing folders.
+- Distinguish matching paths, distinct readable Git HEADs, and unreadable or missing local repositories.
+- Preserve all existing configuration, files, repository contents and operation paths.
+
+This is a diagnostics and navigation update, not a change to patch generation or the configured workspace.
+
+---
+
 # OSCam Patch-Manager 2.9.3
 
 ## New in 2.9.3

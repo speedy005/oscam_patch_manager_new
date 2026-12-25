@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.4
+
+- Yol görünümü klasör çakışmalarını bildirir ve mevcut klasörleri ayrı ayrı açar; yapılandırma değişmez.
+
+---
+
 # OSCam Patch-Manager 2.9.3
 
 - Ayrı yerel taban bildirimi artık 26 piksel, kalın ve turuncu gösteriliyor.

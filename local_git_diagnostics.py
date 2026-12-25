@@ -203,11 +203,85 @@ def program_head_comparison(local, online, lang, *, pending=False):
 
 
 
+_PATH_CONFLICT = {
+    "de": ("Arbeitsordner und Programmordner verwenden denselben Pfad.",
+           "Pfadkonflikt: Aktiver Ordner ohne lesbaren Git-HEAD; im Programmordner ist ein Git-HEAD vorhanden.",
+           "Zwei unterschiedliche Ordner mit lesbarem Git-HEAD.",
+           "Arbeitsordner und Programmordner unterscheiden sich.",
+           "Aktiver Arbeitsordner", "Ordner im Programmverzeichnis",
+           "Aktiven Ordner öffnen", "Vorhandenen Programm-Unterordner öffnen"),
+    "en": ("The active and application folders refer to the same path.",
+           "Path conflict: no readable Git HEAD in the active folder; a Git HEAD exists in the application folder.",
+           "Two distinct folders have readable Git HEADs.",
+           "The active and application folders differ.",
+           "Active working folder", "Folder in the application directory",
+           "Open active folder", "Open existing application subfolder"),
+    "it": ("Le due cartelle indicano lo stesso percorso.",
+           "Conflitto: HEAD Git leggibile solo nella cartella del programma.",
+           "Due cartelle diverse con HEAD Git leggibile.",
+           "Le cartelle di lavoro e del programma sono diverse.",
+           "Cartella di lavoro attiva", "Cartella nel programma",
+           "Apri cartella attiva", "Apri sottocartella esistente"),
+    "pl": ("Oba foldery wskazują tę samą ścieżkę.",
+           "Konflikt: czytelny HEAD Git tylko w katalogu programu.",
+           "Dwa różne foldery z czytelnym HEAD Git.",
+           "Katalog roboczy i katalog programu są różne.",
+           "Aktywny katalog roboczy", "Folder w katalogu programu",
+           "Otwórz aktywny folder", "Otwórz istniejący podfolder programu"),
+    "tr": ("İki klasör aynı yolu gösteriyor.",
+           "Yol çakışması: Git HEAD yalnızca program klasöründe okunabiliyor.",
+           "İki farklı klasörde okunabilir Git HEAD var.",
+           "Çalışma ve program klasörleri farklı.",
+           "Etkin çalışma klasörü", "Program içindeki klasör",
+           "Etkin klasörü aç", "Mevcut program alt klasörünü aç"),
+    "gr": ("Οι δύο φάκελοι δείχνουν την ίδια διαδρομή.",
+           "Σύγκρουση: αναγνώσιμο Git HEAD μόνο στον φάκελο εφαρμογής.",
+           "Δύο διαφορετικοί φάκελοι έχουν αναγνώσιμο Git HEAD.",
+           "Ο φάκελος εργασίας και ο φάκελος εφαρμογής διαφέρουν.",
+           "Ενεργός φάκελος εργασίας", "Φάκελος μέσα στην εφαρμογή",
+           "Άνοιγμα ενεργού φακέλου", "Άνοιγμα υπάρχοντος υποφακέλου"),
+}
+
+
+def _conflict_text(lang):
+    code = str(lang).lower()[:2]
+    return _PATH_CONFLICT.get("gr" if code == "el" else code, _PATH_CONFLICT["en"])
+
+
+def same_display_path(first, second):
+    """Compare path identities for presentation only."""
+    first, second = Path(first), Path(second)
+    try:
+        return first.samefile(second)
+    except (OSError, ValueError):
+        try:
+            return first.resolve(strict=False) == second.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError):
+            return first == second
+
+
+def path_conflict_summary(active, program, active_result, program_result, lang):
+    """Describe the observed state without choosing a repository or modifying configuration."""
+    labels = _conflict_text(lang)
+    if same_display_path(active, program):
+        index = 0
+    elif (active_result.state in ("missing", "not_directory", "not_repository", "unreadable")
+          and program_result.state == "readable"):
+        index = 1
+    elif active_result.state == program_result.state == "readable":
+        index = 2
+    else:
+        index = 3
+    return (f"{labels[index]}\n\n{labels[4]}: {active}\n"
+            f"{labels[5]}: {program}")
+
+
 def show_local_git_diagnostics(owner, directory):
     from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
     from PyQt6.QtCore import Qt, QUrl
     from PyQt6.QtGui import QDesktopServices
     from git_manager import find_git_executable
+    from portable_navigation import existing_directory, open_existing_directory
     from paths import (APP_PATHS, EMU_SOURCE_DIR, PATCH_EMU_GIT_DIR,
                        PATCHED_EMU_GIT_DIR, PATCH_FILE, ZIP_FILE)
     lang = getattr(owner, "LANG", "en")
@@ -234,14 +308,15 @@ def show_local_git_diagnostics(owner, directory):
     # Report the program's checkout separately. Never substitute it for the
     # configured checkout or change the execution path.
     portable_result = active_result
-    if program_repo != active:
+    if not same_display_path(program_repo, active):
         portable_result = inspect_local_git(git, program_repo)
         sections.append(labels[0] + ":\n" + describe(portable_result, program_repo, lang))
+    sections.insert(0, path_conflict_summary(active, program_repo, active_result, portable_result, lang))
     sections.append(program_head_comparison(portable_result, online_result, lang, pending=pending))
     sections.append(online)
     dialog = QDialog(owner)
     dialog.setWindowTitle(button_label(lang))
-    dialog.resize(780, 560)
+    dialog.resize(850, 620)
     layout = QVBoxLayout(dialog)
     heading = QLabel(labels[10])
     heading.setTextFormat(Qt.TextFormat.PlainText)
@@ -254,6 +329,12 @@ def show_local_git_diagnostics(owner, directory):
     open_program = QPushButton(labels[8], dialog)
     open_program.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(program))))
     layout.addWidget(open_program)
+    conflict_labels = _conflict_text(lang)
+    for folder, title in ((active, conflict_labels[6]), (program_repo, conflict_labels[7])):
+        button = QPushButton(title, dialog)
+        button.setEnabled(existing_directory(folder) is not None)
+        button.clicked.connect(lambda checked=False, path=folder: open_existing_directory(owner, path))
+        layout.addWidget(button)
     close = QPushButton(labels[9], dialog)
     close.clicked.connect(dialog.reject)
     close.setDefault(True)
