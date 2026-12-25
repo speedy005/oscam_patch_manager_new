@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.8
+
+- Gestione unificata dei suoni dell’interfaccia, riproduzione alternativa su Windows e Linux e test dei suoni.
+
+---
+
 # OSCam Patch-Manager 2.9.7
 
 - La barra di avanzamento condivisa è visibile quando si avvia un’azione. Rimossi i valori automatici del 15% e del 100%; i dati reali di avanzamento hanno la precedenza.

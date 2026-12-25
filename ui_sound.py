@@ -1,0 +1,329 @@
+"""Single GUI-thread audio manager for the existing application effects."""
+import math
+import os
+import platform
+import shutil
+import struct
+import tempfile
+import wave
+from PyQt6.QtCore import QEvent, QObject, QProcess, QThread, QTimer, QUrl, Qt, pyqtSignal
+from PyQt6.QtWidgets import QAbstractButton, QDialog, QVBoxLayout, QLabel, QPushButton, QSlider, QCheckBox
+from PyQt6.QtMultimedia import QSoundEffect, QMediaDevices
+from sound_routing import (SOUND_NAMES, effect_volume, legacy_sound_name, linux_players,
+                           get_active_sound_manager, set_active_sound_manager)
+
+
+class ButtonClickSoundFilter(QObject):
+    def __init__(self, sound_manager, parent=None):
+        super().__init__(parent)
+        self.sound_manager = sound_manager
+
+    def eventFilter(self, obj, event):
+        if (event.type() == QEvent.Type.MouseButtonPress
+                and isinstance(obj, QAbstractButton) and obj.isEnabled()
+                and not obj.property("sound_test_button")
+                and event.button() == Qt.MouseButton.LeftButton):
+            self.sound_manager.play("click")
+        return super().eventFilter(obj, event)
+
+
+class _SoundHandle:
+    """Compatibility for old callers using manager.success_sound.play()."""
+    def __init__(self, manager, name):
+        self.manager, self.name = manager, name
+
+    def play(self):
+        return self.manager.play(self.name)
+
+
+class SystemSoundManager(QObject):
+    _request = pyqtSignal(str)
+
+    def __init__(self, parent=None, volume=0.25):
+        super().__init__(parent)
+        self.enabled = True
+        self.volume = self._clamp_volume(volume)
+        self._closed = False
+        self._temp_dir = tempfile.mkdtemp(prefix="oscam_sounds_")
+        self._effects = {}
+        self._pending = {}
+        self._processes = {}
+        self._reported = set()
+        self._sequence = 0
+        self._windows_fallback = False
+        self._system = platform.system()
+        self._linux_players = linux_players() if self._system == "Linux" else []
+        self._request.connect(self._play_on_gui, Qt.ConnectionType.QueuedConnection)
+        patterns = {
+            "start": [(523.25, 95), (659.25, 95)],
+            "success": [(659.25, 85), (783.99, 85), (1046.50, 130)],
+            "revision": [(880.00, 65)],
+            "exit": [(783.99, 100), (659.25, 100), (523.25, 150)],
+            "click": [(1046.50, 80)],
+            "info": [(740.00, 70)],
+            "warning": [(660.00, 90), (520.00, 120)],
+            "error": [(440.00, 130), (330.00, 180)],
+            "login": [(523.25, 65), (783.99, 100)],
+            "logout": [(783.99, 65), (523.25, 100)],
+        }
+
+        self._patterns = patterns
+        for name, pattern in patterns.items():
+            path = self._path(name)
+            self._write_tone(path, pattern)
+            effect = QSoundEffect(self)
+            self._effects[name] = effect
+            effect.setVolume(effect_volume(self.volume, name))
+            effect.statusChanged.connect(lambda n=name: self._effect_changed(n))
+            effect.setSource(QUrl.fromLocalFile(path))
+        for name in ("start", "success", "revision", "exit", "click"):
+            setattr(self, name + "_sound", _SoundHandle(self, name))
+        self.revision_timer = QTimer(self)
+        self.revision_timer.setInterval(1200)
+        self.revision_timer.timeout.connect(self.play_revision)
+
+    @staticmethod
+    def _clamp_volume(volume):
+        try:
+            return max(0.0, min(1.0, float(volume)))
+        except (TypeError, ValueError):
+            return 0.25
+
+    def _path(self, name):
+        return os.path.join(self._temp_dir, name + ".wav")
+
+    def _write_tone(self, path, pattern, gain=1.0):
+        """Keep the supplied PCM sound patterns; scale fallback audio consistently."""
+        rate = 22050
+        frames = bytearray()
+        for frequency, duration in pattern:
+            count = max(1, int(rate * duration / 1000))
+            if frequency is None:
+                frames.extend(b"\x00\x00" * count)
+                continue
+            for i in range(count):
+                envelope = max(0.0, min(1.0, i / int(rate * .008),
+                                        (count - 1 - i) / int(rate * .012)))
+                sample = int(6500 * gain * envelope * math.sin(2 * math.pi * frequency * i / rate))
+                frames.extend(struct.pack("<h", sample))
+            frames.extend(b"\x00\x00" * int(rate * .018))
+        with wave.open(path, "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(rate)
+            wav.writeframes(frames)
+
+    def _report(self, name, backend):
+        key = (name, backend)
+        if key not in self._reported:
+            self._reported.add(key)
+            print(f"[SOUND] {name}: {backend}")
+
+    def play(self, name):
+        name = str(name).lower()
+        if not self.enabled or self._closed or self.volume == 0 or name not in SOUND_NAMES:
+            return False
+        if QThread.currentThread() != self.thread():
+            self._request.emit(name)
+            return True  # queued, not a claim that audio played
+        return self._play_on_gui(name)
+
+    def _play_on_gui(self, name):
+        if (not self.enabled or self._closed or self.volume == 0
+                or name not in self._effects):
+            return False
+        effect = self._effects[name]
+        if name in self._processes:
+            return True  # coalesce repeated fallback effects
+        try:
+            if not QMediaDevices.audioOutputs():
+                return self._fallback(name)
+            status = effect.status()
+            if status == QSoundEffect.Status.Ready:
+                self._pending.pop(name, None)
+                effect.stop()
+                effect.play()
+                self._report(name, "Qt Multimedia")
+                return True
+            if status == QSoundEffect.Status.Loading:
+                self._sequence += 1
+                token = self._sequence
+                self._pending[name] = token
+                QTimer.singleShot(400, lambda: self._loading_timeout(name, token))
+                return True
+        except RuntimeError:
+            pass
+        self._pending.pop(name, None)
+        return self._fallback(name)
+
+    def _loading_timeout(self, name, token):
+        if self._pending.get(name) != token:
+            return
+        self._pending.pop(name, None)
+        if not self._closed and self.enabled and self.volume:
+            self._fallback(name)
+
+    def _effect_changed(self, name):
+        if name not in self._pending:
+            return
+        effect = self._effects[name]
+        if effect.status() in (QSoundEffect.Status.Ready, QSoundEffect.Status.Error):
+            self._pending.pop(name, None)
+            self._play_on_gui(name)
+
+    def _fallback(self, name):
+        if not self.enabled or self._closed or not self.volume:
+            return False
+        # The WAV is from our own fixed sound list, never a caller-supplied path.
+        if self._system == "Linux" and not self._linux_players:
+            self._report(name, "no local audio backend available")
+            return False
+        gain = effect_volume(self.volume, name)
+        path = os.path.join(self._temp_dir, f"{name}-{int(gain * 1000)}.wav")
+        if not os.path.isfile(path):
+            self._write_tone(path, self._patterns[name], gain)
+        if self._system == "Windows":
+            try:
+                import winsound
+                winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC
+                                   | winsound.SND_NODEFAULT)
+                self._windows_fallback = True
+                self._report(name, "Windows WAV fallback")
+                return True
+            except (ImportError, RuntimeError, OSError):
+                self._report(name, "Windows audio unavailable")
+                return False
+        if self._system == "Linux":
+            return self._start_linux_player(name, path, 0)
+        self._report(name, "no fallback available")
+        return False
+
+    def _start_linux_player(self, name, path, index):
+        if (self._closed or not self.enabled or not self.volume
+                or name in self._processes):
+            return False
+        if index >= len(self._linux_players):
+            self._report(name, "local players failed")
+            return False
+        if len(self._processes) >= 3:
+            return False  # bounded concurrency
+        program = self._linux_players[index]
+        proc = QProcess(self)
+        self._processes[name] = proc
+        proc.setProgram(program)
+        proc.setArguments([path])
+        proc.setStandardOutputFile(QProcess.nullDevice())
+        proc.setStandardErrorFile(QProcess.nullDevice())
+
+        def finish(ok, retry=True):
+            if self._processes.get(name) is not proc:
+                return
+            self._processes.pop(name, None)
+            proc.deleteLater()
+            if ok:
+                self._report(name, os.path.basename(program))
+            elif retry:
+                self._start_linux_player(name, path, index + 1)
+
+        proc.finished.connect(lambda code, status: finish(
+            code == 0 and status == QProcess.ExitStatus.NormalExit))
+        proc.errorOccurred.connect(lambda error: finish(False)
+                                   if error == QProcess.ProcessError.FailedToStart else None)
+        def timeout():
+            if self._processes.get(name) is proc:
+                # A hung device must not cause a delayed replay.
+                self._processes.pop(name, None)
+                proc.kill()
+                proc.deleteLater()
+                self._report(name, "local audio timeout")
+        QTimer.singleShot(2000, timeout)
+        proc.start()
+        return True
+
+    def set_enabled(self, enabled):
+        self.enabled = bool(enabled)
+        if not self.enabled:
+            self.stop_revision_blink_sound()
+            self._stop_all()
+
+    def set_volume(self, volume):
+        self.volume = self._clamp_volume(volume)
+        for name, effect in self._effects.items():
+            effect.setVolume(effect_volume(self.volume, name))
+        if self.volume == 0:
+            self._stop_all()
+
+    def _stop_all(self):
+        self._pending.clear()
+        for effect in self._effects.values():
+            effect.stop()
+        processes, self._processes = self._processes, {}
+        for proc in processes.values():
+            proc.kill()
+            proc.deleteLater()
+        if self._windows_fallback:
+            try:
+                import winsound
+                winsound.PlaySound(None, 0)
+            except (ImportError, RuntimeError):
+                pass
+            self._windows_fallback = False
+
+    def play_start(self): return self.play("start")
+    def play_success(self): return self.play("success")
+    def play_revision(self): return self.play("revision")
+    def play_error(self): return self.play("error")
+    def play_info(self): return self.play("info")
+    def play_warning(self): return self.play("warning")
+    def play_login(self): return self.play("login")
+    def play_logout(self): return self.play("logout")
+    def play_legacy_name(self, filename): return self.play(legacy_sound_name(filename))
+    def start_revision_blink_sound(self): self.revision_timer.stop()
+    def stop_revision_blink_sound(self): self.revision_timer.stop()
+
+    def shutdown(self):
+        if self._closed:
+            return
+        self._closed = True
+        self.revision_timer.stop()
+        self._stop_all()
+        if get_active_sound_manager() is self:
+            set_active_sound_manager(None)
+        shutil.rmtree(self._temp_dir, ignore_errors=True)
+
+
+def show_sound_test(owner):
+    """Manual audio verification. Testing a tone does not run any task."""
+    manager = owner.sound_manager
+    de = str(getattr(owner, "LANG", "en")).lower() == "de"
+    dialog = QDialog(owner)
+    dialog.setWindowTitle("Systemsounds testen" if de else "Test system sounds")
+    layout = QVBoxLayout(dialog)
+    label = QLabel("Wähle einen Ton. Höre selbst, ob er abgespielt wird."
+                   if de else "Choose a sound and listen to check playback.")
+    label.setWordWrap(True)
+    layout.addWidget(label)
+    enabled = QCheckBox("Systemsounds aktiv" if de else "System sounds enabled")
+    enabled.setProperty("sound_test_button", True)
+    enabled.setChecked(manager.enabled)
+    enabled.toggled.connect(manager.set_enabled)
+    layout.addWidget(enabled)
+    layout.addWidget(QLabel("Lautstärke" if de else "Volume"))
+    volume = QSlider(Qt.Orientation.Horizontal)
+    volume.setRange(0, 100)
+    volume.setValue(round(manager.volume * 100))
+    volume.valueChanged.connect(lambda value: manager.set_volume(value / 100))
+    layout.addWidget(volume)
+    labels = {"click": "Klick", "start": "Start", "success": "Erfolg",
+              "error": "Fehler", "warning": "Warnung", "revision": "Revision",
+              "info": "Information", "login": "Anmelden", "logout": "Abmelden",
+              "exit": "Beenden"}
+    for name in SOUND_NAMES:
+        button = QPushButton(labels[name] if de else name.capitalize())
+        button.setProperty("sound_test_button", True)
+        button.clicked.connect(lambda checked=False, n=name: manager.play(n))
+        layout.addWidget(button)
+    close = QPushButton("Schließen" if de else "Close")
+    close.clicked.connect(dialog.accept)
+    layout.addWidget(close)
+    dialog.exec()

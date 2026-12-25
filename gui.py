@@ -76,13 +76,8 @@ from gui_helpers import (
 _ACTIVE_SOUND_MANAGER = None
 
 
-def safe_play(filename):
-    """Kompatibler Ersatz für workers.safe_play, zentral und plattformneutral."""
-    manager = _ACTIVE_SOUND_MANAGER
-    if manager is not None:
-        return manager.play_legacy_name(filename)
-    # Falls vor Erstellung der GUI ein Sound angefordert wird, einfach still bleiben.
-    return False
+from sound_routing import safe_play, set_active_sound_manager
+from ui_sound import show_sound_test
 
 
 # Explicit module imports (kept broad for compatibility with legacy callbacks).
@@ -550,6 +545,7 @@ class PatchManagerGUI(
         self.sound_manager = SystemSoundManager(self, volume=0.45)
         global _ACTIVE_SOUND_MANAGER
         _ACTIVE_SOUND_MANAGER = self.sound_manager
+        set_active_sound_manager(self.sound_manager)
         app = QApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.sound_manager.shutdown)
@@ -4445,8 +4441,14 @@ class PatchManagerGUI(
             elif tool == "qt6":
                 exists = importlib.util.find_spec("PyQt6") is not None
             elif tool == "snd":
+                # Device/tool availability is not a guarantee of audible playback.
+                try:
+                    from PyQt6.QtMultimedia import QMediaDevices
+                    qt_audio = bool(QMediaDevices.audioOutputs())
+                except (ImportError, RuntimeError):
+                    qt_audio = False
                 exists = (
-                    any(shutil.which(c) for c in ["paplay", "pw-play", "aplay"])
+                    qt_audio or any(shutil.which(c) for c in ["paplay", "pw-play", "aplay"])
                     or platform.system() == "Windows"
                 )
                 display_name = self.TEXT.get("sound", "SOUND")
@@ -4492,6 +4494,9 @@ class PatchManagerGUI(
             lbl = QLabel(display_name)
             if tool == "snd":
                 self.sound_status_label = lbl
+                lbl.setCursor(Qt.CursorShape.PointingHandCursor)
+                lbl.setToolTip("Systemsounds testen" if self.LANG == "de" else "Test system sounds")
+                lbl.mousePressEvent = lambda event: show_sound_test(self)
             lbl.setStyleSheet(
                 f"color: {c}; font-size: 20px; font-weight: bold; font-family: 'Segoe UI';"
             )

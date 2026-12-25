@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.8
+
+- Wspólny menedżer dźwięków interfejsu, odtwarzanie awaryjne w Windows i Linux oraz test dźwięków.
+
+---
+
 # OSCam Patch-Manager 2.9.7
 
 - Wspólny pasek postępu jest widoczny po uruchomieniu akcji. Usunięto automatyczne wartości 15% i 100%; rzeczywisty postęp ma pierwszeństwo.

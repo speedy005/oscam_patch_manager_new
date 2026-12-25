@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.8
+
+- Ortak arayüz ses yöneticisi, Windows ve Linux için alternatif oynatma ve ses testi.
+
+---
+
 # OSCam Patch-Manager 2.9.7
 
 - Ortak ilerleme çubuğu işlem başlatıldığında görünür. Otomatik %15 ve %100 değerleri kaldırıldı; gerçek ilerleme bildirimleri önceliklidir.

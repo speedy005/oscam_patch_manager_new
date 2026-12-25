@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.8
+
+- Systemsounds werden über einen gemeinsamen Manager abgespielt. Windows-WAV- und lokale Linux-Audio-Fallbacks bei Ladefehlern; Soundtest über die TON-Anzeige. Die Fortschrittsanzeige bleibt unverändert.
+
+---
+
 # OSCam Patch-Manager 2.9.7
 
 - Die gemeinsame Fortschrittsanzeige wird beim Anklicken sichtbar. Gebundene Aktionen melden nicht mehr automatisch 15 % oder 100 %. Tatsächliche Fortschrittsmeldungen haben Vorrang; unbekannter Fortschritt wird als Aktivität dargestellt.

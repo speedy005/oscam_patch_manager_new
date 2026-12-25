@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.9.8
+
+## 2.9.8 – System sound update
+
+- Register one shared system sound manager for the existing GUI and worker sound calls.
+- Dispatch requests from background threads to the GUI thread.
+- Preserve the existing PCM UI sound patterns and click-volume boost.
+- Handle loading delays and unavailable Qt audio devices with a Windows WAV fallback or available local Linux players (paplay, pw-play, aplay). No extra installations, elevation, or shell calls.
+- Click the TON/SOUND status label for a manual sound test and session-only volume/mute controls.
+- Preserve 2.9.7 progress reporting and existing task-completion signals. No synthetic success sounds after a generic button click.
+- The separate music player, startup splash audio and task logic are unchanged.
+
+Audio fallback is best-effort; unavailable Windows/WSL audio devices may still prevent playback. Live audio output must be verified by a listener with Windows 11 / WSLg. Legacy external sound paths outside the central manager are not all replaced.
+
+137 automatisierte Tests bestanden (7 neue Sound-Routing-Tests).
+
+---
+
 # OSCam Patch-Manager 2.9.7
 
 ## New in 2.9.7 – Progress display update

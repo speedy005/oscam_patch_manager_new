@@ -221,68 +221,8 @@ def check_and_install_dependencies(required_packages, language=None):
             return True
     return False
 
-# ===================== GLOBALE SOUND-SICHERHEIT=====================
-import glob
-import os
-import platform
-import shutil
-import subprocess
-
-# 'pwd' nur unter Linux importieren, um den Windows-Fehler zu verhindern
-if platform.system() == "Linux":
-    import pwd
-else:
-    pwd = None
-
-HAS_PAPLAY = shutil.which("paplay") is not None
-
-
-def safe_play(sound_name):
-    if platform.system() != "Linux" or pwd is None:
-        return
-
-    s_path = f"/usr/share/sounds/freedesktop/stereo/{sound_name}"
-
-    if not (HAS_PAPLAY and os.path.exists(s_path)):
-        return
-
-    try:
-        # Normaler Benutzer
-        if os.geteuid() != 0:
-            subprocess.Popen(["paplay", s_path])
-            return
-
-        # Als Root -> aktiven Desktop-Benutzer suchen
-        for runtime in glob.glob("/run/user/*"):
-            uid_str = os.path.basename(runtime)
-            if not uid_str.isdigit():
-                continue
-
-            uid = int(uid_str)
-
-            # Systembenutzer überspringen
-            if uid < 1000:
-                continue
-
-            try:
-                # Holt den Benutzernamen (fängt KeyError ab, falls UID ungültig ist)
-                user = pwd.getpwuid(uid).pw_name
-            except KeyError:
-                continue  # Überspringen, falls der Benutzer nicht (mehr) existiert
-
-            env = os.environ.copy()
-            env["XDG_RUNTIME_DIR"] = runtime
-
-            subprocess.Popen(
-                ["runuser", "-u", user, "--", "paplay", s_path],
-                env=env,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            return
-
-    except Exception as e:
-        print("safe_play:", e)
+# GUI effects are routed via the shared manager on its owning Qt thread.
+from sound_routing import safe_play
 
 import os
 import shutil
