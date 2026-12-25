@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.8
+
+- Yöntem seçimi son doğrulanmış çevrimiçi tabanı ve yerel HEAD’i ayrı gösterir, yeniden kontrol sağlar. Otomatik taban seçimi veya değişikliği yok.
+
+---
+
 # OSCam Patch-Manager 2.8.7
 
 - Çevrimiçi taban doğrulanmış ancak yerel checkout yoksa tarafsız bilgi gösterilir. Git kontrolleri değişmez.

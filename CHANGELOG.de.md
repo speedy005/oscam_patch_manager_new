@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.8
+
+- Die Auswahl der Erstellungsmethode zeigt die zuletzt geprüfte Online-Basis und den lokalen HEAD getrennt an. Eine erneute reine Revisionsprüfung ist direkt aus dem Dialog möglich. Keine automatische Auswahl oder Änderung der Basis.
+
+---
+
 # OSCam Patch-Manager 2.8.7
 
 - Bei bestätigter Online-Basis und fehlendem lokalem Checkout erscheint eine neutrale Information statt einer irreführenden Warnung. Keine Änderung der Git-Prüfungen oder lokalen Zustände.

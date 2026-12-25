@@ -1754,32 +1754,48 @@ class PatchManagerLayoutMixin:
 
     def _choose_patch_create_mode(self):
         from PyQt6.QtWidgets import QMessageBox
+        from PyQt6.QtCore import Qt
+        from revision_overview import revision_overview, refresh_labels
         from gui_shutdown import closing
         if closing(self):
             return
         if getattr(self, "_patch_create_worker", None) is not None:
             return self._start_patch_create(git_patch=True)
-        de = getattr(self, "LANG", "de") == "de"
+        lang = getattr(self, "LANG", "de")
+        de = lang == "de"
+        pending = (getattr(self, "_oscam_revision_worker", None) is not None
+                   or getattr(self, "_oscam_revision_refresh_pending", False))
+        overview = revision_overview(getattr(self, "_oscam_revision_result", None),
+                                     lang, pending=pending)
+        refresh_label, refresh_notice = refresh_labels(lang)
         box = QMessageBox(self)
         box.setWindowTitle("Patch erstellen" if de else "Create patch")
         box.setText("Erstellungsmethode auswählen" if de else "Choose comparison method")
-        box.setInformativeText(
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setInformativeText(overview + "\n\n" + (
             "Der GitHub-kompatible Modus vergleicht die beiden öffentlichen master-Branches "
             "von speedy005/oscam-git und speedy005/oscam-emu-new. "
             "Es wird nur ein lokaler Vergleich gespeichert; kein Upload oder Workflow-Start."
             if de else
             "The GitHub-compatible mode compares the two public master branches of "
             "speedy005/oscam-git and speedy005/oscam-emu-new. "
-            "Only a local comparison is saved; no upload or workflow dispatch.")
+            "Only a local comparison is saved; no upload or workflow dispatch."))
         standard = box.addButton("Bisherige Erstellung" if de else "Existing method",
                                  QMessageBox.ButtonRole.AcceptRole)
         workflow = box.addButton("GitHub-kompatibel (lokal)" if de else "GitHub-compatible (local)",
                                  QMessageBox.ButtonRole.ActionRole)
+        refresh = box.addButton(refresh_label, QMessageBox.ButtonRole.ActionRole)
+        refresh.setEnabled(not pending)
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(standard)
         box.setEscapeButton(cancel)
         box.exec()
         clicked = box.clickedButton()
+        if clicked is refresh:
+            if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
+                self.start_oscam_update_check()
+                self.append_info(self.info_text, refresh_notice, "info")
+            return
         if clicked is standard:
             return self._start_patch_create(git_patch=True)
         if clicked is workflow:

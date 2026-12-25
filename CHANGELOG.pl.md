@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.8
+
+- Okno wyboru metody pokazuje osobno ostatnio zweryfikowaną bazę online i lokalny HEAD oraz umożliwia ponowną kontrolę. Bez automatycznego wyboru lub zmiany bazy.
+
+---
+
 # OSCam Patch-Manager 2.8.7
 
 - Neutralna informacja, gdy zweryfikowano bazę online, ale brak lokalnej kopii roboczej. Kontrole Git bez zmian.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.8
+
+- Il dialogo di scelta del metodo mostra separatamente l’ultima base online verificata e HEAD locale; consente un nuovo controllo. Nessuna selezione o modifica automatica della base.
+
+---
+
 # OSCam Patch-Manager 2.8.7
 
 - Informazione neutra se la base online è verificata ma manca il checkout locale. Controlli Git invariati.
