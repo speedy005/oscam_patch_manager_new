@@ -6,7 +6,7 @@ import re
 from types import SimpleNamespace
 import unittest
 
-from oscam_revision import RevisionResult, online_only_badge
+from oscam_revision import RevisionResult, online_only_badge, current_revision_badge, online_only_info_html
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -92,9 +92,10 @@ class RevisionBlinkTests(unittest.TestCase):
 
     def test_badge_format(self):
         badge = online_only_badge(self.result, "de")
-        self.assertIn("Lokale OSCam-Basis nicht ausgecheckt", badge)
-        self.assertTrue(badge.endswith("(r12091 · eeeeeeeeee)</span>"))
-        self.assertNotIn("aktuell", badge)
+        self.assertIn("OSCam Online-Revision ist aktuell:", badge)
+        self.assertTrue(badge.endswith("(r12091)</span>"))
+        self.assertEqual(badge.count("color:#00FF00"), 2)
+        self.assertNotIn(self.sha[:10], badge)
         self.assertIsNone(online_only_badge(replace(self.result, heads=()), "de"))
 
     def test_online_blinks_and_restores_both_labels(self):
@@ -106,13 +107,17 @@ class RevisionBlinkTests(unittest.TestCase):
         self.assertEqual(timer.interval, 300)
         timer.timeout.callback()
         self.assertIn("color: transparent", win.status_label.text())
-        self.assertIn("nicht ausgecheckt", win.status_label.text())
+        self.assertIn("Online-Revision ist aktuell", win.status_label.text())
         self.assertIn("color: transparent", win.final_label.styleSheet())
-        for _ in range(5):
+        for i in range(2, 7):
             timer.timeout.callback()
+            self.assertIn("color:#00FF00", win.status_label.text())
+            self.assertIn("color: #F70606" if i % 2 == 0 else "color: transparent",
+                          win.status_label.text())
+            self.assertEqual("color: transparent" in win.final_label.styleSheet(), i % 2 == 1)
         self.assertTrue(timer.stopped)
         self.assertIsNone(win._revision_blink_timer)
-        self.assertIn("color: #63b3ed", win.status_label.text())
+        self.assertIn("color: #F70606", win.status_label.text())
         self.assertEqual(win.final_label.styleSheet(), original_style)
         self.assertEqual(win._oscam_revision_result, self.result)
 
@@ -139,13 +144,37 @@ class RevisionBlinkTests(unittest.TestCase):
 
     def test_current_still_uses_original_animation(self):
         result = replace(self.result, state="current", local=self.sha, local_rev="12091")
-        win = self.window(result, '✓ <span style="color:#00FF00">(r12091)</span>')
+        badge = current_revision_badge(result, "de")
+        self.assertIn("OSCam Revision ist aktuell:", badge)
+        self.assertEqual(badge.count("color:#00FF00"), 2)
+        win = self.window(result, badge)
         win._maybe_start_revision_blink()
         timer = win._revision_blink_timer
         for _ in range(6):
             timer.timeout.callback()
         self.assertIn("color: #F70606", win.status_label.text())
         self.assertEqual(win._oscam_revision_result.state, "current")
+
+    def test_compact_captions_distinguish_local_and_online(self):
+        for lang in ("de", "en", "it", "pl", "tr", "gr", "el"):
+            checked = replace(self.result, state="current", local=self.sha, local_rev="12091")
+            self.assertIsNotNone(current_revision_badge(checked, lang))
+            self.assertIsNone(current_revision_badge(self.result, lang))
+            self.assertIsNone(current_revision_badge(replace(checked, local="a"*40), lang))
+            self.assertIsNone(current_revision_badge(replace(checked, heads=()), lang))
+            self.assertNotEqual(current_revision_badge(checked, lang), online_only_badge(self.result, lang))
+
+    def test_console_restores_original_colors_and_separate_local_note(self):
+        rich = online_only_info_html(self.result, "de", "16:04:48")
+        self.assertIn("[16:04:48]", rich)
+        self.assertIn("color:#00FF00", rich)
+        self.assertIn("color:#FF0000", rich)
+        self.assertIn("OSCam Online-Revision ist aktuell:", rich)
+        self.assertIn("(r12091)</span><br>", rich)
+        self.assertIn("Git-Quelle", rich)
+        self.assertIn("Lokale OSCam-Basis nicht ausgecheckt", rich)
+        self.assertIn("color:#ffaa00", rich)
+        self.assertIsNone(online_only_info_html(replace(self.result, heads=()), "de", "16:04:48"))
 
     def test_no_animation_over_active_or_hidden_ui(self):
         for change in ({"_checking_active": True}, {"_block_language_change": True},

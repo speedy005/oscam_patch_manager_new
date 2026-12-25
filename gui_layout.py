@@ -1753,11 +1753,12 @@ class PatchManagerLayoutMixin:
         return True
 
     def _choose_patch_create_mode(self):
-        from PyQt6.QtWidgets import QMessageBox
+        from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout, QSizePolicy
         from PyQt6.QtCore import Qt
         from revision_overview import revision_overview, refresh_labels
         from gui_shutdown import closing
         from local_git_diagnostics import button_label, show_local_git_diagnostics
+        from translations import TEXTS
         if closing(self):
             return
         if getattr(self, "_patch_create_worker", None) is not None:
@@ -1769,30 +1770,62 @@ class PatchManagerLayoutMixin:
         overview = revision_overview(getattr(self, "_oscam_revision_result", None),
                                      lang, pending=pending)
         refresh_label, refresh_notice = refresh_labels(lang)
-        box = QMessageBox(self)
+        box = QDialog(self)
         box.setWindowTitle("Patch erstellen" if de else "Create patch")
-        box.setText("Erstellungsmethode auswählen" if de else "Choose comparison method")
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setInformativeText(overview + "\n\n" + (
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(18, 18, 18, 18)
+        layout.setSpacing(9)
+        heading = QLabel("Erstellungsmethode auswählen" if de else "Choose comparison method", box)
+        heading.setWordWrap(True)
+        heading.setStyleSheet("font-weight: bold; font-size: 18px;")
+        layout.addWidget(heading)
+        details = QLabel(overview + "\n\n" + (
             "Der GitHub-kompatible Modus vergleicht die beiden öffentlichen master-Branches "
             "von speedy005/oscam-git und speedy005/oscam-emu-new. "
             "Es wird nur ein lokaler Vergleich gespeichert; kein Upload oder Workflow-Start."
             if de else
             "The GitHub-compatible mode compares the two public master branches of "
             "speedy005/oscam-git and speedy005/oscam-emu-new. "
-            "Only a local comparison is saved; no upload or workflow dispatch."))
-        standard = box.addButton("Bisherige Erstellung" if de else "Existing method",
-                                 QMessageBox.ButtonRole.AcceptRole)
-        workflow = box.addButton("GitHub-kompatibel (lokal)" if de else "GitHub-compatible (local)",
-                                 QMessageBox.ButtonRole.ActionRole)
-        refresh = box.addButton(refresh_label, QMessageBox.ButtonRole.ActionRole)
+            "Only a local comparison is saved; no upload or workflow dispatch."), box)
+        details.setTextFormat(Qt.TextFormat.PlainText)
+        details.setWordWrap(True)
+        layout.addWidget(details)
+        layout.addSpacing(8)
+        clicked = None
+
+        def select(button):
+            nonlocal clicked
+            clicked = button
+            box.accept()
+
+        def add_choice(caption):
+            button = QPushButton(caption, box)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            button.setMinimumWidth(max(button.sizeHint().width(),
+                                       button.fontMetrics().horizontalAdvance(caption) + 32))
+            button.setMinimumHeight(max(button.sizeHint().height(), 36))
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda _checked=False, choice=button: select(choice))
+            layout.addWidget(button)
+            return button
+
+        standard = add_choice("Bisherige Erstellung" if de else "Existing method")
+        workflow = add_choice("GitHub-kompatibel (lokal)" if de else "GitHub-compatible (local)")
+        refresh = add_choice(refresh_label)
         refresh.setEnabled(not pending)
-        diagnostics = box.addButton(button_label(lang), QMessageBox.ButtonRole.ActionRole)
-        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
-        box.setDefaultButton(standard)
-        box.setEscapeButton(cancel)
+        diagnostics = add_choice(button_label(lang))
+        cancel = QPushButton(TEXTS.get(lang, TEXTS["en"]).get("cancel_button", "Cancel"), box)
+        cancel.setMinimumHeight(max(cancel.sizeHint().height(), 36))
+        cancel.clicked.connect(box.reject)
+        layout.addSpacing(4)
+        layout.addWidget(cancel)
+        cancel.setDefault(True)
+        # One full-width button per row; the dialog may grow with the font/theme.
+        box.setMinimumWidth(max(540, standard.minimumWidth() + 36,
+                                workflow.minimumWidth() + 36, refresh.minimumWidth() + 36,
+                                diagnostics.minimumWidth() + 36))
+        box.resize(600, box.sizeHint().height())
         box.exec()
-        clicked = box.clickedButton()
         if clicked is refresh:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
                 self.start_oscam_update_check()

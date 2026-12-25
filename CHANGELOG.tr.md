@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.9.1
+
+- Çevrimiçi doğrulamayı ayıran kompakt yeşil revizyon göstergesi. Üç eşzamanlı yanıp sönme, renkli konsol ve dikey iletişim kutusu düğmeleri.
+- Yeni salt okunur yol görünümü: program klasörü ve kullanılan veri yolları ayrı gösterilir.
+
+---
+
 # OSCam Patch-Manager 2.9.0
 
 - Yeni yerel Git tanılaması: klasör durumu ve HEAD son çevrimiçi kontrolden ayrı gösterilir. Depo yoksa açık mesaj. Checkout veya oluşturma yöntemi değişikliği yok.

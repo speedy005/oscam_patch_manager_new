@@ -103,23 +103,121 @@ def online_details(result, lang, *, pending=False):
     return f"{summary}\n\n{title}\nStreamboard: {heads[0]}\nSpeedy OSCam Git: {heads[1]}"
 
 
+_PATH_VIEW = {
+    "de": ("Programmordner", "Vorhandene Pfade im Programmordner", "Aktuell verwendete Datenpfade",
+           "Gespeicherter Arbeitsordner der Oberfläche", "Vorhanden", "Fehlt",
+           "Vorhanden, aber falscher Typ", "Nicht lesbar", "Programmordner öffnen", "Schließen",
+           "Nur Pfadansicht. Keine Änderung der Arbeitsordner oder Aufrufe."),
+    "en": ("Application directory", "Existing paths in the application directory", "Current managed data paths",
+           "Saved UI working directory", "Exists", "Missing", "Exists, but wrong type",
+           "Unreadable", "Open application directory", "Close",
+           "Path inspection only. No change to working directories or operations."),
+    "it": ("Cartella del programma", "Percorsi presenti nella cartella del programma", "Percorsi dati in uso",
+           "Cartella di lavoro salvata nell'interfaccia", "Presente", "Mancante", "Tipo non valido",
+           "Illeggibile", "Apri cartella del programma", "Chiudi", "Solo diagnostica dei percorsi."),
+    "pl": ("Katalog programu", "Ścieżki w katalogu programu", "Używane ścieżki danych",
+           "Zapisany katalog roboczy", "Istnieje", "Brak", "Nieprawidłowy typ", "Nieczytelny",
+           "Otwórz katalog programu", "Zamknij", "Tylko podgląd ścieżek."),
+    "tr": ("Program klasörü", "Program klasöründeki yollar", "Kullanılan veri yolları",
+           "Kayıtlı çalışma klasörü", "Var", "Eksik", "Geçersiz tür", "Okunamıyor",
+           "Program klasörünü aç", "Kapat", "Yalnızca yol incelemesi."),
+    "gr": ("Φάκελος εφαρμογής", "Διαδρομές στον φάκελο εφαρμογής", "Τρέχουσες διαδρομές δεδομένων",
+           "Αποθηκευμένος φάκελος εργασίας", "Υπάρχει", "Λείπει", "Λάθος τύπος",
+           "Μη αναγνώσιμο", "Άνοιγμα φακέλου εφαρμογής", "Κλείσιμο", "Μόνο προβολή διαδρομών."),
+}
+
+
+def _path_text(lang):
+    code = str(lang).lower()[:2]
+    return _PATH_VIEW.get("gr" if code == "el" else code, _PATH_VIEW["en"])
+
+
+def application_directory():
+    """Location of the installed Python application, independent of shell CWD."""
+    return Path(__file__).resolve().parent
+
+
+def path_inventory(program_dir, managed_paths, ui_work_dir, lang):
+    """Report only path metadata; never select, move or create a working tree."""
+    labels = _path_text(lang)
+    program = Path(program_dir)
+    names = (
+        ("streamboard-git", True), ("oscam-emu-git", True),
+        ("oscam-emu-source", True), ("oscam-emu-patched", True),
+        ("oscam-emu.patch", False), ("oscam-emu.zip", False),
+    )
+
+    def entry(path, directory):
+        path = Path(path)
+        try:
+            if not path.exists():
+                status = labels[5]
+            elif (path.is_dir() if directory else path.is_file()):
+                status = labels[4]
+            else:
+                status = labels[6]
+        except OSError:
+            status = labels[7]
+        return f"{status}: {path}"
+
+    lines = [f"{labels[0]}: {program}", "", labels[1] + ":"]
+    lines.extend(entry(program / name, directory) for name, directory in names)
+    lines += ["", labels[2] + ":"]
+    lines.extend(entry(path, directory) for path, directory in managed_paths)
+    if ui_work_dir:
+        lines += ["", f"{labels[3]}: {ui_work_dir}"]
+    lines += ["", labels[10]]
+    return "\n".join(lines)
+
+
 def show_local_git_diagnostics(owner, directory):
-    from PyQt6.QtWidgets import QMessageBox
-    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
+    from PyQt6.QtCore import Qt, QUrl
+    from PyQt6.QtGui import QDesktopServices
     from git_manager import find_git_executable
+    from paths import (APP_PATHS, EMU_SOURCE_DIR, PATCH_EMU_GIT_DIR,
+                       PATCHED_EMU_GIT_DIR, PATCH_FILE, ZIP_FILE)
     lang = getattr(owner, "LANG", "en")
+    labels = _path_text(lang)
     try:
         git = find_git_executable()
     except (OSError, RuntimeError, subprocess.SubprocessError):
         git = None
-    result = inspect_local_git(git, directory)
+    program = application_directory()
+    active = Path(directory)
+    program_repo = program / "streamboard-git"
     pending = (getattr(owner, "_oscam_revision_worker", None) is not None
                or getattr(owner, "_oscam_revision_refresh_pending", False))
     online = online_details(getattr(owner, "_oscam_revision_result", None), lang, pending=pending)
-    box = QMessageBox(owner)
-    box.setWindowTitle(button_label(lang))
-    box.setTextFormat(Qt.TextFormat.PlainText)
-    box.setText(describe(result, directory, lang) + "\n\n" + online)
-    box.setIcon(QMessageBox.Icon.Information)
-    box.setStandardButtons(QMessageBox.StandardButton.Close)
-    box.exec()
+    managed = [(active, True), (EMU_SOURCE_DIR, True), (PATCH_EMU_GIT_DIR, True),
+               (PATCHED_EMU_GIT_DIR, True), (PATCH_FILE, False), (ZIP_FILE, False),
+               (APP_PATHS.config_dir, True), (APP_PATHS.log_dir, True),
+               (APP_PATHS.backup_dir, True), (APP_PATHS.cache_dir, True),
+               (APP_PATHS.runtime_dir, True)]
+    inventory = path_inventory(program, managed, getattr(owner, "WORK_DIR", None), lang)
+    sections = [inventory, labels[2] + ":\n" + describe(inspect_local_git(git, active), active, lang)]
+    # Report the program's checkout separately. Never substitute it for the
+    # configured checkout or change the execution path.
+    if program_repo != active:
+        sections.append(labels[0] + ":\n" + describe(inspect_local_git(git, program_repo), program_repo, lang))
+    sections.append(online)
+    dialog = QDialog(owner)
+    dialog.setWindowTitle(button_label(lang))
+    dialog.resize(780, 560)
+    layout = QVBoxLayout(dialog)
+    heading = QLabel(labels[10])
+    heading.setTextFormat(Qt.TextFormat.PlainText)
+    heading.setWordWrap(True)
+    layout.addWidget(heading)
+    details = QPlainTextEdit(dialog)
+    details.setReadOnly(True)
+    details.setPlainText("\n\n".join(sections))
+    layout.addWidget(details)
+    open_program = QPushButton(labels[8], dialog)
+    open_program.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(program))))
+    layout.addWidget(open_program)
+    close = QPushButton(labels[9], dialog)
+    close.clicked.connect(dialog.reject)
+    close.setDefault(True)
+    layout.addWidget(close)
+    dialog.exec()

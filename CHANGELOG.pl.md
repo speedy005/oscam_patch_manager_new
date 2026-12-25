@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.9.1
+
+- Kompaktowy zielony wskaźnik rewizji z rozróżnieniem weryfikacji online. Trzy zsynchronizowane mignięcia, przywrócone kolory konsoli i pionowy układ przycisków.
+- Nowy podgląd ścieżek tylko do odczytu: oddzielnie katalog programu i rzeczywiste ścieżki danych.
+
+---
+
 # OSCam Patch-Manager 2.9.0
 
 - Nowa lokalna diagnostyka Git: stan katalogu i HEAD oddzielnie od ostatniej kontroli online. Jasny komunikat o braku repozytorium. Bez checkoutu i zmian metod.

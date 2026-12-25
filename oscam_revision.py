@@ -53,15 +53,65 @@ def online_only_status(result, lang):
     return f"{title} · r{result.remote_rev} · {result.remote[:10]} · {note}"
 
 
+# Compact status captions; details stay in the tooltip and the system log.
+_BADGE_TITLES = {
+    "de": ("OSCam Revision ist aktuell:", "OSCam Online-Revision ist aktuell:"),
+    "en": ("OSCam revision is current:", "OSCam online revision is current:"),
+    "it": ("Revisione OSCam aggiornata:", "Revisione OSCam online aggiornata:"),
+    "pl": ("Rewizja OSCam jest aktualna:", "Rewizja OSCam online jest aktualna:"),
+    "tr": ("OSCam revizyonu güncel:", "OSCam çevrimiçi revizyonu güncel:"),
+    "gr": ("Η έκδοση OSCam είναι ενημερωμένη:", "Η online έκδοση OSCam είναι ενημερωμένη:"),
+}
+
+
+def _revision_badge(revision, lang, online=False):
+    from html import escape
+    language = str(lang).lower()[:2]
+    title = _BADGE_TITLES.get("gr" if language == "el" else language, _BADGE_TITLES["en"])[int(online)]
+    return (f'<span style="color:#00FF00;font-size:26px;font-weight:bold">✓ {escape(title)}</span> '
+            f'<span style="color:#00FF00;font-size:26px;font-weight:bold">(r{escape(revision)})</span>')
+
+
 def online_only_badge(result, lang):
-    """Use a separate final revision span for the existing idle animation."""
+    """Only show online success when both observed upstream HEADs agree."""
+    if online_only_status(result, lang) is None:
+        return None
+    return _revision_badge(result.remote_rev, lang, online=True)
+
+
+def online_only_info_html(result, lang, timestamp, scale=100):
+    """Restore the original rich log layout without claiming a local checkout."""
     from html import escape
     if online_only_status(result, lang) is None:
         return None
     language = str(lang).lower()[:2]
-    title, note = _ONLINE_ONLY.get("gr" if language == "el" else language, _ONLINE_ONLY["en"])
-    return (f'<span style="color:#63b3ed;font-size:26px">ℹ {escape(title)} · {escape(note)}</span> '
-            f'<span style="color:#63b3ed;font-size:26px">(r{result.remote_rev} · {result.remote[:10]})</span>')
+    language = "gr" if language == "el" else language
+    title = _BADGE_TITLES.get(language, _BADGE_TITLES["en"])[1]
+    note = _ONLINE_ONLY.get(language, _ONLINE_ONLY["en"])[1]
+    return (
+        '<div style="width:100%;text-align:left;">'
+        '<span style="font-size:26px;font-weight:bold;color:#00FF00;">'
+        f'✅ [{escape(str(timestamp))}] {escape(title)} </span>'
+        '<span style="font-size:26px;font-weight:bold;color:#FF0000;">'
+        f'(r{result.remote_rev})</span><br>'
+        f'<span style="font-size:{36 * scale / 100:g}px;font-weight:bold;color:#FF0000;">'
+        f'{escape(message(language, "source"))} · </span>'
+        f'<span style="font-size:{36 * scale / 100:g}px;font-weight:bold;color:#00FF00;">'
+        f'{escape(UPSTREAMS[1])}</span><br>'
+        '<span style="font-size:16px;color:#ffaa00;">'
+        f'{escape(note)} · {result.remote[:10]}</span></div>'
+    )
+
+
+def current_revision_badge(result, lang):
+    """Use the local-success caption only after an exact matching local read."""
+    if (result is None or result.state != "current"
+            or not re.fullmatch(r"[0-9a-f]{40}", result.local)
+            or not re.fullmatch(r"[0-9]{1,10}", result.local_rev)
+            or result.local != result.remote or result.local_rev != result.remote_rev
+            or result.heads != (result.remote, result.remote)):
+        return None
+    return _revision_badge(result.local_rev, lang)
 
 
 def error_kind(exc):

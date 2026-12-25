@@ -1,3 +1,16 @@
+# OSCam Patch-Manager 2.9.1
+
+## New in 2.9.1
+
+- Restore the compact green revision indicator next to Settings.
+- Restore three synchronized flashes of the revision number and welcome banner, using the original red revision accent and 300 ms timing.
+- Restore the color-coded OSCam console message with timestamp, revision and source. Online-only verification remains explicitly identified; missing local checkout is reported separately.
+- Stack the existing creation-method dialog buttons vertically to prevent clipped captions. Cancel is the default.
+- Add a read-only path inventory rooted in the actual application directory, independent of the shell working directory. Distinguish files and folders next to the executable from the currently configured data paths; inspect the two local Git locations separately.
+- Display-only changes; repository checks, creation methods, and upload behavior are unchanged.
+
+---
+
 # OSCam Patch-Manager 2.9.0
 
 ## New in 2.8.8

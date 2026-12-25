@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 2.9.1
+
+- Kompakte grüne Revisionsanzeige neben Einstellungen; bestätigte Online-Revision ausdrücklich gekennzeichnet. Revisionsnummer und Starttext blinken dreimal synchron, mit roter Revisionsnummer. Farbiges Konsolenformat wiederhergestellt. Dialogschaltflächen untereinander, ohne abgeschnittene Beschriftungen.
+- Neue schreibgeschützte Pfadübersicht: Programmordner und aktuell verwendete Datenpfade werden getrennt angezeigt. Keine automatische Pfadumstellung.
+
+---
+
 # OSCam Patch-Manager 2.9.0
 
 - Neue lokale Git-Diagnose: Ordnerzustand und lesbarer HEAD werden getrennt von der letzten Online-Prüfung angezeigt. Die Meldung bei fehlendem Repository ist eindeutig. Kein Checkout, keine Änderung der Erstellungsmethoden.

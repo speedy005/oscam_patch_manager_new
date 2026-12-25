@@ -1028,7 +1028,7 @@ class PatchManagerActionsMixin:
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
-            from oscam_revision import message, online_only_status, online_only_badge
+            from oscam_revision import message, online_only_status, online_only_badge, current_revision_badge, online_only_info_html
             from gui_helpers import fit_revision_label
             from translations import TEXTS as revision_texts
             lang = str(getattr(self, "LANG", "en")).lower()[:2]
@@ -1070,10 +1070,21 @@ class PatchManagerActionsMixin:
                         tooltip += f"\nStreamboard · {heads[0]}\nGitHub · {heads[1]}"
                     label.setToolTip(tooltip)
                     label.show()
-                self._last_oscam_info_html = f'<div style="color:{color}">{icon} {text}</div>'
+                log_html = None
+                if online_text is not None:
+                    from datetime import datetime
+                    timestamp = datetime.now().strftime("%H:%M:%S")
+                    log_html = online_only_info_html(
+                        result, lang, timestamp,
+                        getattr(getattr(self, "interface_scale", None), "percent", 100),
+                    )
+                self._last_oscam_info_html = log_html or f'<div style="color:{color}">{icon} {text}</div>'
                 if not refresh_only:
                     if getattr(self, "_system_check_display_finished", False):
-                        self.append_info(getattr(self,"info_text",None), text, severity)
+                        if log_html is not None:
+                            self.append_info(getattr(self, "info_text", None), log_html, "html")
+                        else:
+                            self.append_info(getattr(self, "info_text", None), text, severity)
                     else:
                         self._pending_oscam_info_html = self._last_oscam_info_html
                 if online_text is not None and not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
@@ -1160,6 +1171,11 @@ class PatchManagerActionsMixin:
                     status_label.show()
                     return
                 if status_label:
+                    compact = current_revision_badge(result, lang)
+                    if compact is not None:
+                        fit_revision_label(status_label, compact)
+                        status_label.show()
+                        return
                     html = (
                         f"✅ <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
                         f"<span style='font-size:{MSG_UPTODATE_SIZE}; font-family:{MSG_UPTODATE_FONT}; font-weight:{MSG_UPTODATE_WEIGHT}; color:{MSG_UPTODATE_COLOR};'>{msg}</span> "
