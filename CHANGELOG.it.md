@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.7
+
+- Maggiore spazio verticale tra il titolo della sezione di creazione delle patch e la prima riga di pulsanti. La disposizione dei pulsanti rimane invariata.
+
+---
+
 # OSCam Patch-Manager 3.0.6
 
 - I messaggi audio Qt revision e click sono centrati sotto il completamento del controllo di sistema, con colori distinti e caratteri da 14 pt. I messaggi di errore audio restano nel registro normale.

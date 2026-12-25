@@ -1898,7 +1898,7 @@ class PatchManagerLayoutMixin:
 
             grid_layout.setHorizontalSpacing(6)
             grid_layout.setVerticalSpacing(6)
-            grid_layout.setContentsMargins(8, 8, 8, 8)
+            grid_layout.setContentsMargins(8, 16, 8, 8)
 
             # =========================================================
             # BUTTON CALLBACKS

@@ -5100,7 +5100,7 @@ class PatchManagerGUI(
         self.grid_container.setObjectName("patchBuildPanel")
         self.grid_container.setStyleSheet("""
             QGroupBox#patchBuildPanel {
-                margin-top: 4px;
+                margin-top: 13px;
             }
 
             QGroupBox#patchBuildPanel::title {
@@ -5118,7 +5118,7 @@ class PatchManagerGUI(
         self.layout_grid_buttons.setAlignment(
             Qt.AlignmentFlag.AlignTop
         )
-        self.layout_grid_buttons.setContentsMargins(8, 8, 8, 8)
+        self.layout_grid_buttons.setContentsMargins(8, 16, 8, 8)
 
         # Container zuerst einbetten, dann die vorhandenen Aktionsbuttons erzeugen.
         main_layout.addWidget(self.grid_container)

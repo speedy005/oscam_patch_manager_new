@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.7
+
+- Większy odstęp pionowy między nagłówkiem sekcji tworzenia poprawek a pierwszym rzędem przycisków. Układ przycisków pozostaje bez zmian.
+
+---
+
 # OSCam Patch-Manager 3.0.6
 
 - Komunikaty audio Qt revision i click są wyśrodkowane pod zakończeniem kontroli systemu, z różnymi kolorami i czcionką 14 pt. Błędy dźwięku pozostają w zwykłym dzienniku.

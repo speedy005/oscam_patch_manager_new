@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.7
+
+- Mehr vertikaler Abstand zwischen der Überschrift „PATCH / ERSTELLEN“ und der ersten Button-Reihe. Die Anordnung der Buttons bleibt unverändert.
+
+---
+
 # OSCam Patch-Manager 3.0.6
 
 - Die beiden normalen Qt-Soundmeldungen für revision und click erscheinen in 14 pt, farblich getrennt und zentriert unter dem Systemcheck-Abschluss; auch bei später eintreffenden Meldungen. Audiofehler bleiben im normalen Protokoll.

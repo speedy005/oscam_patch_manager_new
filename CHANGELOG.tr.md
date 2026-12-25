@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.7
+
+- Yama oluşturma bölümü başlığı ile ilk düğme sırası arasındaki dikey boşluk artırıldı. Düğme düzeni değişmedi.
+
+---
+
 # OSCam Patch-Manager 3.0.6
 
 - Qt ses bildirimleri revision ve click, sistem denetimi tamamlanma mesajının altında 14 pt boyutunda, farklı renklerde ve ortalanmış olarak gösterilir. Ses hataları normal günlükte kalır.

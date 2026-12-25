@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.0.7
+
+## 3.0.7 – Patch panel layout polish
+
+- Increase the vertical spacing between the PATCH & BUILD title and the first row of buttons.
+- Preserve the existing button order, responsive layout and functionality.
+
+---
+
 # OSCam Patch-Manager 3.0.6
 
 ## 3.0.6 – Styled audio status lines
