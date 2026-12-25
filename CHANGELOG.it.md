@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.0
+
+- Testo della guida più grande, controlli per la dimensione del testo e salvataggio delle dimensioni della finestra, della massimizzazione e del carattere.
+
+---
+
 # OSCam Patch-Manager 2.9.9
 
 - Nuovo centro assistenza offline con 12 argomenti in sei lingue, ricerca nel testo e selezione automatica della lingua.

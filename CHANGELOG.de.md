@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.0
+
+- Das Hilfezentrum besitzt eine größere Grundschrift (16 pt), A−/A+-Steuerung und eine Standardgröße. Fenstergröße, Maximierungszustand und Schriftgröße werden beim Schließen gespeichert und beim Öffnen wiederhergestellt. Die Größe wird an den verfügbaren Bildschirm angepasst.
+
+---
+
 # OSCam Patch-Manager 2.9.9
 
 - Neues Offline-Hilfezentrum mit 12 Themen in allen sechs Sprachen, Volltextsuche und automatischer Sprachübernahme. Hilfe-Button neben Erfolge, mit aktivem Farbschema und klaren Hinweisen zu Einschränkungen.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.0
+
+- Yardım merkezinde daha büyük metin, yazı boyutu kontrolleri ve pencere boyutu, büyütme durumu ile yazı boyutunun kaydedilmesi.
+
+---
+
 # OSCam Patch-Manager 2.9.9
 
 - Altı dilde 12 konu, tam metin arama ve otomatik dil seçimiyle yeni çevrimdışı yardım merkezi.

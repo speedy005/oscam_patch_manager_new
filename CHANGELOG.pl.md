@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.0
+
+- Większy tekst pomocy, regulacja rozmiaru tekstu oraz zapamiętywanie rozmiaru okna, maksymalizacji i czcionki.
+
+---
+
 # OSCam Patch-Manager 2.9.9
 
 - Nowe centrum pomocy offline z 12 tematami w sześciu językach, wyszukiwaniem i automatycznym wyborem języka.

@@ -1,3 +1,20 @@
+# OSCam Patch-Manager 3.0.0
+
+## 3.0.0 – Help Center readability and window preferences
+
+- Increased the default help article font to 16 pt and enlarged topic/navigation text.
+- A− / A+ controls for help text from 12 to 24 pt; Default restores 16 pt. Controls are localized in all six languages.
+- Restore saved help window dimensions, maximized state and text size when reopened, including after application restart.
+- Help-specific QSettings keys; the main window and all existing task settings are unchanged.
+- Limit window size to the available display and keep it reachable on smaller monitors. Do not retain potentially off-screen coordinates.
+- Preserve the offline help content, search and read-only behavior.
+
+Practical Qt rendering and native Windows/WSL/Linux window-manager behavior still require verification. Settings are saved when the help dialog closes normally.
+
+154 automated tests passed (10 new preference and layout-constraint tests).
+
+---
+
 # OSCam Patch-Manager 2.9.9
 
 ## 2.9.9 – Help Center Update
