@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 2.8.9
+
+## New in 2.8.8
+
+- Show the last verified online revision and local HEAD separately in the creation-method chooser.
+- Add a read-only revision refresh button; distinguish pending, missing local checkout, current, newer online revision and failed verification.
+- Existing revision selection and both creation methods remain unchanged. No automatic checkout, base selection or remote write.
+
+---
+
 # OSCam Patch-Manager 2.8.8
 
 ## New in 2.8.8

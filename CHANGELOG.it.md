@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.9
+
+- Ripristinata l’animazione di avvio anche con base online verificata e checkout locale assente. Revisione online in blu e stato locale visibile; controlli invariati.
+
+---
+
 # OSCam Patch-Manager 2.8.8
 
 - Il dialogo di scelta del metodo mostra separatamente l’ultima base online verificata e HEAD locale; consente un nuovo controllo. Nessuna selezione o modifica automatica della base.

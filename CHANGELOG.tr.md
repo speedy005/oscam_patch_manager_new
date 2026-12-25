@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.9
+
+- Yerel checkout olmadan doğrulanmış çevrimiçi taban için başlangıç animasyonu geri getirildi. Çevrimiçi revizyon mavi, eksik yerel durum görünür; kontroller değişmedi.
+
+---
+
 # OSCam Patch-Manager 2.8.8
 
 - Yöntem seçimi son doğrulanmış çevrimiçi tabanı ve yerel HEAD’i ayrı gösterir, yeniden kontrol sağlar. Otomatik taban seçimi veya değişikliği yok.

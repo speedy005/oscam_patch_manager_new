@@ -1028,7 +1028,7 @@ class PatchManagerActionsMixin:
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
-            from oscam_revision import message, online_only_status
+            from oscam_revision import message, online_only_status, online_only_badge
             from gui_helpers import fit_revision_label
             from translations import TEXTS as revision_texts
             lang = str(getattr(self, "LANG", "en")).lower()[:2]
@@ -1059,7 +1059,9 @@ class PatchManagerActionsMixin:
                     color, icon, severity = "#ffaa00", "⚠", "warning"
                 label = getattr(self, "status_label", None)
                 if label is not None:
-                    fit_revision_label(label, f'<span style="color:{color}">{icon} {text}</span>')
+                    badge = online_only_badge(result, lang)
+                    fit_revision_label(label, badge if badge is not None else
+                                       f'<span style="color:{color}">{icon} {text}</span>')
                     tooltip = text
                     if result.local and result.remote:
                         tooltip += "\n" + message(lang, "commits").format(local=result.local, remote=result.remote)
@@ -1074,6 +1076,8 @@ class PatchManagerActionsMixin:
                         self.append_info(getattr(self,"info_text",None), text, severity)
                     else:
                         self._pending_oscam_info_html = self._last_oscam_info_html
+                if online_text is not None and not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
+                    self._maybe_start_revision_blink()
                 return
 
             from datetime import datetime

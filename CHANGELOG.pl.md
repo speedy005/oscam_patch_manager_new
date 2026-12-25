@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.9
+
+- Przywrócono animację startową również dla zweryfikowanej bazy online bez lokalnej kopii roboczej. Rewizja online pozostaje niebieska, a brak lokalnej bazy widoczny; kontrole bez zmian.
+
+---
+
 # OSCam Patch-Manager 2.8.8
 
 - Okno wyboru metody pokazuje osobno ostatnio zweryfikowaną bazę online i lokalny HEAD oraz umożliwia ponowną kontrolę. Bez automatycznego wyboru lub zmiany bazy.

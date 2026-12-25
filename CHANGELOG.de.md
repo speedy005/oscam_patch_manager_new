@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.9
+
+- Die bestehende Startanimation blinkt auch bei bestätigter Online-Basis ohne lokales Checkout. Online-Revision bleibt blau und der fehlende lokale Stand sichtbar; keine Änderung an Revisionsprüfung oder Patch-Erstellung.
+
+---
+
 # OSCam Patch-Manager 2.8.8
 
 - Die Auswahl der Erstellungsmethode zeigt die zuletzt geprüfte Online-Basis und den lokalen HEAD getrennt an. Eine erneute reine Revisionsprüfung ist direkt aus dem Dialog möglich. Keine automatische Auswahl oder Änderung der Basis.

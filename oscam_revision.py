@@ -53,6 +53,17 @@ def online_only_status(result, lang):
     return f"{title} · r{result.remote_rev} · {result.remote[:10]} · {note}"
 
 
+def online_only_badge(result, lang):
+    """Use a separate final revision span for the existing idle animation."""
+    from html import escape
+    if online_only_status(result, lang) is None:
+        return None
+    language = str(lang).lower()[:2]
+    title, note = _ONLINE_ONLY.get("gr" if language == "el" else language, _ONLINE_ONLY["en"])
+    return (f'<span style="color:#63b3ed;font-size:26px">ℹ {escape(title)} · {escape(note)}</span> '
+            f'<span style="color:#63b3ed;font-size:26px">(r{result.remote_rev} · {result.remote[:10]})</span>')
+
+
 def error_kind(exc):
     text = str(exc).lower()
     if isinstance(exc, subprocess.TimeoutExpired) or "timed out" in text or "timeout" in text:

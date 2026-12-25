@@ -1693,8 +1693,10 @@ class PatchManagerGUI(
                 or not getattr(self, "_oscam_check_completed", False)
                 or getattr(self, "_revision_blink_timer", None) is not None):
             return
+        from oscam_revision import online_only_status
         result = getattr(self, "_oscam_revision_result", None)
-        if result is None or result.state not in ("current", "update"):
+        if result is None or (result.state not in ("current", "update")
+                              and online_only_status(result, self.LANG) is None):
             return
         if (getattr(self, "_startup_animation_done", False)
                 and not getattr(self, "_language_revision_blink_pending", False)):
@@ -1743,7 +1745,11 @@ class PatchManagerGUI(
         def frame(value):
             return html[:revision.start()] + color.sub("color: " + value, revision[1]) + revision[2]
 
-        hidden_html, visible_html = frame("transparent"), frame("#F70606")
+        from oscam_revision import online_only_status
+        result = getattr(self, "_oscam_revision_result", None)
+        online = result is not None and online_only_status(result, self.LANG) is not None
+        # Online-only status stays informational; never use the local-success colour.
+        hidden_html, visible_html = frame("transparent"), frame("#63b3ed" if online else "#F70606")
         hidden_style = color.sub("color: transparent", style)
         self._blink_frames = (status, label, hidden_html, visible_html, hidden_style, style)
         self._blink_result = self._oscam_revision_result
