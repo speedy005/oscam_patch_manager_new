@@ -30,7 +30,7 @@ verfügbar.
    write** für dieses Repository eintragen. Alternativ kann ein eigener Token
    über die lokale Umgebungsvariable `GITHUB_ACTIONS_TOKEN` bereitgestellt
    werden. Der frühere Upload-Token wird bewusst nicht mehr automatisch
-   übernommen. Der Dialog speichert den Token nicht.
+   übernommen. Ab 2.8.0 kann der Token ausdrücklich und ausschließlich in der Windows-Anmeldeinformationsverwaltung gespeichert werden.
 4. **Workflows laden**, den gewünschten Workflow auswählen und
    **Workflow starten** ausdrücklich bestätigen. Das JSON-Eingabefeld kann
    leer bleiben, um die Standardwerte des Workflows zu verwenden.
@@ -45,14 +45,20 @@ hinterlegte Secrets bleiben davon unabhängig.
 
 Den persönlichen Token niemals in der ZIP-Datei, in Git, in Screenshots,
 in öffentlichen Logs oder in einer gemeinsam genutzten Konfigurationsdatei
-weitergeben. Diese Erweiterung speichert keine neuen Zugangsdaten; sie
-verändert das bisherige Speicherverfahren der älteren Upload-Funktion nicht.
+weitergeben. Der optionale Actions-Token ist an das Repository gebunden; die ältere Upload-Funktion bleibt unverändert.
 Nur dieses saubere Quellcodearchiv verteilen, nicht den persönlichen
 AppData-Ordner.
 
 Beim Schließen des Entwicklermodus läuft ein gestarteter Workflow auf GitHub
 weiter. Bei 204-Antworten ohne Run-ID oder einem Verbindungsfehler beim Start
 GitHub direkt prüfen, bevor ein weiterer Start versucht wird.
+
+## Neue Einstellungen in 2.8.0
+
+- **Einstellungen merken** speichert Repository, Branch/Tag und die ausgewählte Workflow-ID im privaten Benutzerprofil; JSON-Eingaben und Token werden nicht in dieser Datei gespeichert.
+- **Token sicher speichern** bestätigt die Ablage für das aktuelle Repository in der Windows-Anmeldeinformationsverwaltung. **Token laden** und **Token entfernen** beziehen sich nur auf dieses Repository.
+- Bei einer Änderung des Repository-Felds wird der bisher eingegebene Token geleert.
+- Unter Linux bleibt die manuelle Token-Eingabe verfügbar; die sichere Token-Speicherung ist in diesem Release nur für Windows implementiert.
 
 ## Änderungen gegenüber der ersten GitHub-Actions-Version
 

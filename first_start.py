@@ -254,6 +254,10 @@ def install_requirements(managed, requirements, using_managed, *, repair=False):
         return False
     command = [executable, "-m", "pip", "install", "--require-hashes",
                "--only-binary=:all:", "-r", str(lock)]
+    if repair:
+        # Metadata alone cannot prove that native wheels and their DLLs work.
+        # Reinstall all pinned dependencies, never an unpinned requirement.
+        command.append("--force-reinstall")
     check = [executable, "-m", "pip", "check"]
     if os.name == "nt":
         managed.parent.mkdir(parents=True, exist_ok=True)

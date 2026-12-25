@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.0
+
+- Zapamiętywanie ustawień Actions, opcjonalny token w Menedżerze poświadczeń Windows, ponowna instalacja przypiętych zależności i podpisana aktualizacja delta.
+
+---
+
 # OSCam Patch-Manager 2.7.9
 
 - Wydanie konserwacyjne testujące podpisaną aktualizację z 2.7.8 do 2.7.9. Bez zmian funkcji ani klucza.

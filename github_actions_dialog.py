@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 from PyQt6.QtCore import QThread, QTimer, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices
@@ -12,7 +13,8 @@ from PyQt6.QtWidgets import (
 )
 
 from github_actions_service import (ActionsError, GitHubActionsService, PublicGitHubActionsService,
-                                    validate_inputs, validate_ref)
+                                    normalize_repository, validate_inputs, validate_ref)
+from github_actions_preferences import ActionsPreferences, ActionsVault
 
 
 class _RequestThread(QThread):
@@ -45,12 +47,26 @@ class GitHubActionsDialog(QDialog):
         self._url = None
         self._tracking = False
         config = config or {}
-        self.repo = QLineEdit(str(config.get("emu_repo_url") or ""))
+        self._preferences = None
+        self._saved = {}
+        self._settings_error = False
+        try:
+            self._preferences = ActionsPreferences()
+            self._saved = self._preferences.load()
+        except ActionsError:
+            self._settings_error = True
+        self.repo = QLineEdit(str(self._saved.get("repository") or config.get("emu_repo_url") or ""))
         self.repo.setPlaceholderText("owner/repository")
-        self.ref = QLineEdit(str(config.get("emu_branch") or "master"))
-        # Do not silently reuse the legacy upload token. Only the dedicated
-        # environment variable or an explicitly entered token is accepted.
-        self.token = QLineEdit(os.environ.get("GITHUB_ACTIONS_TOKEN") or "")
+        self.ref = QLineEdit(str(self._saved.get("ref") or config.get("emu_branch") or "master"))
+        # Never reuse the legacy upload token. Only the explicit Actions
+        # environment variable or a saved credential for this exact repository.
+        token = os.environ.get("GITHUB_ACTIONS_TOKEN") or ""
+        if not token and self._saved and sys.platform == "win32":
+            try:
+                token = ActionsVault().get(self._saved["repository"]) or ""
+            except ActionsError:
+                self._settings_error = True
+        self.token = QLineEdit(token)
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
         self.token.setPlaceholderText("GitHub access token")
         self.workflows = QComboBox()
@@ -68,6 +84,11 @@ class GitHubActionsDialog(QDialog):
         self.refresh_button = QPushButton(self.t("Status aktualisieren", "Refresh status"))
         self.open_button = QPushButton(self.t("Auf GitHub öffnen", "Open on GitHub"))
         self.close_button = QPushButton(self.t("Schließen", "Close"))
+        self.save_settings_button = QPushButton(self.t("Einstellungen merken", "Remember settings"))
+        self.clear_settings_button = QPushButton(self.t("Auswahl zurücksetzen", "Forget selection"))
+        self.save_token_button = QPushButton(self.t("Token sicher speichern", "Save token securely"))
+        self.load_token_button = QPushButton(self.t("Token laden", "Load saved token"))
+        self.remove_token_button = QPushButton(self.t("Token entfernen", "Remove saved token"))
         self.status = QLabel(self.t(
             "Wähle ein Repository und lade seine Workflows. Der lokale Build bleibt unverändert.",
             "Choose a repository and load its workflows. Local builds are unchanged."
@@ -76,14 +97,22 @@ class GitHubActionsDialog(QDialog):
         self.status.setWordWrap(True)
         hint = QLabel(self.t(
             "Nur ein eigenes oder freigegebenes Repository verwenden. Eigener Token: Actions – Read and write. "
-            "Der Token wird hier nicht gespeichert. GitHub führt nur den ausgewählten Workflow aus.",
+            "Token-Speicherung ist freiwillig und nur in der Windows-Anmeldeinformationsverwaltung möglich. JSON-Eingaben werden nie gespeichert.",
             "Use only your own repository or one you are authorized to manage. Your token needs Actions – Read and write. "
-            "This dialog does not save the token. GitHub runs only the selected workflow."
+            "Optional token storage uses Windows Credential Manager only. JSON inputs are never saved."
         ))
         hint.setWordWrap(True)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
         layout.addWidget(hint)
+        prefs_row = QHBoxLayout()
+        for button in (self.save_settings_button, self.clear_settings_button):
+            prefs_row.addWidget(button)
+        layout.addLayout(prefs_row)
+        token_row = QHBoxLayout()
+        for button in (self.save_token_button, self.load_token_button, self.remove_token_button):
+            token_row.addWidget(button)
+        layout.addLayout(token_row)
         row = QHBoxLayout()
         row.addWidget(self.load_button)
         row.addWidget(self.start_button)
@@ -101,8 +130,16 @@ class GitHubActionsDialog(QDialog):
         self.refresh_button.clicked.connect(self.refresh)
         self.open_button.clicked.connect(self.open_run)
         self.close_button.clicked.connect(self.reject)
-        self.repo.textChanged.connect(self.invalidate)
+        self.repo.textChanged.connect(self._repository_changed)
         self.token.textChanged.connect(self.invalidate)
+        self.save_settings_button.clicked.connect(self._save_settings)
+        self.clear_settings_button.clicked.connect(self._clear_settings)
+        self.save_token_button.clicked.connect(self._save_token)
+        self.load_token_button.clicked.connect(self._load_token)
+        self.remove_token_button.clicked.connect(self._remove_token)
+        if self._settings_error:
+            self.status.setText(self.t("Gespeicherte Einstellungen oder Token nicht verfügbar. Manuelle Eingabe bleibt möglich.",
+                                       "Saved settings or token unavailable. Manual entry remains possible."))
         self.workflows.currentIndexChanged.connect(self.sync_buttons)
         self.sync_buttons()
 
@@ -120,6 +157,69 @@ class GitHubActionsDialog(QDialog):
         self.refresh_button.setEnabled(not busy and self._run_id is not None)
         self.open_button.setEnabled(self._url is not None)
         self.close_button.setEnabled(not busy)
+        for button in (self.save_settings_button, self.clear_settings_button):
+            button.setEnabled(not locked and self._preferences is not None)
+        for button in (self.save_token_button, self.load_token_button, self.remove_token_button):
+            button.setEnabled(not locked and sys.platform == "win32")
+
+    def _repository_changed(self, *_):
+        # A credential for one repository must not follow edits to another.
+        self.token.clear()
+        self.invalidate()
+
+    def _save_settings(self):
+        try:
+            self._saved = self._preferences.save(self.repo.text(), self.ref.text(), self.workflows.currentData())
+            self.status.setText(self.t("Actions-Einstellungen gespeichert.", "Actions settings saved."))
+        except ActionsError as exc:
+            self.status.setText(str(exc))
+
+    def _clear_settings(self):
+        try:
+            self._preferences.clear()
+            self._saved = {}
+            self.status.setText(self.t("Auswahl vergessen. Gespeicherte Token separat entfernen.",
+                                       "Selection forgotten. Remove saved tokens separately."))
+        except ActionsError as exc:
+            self.status.setText(str(exc))
+
+    def _save_token(self):
+        try:
+            repository = normalize_repository(self.repo.text())
+            if QMessageBox.question(self, "GitHub Actions",
+                    self.t("Token für dieses Repository sicher speichern?", "Save token securely for this repository?")
+                    + "\n" + repository,
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
+            ActionsVault().put(repository, self.token.text())
+            self.status.setText(self.t("Token sicher gespeichert. Einstellungen separat merken.",
+                                       "Token stored securely. Remember settings separately."))
+        except ActionsError as exc:
+            self.status.setText(str(exc))
+
+    def _load_token(self):
+        try:
+            token = ActionsVault().get(self.repo.text())
+            self.token.setText(token or "")
+            self.status.setText(self.t("Token geladen.", "Token loaded.") if token else
+                                self.t("Kein gespeicherter Token.", "No saved token."))
+        except ActionsError as exc:
+            self.status.setText(str(exc))
+
+    def _remove_token(self):
+        try:
+            repository = normalize_repository(self.repo.text())
+            if QMessageBox.question(self, "GitHub Actions",
+                    self.t("Gespeicherten Token entfernen?", "Remove saved token?") + "\n" + repository,
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
+            ActionsVault().delete(repository)
+            self.token.clear()
+            self.status.setText(self.t("Gespeicherter Token entfernt.", "Saved token removed."))
+        except ActionsError as exc:
+            self.status.setText(str(exc))
 
     def invalidate(self, *_):
         self._timer.stop()
@@ -180,6 +280,10 @@ class GitHubActionsDialog(QDialog):
             # Do not implicitly choose a workflow if more than one exists.
             if self.workflows.count() > 1:
                 self.workflows.setCurrentIndex(-1)
+            if str(self._saved.get("repository", "")).casefold() == service.repository.casefold():
+                remembered = self.workflows.findData(self._saved.get("workflow_id"))
+                if remembered >= 0:
+                    self.workflows.setCurrentIndex(remembered)
             self.status.setText(self.t(
                 "Aktive Workflows geladen. Wähle einen Workflow mit workflow_dispatch.",
                 "Active workflows loaded. Choose a workflow with workflow_dispatch."

@@ -1,4 +1,6 @@
-# OSCam Patch Manager — 2.7.9
+# OSCam Patch Manager — 2.8.0
+
+Version 2.8.0 merkt auf Wunsch Actions-Einstellungen und speichert Token optional im Windows-Anmeldedatenspeicher. Signiertes Delta von 2.7.9 und Vollpaket verfügbar. Bei der Laufzeitreparatur werden die festgeschriebenen Pakete neu installiert. Alte Schlüssel erfordern weiterhin einen einmaligen manuellen Wechsel.
 
 Version 2.7.9 dient dem Test des signierten Updates von 2.7.8. Signaturschlüssel und Funktionen bleiben unverändert. Ältere Clients mit dem früheren Schlüssel benötigen weiterhin den unten beschriebenen einmaligen manuellen Wechsel.
 

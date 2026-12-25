@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.0
+
+- Remember Actions repository, branch and workflow selection; optional Windows Credential Manager token storage; hash-locked forced reinstall for runtime repair; signed 2.7.9 delta and full release.
+
+---
+
 # OSCam Patch-Manager 2.7.9
 
 - Maintenance release: verify the signed 2.7.8 to 2.7.9 update path. No functional changes or key rotation.

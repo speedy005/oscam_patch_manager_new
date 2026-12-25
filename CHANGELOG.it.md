@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.0
+
+- Preferenze Actions, token facoltativo in Gestione credenziali Windows, reinstallazione delle dipendenze bloccate e aggiornamento delta firmato.
+
+---
+
 # OSCam Patch-Manager 2.7.9
 
 - Versione di manutenzione per verificare l'aggiornamento firmato da 2.7.8 a 2.7.9. Nessuna modifica funzionale o rotazione della chiave.

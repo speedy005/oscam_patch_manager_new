@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.0
+
+- Actions-Repository, Branch und Workflow merken; optionaler Token im Windows-Anmeldedatenspeicher; erzwungene Neuinstallation der festgeschriebenen Python-Pakete bei Reparatur; signiertes Delta von 2.7.9 und Vollpaket.
+
+---
+
 # OSCam Patch-Manager 2.7.9
 
 - Wartungsrelease zum Test des signierten Updates von 2.7.8 auf 2.7.9. Keine Funktionsänderungen und kein Schlüsselwechsel.

@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.9
+# ⚡ OSCam Emu Patch Manager 2.8.0
+
+Version 2.8.0 adds optional saved Actions settings and Windows-only secure token storage. Signed delta updates from 2.7.9 and full packages are available. Runtime repair now forces reinstall of pinned dependencies. Older-key clients still need a one-time manual installation.
 
 Version 2.7.9 is a maintenance release for testing the signed update from 2.7.8. The signing key and features are unchanged. Older clients that still trust the former key require the one-time manual installation described below.
 

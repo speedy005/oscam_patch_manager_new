@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.0
+
+- Actions tercihlerini hatırlama, Windows Kimlik Bilgisi Yöneticisinde isteğe bağlı token, sabit bağımlılıkları yeniden yükleme ve imzalı delta güncellemesi.
+
+---
+
 # OSCam Patch-Manager 2.7.9
 
 - 2.7.8 sürümünden 2.7.9 sürümüne imzalı güncellemeyi sınayan bakım sürümü. İşlev veya anahtar değişikliği yok.
