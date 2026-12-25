@@ -1793,9 +1793,9 @@ class PatchManagerSettingsMixin:
         # --------------------------------------------------
         mapping = [
             # 1. Arbeitsordner und lokale Repositories
-            (getattr(self, "btn_open_work", None), "Arbeitsordner", "Work Folder",
-             "Öffnet den lokalen Patch-Ordner",
-             "Opens the local patch folder"),
+            (getattr(self, "btn_open_work", None), "Programmordner", "Program Folder",
+             "Öffnet den Programmordner. Rechtsklick: Arbeitsordner oder Pfadübersicht.",
+             "Opens the program folder. Right-click for working folder or path overview."),
 
             (getattr(self, "btn_open_temp", None), "Temp Git Streamboard", "Temp Git Streamboard",
              "Zeigt den lokalen Git-Clone",

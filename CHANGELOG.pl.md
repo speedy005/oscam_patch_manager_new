@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.2
+
+- Bezpośredni dostęp do katalogu programu i niezależne porównanie lokalnego commita z ostatnim zweryfikowanym HEAD online.
+
+---
+
 # OSCam Patch-Manager 2.9.1
 
 - Kompaktowy zielony wskaźnik rewizji z rozróżnieniem weryfikacji online. Trzy zsynchronizowane mignięcia, przywrócone kolory konsoli i pionowy układ przycisków.

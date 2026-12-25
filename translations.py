@@ -3338,3 +3338,11 @@ _SOURCE_UPLOAD_TEXTS = {
 for _key, _row in _SOURCE_UPLOAD_TEXTS.items():
     for _lang, _value in zip(("de", "en", "it", "gr", "pl", "tr"), _row, strict=True):
         TEXTS[_lang]["source_upload" + _key] = _value
+
+# The main button now opens the installed application directory only.
+for _lang, _caption in {
+    "de": "Programmordner", "en": "Program Folder", "it": "Cartella programma",
+    "gr": "Φάκελος εφαρμογής", "pl": "Katalog programu", "tr": "Program klasörü",
+}.items():
+    TEXTS[_lang]["work_folder_button"] = _caption
+    TEXTS[_lang]["open_work_folder_button"] = "📁 " + _caption

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.2
+
+- Program klasörüne doğrudan erişim ve yerel commit ile son doğrulanmış çevrimiçi HEAD'in bağımsız karşılaştırması.
+
+---
+
 # OSCam Patch-Manager 2.9.1
 
 - Çevrimiçi doğrulamayı ayıran kompakt yeşil revizyon göstergesi. Üç eşzamanlı yanıp sönme, renkli konsol ve dikey iletişim kutusu düğmeleri.

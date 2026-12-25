@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 2.9.2
+
+## New in 2.9.2
+
+- Replace the main working-folder shortcut with a Program Folder shortcut using the actual installed application location, not the shell's working directory.
+- Retain existing working-directory navigation and settings in the context menu; provide direct read-only path diagnostics and program-relative folder navigation.
+- Compare the program-folder Git HEAD with the last verified online HEAD, explicitly distinguishing equal, different and unverified commits. No inference about ancestry or working-tree status.
+- Existing execution paths, managed data locations, repository operations and protected settings remain unchanged.
+
+---
+
 # OSCam Patch-Manager 2.9.1
 
 ## New in 2.9.1

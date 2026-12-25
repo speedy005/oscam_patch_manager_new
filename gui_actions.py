@@ -918,18 +918,21 @@ class PatchManagerActionsMixin:
         from PyQt6.QtCore import Qt
         from PyQt6.QtWidgets import QMenu, QFileDialog
         from config_manager import save_config
+        from local_git_diagnostics import application_directory, show_local_git_diagnostics
+        from portable_navigation import navigation_text, open_existing_directory
+        from paths import STREAMREPO, PATCH_EMU_GIT_DIR, WORK_DIR as MANAGED_WORK_DIR
 
         path_map = {
             "btn_open_temp": getattr(
-                self, "TEMP_REPO", os.path.join(os.getcwd(), "oscam-svn")
+                self, "TEMP_REPO", STREAMREPO
             ),
             "btn_open_emu": getattr(
                 self, "PATCH_EMU_GIT_DIR",
-                os.path.join(os.getcwd(), "oscam-emu-patch")
+                PATCH_EMU_GIT_DIR
             ),
         }
 
-        # Arbeitsordner: immer den aktuell gespeicherten Wert verwenden
+        # Program directory navigation only; preserve the managed working directory.
         work_button = getattr(self, "btn_open_work", None)
         if work_button:
             try:
@@ -938,9 +941,7 @@ class PatchManagerActionsMixin:
                 pass
 
             work_button.clicked.connect(
-                lambda checked=False: self.open_custom_folder(
-                    getattr(self, "WORK_DIR", os.getcwd())
-                )
+                lambda checked=False: open_existing_directory(self, application_directory())
             )
 
             work_button.setContextMenuPolicy(
@@ -955,15 +956,25 @@ class PatchManagerActionsMixin:
 
             def choose_work_dir(position):
                 menu = QMenu(work_button)
+                labels = navigation_text(getattr(self, "LANG", "en"))
+                action_active = menu.addAction(labels[0])
+                action_review = menu.addAction(labels[1])
+                menu.addSeparator()
                 action_choose = menu.addAction(
                     _gui_action_text(self, "other_workdir")
                 )
                 selected = menu.exec(work_button.mapToGlobal(position))
 
+                if selected == action_active:
+                    open_existing_directory(self, getattr(self, "WORK_DIR", MANAGED_WORK_DIR))
+                    return
+                if selected == action_review:
+                    show_local_git_diagnostics(self, STREAMREPO)
+                    return
                 if selected != action_choose:
                     return
 
-                current_dir = getattr(self, "WORK_DIR", os.getcwd())
+                current_dir = getattr(self, "WORK_DIR", str(application_directory()))
                 folder = QFileDialog.getExistingDirectory(
                     self,
                     _gui_action_text(self, "select_workdir"),
@@ -996,6 +1007,21 @@ class PatchManagerActionsMixin:
             btn.clicked.connect(
                 lambda checked=False, p=path: self.open_custom_folder(p)
             )
+            btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            try:
+                btn.customContextMenuRequested.disconnect()
+            except (TypeError, RuntimeError):
+                pass
+
+            def show_portable_folder(position, button=btn, button_name=btn_name):
+                labels = navigation_text(getattr(self, "LANG", "en"))
+                menu = QMenu(button)
+                action = menu.addAction(labels[2])
+                if menu.exec(button.mapToGlobal(position)) == action:
+                    folder = "streamboard-git" if button_name == "btn_open_temp" else "oscam-emu-git"
+                    open_existing_directory(self, application_directory() / folder)
+
+            btn.customContextMenuRequested.connect(show_portable_folder)
 
             if hasattr(self, "_play_sys_sound"):
                 btn.clicked.connect(

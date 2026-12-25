@@ -170,6 +170,39 @@ def path_inventory(program_dir, managed_paths, ui_work_dir, lang):
     return "\n".join(lines)
 
 
+_PORTABLE_COMPARE = {
+    "de": ("Programmordner – HEAD gegenüber letzter bestätigter Online-Basis",
+           "Commit stimmt überein.", "Commit unterscheidet sich; Reihenfolge nicht geprüft.",
+           "Vergleich nicht möglich. Kein bestätigter Online- oder lokaler HEAD."),
+    "en": ("Program directory – HEAD versus last verified online base",
+           "Commit matches.", "Commit differs; history order not checked.",
+           "Comparison unavailable. Missing verified online or local HEAD."),
+    "it": ("Cartella programma – HEAD rispetto all'ultima base online verificata",
+           "Commit identico.", "Commit diverso; cronologia non verificata.", "Confronto non disponibile."),
+    "gr": ("Φάκελος εφαρμογής – HEAD σε σχέση με την τελευταία online βάση",
+           "Ίδιο commit.", "Διαφορετικό commit· άγνωστη σειρά.", "Μη διαθέσιμη σύγκριση."),
+    "pl": ("Katalog programu – HEAD a ostatnia zweryfikowana baza online",
+           "Commit zgodny.", "Inny commit; kolejność niezweryfikowana.", "Porównanie niedostępne."),
+    "tr": ("Program klasörü – HEAD ve son doğrulanan çevrimiçi taban",
+           "Commit aynı.", "Commit farklı; geçmiş sırası doğrulanmadı.", "Karşılaştırma yapılamıyor."),
+}
+
+
+def program_head_comparison(local, online, lang, *, pending=False):
+    """Compare already-observed commit IDs, with no ancestry or checkout operation."""
+    code = str(lang).lower()[:2]
+    labels = _PORTABLE_COMPARE.get("gr" if code == "el" else code, _PORTABLE_COMPARE["en"])
+    valid = (not pending and local.state == "readable" and online is not None
+             and online.state in ("current", "update", "local")
+             and isinstance(online.remote, str) and re.fullmatch(r"[a-f0-9]{40}", online.remote)
+             and online.heads == (online.remote, online.remote)
+             and re.fullmatch(r"[a-f0-9]{40}", local.head))
+    if not valid:
+        return f"{labels[0]}:\n{labels[3]}"
+    return f"{labels[0]}:\n{labels[1] if local.head == online.remote else labels[2]}"
+
+
+
 def show_local_git_diagnostics(owner, directory):
     from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
     from PyQt6.QtCore import Qt, QUrl
@@ -188,18 +221,23 @@ def show_local_git_diagnostics(owner, directory):
     program_repo = program / "streamboard-git"
     pending = (getattr(owner, "_oscam_revision_worker", None) is not None
                or getattr(owner, "_oscam_revision_refresh_pending", False))
-    online = online_details(getattr(owner, "_oscam_revision_result", None), lang, pending=pending)
+    online_result = getattr(owner, "_oscam_revision_result", None)
+    online = online_details(online_result, lang, pending=pending)
     managed = [(active, True), (EMU_SOURCE_DIR, True), (PATCH_EMU_GIT_DIR, True),
                (PATCHED_EMU_GIT_DIR, True), (PATCH_FILE, False), (ZIP_FILE, False),
                (APP_PATHS.config_dir, True), (APP_PATHS.log_dir, True),
                (APP_PATHS.backup_dir, True), (APP_PATHS.cache_dir, True),
                (APP_PATHS.runtime_dir, True)]
     inventory = path_inventory(program, managed, getattr(owner, "WORK_DIR", None), lang)
-    sections = [inventory, labels[2] + ":\n" + describe(inspect_local_git(git, active), active, lang)]
+    active_result = inspect_local_git(git, active)
+    sections = [inventory, labels[2] + ":\n" + describe(active_result, active, lang)]
     # Report the program's checkout separately. Never substitute it for the
     # configured checkout or change the execution path.
+    portable_result = active_result
     if program_repo != active:
-        sections.append(labels[0] + ":\n" + describe(inspect_local_git(git, program_repo), program_repo, lang))
+        portable_result = inspect_local_git(git, program_repo)
+        sections.append(labels[0] + ":\n" + describe(portable_result, program_repo, lang))
+    sections.append(program_head_comparison(portable_result, online_result, lang, pending=pending))
     sections.append(online)
     dialog = QDialog(owner)
     dialog.setWindowTitle(button_label(lang))

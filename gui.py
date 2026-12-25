@@ -4682,13 +4682,13 @@ class PatchManagerGUI(
 
         # --- 2. Ordner-Buttons (Oben) ---
 
-        self.btn_open_work = icon_button('open', " " + self.TEXT.get("work_folder_button", "Work Folder"))
+        self.btn_open_work = icon_button('open', " " + self.TEXT.get("work_folder_button", "Program Folder"))
         self.btn_open_work.setFixedSize(B_WIDTH, B_HEIGHT)
         self.btn_open_work.setStyleSheet(button_style)
+        from portable_navigation import open_existing_directory
+        from local_git_diagnostics import application_directory
         self.btn_open_work.clicked.connect(
-            lambda checked=False: self.open_custom_folder(
-                getattr(self, "WORK_DIR", self.base_dir)
-            )
+            lambda checked=False: open_existing_directory(self, application_directory())
         )
 
         self.btn_open_temp = icon_button('open', " " + self.TEXT.get("temp_repo_button", "Temp Repo"))

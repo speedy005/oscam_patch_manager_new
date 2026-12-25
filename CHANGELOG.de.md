@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.2
+
+- Direkter Programmordner-Zugang unabhängig vom Startverzeichnis; Kontextmenüs für bestehende Ordner und Pfadübersicht. Separater Vergleich des Programmordner-HEADs mit dem letzten bestätigten Online-HEAD. Keine Umstellung der Ausführungspfade.
+
+---
+
 # OSCam Patch-Manager 2.9.1
 
 - Kompakte grüne Revisionsanzeige neben Einstellungen; bestätigte Online-Revision ausdrücklich gekennzeichnet. Revisionsnummer und Starttext blinken dreimal synchron, mit roter Revisionsnummer. Farbiges Konsolenformat wiederhergestellt. Dialogschaltflächen untereinander, ohne abgeschnittene Beschriftungen.
