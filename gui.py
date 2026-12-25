@@ -109,7 +109,7 @@ from paths import ALT_PATCH_FILE, APP_VERSION, CONFIG_FILE, OLD_PATCH_DIR, OLD_P
 from system_check import SystemCheckWorker
 from themes import DIFF_COLORS, current_color_name, current_diff_colors
 from translations import LANG, TEXTS
-from ui_components import StreamToGui, layout_line, ui_debug, ui_debug_enabled
+from ui_components import FlowLayout, StreamToGui, layout_line, ui_debug, ui_debug_enabled
 from workers import NcamBonecrewInstallWorker, OSCamUpdateWorker, S3InstallWorker, S4InstallWorker
 from packaging.version import Version
 
@@ -4192,10 +4192,8 @@ class PatchManagerGUI(
                 padding: 10px; selection-background-color: #176b80;
             }
         """)
-        # Werkzeugleiste: zwei Reihen mit 5 und 4 Buttons.
-        console_tools = QVBoxLayout()
-        console_tools.setContentsMargins(0, 0, 0, 0)
-        console_tools.setSpacing(2)
+        # Flexible toolbar: one row when the available width permits it.
+        console_tools = FlowLayout(margin=0, spacing=8)
 
         copy_log_button = icon_button('copy', self.TEXT.get("copy_log_button", "COPY LOG"))
         copy_log_button.setToolTip(
@@ -4311,23 +4309,20 @@ class PatchManagerGUI(
             tool_button.ensurePolished()
             tool_button.adjustSize()
 
-        # Keep Compare Patches, Achievements and Help together in one row.
-        # The preceding six tools occupy the first row to avoid clipping on HD displays.
-        buttons_per_row = 6
+        # Treat the last four tools as one indivisible layout item. On
+        # narrower windows the entire group wraps, never just its last buttons.
+        for tool_button in tool_buttons[:5]:
+            tool_button.setParent(console_panel)
+            console_tools.addWidget(tool_button)
 
-        for row_start in range(0, len(tool_buttons), buttons_per_row):
-            button_row = QHBoxLayout()
-            button_row.setSpacing(8)
-
-            row_buttons = tool_buttons[
-                row_start:row_start + buttons_per_row
-            ]
-
-            for tool_button in row_buttons:
-                button_row.addWidget(tool_button)
-
-            button_row.addStretch(1)
-            console_tools.addLayout(button_row)
+        console_group = QWidget(console_panel)
+        console_group.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        console_group_layout = QHBoxLayout(console_group)
+        console_group_layout.setContentsMargins(0, 0, 0, 0)
+        console_group_layout.setSpacing(8)
+        for tool_button in tool_buttons[5:]:
+            console_group_layout.addWidget(tool_button)
+        console_tools.addWidget(console_group)
         console_layout.addLayout(console_tools)
         console_layout.addWidget(self.info_text, 1)
         main_layout.addWidget(console_panel, 20)

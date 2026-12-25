@@ -46,7 +46,10 @@ class ControlCenterViewTests(unittest.TestCase):
         ast.parse(code)
         self.assertNotIn("ai_assistant", code)
         self.assertIn("            patch_diff_button,\n            achievement_button,\n            self.help_button,", code)
-        self.assertIn("buttons_per_row = 6", code)
+        self.assertIn("console_tools = FlowLayout(margin=0, spacing=8)", code)
+        self.assertIn("for tool_button in tool_buttons[:5]:", code)
+        self.assertIn("for tool_button in tool_buttons[5:]:", code)
+        self.assertIn("console_tools.addWidget(console_group)", code)
         self.assertNotIn("ai_assistant_button", (ROOT / "translations.py").read_text(encoding="utf-8"))
 
     def test_help_updated_in_all_locales(self):

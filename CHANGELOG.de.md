@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.5
+
+- Die Konsolen-Werkzeugleiste passt sich der Fensterbreite an. Kontrollzentrum, Patch vergleichen, Erfolge und Hilfe bleiben zusammen; bei ausreichend Platz stehen alle neun Buttons in einer Zeile.
+
+---
+
 # OSCam Patch-Manager 3.0.4
 
 - Qt-Ausnahme beim Öffnen des Programmordners und bei anderen Aktivitätsanzeigen behoben (QPainter-Import).

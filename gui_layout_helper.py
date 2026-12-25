@@ -23,14 +23,18 @@ def configure_window_layout(window, info_text, toolbar_buttons):
         button.setMinimumHeight(min(button.minimumHeight(), 45))
         button.setMaximumHeight(45)
 
-    # Match the grouped toolbar: six general tools, then Compare/Achievements/Help.
+    # Reserve room for the full row whenever it fits on the screen.
+    # Otherwise use the preferred two-row width; the flow layout can wrap
+    # individual tools while the final four buttons remain together.
     def row_width(buttons):
         widths = [max(button.minimumWidth(), button.sizeHint().width())
                   for button in buttons]
         return sum(widths) + max(0, len(widths) - 1) * 8 + 50
-    toolbar_width = max(row_width(toolbar_buttons[:6]), row_width(toolbar_buttons[6:]))
 
-    min_width = min(sw, max(1000, min(toolbar_width, int(sw * 0.94))))
+    full_width = row_width(toolbar_buttons)
+    grouped_width = max(row_width(toolbar_buttons[:5]), row_width(toolbar_buttons[5:]))
+    toolbar_width = full_width if full_width <= sw else grouped_width
+    min_width = min(sw, max(1000, toolbar_width))
     min_height = min(sh, max(560, int(sh * 0.68)))
 
     window.setMinimumSize(min_width, min_height)

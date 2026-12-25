@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.0.5
+
+## 3.0.5 – Responsive console toolbar
+
+- Show all nine console toolbar buttons on one row whenever they fit.
+- Keep OSCam Control Center, Compare Patches, Achievements and Help together in that order. On narrow windows, the entire four-button group wraps together.
+- Account for the full toolbar's natural width when choosing the initial window size.
+- Preserve all button captions, connections, styles and existing functions.
+
+---
+
 # OSCam Patch-Manager 3.0.4
 
 ## 3.0.4 – Qt progress bar hotfix

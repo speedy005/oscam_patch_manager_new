@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.5
+
+- La barra della console si adatta alla larghezza della finestra. Centro di controllo, confronto patch, obiettivi e guida rimangono uniti; tutti e nove i pulsanti sono sulla stessa riga quando c’è spazio.
+
+---
+
 # OSCam Patch-Manager 3.0.4
 
 - Corretta l’eccezione Qt all’apertura della cartella del programma e in altre indicazioni di attività (importazione QPainter).

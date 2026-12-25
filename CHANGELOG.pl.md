@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.5
+
+- Pasek konsoli dopasowuje się do szerokości okna. Centrum sterowania, porównanie patchy, osiągnięcia i pomoc pozostają razem; przy wystarczającej szerokości wszystkie dziewięć przycisków mieści się w jednym wierszu.
+
+---
+
 # OSCam Patch-Manager 3.0.4
 
 - Naprawiono wyjątek Qt podczas otwierania folderu programu i wyświetlania innych aktywności (import QPainter).

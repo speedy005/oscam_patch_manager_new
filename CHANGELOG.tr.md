@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.0.5
+
+- Konsol araç çubuğu pencere genişliğine uyarlanır. Kontrol merkezi, yama karşılaştırma, başarılar ve yardım birlikte kalır; yeterli alan olduğunda dokuz düğme tek satırda görünür.
+
+---
+
 # OSCam Patch-Manager 3.0.4
 
 - Program klasörü açılırken ve diğer etkinlik göstergelerinde oluşan Qt hatası düzeltildi (QPainter içe aktarımı).
