@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.7.9
+
+- Wydanie konserwacyjne testujące podpisaną aktualizację z 2.7.8 do 2.7.9. Bez zmian funkcji ani klucza.
+
+---
+
 # OSCam Patch-Manager 2.7.8 (2026-12-25)
 
 - **Zmiana klucza podpisu:** wersja 2.7.8 korzysta z nowego klucza publicznego Ed25519. Aktualizacja z 2.7.7 i starszych wersji wymaga jednorazowej, ręcznej i zweryfikowanej instalacji. Weryfikacja podpisów pozostaje aktywna.

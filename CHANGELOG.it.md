@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.7.9
+
+- Versione di manutenzione per verificare l'aggiornamento firmato da 2.7.8 a 2.7.9. Nessuna modifica funzionale o rotazione della chiave.
+
+---
+
 # OSCam Patch-Manager 2.7.8 (2026-12-25)
 
 - **Rotazione della chiave:** la versione 2.7.8 usa una nuova chiave pubblica Ed25519. Da 2.7.7 e versioni precedenti è necessaria un’installazione manuale verificata una sola volta; la verifica delle firme resta attiva.

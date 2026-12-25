@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.7.9
+
+- Maintenance release: verify the signed 2.7.8 to 2.7.9 update path. No functional changes or key rotation.
+
+---
+
 # OSCam Patch-Manager 2.7.8 (2026-12-25)
 
 - **Signing key rotation:** 2.7.8 uses a new Ed25519 release public key. Upgrading from 2.7.7 and earlier requires a one-time manual, verified installation; automatic signature verification remains enabled.

@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.8
+# ⚡ OSCam Emu Patch Manager 2.7.9
+
+Version 2.7.9 is a maintenance release for testing the signed update from 2.7.8. The signing key and features are unchanged. Older clients that still trust the former key require the one-time manual installation described below.
 
 **Manual key transition 2.7.7 → 2.7.8** — [Update instructions](#signed-desktop-updates) · [Release notes](CHANGELOG.md) · [Deutsch](README.de.md)
 

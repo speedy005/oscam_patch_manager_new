@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.7.9
+
+- Wartungsrelease zum Test des signierten Updates von 2.7.8 auf 2.7.9. Keine Funktionsänderungen und kein Schlüsselwechsel.
+
+---
+
 # OSCam Patch-Manager 2.7.8 (2026-12-25)
 
 - **Schlüsselwechsel:** 2.7.8 verwendet einen neuen öffentlichen Ed25519-Release-Schlüssel. Von 2.7.7 und älteren Versionen ist einmalig eine manuelle, verifizierte Installation erforderlich; die automatische Signaturprüfung bleibt unverändert aktiv.

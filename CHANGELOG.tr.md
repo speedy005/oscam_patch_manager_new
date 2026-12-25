@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.7.9
+
+- 2.7.8 sürümünden 2.7.9 sürümüne imzalı güncellemeyi sınayan bakım sürümü. İşlev veya anahtar değişikliği yok.
+
+---
+
 # OSCam Patch-Manager 2.7.8 (2026-12-25)
 
 - **İmzalama anahtarı değişikliği:** 2.7.8 yeni bir Ed25519 genel anahtarı kullanır. 2.7.7 ve önceki sürümlerden geçişte bir defalık doğrulanmış manuel kurulum gerekir; imza doğrulaması etkin kalır.

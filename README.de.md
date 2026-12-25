@@ -1,4 +1,6 @@
-# OSCam Patch Manager — 2.7.8
+# OSCam Patch Manager — 2.7.9
+
+Version 2.7.9 dient dem Test des signierten Updates von 2.7.8. Signaturschlüssel und Funktionen bleiben unverändert. Ältere Clients mit dem früheren Schlüssel benötigen weiterhin den unten beschriebenen einmaligen manuellen Wechsel.
 
 ## Einmaliger manueller Wechsel auf 2.7.8
 
