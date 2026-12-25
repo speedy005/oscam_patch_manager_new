@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.8
+
+- Beim Öffnen der Beenden-Abfrage startet kein wandernder Aufgabenbalken mehr. Die bestehende Abschlussanimation beginnt erst nach Bestätigung und Abschluss der Hintergrundaufgaben.
+- Der Skalierungsregler ist größer und kontrastreicher: Prozentanzeige beim Ziehen, Vorschau beim Loslassen, eigene Rücksetzzeile und unveränderte Speicher-/Abbruchfunktion.
+
+---
+
 # OSCam Patch-Manager 3.0.7
 
 - Mehr vertikaler Abstand zwischen der Überschrift „PATCH / ERSTELLEN“ und der ersten Button-Reihe. Die Anordnung der Buttons bleibt unverändert.

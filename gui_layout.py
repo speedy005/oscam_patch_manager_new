@@ -803,6 +803,10 @@ class PatchManagerLayoutMixin:
 
         # Presentation only: do not infer task completion from a click.
         def enhanced_callback():
+            # A confirmation dialog is not a running task. The confirmed
+            # shutdown has its own visual sequence after the idle guard.
+            if action_key == "exit":
+                return callback()
             return visible_action(self, callback, btn.text())
 
         if callback:

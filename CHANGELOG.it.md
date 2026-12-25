@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.8
+
+- La finestra di conferma della chiusura non avvia più la barra animata delle attività. L’animazione finale inizia solo dopo la conferma e la conclusione delle attività in background.
+- Cursore di scala più grande e leggibile, percentuale durante il trascinamento e anteprima al rilascio.
+
+---
+
 # OSCam Patch-Manager 3.0.7
 
 - Maggiore spazio verticale tra il titolo della sezione di creazione delle patch e la prima riga di pulsanti. La disposizione dei pulsanti rimane invariata.

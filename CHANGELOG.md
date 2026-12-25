@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.0.8
+
+## 3.0.8 – Exit dialog and scaling controls
+
+- Do not start a moving task indicator simply by opening the exit confirmation. The existing final closing animation remains available only after confirmation and the background-task guard.
+- Give the scaling slider a larger, high-contrast handle, stable dialog sizing, 1% keyboard steps and 5% page steps. Update the percentage during dragging and apply the preview on release.
+- Give Reset its own full-width row; preserve Save, Cancel and the existing scaling range.
+
+---
+
 # OSCam Patch-Manager 3.0.7
 
 ## 3.0.7 – Patch panel layout polish

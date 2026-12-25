@@ -3,11 +3,11 @@
 import re
 from weakref import WeakKeyDictionary
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QAbstractButton, QDialog, QDialogButtonBox, QGridLayout, QLabel,
-    QLayout, QMessageBox, QSlider, QVBoxLayout, QWidget,
+    QLayout, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
 from config_manager import save_config
@@ -117,40 +117,85 @@ def show_scaling_settings(window):
     texts = window.TEXT
     dialog = QDialog(window)
     dialog.setWindowTitle(texts["ui_scale_title"])
+    # Keep dialog control metrics independent of the main-window preview.
+    # A comfortably sized handle remains usable with every theme.
+    dialog.setStyleSheet("""
+        QLabel { font-size: 13pt; }
+        QPushButton {
+            font-size: 13pt; min-height: 34px; max-height: 46px;
+            padding: 4px 12px;
+        }
+        QSlider::groove:horizontal {
+            height: 10px; background: #394652; border-radius: 5px;
+        }
+        QSlider::sub-page:horizontal {
+            background: #36BCD9; border-radius: 5px;
+        }
+        QSlider::add-page:horizontal {
+            background: #394652; border-radius: 5px;
+        }
+        QSlider::handle:horizontal {
+            background: #E8F7FF; border: 2px solid #269FC0;
+            width: 26px; height: 26px; margin: -9px 0;
+            border-radius: 14px;
+        }
+        QSlider::handle:horizontal:hover, QSlider::handle:horizontal:pressed {
+            background: #75E5FF; border: 2px solid #FFFFFF;
+        }
+    """)
     layout = QVBoxLayout(dialog)
+    layout.setContentsMargins(16, 16, 16, 16)
+    layout.setSpacing(12)
     label = QLabel(dialog)
     layout.addWidget(label)
 
     slider = QSlider(Qt.Orientation.Horizontal, dialog)
     slider.setRange(MIN_PERCENT, MAX_PERCENT)
+    slider.setSingleStep(1)
+    slider.setPageStep(5)
+    slider.setTracking(False)
+    slider.setMinimumHeight(44)
+    slider.setCursor(Qt.CursorShape.PointingHandCursor)
     slider.setValue(previous)
     label.setBuddy(slider)
     slider.setAccessibleName(texts["ui_scale_button"])
     layout.addWidget(slider)
-    dialog.setMinimumWidth(360)
+    slider.setFocus()
+
+    def update_label(value):
+        label.setText(texts["ui_scale_preview"].format(percent=value))
 
     def preview(value):
-        label.setText(texts["ui_scale_preview"].format(percent=value))
-        scaling.apply(value)
+        update_label(value)
+        if scaling.percent != value:
+            scaling.apply(value)
 
-    label.setText(texts["ui_scale_preview"].format(percent=previous))
+    # Dragging updates the label without rebuilding the entire main window.
+    # With tracking disabled, valueChanged fires on release; keyboard and
+    # page-step changes still preview immediately.
+    update_label(previous)
+    slider.sliderMoved.connect(update_label)
     slider.valueChanged.connect(preview)
 
+    # Give the reset text its own full-width row so translations cannot clip.
+    reset = QPushButton(texts["ui_scale_reset"], dialog)
+    reset.clicked.connect(lambda: slider.setValue(DEFAULT_PERCENT))
+    layout.addWidget(reset)
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Save
-        | QDialogButtonBox.StandardButton.Cancel
-        | QDialogButtonBox.StandardButton.RestoreDefaults
+        | QDialogButtonBox.StandardButton.Cancel,
+        parent=dialog,
     )
     buttons.button(QDialogButtonBox.StandardButton.Save).setText(texts["save"])
     buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(texts["cancel"])
-    buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).setText(texts["ui_scale_reset"])
-    buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
-        lambda: slider.setValue(DEFAULT_PERCENT)
-    )
     layout.addWidget(buttons)
+    dialog.ensurePolished()
+    layout.activate()
+    dialog.setFixedSize(dialog.sizeHint().expandedTo(QSize(480, 200)))
 
     def save():
         value = slider.value()
+        preview(value)
         if value == previous:
             dialog.accept()
             return
@@ -163,5 +208,5 @@ def show_scaling_settings(window):
 
     buttons.accepted.connect(save)
     buttons.rejected.connect(dialog.reject)
-    if dialog.exec() != QDialog.DialogCode.Accepted:
+    if dialog.exec() != QDialog.DialogCode.Accepted and scaling.percent != previous:
         scaling.apply(previous)

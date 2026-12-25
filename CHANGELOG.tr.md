@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.8
+
+- Çıkış onayı artık hareketli görev çubuğunu başlatmıyor. Kapanış animasyonu yalnızca onay ve arka plan görevlerinin tamamlanmasından sonra başlıyor.
+- Daha büyük ölçek kaydırıcısı, sürüklerken yüzde göstergesi ve bırakınca önizleme.
+
+---
+
 # OSCam Patch-Manager 3.0.7
 
 - Yama oluşturma bölümü başlığı ile ilk düğme sırası arasındaki dikey boşluk artırıldı. Düğme düzeni değişmedi.

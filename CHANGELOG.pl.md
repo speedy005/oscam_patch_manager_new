@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.8
+
+- Okno potwierdzenia zamknięcia nie uruchamia już ruchomego paska zadań. Animacja końcowa rozpoczyna się dopiero po potwierdzeniu i zakończeniu zadań w tle.
+- Większy suwak skalowania, wskazanie procentów podczas przeciągania i podgląd po zwolnieniu.
+
+---
+
 # OSCam Patch-Manager 3.0.7
 
 - Większy odstęp pionowy między nagłówkiem sekcji tworzenia poprawek a pierwszym rzędem przycisków. Układ przycisków pozostaje bez zmian.
