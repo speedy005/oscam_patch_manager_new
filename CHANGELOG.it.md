@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.3
+
+- Scelta tra la creazione esistente e un confronto locale compatibile con GitHub. Intestazione esistente con commit e albero verificati, senza upload o avvio di workflow.
+
+---
+
 # OSCam Patch-Manager 2.8.2
 
 - Stato upstream nel dialogo, contatori di commit separati, direzione di confronto corretta e pulsanti più brevi. Nessuna sincronizzazione automatica.

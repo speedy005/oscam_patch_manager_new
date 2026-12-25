@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.3
+
+- Wybór dotychczasowej metody lub lokalnego porównania zgodnego z GitHub. Dotychczasowy nagłówek ze zweryfikowanymi commitami i drzewem, bez przesyłania ani uruchamiania workflow.
+
+---
+
 # OSCam Patch-Manager 2.8.2
 
 - Stan upstream w oknie dialogowym, osobne liczniki commitów, poprawny kierunek porównania i krótsze przyciski. Bez automatycznej synchronizacji.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.3
+
+- Mevcut yama yöntemi veya GitHub uyumlu yerel karşılaştırma seçimi. Doğrulanmış commit ve ağaç bilgileriyle mevcut başlık korunur; yükleme veya workflow başlatma yapılmaz.
+
+---
+
 # OSCam Patch-Manager 2.8.2
 
 - Geliştirici penceresinde upstream durumu, ayrı commit sayaçları, doğru karşılaştırma yönü ve kısa düğmeler. Otomatik senkronizasyon yok.

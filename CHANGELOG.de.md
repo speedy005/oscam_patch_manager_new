@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.3
+
+- Beim Klick auf „Patch erstellen“ zwischen der bisherigen Erstellung und einem GitHub-kompatiblen lokalen Vergleich wählen. Bestehender Header mit verifizierten Commit- und Baumdaten, unveränderte lokale Dateien, kein Upload und kein Workflow-Start.
+
+---
+
 # OSCam Patch-Manager 2.8.2
 
 - Upstream-Status direkt im Entwicklermodus, getrennte Commit-Zähler, korrigierte Vergleichsrichtung und kürzere Buttons. Keine automatische Synchronisierung; keine zusätzlichen Token-Rechte.

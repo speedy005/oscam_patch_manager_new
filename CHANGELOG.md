@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 2.8.3
+
+## New in 2.8.3
+
+- **Create patch:** choose the existing Git method or a new GitHub-compatible local source comparison.
+- The new mode compares the public master branches of the configured upstream mirror and fork, using the same comparison scope as the supplied workflow.
+- Retains the application's existing author, version and commit-date header generator, with truthful base/target and verified tree metadata.
+- Local comparison only: no automatic upload, workflow execution or repository modification.
+- Checks the comparison using an isolated temporary index. The generated filename is shown in the log; existing patch files are not overwritten. Use Select patch to choose the exported file for existing tools.
+- Existing build, fork status, token storage and signed update mechanisms remain unchanged.
+- 62 offline tests passed, including synthetic repository fixtures; the live Windows interface and online source comparison still need maintainer testing.
+
+---
+
 # OSCam Patch-Manager 2.8.2
 
 ## New in 2.8.2

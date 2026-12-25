@@ -1747,7 +1747,40 @@ class PatchManagerLayoutMixin:
         self.update_emu_version_button()
         return True
 
-    def _start_patch_create(self, *, verified=False, git_patch=False, renew=False):
+    def _choose_patch_create_mode(self):
+        from PyQt6.QtWidgets import QMessageBox
+        from gui_shutdown import closing
+        if closing(self):
+            return
+        if getattr(self, "_patch_create_worker", None) is not None:
+            return self._start_patch_create(git_patch=True)
+        de = getattr(self, "LANG", "de") == "de"
+        box = QMessageBox(self)
+        box.setWindowTitle("Patch erstellen" if de else "Create patch")
+        box.setText("Erstellungsmethode auswählen" if de else "Choose comparison method")
+        box.setInformativeText(
+            "Der GitHub-kompatible Modus vergleicht die beiden öffentlichen master-Branches "
+            "von speedy005/oscam-git und speedy005/oscam-emu-new. "
+            "Es wird nur ein lokaler Vergleich gespeichert; kein Upload oder Workflow-Start."
+            if de else
+            "The GitHub-compatible mode compares the two public master branches of "
+            "speedy005/oscam-git and speedy005/oscam-emu-new. "
+            "Only a local comparison is saved; no upload or workflow dispatch.")
+        standard = box.addButton("Bisherige Erstellung" if de else "Existing method",
+                                 QMessageBox.ButtonRole.AcceptRole)
+        workflow = box.addButton("GitHub-kompatibel (lokal)" if de else "GitHub-compatible (local)",
+                                 QMessageBox.ButtonRole.ActionRole)
+        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(standard)
+        box.setEscapeButton(cancel)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked is standard:
+            return self._start_patch_create(git_patch=True)
+        if clicked is workflow:
+            return self._start_patch_create(git_patch=True, workflow_patch=True)
+
+    def _start_patch_create(self, *, verified=False, git_patch=False, renew=False, workflow_patch=False):
         if renew:
             from git_patch import renew_standard_patch
             return renew_standard_patch(self)
@@ -1775,7 +1808,11 @@ class PatchManagerLayoutMixin:
         bar.setFormat("%p%")
         bar.setToolTip("")
         bar.setAccessibleDescription("")
-        if git_patch:
+        if git_patch and workflow_patch:
+            from workflow_comparison import create_workflow_comparison
+            worker = _PatchCreateWorker(self, create_workflow_comparison,
+                                        git_patch=True, workflow_patch=True)
+        elif git_patch:
             from git_patch import create_git_patch
             worker = _PatchCreateWorker(self, create_git_patch, git_patch=True)
         else:
@@ -1964,7 +2001,7 @@ class PatchManagerLayoutMixin:
 
             def callback_patch_create():
                 ui_debug("[GRID CALLBACK] patch_create START", flush=True)
-                return self._start_patch_create(git_patch=True)
+                return self._choose_patch_create_mode()
 
             def callback_patch_renew():
                 ui_debug("[GRID CALLBACK] patch_renew START", flush=True)

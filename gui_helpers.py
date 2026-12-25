@@ -89,13 +89,17 @@ class _PatchCreateBridge(QObject):
     progress_text = pyqtSignal(str)
     revisions_ready = pyqtSignal(str, str)
 
-    def __init__(self, gui, *, git_patch=False):
+    def __init__(self, gui, *, git_patch=False, workflow_patch=False):
         super().__init__(gui)
         self.git_patch_path = ""
         if git_patch:
             from git_patch import target_source
             self.git_patch_notice = ""
-            self.git_target = target_source(gui)
+            if workflow_patch:
+                from workflow_comparison import TARGET, BRANCH
+                self.git_target = (TARGET, BRANCH)
+            else:
+                self.git_target = target_source(gui)
             self.patch_modifier = getattr(gui, "patch_modifier", "")
         settings = {} if git_patch else (getattr(gui, "current_config", None) or {})
         self.auto_fix = read_auto_fix(settings)
@@ -132,11 +136,11 @@ class _PatchCreateWorker(QThread):
     done = pyqtSignal(object)
     failed = pyqtSignal(str)
 
-    def __init__(self, gui, create_patch_func, *, git_patch=False):
+    def __init__(self, gui, create_patch_func, *, git_patch=False, workflow_patch=False):
         super().__init__(gui)
         self.gui = gui
         self.create_patch_func = create_patch_func
-        self.bridge = _PatchCreateBridge(gui, git_patch=git_patch)
+        self.bridge = _PatchCreateBridge(gui, git_patch=git_patch, workflow_patch=workflow_patch)
         self.bridge.setParent(self)
         self.finished.connect(self._sync_selection)
         self.bridge.log_message.connect(self._append_log)
