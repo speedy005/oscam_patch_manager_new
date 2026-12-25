@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.3
+
+- Oddzielna informacja o lokalnej bazie jest teraz wyświetlana pogrubioną pomarańczową czcionką 26 px.
+
+---
+
 # OSCam Patch-Manager 2.9.2
 
 - Bezpośredni dostęp do katalogu programu i niezależne porównanie lokalnego commita z ostatnim zweryfikowanym HEAD online.

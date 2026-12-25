@@ -98,7 +98,7 @@ def online_only_info_html(result, lang, timestamp, scale=100):
         f'{escape(message(language, "source"))} · </span>'
         f'<span style="font-size:{36 * scale / 100:g}px;font-weight:bold;color:#00FF00;">'
         f'{escape(UPSTREAMS[1])}</span><br>'
-        '<span style="font-size:16px;color:#ffaa00;">'
+        '<span style="font-size:26px;font-weight:bold;color:#ffaa00;">'
         f'{escape(note)} · {result.remote[:10]}</span></div>'
     )
 

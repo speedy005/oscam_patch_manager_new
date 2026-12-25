@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.9.3
+
+## New in 2.9.3
+
+- Increase the local-checkout notice in the OSCam status log from 16 px to 26 px, bold orange, matching the revision status line in size.
+- Preserve the original separate timestamp, revision and source colors, all folder navigation and repository checks. Presentation-only correction.
+
+---
+
 # OSCam Patch-Manager 2.9.2
 
 ## New in 2.9.2

@@ -173,7 +173,8 @@ class RevisionBlinkTests(unittest.TestCase):
         self.assertIn("(r12091)</span><br>", rich)
         self.assertIn("Git-Quelle", rich)
         self.assertIn("Lokale OSCam-Basis nicht ausgecheckt", rich)
-        self.assertIn("color:#ffaa00", rich)
+        self.assertIn('<span style="font-size:26px;font-weight:bold;color:#ffaa00;">'
+                      'Lokale OSCam-Basis nicht ausgecheckt', rich)
         self.assertIsNone(online_only_info_html(replace(self.result, heads=()), "de", "16:04:48"))
 
     def test_no_animation_over_active_or_hidden_ui(self):

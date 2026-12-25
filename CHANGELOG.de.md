@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.3
+
+- Die separate Konsolenmeldung zur lokalen Basis erscheint jetzt in 26 px, fett und orange statt 16 px. Nur Darstellung, keine Änderung der Pfade oder Revisionsprüfung.
+
+---
+
 # OSCam Patch-Manager 2.9.2
 
 - Direkter Programmordner-Zugang unabhängig vom Startverzeichnis; Kontextmenüs für bestehende Ordner und Pfadübersicht. Separater Vergleich des Programmordner-HEADs mit dem letzten bestätigten Online-HEAD. Keine Umstellung der Ausführungspfade.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.3
+
+- L'avviso separato sulla base locale viene ora visualizzato in grassetto arancione a 26 px.
+
+---
+
 # OSCam Patch-Manager 2.9.2
 
 - Accesso diretto alla cartella programma e confronto indipendente del commit locale con l'ultimo HEAD online verificato.

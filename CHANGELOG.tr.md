@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.3
+
+- Ayrı yerel taban bildirimi artık 26 piksel, kalın ve turuncu gösteriliyor.
+
+---
+
 # OSCam Patch-Manager 2.9.2
 
 - Program klasörüne doğrudan erişim ve yerel commit ile son doğrulanmış çevrimiçi HEAD'in bağımsız karşılaştırması.
