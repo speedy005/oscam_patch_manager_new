@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.2
+
+- Upstream-Status direkt im Entwicklermodus, getrennte Commit-Zähler, korrigierte Vergleichsrichtung und kürzere Buttons. Keine automatische Synchronisierung; keine zusätzlichen Token-Rechte.
+
+---
+
 # OSCam Patch-Manager 2.8.1
 
 - Fork-Vergleich und Sync-fork-Browserbuttons für speedy005/oscam-emu-new:master nach authentifizierter Inhaberprüfung. Manuelle Bestätigung auf GitHub, keine zusätzlichen Schreibrechte. Signiertes Delta von 2.8.0.

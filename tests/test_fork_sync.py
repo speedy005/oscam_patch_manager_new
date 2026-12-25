@@ -6,8 +6,8 @@ from unittest.mock import Mock
 from urllib.error import HTTPError, URLError
 
 from github_actions_service import (
-    ActionsError, GitHubActionsService, PublicGitHubActionsService,
-    FORK_WEB_URL, FORK_COMPARE_URL, is_fork_target,
+    ActionsError, ForkStatusUnavailable, GitHubActionsService, PublicGitHubActionsService,
+    FORK_WEB_URL, FORK_COMPARE_URL, FORK_METADATA_API, FORK_COMPARE_API, is_fork_target,
 )
 
 
@@ -87,4 +87,84 @@ class ForkSyncTests(unittest.TestCase):
 
     def test_fixed_browser_links_without_tokens(self):
         self.assertEqual(FORK_WEB_URL, "https://github.com/speedy005/oscam-emu-new/tree/master")
-        self.assertEqual(FORK_COMPARE_URL, "https://github.com/speedy005/oscam-emu-new/compare")
+        self.assertEqual(FORK_COMPARE_URL, "https://github.com/speedy005/oscam-emu-new/compare/master...MOHAMED19OS:oscam-emu:master")
+
+    def metadata(self, **overrides):
+        data = {"full_name":"speedy005/oscam-emu-new", "fork":True,
+                "default_branch":"master",
+                "parent":{"full_name":"MOHAMED19OS/oscam-emu","default_branch":"master"}}
+        data.update(overrides)
+        return Response(data)
+
+    def test_upstream_direction_and_no_token_on_public_reads(self):
+        client, opener = self.client(
+            Response({"login":"speedy005"}), self.metadata(),
+            Response({"ahead_by":3,"behind_by":7,"status":"diverged"}))
+        result = client.read_fork_status("master")
+        self.assertEqual((result.upstream_new,result.own_commits,result.state),(3,7,"diverged"))
+        reqs = [x.args[0] for x in opener.call_args_list]
+        self.assertEqual([x.get_method() for x in reqs], ["GET","GET","GET"])
+        self.assertEqual([x.full_url for x in reqs], ["https://api.github.com/user",
+            FORK_METADATA_API, "https://api.github.com/repos/speedy005/oscam-emu-new/compare/speedy005:master...MOHAMED19OS:master?per_page=1"])
+        self.assertEqual(reqs[0].get_header("Authorization"),"Bearer test-secret")
+        self.assertIsNone(reqs[1].get_header("Authorization"))
+        self.assertIsNone(reqs[2].get_header("Authorization"))
+        self.assertTrue(all(x.data is None for x in reqs))
+
+    def test_all_commit_states(self):
+        for ahead,behind,api_status,local_state in (
+            (0,0,"identical","identical"), (0,7,"behind","ahead"),
+            (3,0,"ahead","behind"), (3,7,"diverged","diverged")):
+            with self.subTest(ahead=ahead,behind=behind):
+                client,_=self.client(Response({"login":"speedy005"}),self.metadata(),
+                    Response({"ahead_by":ahead,"behind_by":behind,"status":api_status}))
+                self.assertEqual(client.read_fork_status("master").state,local_state)
+
+    def test_non_owner_and_wrong_branch_do_not_read_fork(self):
+        client,opener=self.client(Response({"login":"other"}))
+        self.assertIsNone(client.read_fork_status("master"))
+        self.assertEqual(opener.call_count,1)
+        client,opener=self.client()
+        self.assertIsNone(client.read_fork_status("emu-802"))
+        opener.assert_not_called()
+
+    def test_unexpected_parent_or_branch_rejected(self):
+        for metadata in (self.metadata(fork=False),
+                         self.metadata(default_branch="main"),
+                         self.metadata(parent={"full_name":"other/repo","default_branch":"master"}),
+                         self.metadata(parent={"full_name":"MOHAMED19OS/oscam-emu","default_branch":"main"}),
+                         self.metadata(parent=None)):
+            client,opener=self.client(Response({"login":"speedy005"}),metadata)
+            with self.assertRaises(ActionsError):
+                client.read_fork_status("master")
+            self.assertEqual(opener.call_count,2)
+
+    def test_invalid_or_inconsistent_counts_not_reported_as_current(self):
+        for data in ({}, {"ahead_by":True,"behind_by":0,"status":"ahead"},
+                     {"ahead_by":-1,"behind_by":0,"status":"ahead"},
+                     {"ahead_by":0,"behind_by":"0","status":"identical"},
+                     {"ahead_by":3,"behind_by":7,"status":"identical"}):
+            with self.subTest(data=data):
+                client,_=self.client(Response({"login":"speedy005"}),self.metadata(),Response(data))
+                with self.assertRaises(ActionsError):
+                    client.read_fork_status("master")
+
+    def test_public_read_error_is_not_zero(self):
+        client,opener=self.client(Response({"login":"speedy005"}),self.metadata(),
+             HTTPError(FORK_COMPARE_API,403,"test-secret",{},io.BytesIO(b"test-secret")))
+        with self.assertRaises(ForkStatusUnavailable) as err:
+            client.read_fork_status("master")
+        self.assertNotIn("test-secret",str(err.exception))
+        self.assertEqual(opener.call_count,3)
+
+    def test_new_endpoints_cannot_send_authenticated_requests(self):
+        client,opener=self.client()
+        for url in (FORK_COMPARE_API,FORK_METADATA_API):
+            with self.assertRaises(ActionsError):
+                client._request_url("GET",url)
+        opener.assert_not_called()
+        public=PublicGitHubActionsService("speedy005/oscam-emu-new",opener=opener)
+        self.assertFalse(hasattr(public,"read_fork_status"))
+        with self.assertRaises(ActionsError):
+            public._request_url("POST",FORK_COMPARE_API)
+        opener.assert_not_called()

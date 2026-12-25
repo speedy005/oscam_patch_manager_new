@@ -16,7 +16,14 @@ FORK_OWNER = "speedy005"
 FORK_REPOSITORY = "speedy005/oscam-emu-new"
 FORK_BRANCH = "master"
 FORK_WEB_URL = "https://github.com/" + FORK_REPOSITORY + "/tree/" + FORK_BRANCH
-FORK_COMPARE_URL = "https://github.com/" + FORK_REPOSITORY + "/compare"
+UPSTREAM_REPOSITORY = "MOHAMED19OS/oscam-emu"
+FORK_COMPARE_URL = ("https://github.com/" + FORK_REPOSITORY
+                    + "/compare/master...MOHAMED19OS:oscam-emu:master")
+FORK_METADATA_API = API + "/repos/" + FORK_REPOSITORY
+# GitHub reports ahead/behind relative to HEAD: upstream is HEAD here.
+FORK_COMPARE_API = (FORK_METADATA_API
+                    + "/compare/speedy005:master...MOHAMED19OS:master?per_page=1")
+
 
 
 def is_fork_target(repository, ref):
@@ -29,6 +36,10 @@ def is_fork_target(repository, ref):
 
 class ActionsError(Exception):
     """Safe-to-display error; never contains credentials or remote response bodies."""
+
+
+class ForkStatusUnavailable(ActionsError):
+    """The owner was verified, but a public comparison could not be read."""
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -81,6 +92,22 @@ def _positive_id(value):
 
 
 @dataclass(frozen=True)
+class ForkStatus:
+    upstream_new: int
+    own_commits: int
+
+    @property
+    def state(self):
+        if self.upstream_new and self.own_commits:
+            return "diverged"
+        if self.upstream_new:
+            return "behind"
+        if self.own_commits:
+            return "ahead"
+        return "identical"
+
+
+@dataclass(frozen=True)
 class Workflow:
     id: int
     name: str
@@ -119,10 +146,12 @@ class _GitHubActionsTransport:
         return self._request_url(method, self._root + path, body)
 
     def _request_url(self, method, url, body=None):
-        # Limit the extra endpoint to the fixed, authenticated identity read.
+        # Extra endpoints: fixed identity read and credential-free fork reads.
         if not (url.startswith(self._root + "/") or
                 (url == API + "/user" and method == "GET" and
-                 self._token is not None and body is None)):
+                 self._token is not None and body is None) or
+                (url in (FORK_METADATA_API, FORK_COMPARE_API) and method == "GET"
+                 and self._token is None and body is None)):
             raise ActionsError("Unsupported GitHub API endpoint.")
         if self._token is None and (method != "GET" or body is not None):
             raise ActionsError("Public mode is read-only.")
@@ -213,6 +242,41 @@ class GitHubActionsService(_GitHubActionsTransport):
         login = payload.get("login")
         return (status == 200 and isinstance(login, str)
                 and login.casefold() == FORK_OWNER)
+
+    def read_fork_status(self, ref):
+        """Check owner freshly, then read the public comparison without credentials.
+
+        None denotes a non-owner or wrong target. An error never becomes zero commits.
+        """
+        if not self.can_open_fork_sync(ref):
+            return None
+        try:
+            return self._read_public_fork_status()
+        except ActionsError:
+            # This path is reached only after a successful authenticated check.
+            raise ForkStatusUnavailable("Public fork comparison unavailable. Retry later or review GitHub manually.") from None
+
+    def _read_public_fork_status(self):
+        public = _GitHubActionsTransport(FORK_REPOSITORY, None, opener=self._open,
+                                         timeout=self._timeout)
+        status, metadata = public._request_url("GET", FORK_METADATA_API)
+        parent = metadata.get("parent")
+        if (status != 200 or metadata.get("fork") is not True
+                or str(metadata.get("full_name", "")).casefold() != FORK_REPOSITORY
+                or metadata.get("default_branch") != FORK_BRANCH
+                or not isinstance(parent, dict)
+                or str(parent.get("full_name", "")).casefold() != UPSTREAM_REPOSITORY.casefold()
+                or parent.get("default_branch") != FORK_BRANCH):
+            raise ActionsError("Unexpected fork parent or default branch. Review GitHub manually.")
+        status, comparison = public._request_url("GET", FORK_COMPARE_API)
+        ahead, behind = comparison.get("ahead_by"), comparison.get("behind_by")
+        if (status != 200 or type(ahead) is not int or type(behind) is not int
+                or ahead < 0 or behind < 0):
+            raise ActionsError("GitHub did not return valid fork commit counts.")
+        expected = "diverged" if ahead and behind else "ahead" if ahead else "behind" if behind else "identical"
+        if comparison.get("status") != expected:
+            raise ActionsError("GitHub returned inconsistent fork comparison data.")
+        return ForkStatus(upstream_new=ahead, own_commits=behind)
 
     def list_workflows(self):
         workflows = []

@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
     QMessageBox, QPushButton, QPlainTextEdit, QVBoxLayout,
 )
 
-from github_actions_service import (ActionsError, GitHubActionsService, PublicGitHubActionsService,
+from github_actions_service import (ActionsError, ForkStatusUnavailable, GitHubActionsService, PublicGitHubActionsService,
                                     normalize_repository, validate_inputs, validate_ref,
                                     is_fork_target, FORK_WEB_URL, FORK_COMPARE_URL)
 from github_actions_preferences import ActionsPreferences, ActionsVault
@@ -39,7 +39,8 @@ class GitHubActionsDialog(QDialog):
         super().__init__(parent)
         self.de = str(getattr(parent, "LANG", "en")).lower() == "de"
         self.setWindowTitle(self.t("GitHub Actions – Entwicklermodus", "GitHub Actions – Developer mode"))
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(660)
+        self.resize(690, 640)
         self._worker = None
         self._callback = None
         self._dispatch_request = False
@@ -74,7 +75,8 @@ class GitHubActionsDialog(QDialog):
         self.workflows = QComboBox()
         self.inputs = QPlainTextEdit()
         self.inputs.setPlaceholderText(self.t("Optional: JSON-Objekt, sonst Workflow-Standardwerte", "Optional: JSON object, otherwise workflow defaults"))
-        self.inputs.setMaximumHeight(82)
+        self.inputs.setMinimumHeight(72)
+        self.inputs.setMaximumHeight(110)
         form = QFormLayout()
         form.addRow("Repository", self.repo)
         form.addRow(self.t("Branch / Tag", "Branch / tag"), self.ref)
@@ -91,8 +93,13 @@ class GitHubActionsDialog(QDialog):
         self.save_token_button = QPushButton(self.t("Token sicher speichern", "Save token securely"))
         self.load_token_button = QPushButton(self.t("Token laden", "Load saved token"))
         self.remove_token_button = QPushButton(self.t("Token entfernen", "Remove saved token"))
-        self.fork_compare_button = QPushButton(self.t("Upstream-Änderungen prüfen", "Review upstream changes"))
-        self.fork_sync_button = QPushButton(self.t("Sync fork auf GitHub öffnen", "Open Sync fork on GitHub"))
+        self.fork_status_button = QPushButton(self.t("Upstream prüfen", "Check upstream"))
+        self.fork_compare_button = QPushButton(self.t("Vergleich öffnen", "Open comparison"))
+        self.fork_sync_button = QPushButton(self.t("Sync Fork", "Sync Fork"))
+        self.fork_status = QLabel()
+        self.fork_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.fork_status.setWordWrap(True)
+        self._reset_fork_status()
         self.fork_hint = QLabel(self.t(
             "speedy005 · master – Synchronisierung nur nach manueller Bestätigung auf GitHub.",
             "speedy005 · master – Synchronization requires manual confirmation on GitHub."
@@ -127,9 +134,11 @@ class GitHubActionsDialog(QDialog):
         row.addWidget(self.start_button)
         layout.addLayout(row)
         fork_row = QHBoxLayout()
+        fork_row.addWidget(self.fork_status_button)
         fork_row.addWidget(self.fork_compare_button)
         fork_row.addWidget(self.fork_sync_button)
         layout.addLayout(fork_row)
+        layout.addWidget(self.fork_status)
         layout.addWidget(self.fork_hint)
         layout.addWidget(self.status)
         row = QHBoxLayout()
@@ -147,6 +156,7 @@ class GitHubActionsDialog(QDialog):
         self.repo.textChanged.connect(self._repository_changed)
         self.token.textChanged.connect(self.invalidate)
         self.ref.textChanged.connect(self._clear_fork_verification)
+        self.fork_status_button.clicked.connect(self.check_fork_status)
         self.fork_compare_button.clicked.connect(lambda: self._open_fork_page(compare=True))
         self.fork_sync_button.clicked.connect(lambda: self._open_fork_page(compare=False))
         self.save_settings_button.clicked.connect(self._save_settings)
@@ -171,7 +181,7 @@ class GitHubActionsDialog(QDialog):
         eligible = (self._fork_owner_verified and self._service is not None
                     and bool(self.token.text().strip())
                     and is_fork_target(self.repo.text(), self.ref.text()))
-        for widget in (self.fork_compare_button, self.fork_sync_button, self.fork_hint):
+        for widget in (self.fork_status_button, self.fork_compare_button, self.fork_sync_button, self.fork_status, self.fork_hint):
             widget.setVisible(eligible)
             widget.setEnabled(eligible and not locked)
         self.load_button.setEnabled(not locked)
@@ -244,11 +254,17 @@ class GitHubActionsDialog(QDialog):
         except ActionsError as exc:
             self.status.setText(str(exc))
 
+    def _reset_fork_status(self):
+        self.fork_status.setText(self.t("Upstream-Status: noch nicht geprüft.",
+                                        "Upstream status: not checked yet."))
+
     def _clear_fork_verification(self, *_):
+        self._reset_fork_status()
         self._fork_owner_verified = False
         self.sync_buttons()
 
     def invalidate(self, *_):
+        self._reset_fork_status()
         self._fork_owner_verified = False
         self._timer.stop()
         self._service = None
@@ -276,6 +292,7 @@ class GitHubActionsDialog(QDialog):
         self._callback = None
         try:
             if worker.error:
+                self._reset_fork_status()
                 self._fork_owner_verified = False
                 self._timer.stop()
                 self._tracking = False
@@ -334,10 +351,56 @@ class GitHubActionsDialog(QDialog):
 
         self._launch(load, loaded)
 
+    def _fork_ready(self):
+        return (self._worker is None and not self._tracking and self._fork_owner_verified
+                and self._service is not None and is_fork_target(self.repo.text(), self.ref.text())
+                and bool(self.token.text().strip()))
+
+    def check_fork_status(self):
+        if not self._fork_ready():
+            return
+        service, ref = self._service, self.ref.text()
+        self._reset_fork_status()
+        self.status.setText(self.t("Upstream-Status wird geprüft …", "Checking upstream status …"))
+        self._fork_owner_verified = False
+
+        def check():
+            try:
+                return service.read_fork_status(ref), False
+            except ForkStatusUnavailable:
+                return None, True
+
+        def checked(response):
+            result, unavailable = response
+            self._fork_owner_verified = unavailable or result is not None
+            if unavailable:
+                self.fork_status.setText(self.t("Upstream-Status nicht verfügbar. Später erneut prüfen.",
+                                                "Upstream status unavailable. Retry later."))
+                self.status.setText(self.t("Öffentliche GitHub-Abfrage fehlgeschlagen. Keine Änderung.",
+                                           "Public GitHub query failed. No changes."))
+                return
+            if result is None:
+                self.status.setText(self.t("Fork-Funktion nicht freigegeben.", "Fork feature not authorized."))
+                return
+            descriptions = {
+                "identical": self.t("Identischer Stand.", "Identical history."),
+                "ahead": self.t("Keine neuen Upstream-Commits.", "No new upstream commits."),
+                "behind": self.t("Neue Upstream-Commits verfügbar.", "New upstream commits available."),
+                "diverged": self.t("Beide Seiten haben Änderungen. Vor dem Sync manuell vergleichen.",
+                                   "Both sides have changes. Review manually before syncing."),
+            }
+            self.fork_status.setText(
+                self.t("Neue Upstream-Commits", "New upstream commits") + f": {result.upstream_new}  |  " +
+                self.t("Eigene Commits", "Fork-only commits") + f": {result.own_commits}\n" +
+                descriptions[result.state]
+            )
+            self.status.setText(self.t("Vergleich gelesen. Keine Synchronisierung ausgeführt.",
+                                       "Comparison read. No synchronization performed."))
+
+        self._launch(check, checked)
+
     def _open_fork_page(self, *, compare):
-        if (self._worker is not None or self._tracking or not self._fork_owner_verified
-                or self._service is None or not is_fork_target(self.repo.text(), self.ref.text())
-                or not self.token.text().strip()):
+        if not self._fork_ready():
             return
         service, ref = self._service, self.ref.text()
         self._fork_owner_verified = False
@@ -350,9 +413,9 @@ class GitHubActionsDialog(QDialog):
                 return
             if compare:
                 instruction = self.t(
-                    "Wähle auf GitHub als Basis speedy005/oscam-emu-new:master und als Vergleich "
+                    "Prüfe auf GitHub die Basis speedy005/oscam-emu-new:master und den Vergleich "
                     "MOHAMED19OS/oscam-emu:master. Prüfe besonders Änderungen an .github/workflows.",
-                    "On GitHub select speedy005/oscam-emu-new:master as base and "
+                    "On GitHub verify speedy005/oscam-emu-new:master as base and "
                     "MOHAMED19OS/oscam-emu:master as compare. Review .github/workflows changes."
                 )
             else:
@@ -371,6 +434,9 @@ class GitHubActionsDialog(QDialog):
             )
             if answer == QMessageBox.StandardButton.Yes:
                 opened = QDesktopServices.openUrl(QUrl(FORK_COMPARE_URL if compare else FORK_WEB_URL))
+                if not compare:
+                    # Browser-side synchronization may change the state; never show stale numbers.
+                    self._reset_fork_status()
                 self.status.setText(self.t(
                     "GitHub geöffnet. Keine Synchronisierung im Programm ausgeführt.",
                     "GitHub opened. No synchronization performed by the application."

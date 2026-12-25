@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.2
+
+- Stan upstream w oknie dialogowym, osobne liczniki commitów, poprawny kierunek porównania i krótsze przyciski. Bez automatycznej synchronizacji.
+
+---
+
 # OSCam Patch-Manager 2.8.1
 
 - Skróty porównania i synchronizacji forka dla zweryfikowanego właściciela, z ręcznym potwierdzeniem na GitHub.

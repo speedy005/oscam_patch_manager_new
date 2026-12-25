@@ -1,3 +1,21 @@
+# OSCam Patch-Manager 2.8.2
+
+## New in 2.8.2
+
+- **Upstream status inside the Patch Manager:** see upstream-only and fork-only commit counts without opening a browser.
+- **Clearer Developer mode:** wider dialog, three concise buttons and more room for workflow inputs.
+- **Correct comparison direction:** your fork as base, upstream as head.
+- Browser opens only after explicit confirmation for comparison or Sync Fork.
+- Owner verification remains mandatory; public status requests do not transmit the Actions token.
+- Local builds, secure token storage and existing release signing key are unchanged.
+- Signed full and delta packages; delta contains only changed and new files.
+
+### Quality assurance
+
+53 offline tests passed, including commit-count direction, invalid responses, fork-parent checks and credential isolation. Live Windows layout and GitHub comparison still require testing.
+
+---
+
 # OSCam Patch-Manager 2.8.1
 
 - Owner-only fork review and Sync fork browser shortcuts for speedy005/oscam-emu-new:master, with authenticated identity checks. Manual GitHub confirmation; no new write permissions. Signed delta from 2.8.0.

@@ -119,3 +119,30 @@ Workflows erneut laden. Der öffentliche Modus bleibt unverändert.
 Keine automatische Synchronisierung, keine zusätzlichen Schreibrechte,
 kein Token in Browser-URLs. Die UI-Sichtbarkeit ersetzt nicht die
 GitHub-Zugriffskontrolle; die Browser-Anmeldung ist separat.
+
+## 2.8.2: Upstream-Status im Entwicklermodus
+
+Nach der Inhaberprüfung über **Workflows laden** stehen drei kurze Buttons bereit:
+
+- **Upstream prüfen:** liest den öffentlichen Commit-Vergleich direkt in den
+  Dialog, ohne einen Browser zu öffnen. Neue Upstream-Commits und eigene
+  Fork-Commits werden getrennt angezeigt. Die Basis ist dein Fork, die
+  Vergleichsseite sein Upstream. Ein übereinstimmender Commit-Stand ist
+  keine Garantie für konfliktfreie nächste Synchronisierungen.
+- **Vergleich öffnen:** öffnet auf ausdrückliche Bestätigung die
+  GitHub-Vergleichsseite in dieser Richtung.
+- **Sync Fork:** öffnet nach Bestätigung den Fork; der eigentliche Merge
+  muss manuell auf GitHub bestätigt werden.
+
+Die Identität wird vor jeder Aktion erneut geprüft. Die öffentliche
+Statusabfrage wird ohne Authorization-Header ausgeführt und benötigt
+keine zusätzlichen Token-Berechtigungen. Bei API-Fehler, Ratenlimit,
+unerwartetem Fork-Elternrepository oder unbekanntem Status werden keine
+Nullwerte erfunden. Die Anzeige lässt sich erneut prüfen; nach einem
+Repository-/Token-/Branchwechsel werden alte Zahlen entfernt. Bei
+Öffnen der Sync-Seite wird die alte Statusanzeige zurückgesetzt.
+
+Die Anzeige ist eine Momentaufnahme. Vor einem Merge immer die
+Änderungen an eigenen Dateien und insbesondere .github/workflows prüfen.
+Bei Konflikten keine eigenen Commits verwerfen. Keine automatische
+Synchronisierung und keine neuen Remote-Schreibzugriffe.

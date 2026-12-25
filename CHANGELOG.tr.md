@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.2
+
+- Geliştirici penceresinde upstream durumu, ayrı commit sayaçları, doğru karşılaştırma yönü ve kısa düğmeler. Otomatik senkronizasyon yok.
+
+---
+
 # OSCam Patch-Manager 2.8.1
 
 - Doğrulanmış depo sahibi için fork karşılaştırma ve senkronizasyon kısayolları; GitHub üzerinde manuel onay.

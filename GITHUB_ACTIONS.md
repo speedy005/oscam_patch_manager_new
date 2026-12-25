@@ -45,3 +45,19 @@ A regular merge can modify workflow files despite force-push protection.
 The app never performs the merge, requests additional write permissions,
 or passes the token to the browser. The public mode and local builds are
 unchanged. UI visibility is not a substitute for GitHub access control.
+
+## 2.8.2: In-dialog upstream status
+
+After **Load workflows** confirms the owner, three concise buttons appear:
+**Check upstream** reads and displays upstream-only and fork-only commit
+counts without opening the browser. **Open comparison** opens the
+explicit fork-base/upstream-head comparison after confirmation.
+**Sync Fork** opens the fork for manual synchronization on GitHub.
+
+Identity is checked again for every action. Public fork status requests
+do not include an Authorization header and require no new token access.
+An unexpected parent, rate limit or unavailable comparison is not shown
+as zero commits. The status is a snapshot, cleared when credentials,
+repository or branch change, or the sync page is opened.
+Review workflow changes before merging; stop on conflicts. No automatic
+merge or new remote write API is added.
