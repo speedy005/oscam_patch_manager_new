@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.9
+
+- Neues Offline-Hilfezentrum mit 12 Themen in allen sechs Sprachen, Volltextsuche und automatischer Sprachübernahme. Hilfe-Button neben Erfolge, mit aktivem Farbschema und klaren Hinweisen zu Einschränkungen.
+
+---
+
 # OSCam Patch-Manager 2.9.8
 
 - Systemsounds werden über einen gemeinsamen Manager abgespielt. Windows-WAV- und lokale Linux-Audio-Fallbacks bei Ladefehlern; Soundtest über die TON-Anzeige. Die Fortschrittsanzeige bleibt unverändert.

@@ -1,3 +1,22 @@
+# OSCam Patch-Manager 2.9.9
+
+## 2.9.9 – Help Center Update
+
+- New Help button in the live console toolbar, grouped with Achievements and AI Assistant.
+- Fully offline help: twelve curated topics in German, English, Greek, Italian, Polish and Turkish (72 localized articles).
+- Automatic language selection from the running application, localized navigation, accent-insensitive topic and full-text search, and a scrollable reading view.
+- Explain general application functions, logs, diagnostics, revision and progress status, paths, backups, sounds, appearance, updates and troubleshooting.
+- Clearly document existing availability restrictions and distinguish status information from execution.
+- Adapt the dialog to available screen size and the active theme; display the actual running application version.
+- Read-only help: no external content, network calls, command execution or operational changes.
+- Existing sound and progress improvements remain unchanged.
+
+Live GUI rendering, scaling and translations still need practical verification on Windows/WSL and Linux. The help covers categories of existing functionality, not every individual operation or external tool.
+
+144 automated tests passed (7 new help-content and wiring tests).
+
+---
+
 # OSCam Patch-Manager 2.9.8
 
 ## 2.9.8 – System sound update

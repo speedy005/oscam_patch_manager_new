@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.9
+
+- Altı dilde 12 konu, tam metin arama ve otomatik dil seçimiyle yeni çevrimdışı yardım merkezi.
+
+---
+
 # OSCam Patch-Manager 2.9.8
 
 - Ortak arayüz ses yöneticisi, Windows ve Linux için alternatif oynatma ve ses testi.

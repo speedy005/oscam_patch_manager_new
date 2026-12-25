@@ -78,6 +78,8 @@ _ACTIVE_SOUND_MANAGER = None
 
 from sound_routing import safe_play, set_active_sound_manager
 from ui_sound import show_sound_test
+from help_content import labels as help_labels
+from help_center import show_help_center
 
 
 # Explicit module imports (kept broad for compatibility with legacy callbacks).
@@ -977,6 +979,10 @@ class PatchManagerGUI(
                             "View your OSCam achievements and progress",
                         )
                     )
+                if hasattr(self, "help_button"):
+                    caption, _, tooltip, *_ = help_labels(self.LANG)
+                    self.help_button.setText(caption)
+                    self.help_button.setToolTip(tooltip)
                 if hasattr(self, "ai_assistant_button"):
                     self.ai_assistant_button.setText(
                         self.TEXT.get("ai_assistant_button", "🤖 AI ASSISTANT")
@@ -4285,6 +4291,13 @@ class PatchManagerGUI(
         )
         self.achievement_button = achievement_button
 
+        help_caption, _, help_tooltip, *_ = help_labels(self.LANG)
+        self.help_button = icon_button("help", help_caption)
+        self.help_button.setToolTip(help_tooltip)
+        self.help_button.clicked.connect(
+            lambda checked=False: show_help_center(self, APP_VERSION, current_diff_colors)
+        )
+
         ai_assistant_button = icon_button('chat', 
             self.TEXT.get("ai_assistant_button", "🤖 AI ASSISTANT")
         )
@@ -4305,6 +4318,7 @@ class PatchManagerGUI(
             cyber_center_button,
             patch_diff_button,
             achievement_button,
+            self.help_button,
             ai_assistant_button,
         )
 
@@ -4324,9 +4338,9 @@ class PatchManagerGUI(
             tool_button.ensurePolished()
             tool_button.adjustSize()
 
-        # Dynamische Reihen mit maximal acht Buttons pro Reihe.
-        # Erfolge steht am Ende der ersten Reihe, KI-Assistent beginnt Reihe zwei.
-        buttons_per_row = 8
+        # Keep Achievements, Help and AI Assistant next to one another,
+        # without widening the first row on compact displays.
+        buttons_per_row = 7
 
         for row_start in range(0, len(tool_buttons), buttons_per_row):
             button_row = QHBoxLayout()
@@ -5324,6 +5338,7 @@ class PatchManagerGUI(
             self.cyber_center_button,
             self.patch_diff_button,
             self.achievement_button,
+            self.help_button,
             self.ai_assistant_button,
         )
 

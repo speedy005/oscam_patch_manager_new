@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.9
+
+- Nuovo centro assistenza offline con 12 argomenti in sei lingue, ricerca nel testo e selezione automatica della lingua.
+
+---
+
 # OSCam Patch-Manager 2.9.8
 
 - Gestione unificata dei suoni dell’interfaccia, riproduzione alternativa su Windows e Linux e test dei suoni.

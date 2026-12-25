@@ -1991,6 +1991,12 @@ class PatchManagerSettingsMixin:
         lang = str(getattr(self, "LANG", "de")).lower()[:2]
         lang_dict = TEXTS.get(lang, TEXTS.get("en", {}))
         self.TEXT = lang_dict
+        help_button = getattr(self, "help_button", None)
+        if help_button is not None:
+            from help_content import labels as help_labels
+            caption, _, tooltip, *_ = help_labels(lang)
+            help_button.setText(caption)
+            help_button.setToolTip(tooltip)
         if hasattr(self, "seasonal"):
             self.seasonal.refresh()
         running = getattr(self, "_patch_create_worker", None)

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.9
+
+- Nowe centrum pomocy offline z 12 tematami w sześciu językach, wyszukiwaniem i automatycznym wyborem języka.
+
+---
+
 # OSCam Patch-Manager 2.9.8
 
 - Wspólny menedżer dźwięków interfejsu, odtwarzanie awaryjne w Windows i Linux oraz test dźwięków.
