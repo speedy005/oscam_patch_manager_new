@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 2.8.7
+
+## New in 2.8.7
+
+- Clarify the OSCam status message when the two online base refs agree but the local base checkout is absent.
+- Show a neutral informational label with the verified remote revision and explicitly state that the local base is not checked out.
+- Keep all Git verification, local state, error reporting for other conditions, upload and build safeguards unchanged.
+
+---
+
 # OSCam Patch-Manager 2.8.6
 
 ## New in 2.8.6

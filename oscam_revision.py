@@ -31,6 +31,28 @@ class RevisionResult:
         return before if self.state == "current" else f"{before} → {after}"
 
 
+_ONLINE_ONLY = {
+    "de": ("OSCam-Online-Basis geprüft", "Lokale OSCam-Basis nicht ausgecheckt"),
+    "en": ("Online OSCam base verified", "Local OSCam base not checked out"),
+    "it": ("Base OSCam online verificata", "Base OSCam locale non estratta"),
+    "pl": ("Zweryfikowano bazę OSCam online", "Brak lokalnej kopii roboczej bazy OSCam"),
+    "tr": ("Çevrimiçi OSCam tabanı doğrulandı", "Yerel OSCam tabanı alınmadı"),
+    "gr": ("Η online βάση OSCam επαληθεύτηκε", "Δεν υπάρχει τοπικό checkout της βάσης OSCam"),
+}
+
+
+def online_only_status(result, lang):
+    """Display-only: never equate a verified remote with an existing local HEAD."""
+    if (result.state != "local" or result.local or result.local_rev
+            or not re.fullmatch(r"[0-9a-f]{40}", result.remote)
+            or not re.fullmatch(r"[0-9]{1,10}", result.remote_rev)
+            or result.heads != (result.remote, result.remote)):
+        return None
+    language = str(lang).lower()[:2]
+    title, note = _ONLINE_ONLY.get("gr" if language == "el" else language, _ONLINE_ONLY["en"])
+    return f"{title} · r{result.remote_rev} · {result.remote[:10]} · {note}"
+
+
 def error_kind(exc):
     text = str(exc).lower()
     if isinstance(exc, subprocess.TimeoutExpired) or "timed out" in text or "timeout" in text:

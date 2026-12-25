@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.7
+
+- Çevrimiçi taban doğrulanmış ancak yerel checkout yoksa tarafsız bilgi gösterilir. Git kontrolleri değişmez.
+
+---
+
 # OSCam Patch-Manager 2.8.6
 
 - EMU 802/803 düğmesi yerel HEAD, ağaç ve bilinen arşiv etiketlerini salt okunur gösterir. Yükleme yapılmaz.

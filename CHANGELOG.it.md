@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.7
+
+- Informazione neutra se la base online è verificata ma manca il checkout locale. Controlli Git invariati.
+
+---
+
 # OSCam Patch-Manager 2.8.6
 
 - Il pulsante EMU 802/803 apre una vista in sola lettura con HEAD locale, albero e riferimenti di archivio noti. Nessun caricamento.

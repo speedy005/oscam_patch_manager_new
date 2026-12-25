@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.7
+
+- Neutralna informacja, gdy zweryfikowano bazę online, ale brak lokalnej kopii roboczej. Kontrole Git bez zmian.
+
+---
+
 # OSCam Patch-Manager 2.8.6
 
 - Przycisk EMU 802/803 otwiera widok tylko do odczytu z lokalnym HEAD, drzewem i znanymi tagami archiwum. Bez przesyłania.

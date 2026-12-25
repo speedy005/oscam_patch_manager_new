@@ -1028,7 +1028,7 @@ class PatchManagerActionsMixin:
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
-            from oscam_revision import message
+            from oscam_revision import message, online_only_status
             from gui_helpers import fit_revision_label
             from translations import TEXTS as revision_texts
             lang = str(getattr(self, "LANG", "en")).lower()[:2]
@@ -1052,9 +1052,14 @@ class PatchManagerActionsMixin:
                     text += f"{message(lang, 'base')} · r{result.remote_rev} · {result.remote[:10]}"
                 elif result.remote:
                     text += " · " + result.display()
+                online_text = online_only_status(result, lang)
+                if online_text is not None:
+                    text, color, icon, severity = online_text, "#63b3ed", "ℹ", "info"
+                else:
+                    color, icon, severity = "#ffaa00", "⚠", "warning"
                 label = getattr(self, "status_label", None)
                 if label is not None:
-                    fit_revision_label(label, f'<span style="color:#ffaa00">⚠ {text}</span>')
+                    fit_revision_label(label, f'<span style="color:{color}">{icon} {text}</span>')
                     tooltip = text
                     if result.local and result.remote:
                         tooltip += "\n" + message(lang, "commits").format(local=result.local, remote=result.remote)
@@ -1063,10 +1068,10 @@ class PatchManagerActionsMixin:
                         tooltip += f"\nStreamboard · {heads[0]}\nGitHub · {heads[1]}"
                     label.setToolTip(tooltip)
                     label.show()
-                self._last_oscam_info_html = f'<div style="color:#ffaa00">⚠ {text}</div>'
+                self._last_oscam_info_html = f'<div style="color:{color}">{icon} {text}</div>'
                 if not refresh_only:
                     if getattr(self, "_system_check_display_finished", False):
-                        self.append_info(getattr(self,"info_text",None), text, "warning")
+                        self.append_info(getattr(self,"info_text",None), text, severity)
                     else:
                         self._pending_oscam_info_html = self._last_oscam_info_html
                 return

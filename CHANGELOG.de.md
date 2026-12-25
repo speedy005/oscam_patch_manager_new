@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.7
+
+- Bei bestätigter Online-Basis und fehlendem lokalem Checkout erscheint eine neutrale Information statt einer irreführenden Warnung. Keine Änderung der Git-Prüfungen oder lokalen Zustände.
+
+---
+
 # OSCam Patch-Manager 2.8.6
 
 - Der bisherige Button EMU 802/803 hochladen öffnet eine reine Quellstand-Ansicht mit lokalem HEAD und Baum sowie den zuvor bekannten Archiv-Tags. Kein Upload, keine Branch-Änderung.
