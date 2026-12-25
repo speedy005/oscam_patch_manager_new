@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.6
+
+- Die beiden normalen Qt-Soundmeldungen für revision und click erscheinen in 14 pt, farblich getrennt und zentriert unter dem Systemcheck-Abschluss; auch bei später eintreffenden Meldungen. Audiofehler bleiben im normalen Protokoll.
+- Nach bestätigtem Beenden und Abschluss der Hintergrundaufgaben läuft der Regenbogenbalken sichtbar von links nach rechts, auch bei deaktiviertem Ton. Die Animation misst keine echte Aufgabenlaufzeit.
+
+---
+
 # OSCam Patch-Manager 3.0.5
 
 - Die Konsolen-Werkzeugleiste passt sich der Fensterbreite an. Kontrollzentrum, Patch vergleichen, Erfolge und Hilfe bleiben zusammen; bei ausreichend Platz stehen alle neun Buttons in einer Zeile.

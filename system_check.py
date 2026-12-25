@@ -1120,7 +1120,7 @@ class SystemCheckWorker(QObject):
             )
 
             footer = f"""
-            <p align="center" style="
+            <p align="center" id="opm-system-check-complete" style="
                 text-align:center;
                 line-height:1.2;
                 margin-top:14px;

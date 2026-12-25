@@ -68,6 +68,7 @@ _ACTIVE_SOUND_MANAGER = None
 
 from sound_routing import safe_play, set_active_sound_manager
 from ui_sound import show_sound_test
+from sound_console import FOOTER_MARKER, SoundConsoleStatus
 from help_content import labels as help_labels
 from help_center import show_help_center
 
@@ -556,6 +557,8 @@ class PatchManagerGUI(
         )  # Falls nicht schon gesetzt
         self.info_text = QTextEdit()
         self.info_text.setReadOnly(True)
+        self._sound_console_status = SoundConsoleStatus(self.info_text)
+        self.sound_manager.console_status_callback = self._sound_console_status.receive
         try:
             self.stdout_redir = StreamToGui()
             self.stdout_redir.callback = lambda msg: self.append_info(
@@ -1412,6 +1415,9 @@ class PatchManagerGUI(
         # HTML-Puffer bei jedem Systemcheck neu initialisieren.
         self._system_check_html = []
         self._system_check_display_finished = False
+        sound_status = getattr(self, "_sound_console_status", None)
+        if sound_status is not None:
+            sound_status.begin_check()
 
         # Anzeige nur leeren, wenn dies ausdrücklich angefordert wurde.
         if clear_log:
@@ -1442,6 +1448,8 @@ class PatchManagerGUI(
                 widget.setTextCursor(cursor)
                 cursor.insertHtml(fragment)
                 widget.setTextCursor(cursor)
+                if sound_status is not None and FOOTER_MARKER in fragment:
+                    sound_status.mark_footer(cursor)
             except Exception as exc:
                 log_error("Systemcheck-HTML konnte nicht eingefügt werden", exc)
 
@@ -1696,6 +1704,9 @@ class PatchManagerGUI(
 
         # Ab jetzt darf ein später eintreffender OSCam-Status direkt ans Ende.
         self._system_check_display_finished = True
+        sound_status = getattr(self, "_sound_console_status", None)
+        if sound_status is not None:
+            sound_status.finish_check()
         self._maybe_start_revision_blink()
 
         try:

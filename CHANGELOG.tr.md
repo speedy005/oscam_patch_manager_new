@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.6
+
+- Qt ses bildirimleri revision ve click, sistem denetimi tamamlanma mesajının altında 14 pt boyutunda, farklı renklerde ve ortalanmış olarak gösterilir. Ses hataları normal günlükte kalır.
+- Çıkış onaylandıktan ve arka plan görevleri tamamlandıktan sonra gökkuşağı çubuğu, ses kapalıyken de soldan sağa dolar.
+
+---
+
 # OSCam Patch-Manager 3.0.5
 
 - Konsol araç çubuğu pencere genişliğine uyarlanır. Kontrol merkezi, yama karşılaştırma, başarılar ve yardım birlikte kalır; yeterli alan olduğunda dokuz düğme tek satırda görünür.

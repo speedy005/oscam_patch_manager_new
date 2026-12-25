@@ -120,6 +120,13 @@ class SystemSoundManager(QObject):
         key = (name, backend)
         if key not in self._reported:
             self._reported.add(key)
+            callback = getattr(self, "console_status_callback", None)
+            if backend == "Qt Multimedia" and name in ("revision", "click") and callable(callback):
+                try:
+                    if callback(name, backend):
+                        return
+                except (RuntimeError, ValueError):
+                    pass
             print(f"[SOUND] {name}: {backend}")
 
     def play(self, name):

@@ -2382,26 +2382,23 @@ class PatchManagerActionsMixin:
 
     def _confirmed_exit(self):
         from PyQt6.QtWidgets import QApplication
-        # Each dialog commits its own changes. A different window may have
-        # updated the profile since this window last read it.
+        from exit_animation import animate_exit
+
+        # The existing when_idle guard has already waited for background jobs.
+        # Save the configuration before starting the visual closing sweep.
         self.is_closing = True
         save_config({"last_session_exit": "success"}, silent=True)
 
-        # ------------------------------------------------------------
-        # Beenden-Sound
-        # ------------------------------------------------------------
         try:
             sound_manager = getattr(self, "sound_manager", None)
-
             if sound_manager and sound_manager.enabled:
                 sound_manager.exit_sound.play()
-
-                # Sound kurz abspielen lassen, bevor die Anwendung schließt
-                QTimer.singleShot(800, QApplication.quit)
-            else:
-                QApplication.quit()
-
         except Exception as e:
             print(f"[WARN] Exit sound failed: {e}")
-            QApplication.quit()
 
+        try:
+            # Even with muted audio, leave time for the visual closing sweep.
+            animate_exit(self, QApplication.quit)
+        except Exception as e:
+            print(f"[WARN] Exit animation failed: {e}")
+            QApplication.quit()

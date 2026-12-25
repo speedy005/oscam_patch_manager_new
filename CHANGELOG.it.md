@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.6
+
+- I messaggi audio Qt revision e click sono centrati sotto il completamento del controllo di sistema, con colori distinti e caratteri da 14 pt. I messaggi di errore audio restano nel registro normale.
+- Dopo la conferma di uscita e la fine delle attività in background, la barra arcobaleno si riempie da sinistra a destra, anche con audio disattivato.
+
+---
+
 # OSCam Patch-Manager 3.0.5
 
 - La barra della console si adatta alla larghezza della finestra. Centro di controllo, confronto patch, obiettivi e guida rimangono uniti; tutti e nove i pulsanti sono sulla stessa riga quando c’è spazio.

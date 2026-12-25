@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.0.6
+
+## 3.0.6 – Styled audio status lines
+
+- Place the actual first Qt Multimedia revision and click reports immediately below the successful system-check footer, even when they arrive later.
+- Center both lines at 14 pt, with a cyan revision label, amber click label and green audio backend text.
+- Preserve playback, revision synchronization and the remaining audio diagnostics. Failed or cancelled checks do not generate fake success information.
+- After confirmed exit and completion of background activities, show a left-to-right rainbow closing sweep for 1.1 seconds, even with sounds disabled. This is a visual animation, not measured task progress.
+
+---
+
 # OSCam Patch-Manager 3.0.5
 
 ## 3.0.5 – Responsive console toolbar

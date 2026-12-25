@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.6
+
+- Komunikaty audio Qt revision i click są wyśrodkowane pod zakończeniem kontroli systemu, z różnymi kolorami i czcionką 14 pt. Błędy dźwięku pozostają w zwykłym dzienniku.
+- Po potwierdzeniu wyjścia i zakończeniu zadań w tle tęczowy pasek wypełnia się od lewej do prawej, także przy wyłączonym dźwięku.
+
+---
+
 # OSCam Patch-Manager 3.0.5
 
 - Pasek konsoli dopasowuje się do szerokości okna. Centrum sterowania, porównanie patchy, osiągnięcia i pomoc pozostają razem; przy wystarczającej szerokości wszystkie dziewięć przycisków mieści się w jednym wierszu.
