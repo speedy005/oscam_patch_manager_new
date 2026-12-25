@@ -5026,9 +5026,16 @@ class PatchManagerGUI(
         self.btn_ui_scale = icon_button('scale', self.TEXT["ui_scale_button"])
         self.btn_ui_scale.clicked.connect(lambda: show_scaling_settings(self))
 
+        # Optional remote CI. Existing local patch/build buttons remain unchanged.
+        from github_actions_dialog import show_github_actions
+        self.btn_github_actions = icon_button("branch", "GitHub Actions")
+        self.btn_github_actions.setToolTip("GitHub Actions")
+        self.btn_github_actions.clicked.connect(lambda: show_github_actions(self))
+
         patch_build_order = [
             getattr(self, "btn_patch_online", None),
             getattr(self, "buttons", {}).get("patch_create"),
+            self.btn_github_actions,
             getattr(self, "buttons", {}).get("patch_renew"),
             getattr(self, "buttons", {}).get("patch_check"),
             getattr(self, "buttons", {}).get("patch_apply"),

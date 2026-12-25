@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.7.8 (2026-12-25)
+
+- **Zmiana klucza podpisu:** wersja 2.7.8 korzysta z nowego klucza publicznego Ed25519. Aktualizacja z 2.7.7 i starszych wersji wymaga jednorazowej, ręcznej i zweryfikowanej instalacji. Weryfikacja podpisów pozostaje aktywna.
+- **GitHub Actions: domyślny tryb publiczny.** Dostęp do opublikowanych plików przez dotychczasowy mechanizm pobierania i sprawdzanie stanu publicznych workflow bez konta GitHub ani tokenu. Żądania publiczne nie mogą uruchamiać workflow.
+- **Opcjonalny tryb deweloperski.** Uprawnieni deweloperzy mogą wybrać repozytorium i gałąź, jawnie uruchamiać istniejące workflow za pomocą własnego tokenu i monitorować je na podstawie potwierdzonego ID. Token nie jest dołączany ani zapisywany przez okno dialogowe.
+- Lokalne funkcje kompilacji, pobierania i przesyłania pozostają bez zmian. Wszystkie 27 testów offline zakończyło się pomyślnie. Wersja 2.7.8 jest przygotowywana do podpisania.
+
+---
+
 # OSCam Patch-Manager 2.7.7 (2026-12-23)
 
 - **Oficjalna aktualizacja 2.7.4 → 2.7.7.** Bezpośrednia aktualizacja za pomocą wbudowanego narzędzia zachowuje profile, ustawienia i dane logowania. Do nowej instalacji służy pełny podpisany pakiet.

@@ -1,10 +1,14 @@
-# OSCam Patch Manager — 2.7.7
+# OSCam Patch Manager — 2.7.8
 
-## Offizieller Updatepfad 2.7.4 → 2.7.7
+## Einmaliger manueller Wechsel auf 2.7.8
 
-- **Bei installierter Version 2.7.4** den integrierten Updater verwenden. Er kann `oscam_patch_manager_new-2.7.4-to-2.7.7-delta.zip` direkt installieren. Eine Zwischenversion ist nicht erforderlich.
-- **Für eine Neuinstallation** das signierte Paket `oscam_patch_manager_new-2.7.7-full.zip` verwenden. Bei einer anderen Ausgangsversion wählt der Updater das passende Paket. Das Delta gilt ausschließlich für 2.7.4.
-- **Profile, Einstellungen und gespeicherte Zugangsdaten** bleiben beim Update erhalten. Der direkte Updatepfad wurde unter Windows x64 und Linux x64 mit isolierten Testprofilen geprüft.
+2.7.8 verwendet wegen Schlüsselwechsel einen neuen öffentlichen Ed25519-Schlüssel. Bestehende Versionen mit dem alten Schlüssel können diesen Release nicht automatisch installieren.
+
+- Neues Vollpaket und dessen Signaturen anhand des vom Projektinhaber über einen vertrauenswürdigen, unabhängigen Kanal bestätigten neuen öffentlichen Schlüssels prüfen.
+- Vor der manuellen Installation die bisherige Installation, Benutzereinstellungen und Arbeitsdaten sichern. Das verifizierte Vollpaket in einem getrennten Ordner testen; bevorzugt den bestehenden Installationspfad nach Sicherung aktualisieren, wenn die Legacy-Migration bereits abgeschlossen ist.
+- Spätere Releases werden mit dem neuen Schlüssel signiert und weiterhin vom integrierten Updater geprüft. Signaturprüfungen bleiben aktiv.
+- Die eigenständige Installer-Datei bleibt an den vorherigen verifizierten 2.7.7-Quellcommit gebunden; sie muss nach Veröffentlichung eines 2.7.8-Quellcommits separat aktualisiert werden.
+- Vorhandene optionale Regelpakete mit alter Signatur müssen gegebenenfalls separat migriert und neu freigegeben werden. Keine Signaturprüfung umgehen.
 
 ## Standard-Patch erstellen
 
@@ -48,7 +52,7 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-
 python -m pip check
 ```
 
-Den Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.7. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+Den bestehenden Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.8. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
 
 ## Sichere Installer-Migration
 
@@ -71,3 +75,8 @@ python cli.py --help
 ## Daten und Einstellungen
 
 Benutzereinstellungen liegen getrennt vom Programmcode in den plattformspezifischen Benutzerordnern. Die Legacy-Migration kopiert nur anerkannte reguläre Dateien, überschreibt kein Ziel und löscht keine Quelle. Vor einem Update persönliche Backups behalten.
+
+
+## Optionale GitHub Actions
+
+Der Button **GitHub Actions** öffnet standardmäßig den öffentlichen Modus ohne Token: veröffentlichte Dateien abrufen und öffentlichen Workflow-Status prüfen. Autorisierte Entwickler können optional eigene Workflows mit eigenem Token starten. Lokale Builds bleiben unverändert. [Einrichtung und Änderungsübersicht](GITHUB_ACTIONS.de.md).

@@ -16,8 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 RELEASE_URL = "https://github.com/speedy005/oscam_patch_manager_new/releases/download"
 VERSION_URL = "https://raw.githubusercontent.com/speedy005/oscam_patch_manager_new/master/version.txt"
 
-# Set to the 32-byte public key once it is obtained from the release owner.
-RELEASE_PUBLIC_KEY = bytes.fromhex("e0a898872a06e34df2b3eeb5513ff2a1082e0078bc698ded108bcf0d51a9afda")
+# Release owner rotated the trusted key for the manual 2.7.8 transition.
+RELEASE_PUBLIC_KEY = bytes.fromhex("1e2f3435481a10cf111aa24a8b87c8aabe4e69a6c9187f34f5f2574c5768878d")
 
 PACKAGE_ROOT = "oscam_patch_manager_new-master"
 DELETION_MEMBER = f"{PACKAGE_ROOT}/.update-deletions.json"

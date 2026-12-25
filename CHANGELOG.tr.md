@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 2.7.8 (2026-12-25)
+
+- **İmzalama anahtarı değişikliği:** 2.7.8 yeni bir Ed25519 genel anahtarı kullanır. 2.7.7 ve önceki sürümlerden geçişte bir defalık doğrulanmış manuel kurulum gerekir; imza doğrulaması etkin kalır.
+- **GitHub Actions: varsayılan genel mod.** Mevcut indirme işleviyle yayımlanan dosyalara erişilebilir ve GitHub hesabı ya da token olmadan genel iş akışının durumu denetlenebilir. Genel istekler iş akışı başlatamaz.
+- **İsteğe bağlı geliştirici modu.** Yetkili geliştiriciler kendi token'ları ile depo ve dal seçebilir, mevcut iş akışlarını açıkça başlatabilir ve doğrulanmış çalışma kimliğiyle izleyebilir. Token dağıtılmaz veya iletişim kutusu tarafından kaydedilmez.
+- Yerel derleme, indirme ve mevcut yükleme işlevleri değişmedi. 27 çevrimdışı test başarıyla tamamlandı. 2.7.8 sürümü imzalanacak bir sürüm adayı olarak hazırlanmıştır.
+
+---
+
 # OSCam Patch-Manager 2.7.7 (2026-12-23)
 
 - **Resmî güncelleme yolu 2.7.4 → 2.7.7.** Yerleşik araçla doğrudan güncelleme profilleri, ayarları ve oturum açma bilgilerini korur. Yeni kurulum için imzalı tam paketi kullanın.

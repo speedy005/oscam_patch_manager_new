@@ -1,10 +1,10 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.7.7
+# ⚡ OSCam Emu Patch Manager 2.7.8
 
-**Official update path 2.7.4 → 2.7.7** — [Update instructions](#signed-desktop-updates) · [Release notes](CHANGELOG.md) · [Deutsch](README.de.md)
+**Manual key transition 2.7.7 → 2.7.8** — [Update instructions](#signed-desktop-updates) · [Release notes](CHANGELOG.md) · [Deutsch](README.de.md)
 
-Version 2.7.7 supports **Standard** patches. **Renew Patch**, **Speedy 802** and **Speedy 803** remain disabled.
+Version 2.7.8 supports **Standard** patches. **Renew Patch**, **Speedy 802** and **Speedy 803** remain disabled.
 
 🌍 **Available in 6 Languages**
 
@@ -83,7 +83,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- For 2.7.7, use the matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. The direct update was tested on Windows x64 and Linux x64. ARM64 is assessed separately.
+- For 2.7.8, use the existing matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. The previous 2.7.7 direct update was tested on Windows x64 and Linux x64. ARM64 is assessed separately.
 - System libraries for the graphical interface
 - Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -217,7 +217,7 @@ Install a fresh development environment only from the lock matching your actual 
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Do not use the unpinned `requirements.txt` to create or repair a 2.7.7 development environment. Use the signed desktop updater for an existing installation.
+Do not use the unpinned `requirements.txt` to create or repair a 2.7.8 development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -531,11 +531,14 @@ apt-cache policy libusb-1.0-0-dev
 
 ## Signed desktop updates
 
-**Official update path 2.7.4 → 2.7.7**
+**Manual key transition 2.7.7 → 2.7.8**
 
-- **Installed version 2.7.4** — Use the built-in updater. It can install `oscam_patch_manager_new-2.7.4-to-2.7.7-delta.zip` directly. No intermediate release is needed.
-- **New installation** — Use `oscam_patch_manager_new-2.7.7-full.zip`. If the installed version is different, let the updater select a compatible package. The delta is specific to 2.7.4.
-- **Existing data** — The updater preserves user profiles, settings and stored credentials. The direct update was checked on Windows x64 and Linux x64 with isolated test profiles.
+Version 2.7.8 rotates the trusted Ed25519 release key. The previous installed versions cannot automatically authenticate a release signed by the new key.
+
+- Obtain the new public key through an independently trusted publisher channel, verify the release manifest signature, full package checksum and full package signature, and perform a one-time manual installation.
+- Back up the existing installation and user data before testing or replacing the installation. Subsequent releases signed with the new key can be verified by the integrated updater.
+- The standalone installer remains pinned to the previous verified 2.7.7 snapshot until a new source commit and tree can be verified.
+- Existing optional rule bundles signed with the old key may need separate reapproval and migration; do not bypass their signature checks.
 
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.
 
@@ -640,3 +643,8 @@ python3 main.py --cli backup list
 Die ersten CLI-Kommandos sind absichtlich lesend. Konfigurationsschlüssel mit Credential-/Token-Namen werden redigiert. Änderungen an Patch, Quellen, Sicherungen oder Releases werden erst mit den gleichwertigen Freigabe- und Sicherheitsverträgen ergänzt.
 
 The CLI does not require Qt/WebEngine and does not create user-data directories for `--help`, `version`, or `doctor`. It can run directly through Python or the regular launcher. Initial CLI commands are read-only; credential-like configuration keys are redacted. Mutating patch, source, backup, or release commands will be added only with the equivalent approval and security contracts.
+
+
+## Optional GitHub Actions
+
+The **GitHub Actions** button opens public mode by default: access published files and public workflow status without a token. Authorized developers can optionally dispatch their own workflows using their own token. Local builds remain unchanged. [Setup and details](GITHUB_ACTIONS.md).

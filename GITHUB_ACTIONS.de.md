@@ -1,0 +1,92 @@
+# GitHub Actions: öffentliche und private Nutzung
+
+## Öffentlich (Standard)
+
+1. Anwendung starten und **GitHub Actions** im Bereich **PATCH / ERSTELLEN**
+   öffnen. Der öffentliche Modus ist standardmäßig aktiv.
+2. **Veröffentlichte Datei laden** öffnet die bereits vorhandene
+   Download- und Quellenauswahl des Programms. Die gewünschte öffentliche
+   Quelle wie bisher auswählen.
+3. **Status prüfen** liest den letzten öffentlich sichtbaren Lauf des
+   Release-Workflows aus `speedy005/oscam-emu-new` (Branch `master`).
+   **Auf GitHub öffnen** zeigt den Lauf bzw. die öffentliche Actions-Seite.
+
+Dieser Modus fragt keine Zugangsdaten ab, benutzt keine alten Token,
+sendet keine Authorization-Header und startet keinen Workflow. Ein grüner
+Status bedeutet nur, dass GitHub den angezeigten Lauf als erfolgreich meldet;
+er ist kein Beweis, dass eine neue Datei veröffentlicht wurde. Die
+Verfügbarkeit einer Datei wird weiterhin beim Download geprüft.
+Ein API-Ratenlimit oder Statusfehler blockiert den bestehenden Download nicht.
+Der lokale Modus ist weiterhin über die bisherigen Buttons im Hauptfenster
+verfügbar.
+
+## Entwicklermodus (optional)
+
+1. **GitHub Actions → Entwicklermodus (eigener Token)** wählen.
+2. Eigenes Repository oder ein Repository, für das Schreibrechte vorliegen,
+   und den gewünschten Branch/Tag eintragen. Repository und Branch aus der
+   bereits vorhandenen GitHub-Konfiguration werden als Vorschlag übernommen.
+3. Einen eigenen Fine-grained Personal Access Token mit **Actions: Read and
+   write** für dieses Repository eintragen. Alternativ kann ein eigener Token
+   über die lokale Umgebungsvariable `GITHUB_ACTIONS_TOKEN` bereitgestellt
+   werden. Der frühere Upload-Token wird bewusst nicht mehr automatisch
+   übernommen. Der Dialog speichert den Token nicht.
+4. **Workflows laden**, den gewünschten Workflow auswählen und
+   **Workflow starten** ausdrücklich bestätigen. Das JSON-Eingabefeld kann
+   leer bleiben, um die Standardwerte des Workflows zu verwenden.
+5. Die bestätigte Run-ID und der Status werden alle zehn Sekunden überprüft.
+   GitHub öffnet auf Wunsch die Details des ausgewählten Laufs.
+
+Der Workflow muss existieren, aktiviert sein und `workflow_dispatch`
+unterstützen. Ein öffentliches Repository verleiht Fremden keine Schreibrechte.
+Wer eigene Workflows starten möchte, braucht sein eigenes Repository oder
+explizit erteilte Zugriffsrechte. Bereits im jeweiligen Remote-Workflow
+hinterlegte Secrets bleiben davon unabhängig.
+
+Den persönlichen Token niemals in der ZIP-Datei, in Git, in Screenshots,
+in öffentlichen Logs oder in einer gemeinsam genutzten Konfigurationsdatei
+weitergeben. Diese Erweiterung speichert keine neuen Zugangsdaten; sie
+verändert das bisherige Speicherverfahren der älteren Upload-Funktion nicht.
+Nur dieses saubere Quellcodearchiv verteilen, nicht den persönlichen
+AppData-Ordner.
+
+Beim Schließen des Entwicklermodus läuft ein gestarteter Workflow auf GitHub
+weiter. Bei 204-Antworten ohne Run-ID oder einem Verbindungsfehler beim Start
+GitHub direkt prüfen, bevor ein weiterer Start versucht wird.
+
+## Änderungen gegenüber der ersten GitHub-Actions-Version
+
+- `github_actions_dialog.py`: öffentlicher Standarddialog mit Download,
+  öffentlichem Status und bewusstem Wechsel zum Entwicklermodus;
+  keine automatische Übernahme des früher gespeicherten Upload-Tokens.
+- `github_actions_service.py`: getrennte öffentliche Lese- und
+  authentifizierte Entwickler-Schnittstellen. Öffentliche HTTP-Anfragen
+  sind ausschließlich GET-Anfragen ohne Authorization, auch wenn auf
+  dem Rechner Token-Umgebungsvariablen gesetzt sind.
+- `tests/test_github_actions.py`: zusätzliche Tests der öffentlichen
+  Schnittstelle, der Zugriffstrennung und der Fehlerbehandlung.
+- `gui.py`: der zuvor hinzugefügte GitHub-Actions-Button bleibt unverändert.
+  Lokale Build-Funktion, Download-Logik, CLI und Upload-Funktionen
+  sind unverändert.
+
+Keine automatische Ausführung, kein neuer Server und keine neue
+Python-Abhängigkeit. Die bestehende Remote-YAML wird nicht geändert.
+Aktualisierungen werden weiterhin durch die bereits eingerichteten
+Workflow-Auslöser oder autorisierte Entwickler veröffentlicht.
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+27 Offline-Tests erfolgreich, einschließlich eines simulierten lokalen
+Builds; Python-Syntaxprüfung für alle 109 Python-Dateien erfolgreich.
+Die neue Oberfläche wurde nicht live unter Windows gerendert, weil
+PyQt6 in der Prüfmaschine nicht installiert ist. Es wurde kein echter
+Remote-Workflow gestartet. Bitte auf Windows testen, bevor die Version
+öffentlich verteilt wird.
+
+Offizielle API-Dokumentation:
+https://docs.github.com/en/rest/actions/workflow-runs
+https://docs.github.com/en/rest/actions/workflows
