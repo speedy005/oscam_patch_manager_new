@@ -55,16 +55,6 @@ def _open_achievement_system(gui):
     dialog.exec()
 
 
-def _open_ai_assistant(gui):
-    from ai_assistant import AIAssistantDialog
-
-    dialog = AIAssistantDialog(
-        gui,
-        language=getattr(gui, "LANG", "de"),
-    )
-    dialog.exec()
-
-
 from gui_helpers import (
     _PatchCreateBridge,
     _PatchCreateWorker,
@@ -776,12 +766,6 @@ class PatchManagerGUI(
         # QTimer.singleShot(500, self.show_welcome_info)
 
         self._shutdown = Shutdown(self)
-        # 2. System-Check (2000ms) - Injiziert sich in den Anker
-        QTimer.singleShot(2000, lambda: self.run_full_system_check(clear_log=False))
-
-
-        # Start read-only revision monitoring earlier; the blink still waits for the system check.
-        QTimer.singleShot(1500, self.start_oscam_update_check)
         self.init_button_signals()
 
         self.interface_scale = InterfaceScale(
@@ -792,6 +776,18 @@ class PatchManagerGUI(
         # Hauptfenster bei jedem Start im echten Vollbild anzeigen.
         QTimer.singleShot(0, self.showFullScreen)
         QTimer.singleShot(0, self.interface_scale.refresh)
+
+        # Both independent read-only checks start on the first event-loop turn,
+        # after all widget, signal and shutdown initialization is complete.
+        QTimer.singleShot(0, self._start_initial_status_checks)
+
+    def _start_initial_status_checks(self):
+        if closing(self):
+            return
+        # Set the system-check/progress guards before any queued result arrives.
+        self.run_full_system_check(clear_log=False)
+        if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
+            self.start_oscam_update_check()
 
     # =====================================================================
     # ANIMATIONS-LOGIK (Verhindert AttributeError)
@@ -983,16 +979,6 @@ class PatchManagerGUI(
                     caption, _, tooltip, *_ = help_labels(self.LANG)
                     self.help_button.setText(caption)
                     self.help_button.setToolTip(tooltip)
-                if hasattr(self, "ai_assistant_button"):
-                    self.ai_assistant_button.setText(
-                        self.TEXT.get("ai_assistant_button", "🤖 AI ASSISTANT")
-                    )
-                    self.ai_assistant_button.setToolTip(
-                        lang_dict.get(
-                            "ai_assistant_tooltip",
-                            "Open AI chat for patch analysis and troubleshooting",
-                        )
-                    )
                 if hasattr(self, "weather_button"):
                     self.weather_button.setText(
                         lang_dict.get("weather_button", "🌤 Show weather")
@@ -1710,6 +1696,10 @@ class PatchManagerGUI(
                 label_exc,
             )
 
+        # Ab jetzt darf ein später eintreffender OSCam-Status direkt ans Ende.
+        self._system_check_display_finished = True
+        self._maybe_start_revision_blink()
+
         try:
             self.check_for_update_on_start()
         except Exception as e:
@@ -1730,9 +1720,6 @@ class PatchManagerGUI(
                     "</span>"
                 )
 
-        # Ab jetzt darf ein später eintreffender OSCam-Status direkt ans Ende.
-        self._system_check_display_finished = True
-        self._maybe_start_revision_blink()
 
         # OSCam-Status zuletzt anzeigen, auch wenn er vor dem Systemcheck fertig war.
         try:
@@ -4298,17 +4285,6 @@ class PatchManagerGUI(
             lambda checked=False: show_help_center(self, APP_VERSION, current_diff_colors)
         )
 
-        ai_assistant_button = icon_button('chat', 
-            self.TEXT.get("ai_assistant_button", "🤖 AI ASSISTANT")
-        )
-        ai_assistant_button.setToolTip(
-            self.TEXT.get("ai_assistant_tooltip", "Open AI chat for patch analysis and troubleshooting")
-        )
-        ai_assistant_button.clicked.connect(
-            lambda checked=False: _open_ai_assistant(self)
-        )
-        self.ai_assistant_button = ai_assistant_button
-
         tool_buttons = (
             copy_log_button,
             analyze_build_logs_button,
@@ -4319,7 +4295,6 @@ class PatchManagerGUI(
             patch_diff_button,
             achievement_button,
             self.help_button,
-            ai_assistant_button,
         )
 
         for tool_button in tool_buttons:
@@ -4338,9 +4313,8 @@ class PatchManagerGUI(
             tool_button.ensurePolished()
             tool_button.adjustSize()
 
-        # Keep Achievements, Help and AI Assistant next to one another,
-        # without widening the first row on compact displays.
-        buttons_per_row = 7
+        # Keep Compare Patches and Achievements together in row one.
+        buttons_per_row = 8
 
         for row_start in range(0, len(tool_buttons), buttons_per_row):
             button_row = QHBoxLayout()
@@ -5339,7 +5313,6 @@ class PatchManagerGUI(
             self.patch_diff_button,
             self.achievement_button,
             self.help_button,
-            self.ai_assistant_button,
         )
 
         configure_window_layout(

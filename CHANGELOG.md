@@ -1,3 +1,24 @@
+# OSCam Patch-Manager 3.0.1
+
+## 3.0.1 – Control Center readability, cleaner toolbar and faster startup status
+
+- Increased the Control Center's overview, module cards, descriptions, labels, buttons and tooltip font to at least 16 pt by default.
+- A− / A+ controls (12–24 pt) and Default reset, localized in six languages.
+- Restore saved normal window size, maximized state and text size. Preserve the existing window-size preference and fit smaller monitors.
+- Adaptive module card columns and scrollable content.
+- Removed the AI Assistant button, launcher, translations and Help Center references. The legacy unused module file is retained because this is an additive change package.
+- Achievements now sits directly after Compare Patches in the main toolbar; Help remains available.
+- Start the system check and revision check on the first event-loop turn after GUI initialization instead of after 2 seconds and 1.5 seconds.
+- Allow the provisional GitHub mirror preview after one second instead of five. Full source confirmation remains separate and unchanged.
+- Run the five existing reachability checks concurrently, with the original endpoints, timeouts, display order and result semantics. Progress advances on completed checks.
+- Trigger the existing synchronized animation as soon as the confirmed revision and system check are ready, without waiting to launch the separate app-version check.
+- No changes to task handlers, separate module windows, revision validation, Git operations or patch functionality. Slow network responses can still delay final confirmation; actual startup speed requires testing on the target system.
+- Native GUI rendering requires a practical test on Windows/WSL/Linux; PyQt6 is not installed in the test environment.
+
+166 automated tests passed (12 new tests since 3.0.0).
+
+---
+
 # OSCam Patch-Manager 3.0.0
 
 ## 3.0.0 – Help Center readability and window preferences

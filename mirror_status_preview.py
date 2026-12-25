@@ -11,7 +11,7 @@ from oscam_revision import revision_at
 from paths import SPEEDY_OSCAM_URL
 
 MIRROR_URL = SPEEDY_OSCAM_URL.removesuffix(".git") + ".git"
-PREVIEW_DELAY = 5.0
+PREVIEW_DELAY = 1.0
 PREVIEW_BUDGET = 12.0
 NETWORK_STATES = frozenset(("dns", "network", "timeout", "fetch"))
 

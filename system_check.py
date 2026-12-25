@@ -785,12 +785,12 @@ class SystemCheckWorker(QObject):
 
             total_repos = len(repo_list)
 
-            for i, (icon, r_name, host) in enumerate(
-                repo_list
-            ):
-                if cancelled():
-                    return
+            from startup_status_checks import collect_status_checks
 
+            def probe(item):
+                _icon, r_name, host = item
+                if cancelled():
+                    return False
                 online = False
 
                 try:
@@ -821,6 +821,26 @@ class SystemCheckWorker(QObject):
                 ):
                     online = False
 
+                return online
+
+            completed_repos = 0
+
+            def progress_completed(item):
+                nonlocal completed_repos
+                completed_repos += 1
+                progress = 70 + int(completed_repos / total_repos * 15)
+                self.progress.emit(progress, f"📡 {T['repo']}: {item[1]}")
+
+            # Independent reachability checks run concurrently. Result rows are
+            # still rendered in their original order, only after actual checks.
+            statuses = collect_status_checks(repo_list, probe, cancelled, progress_completed)
+            if statuses is None:
+                return
+
+            for (icon, r_name, host), online in zip(repo_list, statuses):
+                if cancelled():
+                    return
+
                 repo_html += self.row(
                     icon,
                     r_name,
@@ -838,15 +858,6 @@ class SystemCheckWorker(QObject):
                         else C_RED
                     ),
                     S_REPO,
-                )
-
-                progress = 70 + int(
-                    ((i + 1) / total_repos) * 15
-                )
-
-                self.progress.emit(
-                    progress,
-                    f"📡 {T['repo']}: {r_name}",
                 )
 
             # ============================================================

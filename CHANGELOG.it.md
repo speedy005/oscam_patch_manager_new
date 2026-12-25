@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.1
+
+- Il centro di controllo OSCam offre testo più grande e regolabile (16 pt, A−/A+, 12–24 pt), schede adattabili e salvataggio di dimensioni, stato massimizzato e dimensione del testo. Gli obiettivi sono accanto al confronto patch; l’assistente AI non è più accessibile dall’interfaccia.
+- I controlli del sistema e della revisione partono subito dopo l'inizializzazione. I cinque controlli di raggiungibilità esistenti vengono eseguiti in parallelo e l'anteprima provvisoria del mirror è consentita dopo un secondo anziché cinque. Il lampeggio sincronizzato richiede ancora la verifica della revisione e il completamento del controllo del sistema.
+
+---
+
 # OSCam Patch-Manager 3.0.0
 
 - Testo della guida più grande, controlli per la dimensione del testo e salvataggio delle dimensioni della finestra, della massimizzazione e del carattere.

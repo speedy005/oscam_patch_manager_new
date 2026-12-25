@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.1
+
+- Centrum sterowania OSCam ma większą, regulowaną czcionkę (16 pt, A−/A+, 12–24 pt), elastyczne karty i zapis rozmiaru okna, maksymalizacji oraz czcionki. Osiągnięcia są obok porównania patchy; asystent AI usunięto z interfejsu.
+- Kontrola systemu i rewizji rozpoczyna się zaraz po inicjalizacji. Pięć istniejących kontroli dostępności działa równolegle; wstępny podgląd mirrora jest dopuszczany po jednej sekundzie zamiast pięciu. Zsynchronizowane miganie nadal wymaga potwierdzonej rewizji i zakończonej kontroli systemu.
+
+---
+
 # OSCam Patch-Manager 3.0.0
 
 - Większy tekst pomocy, regulacja rozmiaru tekstu oraz zapamiętywanie rozmiaru okna, maksymalizacji i czcionki.

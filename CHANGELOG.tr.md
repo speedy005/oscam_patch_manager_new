@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.1
+
+- OSCam Kontrol Merkezi daha büyük ve ayarlanabilir yazı (16 pt, A−/A+, 12–24 pt), uyarlanabilir kartlar ve pencere boyutu, büyütme durumu ve yazı boyutunu kaydetme özelliği sunar. Başarımlar yama karşılaştırmasının yanında; AI asistanı arayüzden kaldırıldı.
+- Sistem ve revizyon kontrolleri arayüz başlatıldıktan hemen sonra başlar. Mevcut beş erişilebilirlik kontrolü paralel yürütülür; geçici mirror bilgisi beş yerine bir saniye sonra gösterilebilir. Eşzamanlı yanıp sönme yine doğrulanmış revizyon ve tamamlanmış sistem kontrolü gerektirir.
+
+---
+
 # OSCam Patch-Manager 3.0.0
 
 - Yardım merkezinde daha büyük metin, yazı boyutu kontrolleri ve pencere boyutu, büyütme durumu ile yazı boyutunun kaydedilmesi.

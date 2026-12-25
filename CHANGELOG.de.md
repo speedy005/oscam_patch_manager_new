@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.0.1
+
+- Das OSCam-Kontrollzentrum hat größere, skalierbare Schrift (16 pt, A−/A+, 12–24 pt), flexible Karten und gespeicherte Fenstergröße, Maximierung und Schriftgröße. Erfolge steht direkt neben Patch vergleichen; der KI-Assistent ist nicht mehr in der Oberfläche erreichbar.
+- Systemcheck und Revisionsprüfung starten direkt nach der GUI-Initialisierung. Fünf bestehende Erreichbarkeitsprüfungen laufen parallel; die unverbindliche Mirror-Vorschau wird nach einer statt fünf Sekunden freigegeben. Synchrones Blinken weiterhin erst nach erfolgreicher Statusprüfung und beendetem Systemcheck.
+
+---
+
 # OSCam Patch-Manager 3.0.0
 
 - Das Hilfezentrum besitzt eine größere Grundschrift (16 pt), A−/A+-Steuerung und eine Standardgröße. Fenstergröße, Maximierungszustand und Schriftgröße werden beim Schließen gespeichert und beim Öffnen wiederhergestellt. Die Größe wird an den verfügbaren Bildschirm angepasst.

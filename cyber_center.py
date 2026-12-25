@@ -2,6 +2,10 @@
 
 from button_icons import icon_button
 from gui_screen_fit import ScreenDialog
+from help_view_settings import FONT_LABELS
+from control_center_view import (DEFAULT_FONT_PT, MIN_FONT_PT, MAX_FONT_PT,
+                                 font_size, preferred_dimensions, fitted_dimensions,
+                                 columns_for_width, font_roles)
 
 from PyQt6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QGridLayout, QFrame,
@@ -95,19 +99,29 @@ class CyberCenterDialog(ScreenDialog):
         self.colors = colors if isinstance(colors, dict) else {}
 
         self.setWindowTitle(self._localized_center_title())
-        self.resize(1120, 820)
-
-        # Restore the last OSCam Control Center window size.
-        self.settings = QSettings(
-            "OSCamPatchManager", "OSCamPatchManager"
-        )
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
+        self.setSizeGripEnabled(True)
+        self.settings = QSettings("OSCamPatchManager", "OSCamPatchManager")
         saved_size = self.settings.value("cyber_center/window_size")
-        if isinstance(saved_size, QSize) and saved_size.isValid():
-            if saved_size.width() >= 760 and saved_size.height() >= 540:
-                self.resize(saved_size)
-
+        self._preferred_size = (preferred_dimensions(saved_size.width(), saved_size.height())
+                                if isinstance(saved_size, QSize) and saved_size.isValid()
+                                else (1120, 820))
+        self._font_pt = font_size(self.settings.value("cyber_center/font_pt", DEFAULT_FONT_PT))
+        self._auto_fitted_size = None
         self._build_ui()
-        self._apply_theme()
+        self._set_text_size(self._font_pt)
+
+        screen = parent.screen() if parent is not None else self.screen()
+        if screen is not None:
+            area = screen.availableGeometry()
+            size = fitted_dimensions(*self._preferred_size, area.width(), area.height())
+        else:
+            size = self._preferred_size
+        self.resize(*size)
+        self._auto_fitted_size = size
+        if str(self.settings.value("cyber_center/maximized", False)).lower() in ("true", "1"):
+            self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
+        self.finished.connect(self._save_view_preferences)
 
         self._system_timer = QTimer(self)
         self._system_timer.timeout.connect(self._refresh_system_tile)
@@ -253,7 +267,6 @@ class CyberCenterDialog(ScreenDialog):
         title = QLabel(self._localized_center_title().upper())
         title.setObjectName("mainTitle")
         title.setWordWrap(True)
-        title.setStyleSheet("font-size: 32px; font-weight: 900; letter-spacing: 2px;")
 
         subtitle = QLabel(self._tr(
             "CYBER OPERATIONS  •  DEINE ZENTRALE KOMMANDOZENTRALE",
@@ -327,22 +340,23 @@ class CyberCenterDialog(ScreenDialog):
 
         layout.addLayout(overview)
 
-        section_header = QHBoxLayout()
+        section_header = QVBoxLayout()
 
         section_title = QLabel(self._tr(
             "MODULE & FUNKTIONEN",
             "MODULES & FEATURES"
         ))
         section_title.setObjectName("sectionTitle")
+        section_title.setWordWrap(True)
 
         section_hint = QLabel(self._tr(
             "Wähle ein Modul zum Öffnen",
             "Select a module to open"
         ))
         section_hint.setObjectName("sectionHint")
+        section_hint.setWordWrap(True)
 
         section_header.addWidget(section_title)
-        section_header.addStretch(1)
         section_header.addWidget(section_hint)
         layout.addLayout(section_header)
 
@@ -373,6 +387,7 @@ class CyberCenterDialog(ScreenDialog):
 
             category = QLabel(self._tr("OSCAM MODULE", "OSCAM MODULE"))
             category.setObjectName("cardCategory")
+            category.setWordWrap(True)
 
             top_row.addWidget(number)
             top_row.addStretch(1)
@@ -415,7 +430,29 @@ class CyberCenterDialog(ScreenDialog):
         self._columns = (3, 4)
         self._arrange_cards()
 
-        footer_row = QHBoxLayout()
+        size_label, smaller_tip, larger_tip, reset_label = FONT_LABELS[self.language]
+        self.font_label = QLabel()
+        self.font_label.setWordWrap(True)
+        self.font_label.setAccessibleName(size_label)
+        zoom_row = QHBoxLayout()
+        self.font_smaller = QPushButton("A−")
+        self.font_smaller.setToolTip(smaller_tip)
+        self.font_smaller.setAccessibleName(smaller_tip)
+        self.font_smaller.clicked.connect(lambda: self._set_text_size(self._font_pt - 1))
+        self.font_larger = QPushButton("A+")
+        self.font_larger.setToolTip(larger_tip)
+        self.font_larger.setAccessibleName(larger_tip)
+        self.font_larger.clicked.connect(lambda: self._set_text_size(self._font_pt + 1))
+        self.font_reset = QPushButton(reset_label)
+        self.font_reset.clicked.connect(lambda: self._set_text_size(DEFAULT_FONT_PT))
+        for button in (self.font_smaller, self.font_larger, self.font_reset):
+            zoom_row.addWidget(button)
+        zoom_row.addStretch(1)
+        # Keep text controls accessible at the top, even in a long single-column view.
+        layout.insertWidget(1, self.font_label)
+        layout.insertLayout(2, zoom_row)
+
+        footer_row = QVBoxLayout()
 
         footer = QLabel(self._tr(
             "OSCam Patch Manager  •  Alle zehn Module an einem Ort",
@@ -434,7 +471,6 @@ class CyberCenterDialog(ScreenDialog):
         close_button.clicked.connect(self.close)
 
         footer_row.addWidget(footer)
-        footer_row.addStretch(1)
         footer_row.addWidget(close_button)
         layout.addLayout(footer_row)
 
@@ -446,8 +482,7 @@ class CyberCenterDialog(ScreenDialog):
     def _arrange_cards(self):
         # Width in device-independent units. Changing rows preserves focus and connections.
         width = self.width()
-        columns = (3 if width >= 980 else 2 if width >= 660 else 1,
-                   4 if width >= 980 else 2 if width >= 520 else 1)
+        columns = columns_for_width(width, self._font_pt)
         if columns == self._columns:
             return
         self._columns = columns
@@ -458,34 +493,45 @@ class CyberCenterDialog(ScreenDialog):
             for index, widget in enumerate(widgets):
                 layout.addWidget(widget, *divmod(index, count))
 
+    def _set_text_size(self, value):
+        self._font_pt = font_size(value)
+        self.font_label.setText(f"{FONT_LABELS[self.language][0]}: {self._font_pt} pt")
+        self.font_smaller.setEnabled(self._font_pt > MIN_FONT_PT)
+        self.font_larger.setEnabled(self._font_pt < MAX_FONT_PT)
+        self.font_reset.setEnabled(self._font_pt != DEFAULT_FONT_PT)
+        self._apply_theme()
+        self._arrange_cards()
+
     def _apply_theme(self):
+        sizes = font_roles(self._font_pt)
         bg = self.colors.get("bg", "#14201D")
         fg = self.colors.get("fg", "#DFFF00")
         hover = self.colors.get("hover", "#BFFF00")
         active = self.colors.get("active", "#101815")
         window_bg = self.colors.get("window_bg", "#0D1513")
 
-        self.setStyleSheet(f"""
+        self.body.setStyleSheet(f"""
             QDialog, QWidget#scrollBody {{
                 background-color: {window_bg};
                 color: {fg};
             }}
 
             QLabel {{
+                font-size: {sizes["body"]}pt;
                 color: {fg};
                 background: transparent;
             }}
 
             QLabel#mainTitle {{
                 color: {fg};
-                font-size: 27px;
+                font-size: {sizes["title"]}pt;
                 font-weight: 900;
                 letter-spacing: 2px;
             }}
 
             QLabel#subtitle {{
                 color: #8DA69A;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
                 font-weight: bold;
                 letter-spacing: 1px;
             }}
@@ -496,7 +542,7 @@ class CyberCenterDialog(ScreenDialog):
                 border: 1px solid {hover};
                 border-radius: 8px;
                 padding: 11px 16px;
-                font-size: 12px;
+                font-size: {sizes["body"]}pt;
                 font-weight: bold;
             }}
 
@@ -519,37 +565,37 @@ class CyberCenterDialog(ScreenDialog):
 
             QLabel#infoNumber {{
                 color: {hover};
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
                 font-weight: bold;
             }}
 
             QLabel#infoHeading {{
                 color: {fg};
-                font-size: 11px;
+                font-size: {sizes["heading"]}pt;
                 font-weight: 900;
             }}
 
             QLabel#infoValue {{
                 color: {hover};
-                font-size: 21px;
+                font-size: {sizes["value"]}pt;
                 font-weight: 900;
             }}
 
             QLabel#infoDescription {{
                 color: #9CB0A4;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
             }}
 
             QLabel#sectionTitle {{
                 color: {fg};
-                font-size: 14px;
+                font-size: {sizes["heading"]}pt;
                 font-weight: 900;
                 letter-spacing: 1px;
             }}
 
             QLabel#sectionHint {{
                 color: #81968A;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
             }}
 
             QFrame#cyberCard {{
@@ -565,26 +611,26 @@ class CyberCenterDialog(ScreenDialog):
 
             QLabel#cardNumber {{
                 color: {hover};
-                font-size: 19px;
+                font-size: {sizes["number"]}pt;
                 font-weight: 900;
             }}
 
             QLabel#cardCategory {{
                 color: #81968A;
-                font-size: 9px;
+                font-size: {sizes["body"]}pt;
                 font-weight: bold;
                 letter-spacing: 1px;
             }}
 
             QLabel#cardHeading {{
                 color: {fg};
-                font-size: 14px;
+                font-size: {sizes["heading"]}pt;
                 font-weight: 900;
             }}
 
             QLabel#cardDescription {{
                 color: #A7B8AE;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
             }}
 
             QPushButton {{
@@ -593,7 +639,7 @@ class CyberCenterDialog(ScreenDialog):
                 border: 1px solid #526B5B;
                 border-radius: 7px;
                 padding: 7px 11px;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
                 font-weight: bold;
             }}
 
@@ -621,7 +667,7 @@ class CyberCenterDialog(ScreenDialog):
 
             QLabel#footerLabel {{
                 color: #81968A;
-                font-size: 10px;
+                font-size: {sizes["body"]}pt;
             }}
 
             QToolTip {{
@@ -630,7 +676,7 @@ class CyberCenterDialog(ScreenDialog):
                 border: 1px solid {hover};
                 padding: 7px 9px;
                 border-radius: 5px;
-                font-size: 10pt;
+                font-size: {sizes["body"]}pt;
             }}
         """)
 
@@ -795,11 +841,23 @@ class CyberCenterDialog(ScreenDialog):
             self.overview_values["builds"].setText("—")
             self.overview_details["builds"].setText(str(exc))
 
-    def closeEvent(self, event):
-        # Save the current window size for the next launch.
-        self.settings.setValue("cyber_center/window_size", self.size())
+    def fit_screen(self, center=False):
+        before = (self.width(), self.height())
+        super().fit_screen(center=center)
+        after = (self.width(), self.height())
+        if before != after:
+            self._auto_fitted_size = after
+
+    def _save_view_preferences(self, *_):
+        maximized = self.isMaximized()
+        normal = self.normalGeometry()
+        size = (normal.width(), normal.height()) if maximized and normal.isValid() else (self.width(), self.height())
+        if size == self._auto_fitted_size:
+            size = self._preferred_size
+        self.settings.setValue("cyber_center/window_size", QSize(*preferred_dimensions(*size)))
+        self.settings.setValue("cyber_center/maximized", maximized)
+        self.settings.setValue("cyber_center/font_pt", self._font_pt)
         self.settings.sync()
-        super().closeEvent(event)
 
     def _open_module(self, module_key):
         if module_key == "doctor":
