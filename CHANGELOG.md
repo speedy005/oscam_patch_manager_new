@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 2.8.6
+
+## New in 2.8.6
+
+- Retain the EMU 802/803 upload button label and open a read-only selection dialog instead of starting the legacy dual-variant upload routine.
+- Inspect the local committed HEAD and tree or view the previously recorded archive tag for each legacy variant. Archive references are not live verified.
+- No upload, workflow dispatch, credential access, branch change or remote modification from this dialog. Existing GitHub Actions developer mode remains unchanged.
+
+---
+
 # OSCam Patch-Manager 2.8.5
 
 ## New in 2.8.5

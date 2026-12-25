@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.6
+
+- EMU 802/803 düğmesi yerel HEAD, ağaç ve bilinen arşiv etiketlerini salt okunur gösterir. Yükleme yapılmaz.
+
+---
+
 # OSCam Patch-Manager 2.8.5
 
 - GitHub uyumlu yerel karşılaştırma artık oscam-emu.patch dosyasını ortak kullanıcı veri dizinine kaydeder. Yedekleme devam eder.

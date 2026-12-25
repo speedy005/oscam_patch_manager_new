@@ -421,7 +421,8 @@ def _layout_action_tooltip(owner, key, de_text, en_text):
     if key == "source_upload":
         return owner.get_t(key)
     if key == "github_upload_emu":
-        return owner.get_t("github_upload_emu_tooltip")
+        from source_review_dialog import selection_tooltip
+        return selection_tooltip(owner.LANG)
 
     language = str(
         getattr(owner, "LANG", "de") or "de"
@@ -1115,6 +1116,10 @@ class PatchManagerLayoutMixin:
         from source_upload import show_source_upload
         show_source_upload(self)
 
+    def show_emu_source_review(self):
+        from source_review_dialog import show_source_review
+        show_source_review(self)
+
     def setup_option_buttons(self, parent_layout):
         """Erstellt die mittleren Buttons mit HTML-Tooltips, Regenbogen-Progress und Sound."""
         from PyQt6.QtWidgets import (
@@ -1202,7 +1207,7 @@ class PatchManagerLayoutMixin:
                 "github_upload_emu",
                 "github_upload_emu",
                 "#1E90FF",
-                github_upload_oscam_emu_folder,
+                self.show_emu_source_review,
                 "white",
                 "",
                 "",
@@ -1489,7 +1494,7 @@ class PatchManagerLayoutMixin:
                 parent=self,
                 text=raw_text,
                 color=color,
-                callback=None if speedy_operation is not None or key in ('seasonal', 'source_upload') else create_cb(callback),
+                callback=None if speedy_operation is not None or key in ('seasonal', 'source_upload', 'github_upload_emu') else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
                 action_key=key,
@@ -1497,7 +1502,7 @@ class PatchManagerLayoutMixin:
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
 
-            if key == "source_upload":
+            if key in ("source_upload", "github_upload_emu"):
                 btn.clicked.connect(callback)
             if key == "seasonal":
                 self.seasonal.attach(btn, self.color_box)

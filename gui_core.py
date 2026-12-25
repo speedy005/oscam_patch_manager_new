@@ -731,7 +731,8 @@ class PatchManagerCoreMixin:
                     from gui_layout import _layout_action_tooltip
                     btn.setToolTip(_layout_action_tooltip(self, "patch_renew", "", ""))
                 elif getattr(btn, "_layout_action_tooltip_data", ())[0:1] == ("github_upload_emu",):
-                    btn.setToolTip(self.get_t("github_upload_emu_tooltip"))
+                    from source_review_dialog import selection_tooltip
+                    btn.setToolTip(selection_tooltip(self.LANG))
                 elif btn not in install_buttons and btn is not getattr(self, "btn_emu_version", None):
                     btn.setToolTip(tooltip)
                 btn.setToolTipDuration(10000)

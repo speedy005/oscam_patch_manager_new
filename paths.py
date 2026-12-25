@@ -16,7 +16,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "2.8.5"
+APP_VERSION = "2.8.6"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY

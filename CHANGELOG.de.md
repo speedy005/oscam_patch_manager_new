@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.6
+
+- Der bisherige Button EMU 802/803 hochladen öffnet eine reine Quellstand-Ansicht mit lokalem HEAD und Baum sowie den zuvor bekannten Archiv-Tags. Kein Upload, keine Branch-Änderung.
+
+---
+
 # OSCam Patch-Manager 2.8.5
 
 - Der GitHub-kompatible lokale Modus speichert oscam-emu.patch jetzt im gemeinsamen Benutzerdatenordner, auf den die bestehenden Dateiwerkzeuge zugreifen. Vorhandene abweichende Dateien werden wie bisher gesichert.

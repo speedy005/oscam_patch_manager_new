@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.6
+
+- Il pulsante EMU 802/803 apre una vista in sola lettura con HEAD locale, albero e riferimenti di archivio noti. Nessun caricamento.
+
+---
+
 # OSCam Patch-Manager 2.8.5
 
 - Il confronto locale compatibile con GitHub salva ora oscam-emu.patch nella cartella dati utente condivisa con gli strumenti esistenti. Il backup rimane attivo.
