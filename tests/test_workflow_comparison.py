@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from workflow_comparison import compare, format_export, application_header, _environment, _run, _oid
+from workflow_comparison import compare, format_export, application_header, publish_named, _environment, _run, _oid
 
 GIT = shutil.which("git")
 
@@ -144,6 +144,49 @@ class HeaderTests(unittest.TestCase):
         for key in ("GIT_CONFIG_COUNT","GIT_DIR","GIT_ASKPASS","GIT_SSH_COMMAND"):
             self.assertNotIn(key,env)
         self.assertEqual(env["GIT_TERMINAL_PROMPT"],"0")
+
+class NamedOutputTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_fixed_name_and_exact_bytes(self):
+        payload = b"fixture\n"
+        path, backup = publish_named(self.root, payload)
+        self.assertEqual(path.name, "oscam-emu.patch")
+        self.assertEqual(path.read_bytes(), payload)
+        self.assertIsNone(backup)
+
+    def test_previous_file_preserved(self):
+        path, _ = publish_named(self.root, b"old")
+        updated, backup = publish_named(self.root, b"new")
+        self.assertEqual(path, updated)
+        self.assertEqual(updated.read_bytes(), b"new")
+        self.assertEqual(backup.read_bytes(), b"old")
+        self.assertTrue(backup.name.endswith(".bak"))
+
+    def test_unchanged_does_not_create_backup(self):
+        path, _ = publish_named(self.root, b"same")
+        again, backup = publish_named(self.root, b"same")
+        self.assertEqual(path, again)
+        self.assertIsNone(backup)
+        self.assertEqual(list(self.root.glob("*.bak")), [])
+
+    def test_directory_is_not_replaced(self):
+        path = self.root / "oscam-emu.patch"
+        path.mkdir()
+        with self.assertRaises(OSError):
+            publish_named(self.root, b"new")
+        self.assertTrue(path.is_dir())
+
+    def test_failed_backup_retains_original(self):
+        from unittest.mock import patch
+        path, _ = publish_named(self.root, b"old")
+        with patch("platform_services.atomic_write_bytes", side_effect=OSError("test")):
+            with self.assertRaises(OSError):
+                publish_named(self.root, b"new")
+        self.assertEqual(path.read_bytes(), b"old")
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.4
+
+- GitHub uyumlu yerel karşılaştırma oscam-emu.patch olarak kaydedilir; farklı mevcut dosya önce yedeklenir. Önceki yöntem değişmez.
+
+---
+
 # OSCam Patch-Manager 2.8.3
 
 - Mevcut yama yöntemi veya GitHub uyumlu yerel karşılaştırma seçimi. Doğrulanmış commit ve ağaç bilgileriyle mevcut başlık korunur; yükleme veya workflow başlatma yapılmaz.

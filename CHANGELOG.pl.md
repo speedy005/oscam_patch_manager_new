@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.4
+
+- Lokalne porównanie zgodne z GitHub zapisuje oscam-emu.patch i tworzy kopię zapasową poprzedniego pliku, jeśli się różni. Dotychczasowa metoda pozostaje bez zmian.
+
+---
+
 # OSCam Patch-Manager 2.8.3
 
 - Wybór dotychczasowej metody lub lokalnego porównania zgodnego z GitHub. Dotychczasowy nagłówek ze zweryfikowanymi commitami i drzewem, bez przesyłania ani uruchamiania workflow.

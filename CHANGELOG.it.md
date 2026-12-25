@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.4
+
+- Il confronto locale compatibile con GitHub salva oscam-emu.patch, con backup del file esistente se diverso. Il metodo precedente rimane invariato.
+
+---
+
 # OSCam Patch-Manager 2.8.3
 
 - Scelta tra la creazione esistente e un confronto locale compatibile con GitHub. Intestazione esistente con commit e albero verificati, senza upload o avvio di workflow.

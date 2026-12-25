@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 2.8.4
+
+## New in 2.8.4
+
+- The GitHub-compatible local comparison now saves the verified result as **oscam-emu.patch** in the same program directory.
+- If the output already exists and differs, the previous contents are backed up before atomic replacement. Identical contents are left untouched.
+- The previous standard method, comparison logic, header format, security controls and signed update process remain unchanged.
+- 67 automated offline tests passed. Windows testing of the new fixed filename is still required.
+
+---
+
 # OSCam Patch-Manager 2.8.3
 
 ## New in 2.8.3

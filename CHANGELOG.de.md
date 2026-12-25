@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.4
+
+- Der GitHub-kompatible lokale Modus speichert als oscam-emu.patch; vorhandene abweichende Dateien werden vor dem Ersetzen gesichert. Die bisherige Standard-Methode bleibt unverändert.
+
+---
+
 # OSCam Patch-Manager 2.8.3
 
 - Beim Klick auf „Patch erstellen“ zwischen der bisherigen Erstellung und einem GitHub-kompatiblen lokalen Vergleich wählen. Bestehender Header mit verifizierten Commit- und Baumdaten, unveränderte lokale Dateien, kein Upload und kein Workflow-Start.

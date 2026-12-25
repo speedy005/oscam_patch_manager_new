@@ -1,4 +1,4 @@
-# GitHub-compatible local comparison (2.8.3)
+# GitHub-compatible local comparison (2.8.4)
 
 Choose **Create patch → GitHub-compatible (local)** to compare the two fixed,
 public master branches from the project's workflow. The existing method
@@ -13,9 +13,10 @@ header. The result is checked in a separate temporary index.
 
 The comparison is local-only: no upload, no automatic application, no remote
 workflow dispatch, and no existing source checkout changes. The output path is
-shown in the log and tooltip, using the existing unique filename mechanism in
-the program directory. Select the file explicitly for the existing tools.
-Identical content uses the same filename; date or author changes can change it.
+shown in the log and tooltip as `oscam-emu.patch` in the program directory.
+Select the file explicitly for the existing tools. Identical content is not
+rewritten. A changed existing file is backed up as
+`oscam-emu.patch.<sha256>.bak` before replacement.
 If the scoped comparison is empty, nothing is saved.
 
 The GitHub workflow itself is unchanged. The new comparison does not retrieve
@@ -26,5 +27,5 @@ for this new dialog, except German.
 
 Test status: offline synthetic Git fixtures verify binary changes, exclusions,
 rename handling, empty comparisons, exact metadata and tree reconstruction.
-The Windows dialog and comparison against the live public repositories have
-not yet been verified.
+The maintainer confirmed the 2.8.3 Windows comparison works. The new fixed
+filename was tested on local fixtures; Windows replacement still needs a live test.
