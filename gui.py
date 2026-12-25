@@ -685,8 +685,8 @@ class PatchManagerGUI(
         QTimer.singleShot(2000, lambda: self.run_full_system_check(clear_log=False))
 
 
-        # 4. OSCam Monitor (8500ms)
-        QTimer.singleShot(4500, self.start_oscam_update_check)
+        # Start read-only revision monitoring earlier; the blink still waits for the system check.
+        QTimer.singleShot(1500, self.start_oscam_update_check)
         self.init_button_signals()
 
         self.interface_scale = InterfaceScale(

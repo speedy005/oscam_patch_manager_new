@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 2.9.6
+
+## New in 2.9.6
+
+- Start background revision monitoring at 1.5 seconds instead of 4.5 seconds after startup.
+- Check the fixed public GitHub mirror independently in parallel with the existing full two-source verification.
+- After five seconds, if the full check is still pending and the mirror is verified, show an explicitly provisional yellow status. The mirror probe has a twelve-second time budget.
+- Preserve the original full verification result, update eligibility, repository and patch operation logic. A mirror-only observation is never promoted to a full result.
+- Synchronized three-cycle blinking still waits for the full verification and completed system check.
+
+Live Windows timing and GUI behavior still need practical verification.
+
+---
+
 # OSCam Patch-Manager 2.9.5
 
 ## New in 2.9.5

@@ -1268,11 +1268,41 @@ class PatchManagerGitMixin:
             require_master=getattr(self, "_manual_commit_pending", False),
         )
         self._oscam_revision_worker = worker
+        self._mirror_status_preview = None
         worker.setObjectName("oscam-revision-check")
+        worker.mirror_preview.connect(self._receive_mirror_status_preview)
         worker.checked.connect(self._finish_oscam_update_check)
         worker.finished.connect(self._revision_worker_finished)
         worker.finished.connect(worker.deleteLater)
         worker.start()
+
+    def _receive_mirror_status_preview(self, preview):
+        from gui_shutdown import closing
+        from mirror_status_preview import valid_preview
+        if closing(self) or getattr(self, "_oscam_revision_refresh_pending", False):
+            return
+        if not valid_preview(preview):
+            return
+        self._mirror_status_preview = preview
+        self._show_mirror_status_preview()
+
+    def _show_mirror_status_preview(self, *, failed=False):
+        from gui_helpers import fit_revision_label
+        from mirror_status_preview import preview_labels
+        preview = getattr(self, "_mirror_status_preview", None)
+        labels = preview_labels(preview, getattr(self, "LANG", "en"), failed=failed)
+        label = getattr(self, "status_label", None)
+        if labels is None or label is None:
+            return
+        from html import escape
+        short, tooltip = labels
+        if failed:
+            existing = label.toolTip()
+            if existing and existing != tooltip:
+                tooltip += "\n\n" + existing
+        fit_revision_label(label, f'<span style="color:#ffaa00">⚠ {escape(short)}</span>')
+        label.setToolTip(tooltip)
+        label.show()
 
     def _revision_worker_finished(self):
         self._oscam_revision_worker = None
@@ -1306,6 +1336,9 @@ class PatchManagerGitMixin:
                 self._manual_commit_pending = False
         else:
             self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
+            from mirror_status_preview import NETWORK_STATES
+            if result.state in NETWORK_STATES:
+                self._show_mirror_status_preview(failed=True)
 
     def change_modifier_name(self):
         """Öffnet Autor-Dialog mit Regenbogen-Progress, Sound und DE/EN Support."""

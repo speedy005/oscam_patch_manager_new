@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.6
+
+- Daha erken kontrol ve paralel geçici GitHub ayna durumu. Tam doğrulama gerekliliği değişmedi.
+
+---
+
 # OSCam Patch-Manager 2.9.5
 
 - Speedy OSCam Build Tool düğmesi kaldırıldı. Diğer işlevler ve korumalar değişmedi.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.6
+
+- Die Online-Revisionsprüfung startet früher. Der GitHub-Mirror wird parallel für einen gelben, ausdrücklich vorläufigen Anzeigestatus geprüft. Die vollständige Bestätigung beider Quellen bleibt erforderlich; synchrones Blinken unverändert.
+
+---
+
 # OSCam Patch-Manager 2.9.5
 
 - Die Schaltfläche „Speedy OSCam Build Tool“ wurde entfernt. Die verbleibenden Schaltflächen werden im Raster automatisch angeordnet. Bestehende Sperren und Prüfvoraussetzungen bleiben unverändert.

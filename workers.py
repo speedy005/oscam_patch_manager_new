@@ -879,6 +879,7 @@ def ensure_executable_self(language=None):
 class OSCamRevisionCheckWorker(QThread):
     """Check both upstream Git histories off the GUI thread."""
     checked = pyqtSignal(object)
+    mirror_preview = pyqtSignal(object)  # Display only, not a RevisionResult.
     result_signal = pyqtSignal(str)  # Legacy numeric revision subscribers.
 
     def __init__(self, parent=None, *, language=None, repo=None, require_master=False):
@@ -897,10 +898,28 @@ class OSCamRevisionCheckWorker(QThread):
             candidate, _ = select_git()
             if self.isInterruptionRequested():
                 return
-            result = (inspect_revision(self.repo or TEMP_REPO, candidate.path,
-                                       require_master=self.require_master)
-                      if candidate else RevisionResult("invalid"))
+            def emit_final(result):
+                if not self.isInterruptionRequested():
+                    self.checked.emit(result)
+                    self.result_signal.emit(result.remote_rev if result.state in ("current", "update", "local") else "")
+
+            def full_probe():
+                try:
+                    return inspect_revision(self.repo or TEMP_REPO, candidate.path,
+                                            require_master=self.require_master)
+                except (OSError, RuntimeError, subprocess.SubprocessError):
+                    return RevisionResult("fetch")
+
+            if candidate and not self.require_master:
+                from mirror_status_preview import inspect_mirror_preview, parallel_status
+                parallel_status(full_probe, lambda: inspect_mirror_preview(candidate.path),
+                                lambda preview: self.mirror_preview.emit(preview)
+                                if not self.isInterruptionRequested() else None,
+                                emit_final)
+                return
+            result = full_probe() if candidate else RevisionResult("invalid")
         except (OSError, RuntimeError, subprocess.SubprocessError):
             result = RevisionResult("fetch")
-        self.checked.emit(result)
-        self.result_signal.emit(result.remote_rev if result.state in ("current", "update", "local") else "")
+        if not self.isInterruptionRequested():
+            self.checked.emit(result)
+            self.result_signal.emit(result.remote_rev if result.state in ("current", "update", "local") else "")

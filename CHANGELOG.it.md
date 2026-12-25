@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.9.6
+
+- Controllo anticipato e stato provvisorio del mirror GitHub in parallelo. La verifica completa resta necessaria.
+
+---
+
 # OSCam Patch-Manager 2.9.5
 
 - Rimosso il pulsante Speedy OSCam Build Tool; le protezioni e le altre funzioni restano invariate.
