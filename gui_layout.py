@@ -323,12 +323,6 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
                'gr': '🔓 <b>Δικαιώματα:</b> Διορθώνει τα δικαιώματα εγγραφής όλων των φακέλων και αρχείων.',
                'pl': '🔓 <b>Uprawnienia:</b> Naprawia uprawnienia zapisu wszystkich folderów i plików.',
                'tr': '🔓 <b>İzinler:</b> Tüm klasör ve dosyaların yazma izinlerini düzeltir.'},
- 'speedy_oscam_build': {'de': 'Speedy OSCam Build Tool',
-                        'en': 'Speedy OSCam Build Tool',
-                        'it': 'Speedy OSCam Build Tool',
-                        'gr': 'Speedy OSCam Build Tool',
-                        'pl': 'Speedy OSCam Build Tool',
-                        'tr': 'Speedy OSCam Build Tool'},
  'streamboard_checkout': {'de': '📌 <b>Streamboard Revision:</b> Beliebigen Streamboard-Commit als Patch-Basis '
                                 'auswählen.',
                           'en': '📌 <b>Streamboard Revision:</b> Select any Streamboard commit as the patch base.',
@@ -395,9 +389,8 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
     if key == "patch_renew":
-        from git_patch import RENEW_DISABLED
-        lang = getattr(owner, "LANG", "de")
-        return RENEW_DISABLED.get("gr" if lang == "el" else lang, RENEW_DISABLED["en"])
+        from renew_status_dialog import renew_dialog_text
+        return renew_dialog_text(getattr(owner, "LANG", "de"))[4]
     if key in ("oscam_emu_git_clear", "clean_folder"):
         from patch_automation_text import message
         repo = "streamboard-git" if key == "clean_folder" else "oscam-emu-source"
@@ -1276,15 +1269,6 @@ class PatchManagerLayoutMixin:
                 "",
             ),
             (
-                "speedy_oscam_build",
-                "Speedy OSCam Build Tool",
-                "#D3D3D3",
-                self.open_speedy_oscam_build,
-                "black",
-                "Speedy OSCam Build Tool",
-                "Speedy OSCam Build Tool",
-            ),
-            (
                 "seasonal", "seasonal", "#D3D3D3", None, "black", "", "",
             ),
             (
@@ -1472,29 +1456,11 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             # BUTTON ERSTELLEN
             # -----------------------------------------------------
-            speedy_operation = None
-            if key == "speedy_oscam_build":
-                from pathlib import Path
-
-                station = Path(__file__).resolve().parent / "oscam_build_station"
-                updater = station / "updater"
-                # Release ZIPs include the standalone Build Tool launcher.
-                # The local managed-update bridge is available separately.
-                if (updater / "wsl_button_operation.py").is_file() and (updater / "speedy_button.py").is_file():
-                    from oscam_build_station.updater.wsl_button_operation import button_operation
-
-                    config = self.current_config or {}
-                    speedy_operation = button_operation(
-                        station,
-                        config.get("speedy_wsl_distribution"),
-                        config.get("speedy_wsl_user"),
-                    )
-
             btn = self.create_action_button(
                 parent=self,
                 text=raw_text,
                 color=color,
-                callback=None if speedy_operation is not None or key in ('seasonal', 'source_upload', 'github_upload_emu') else create_cb(callback),
+                callback=None if key in ('seasonal', 'source_upload', 'github_upload_emu') else create_cb(callback),
                 all_buttons_list=self.all_buttons,
                 fg=fg,
                 action_key=key,
@@ -1580,28 +1546,6 @@ class PatchManagerLayoutMixin:
                 text_key,
             )
 
-            if key == "speedy_oscam_build":
-                self.btn_speedy_oscam_build = btn
-                btn.setProperty(
-                    "full_text", "Speedy OSCam Build Tool"
-                )
-                if speedy_operation is not None:
-                    from PyQt6.QtWidgets import QMessageBox
-                    from oscam_build_station.updater.speedy_button import SpeedyUpdateButton
-
-                    def confirm_speedy():
-                        answer = QMessageBox.question(
-                            self, "SpeedyNitro", "SpeedyNitro starten oder auf 0.1.3 aktualisieren?",
-                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                            QMessageBox.StandardButton.No,
-                        )
-                        return answer == QMessageBox.StandardButton.Yes
-
-                    self._speedy_update_button = SpeedyUpdateButton(
-                        btn, speedy_operation, confirm=confirm_speedy,
-                        expected_user=(self.current_config or {}).get("speedy_wsl_user"),
-                    )
-
         # ---------------------------------------------------------
         # Die konfigurierten Spalten gleichmäßig verteilen.
         # ---------------------------------------------------------
@@ -1616,8 +1560,6 @@ class PatchManagerLayoutMixin:
             # Drei bis vier ausreichend breite Spalten statt vieler schmaler
             # Spalten; lange Beschriftungen bleiben dadurch lesbar.
             container, options_grid, min_item_width=400, parent=self,
-            adjacent_pair=(self.option_buttons["webif_styles"][0],
-                           self.option_buttons["speedy_oscam_build"][0]),
         )
 
         # ---------------------------------------------------------
@@ -2064,8 +2006,8 @@ class PatchManagerLayoutMixin:
                 return self._choose_patch_create_mode()
 
             def callback_patch_renew():
-                ui_debug("[GRID CALLBACK] patch_renew START", flush=True)
-                return self._start_patch_create(renew=True)
+                from renew_status_dialog import show_renew_status_dialog
+                return show_renew_status_dialog(self)
 
             def callback_patch_check():
 
@@ -2759,8 +2701,6 @@ class PatchManagerLayoutMixin:
                 # TOOLTIP
                 # =====================================================
 
-                if key == "patch_renew":
-                    btn.setEnabled(False)
                 btn._layout_action_tooltip_data = (
                     key, tt_de, tt_en
                 )

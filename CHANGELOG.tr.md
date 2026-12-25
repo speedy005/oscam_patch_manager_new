@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.9.5
+
+- Speedy OSCam Build Tool düğmesi kaldırıldı. Diğer işlevler ve korumalar değişmedi.
+
+- Yenileme düğmesi yalnızca durum penceresini açar; yama yenilemez.
+
+---
+
 # OSCam Patch-Manager 2.9.4
 
 - Yol görünümü klasör çakışmalarını bildirir ve mevcut klasörleri ayrı ayrı açar; yapılandırma değişmez.

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.9.5
+
+- Rimosso il pulsante Speedy OSCam Build Tool; le protezioni e le altre funzioni restano invariate.
+
+- Il pulsante di rinnovo apre un dialogo di stato, senza rinnovare patch.
+
+---
+
 # OSCam Patch-Manager 2.9.4
 
 - La panoramica segnala i conflitti tra cartelle e consente di aprire separatamente quelle esistenti, senza modificare la configurazione.

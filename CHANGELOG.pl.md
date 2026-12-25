@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.9.5
+
+- Usunięto przycisk Speedy OSCam Build Tool. Pozostałe funkcje i zabezpieczenia bez zmian.
+
+- Przycisk odnawiania otwiera okno stanu, bez odnawiania łatki.
+
+---
+
 # OSCam Patch-Manager 2.9.4
 
 - Przegląd ścieżek wskazuje konflikty katalogów i pozwala otwierać istniejące foldery oddzielnie, bez zmiany konfiguracji.

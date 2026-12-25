@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 2.9.5
+
+- Die Schaltfläche „Speedy OSCam Build Tool“ wurde entfernt. Die verbleibenden Schaltflächen werden im Raster automatisch angeordnet. Bestehende Sperren und Prüfvoraussetzungen bleiben unverändert.
+
+- „Patch erneuern“ öffnet jetzt einen Auswahldialog mit Statusinformationen zur GitHub-Methode und deaktivierter klassischer Methode. Keine Patch-Erneuerung.
+
+---
+
 # OSCam Patch-Manager 2.9.4
 
 - Die Pfadübersicht zeigt Konflikte zwischen aktivem Arbeitsordner und Programmordner direkt an. Beide vorhandenen Ordner lassen sich getrennt öffnen. Keine Änderung an gespeicherten Arbeits- oder Ausführungspfaden.
