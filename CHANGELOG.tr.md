@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.1
+
+- Doğrulanmış depo sahibi için fork karşılaştırma ve senkronizasyon kısayolları; GitHub üzerinde manuel onay.
+
+---
+
 # OSCam Patch-Manager 2.8.0
 
 - Actions tercihlerini hatırlama, Windows Kimlik Bilgisi Yöneticisinde isteğe bağlı token, sabit bağımlılıkları yeniden yükleme ve imzalı delta güncellemesi.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.1
+
+- Owner-only fork review and Sync fork browser shortcuts for speedy005/oscam-emu-new:master, with authenticated identity checks. Manual GitHub confirmation; no new write permissions. Signed delta from 2.8.0.
+
+---
+
 # OSCam Patch-Manager 2.8.0
 
 - Remember Actions repository, branch and workflow selection; optional Windows Credential Manager token storage; hash-locked forced reinstall for runtime repair; signed 2.7.9 delta and full release.

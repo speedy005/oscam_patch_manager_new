@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 2.8.0
+# ⚡ OSCam Emu Patch Manager 2.8.1
+
+Version 2.8.1 adds owner-only fork review and Sync fork browser shortcuts. Load workflows with an authenticated speedy005 token for speedy005/oscam-emu-new:master. Review changes and confirm synchronization on GitHub manually. Signed delta from 2.8.0; unchanged signing key.
 
 Version 2.8.0 adds optional saved Actions settings and Windows-only secure token storage. Signed delta updates from 2.7.9 and full packages are available. Runtime repair now forces reinstall of pinned dependencies. Older-key clients still need a one-time manual installation.
 

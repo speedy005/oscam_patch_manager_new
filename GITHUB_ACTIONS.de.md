@@ -96,3 +96,26 @@ Remote-Workflow gestartet. Bitte auf Windows testen, bevor die Version
 Offizielle API-Dokumentation:
 https://docs.github.com/en/rest/actions/workflow-runs
 https://docs.github.com/en/rest/actions/workflows
+
+## 2.8.1: Fork-Synchronisierung für den Projektinhaber
+
+Im Entwicklermodus `speedy005/oscam-emu-new` und Branch `master`
+wählen. Den eigenen Actions-Token laden/eintragen und **Workflows laden**.
+Nur wenn GitHub über die authentifizierte Identitätsabfrage den Login
+`speedy005` bestätigt, werden zwei weitere Buttons eingeblendet:
+
+- **Upstream-Änderungen prüfen**: öffnet den Vergleich auf GitHub.
+  Basis: `speedy005/oscam-emu-new:master`; Vergleich:
+  `MOHAMED19OS/oscam-emu:master`. Insbesondere Änderungen an
+  `.github/workflows` vor dem Merge kontrollieren.
+- **Sync fork auf GitHub öffnen**: öffnet den Fork auf Branch `master`.
+  Mit dem berechtigten Konto im Browser anmelden und den GitHub-Dialog
+  manuell bestätigen. Bei Konflikten abbrechen und keine eigenen Commits
+  verwerfen. Ein normales Merge kann auch geschützte Workflow-Dateien ändern.
+
+Die Anwendung prüft die Identität erneut vor beiden Browseraktionen.
+Token-, Repository- oder Branch-Wechsel blenden die Buttons wieder aus;
+Workflows erneut laden. Der öffentliche Modus bleibt unverändert.
+Keine automatische Synchronisierung, keine zusätzlichen Schreibrechte,
+kein Token in Browser-URLs. Die UI-Sichtbarkeit ersetzt nicht die
+GitHub-Zugriffskontrolle; die Browser-Anmeldung ist separat.

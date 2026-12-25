@@ -25,3 +25,23 @@ All 109 Python sources pass syntax checks. The new GUI and actual remote
 workflow were not tested live here.
 
 See [German setup and change notes](GITHUB_ACTIONS.de.md).
+
+## 2.8.1: Owner-only fork sync shortcut
+
+In Developer mode select `speedy005/oscam-emu-new`, branch `master`,
+enter or load your own Actions token, and select **Load workflows**.
+The buttons **Review upstream changes** and **Open Sync fork on GitHub**
+appear only when GitHub's authenticated user endpoint confirms
+`speedy005`. Identity is checked again before opening either page.
+Changing the repository, token or branch hides the buttons until workflows
+are loaded again.
+
+In GitHub's compare view select the fork's master as base and
+`MOHAMED19OS/oscam-emu:master` as compare. Inspect workflow changes first.
+Then open the fork, sign in with the authorized browser account and manually
+confirm Sync fork. Stop on conflicts; never discard your own commits.
+A regular merge can modify workflow files despite force-push protection.
+
+The app never performs the merge, requests additional write permissions,
+or passes the token to the browser. The public mode and local builds are
+unchanged. UI visibility is not a substitute for GitHub access control.

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.1
+
+- Collegamenti al confronto e a Sync fork per il proprietario verificato, con conferma manuale su GitHub.
+
+---
+
 # OSCam Patch-Manager 2.8.0
 
 - Preferenze Actions, token facoltativo in Gestione credenziali Windows, reinstallazione delle dipendenze bloccate e aggiornamento delta firmato.

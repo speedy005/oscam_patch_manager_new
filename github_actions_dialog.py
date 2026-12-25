@@ -13,7 +13,8 @@ from PyQt6.QtWidgets import (
 )
 
 from github_actions_service import (ActionsError, GitHubActionsService, PublicGitHubActionsService,
-                                    normalize_repository, validate_inputs, validate_ref)
+                                    normalize_repository, validate_inputs, validate_ref,
+                                    is_fork_target, FORK_WEB_URL, FORK_COMPARE_URL)
 from github_actions_preferences import ActionsPreferences, ActionsVault
 
 
@@ -46,6 +47,7 @@ class GitHubActionsDialog(QDialog):
         self._run_id = None
         self._url = None
         self._tracking = False
+        self._fork_owner_verified = False
         config = config or {}
         self._preferences = None
         self._saved = {}
@@ -89,6 +91,13 @@ class GitHubActionsDialog(QDialog):
         self.save_token_button = QPushButton(self.t("Token sicher speichern", "Save token securely"))
         self.load_token_button = QPushButton(self.t("Token laden", "Load saved token"))
         self.remove_token_button = QPushButton(self.t("Token entfernen", "Remove saved token"))
+        self.fork_compare_button = QPushButton(self.t("Upstream-Änderungen prüfen", "Review upstream changes"))
+        self.fork_sync_button = QPushButton(self.t("Sync fork auf GitHub öffnen", "Open Sync fork on GitHub"))
+        self.fork_hint = QLabel(self.t(
+            "speedy005 · master – Synchronisierung nur nach manueller Bestätigung auf GitHub.",
+            "speedy005 · master – Synchronization requires manual confirmation on GitHub."
+        ))
+        self.fork_hint.setWordWrap(True)
         self.status = QLabel(self.t(
             "Wähle ein Repository und lade seine Workflows. Der lokale Build bleibt unverändert.",
             "Choose a repository and load its workflows. Local builds are unchanged."
@@ -117,6 +126,11 @@ class GitHubActionsDialog(QDialog):
         row.addWidget(self.load_button)
         row.addWidget(self.start_button)
         layout.addLayout(row)
+        fork_row = QHBoxLayout()
+        fork_row.addWidget(self.fork_compare_button)
+        fork_row.addWidget(self.fork_sync_button)
+        layout.addLayout(fork_row)
+        layout.addWidget(self.fork_hint)
         layout.addWidget(self.status)
         row = QHBoxLayout()
         for button in (self.refresh_button, self.open_button, self.close_button):
@@ -132,6 +146,9 @@ class GitHubActionsDialog(QDialog):
         self.close_button.clicked.connect(self.reject)
         self.repo.textChanged.connect(self._repository_changed)
         self.token.textChanged.connect(self.invalidate)
+        self.ref.textChanged.connect(self._clear_fork_verification)
+        self.fork_compare_button.clicked.connect(lambda: self._open_fork_page(compare=True))
+        self.fork_sync_button.clicked.connect(lambda: self._open_fork_page(compare=False))
         self.save_settings_button.clicked.connect(self._save_settings)
         self.clear_settings_button.clicked.connect(self._clear_settings)
         self.save_token_button.clicked.connect(self._save_token)
@@ -151,6 +168,12 @@ class GitHubActionsDialog(QDialog):
         locked = busy or self._tracking
         for widget in (self.repo, self.token, self.ref, self.inputs, self.workflows):
             widget.setEnabled(not locked)
+        eligible = (self._fork_owner_verified and self._service is not None
+                    and bool(self.token.text().strip())
+                    and is_fork_target(self.repo.text(), self.ref.text()))
+        for widget in (self.fork_compare_button, self.fork_sync_button, self.fork_hint):
+            widget.setVisible(eligible)
+            widget.setEnabled(eligible and not locked)
         self.load_button.setEnabled(not locked)
         self.start_button.setEnabled(not locked and self._service is not None
                                      and self.workflows.currentData() is not None)
@@ -221,7 +244,12 @@ class GitHubActionsDialog(QDialog):
         except ActionsError as exc:
             self.status.setText(str(exc))
 
+    def _clear_fork_verification(self, *_):
+        self._fork_owner_verified = False
+        self.sync_buttons()
+
     def invalidate(self, *_):
+        self._fork_owner_verified = False
         self._timer.stop()
         self._service = None
         self._run_id = None
@@ -248,6 +276,7 @@ class GitHubActionsDialog(QDialog):
         self._callback = None
         try:
             if worker.error:
+                self._fork_owner_verified = False
                 self._timer.stop()
                 self._tracking = False
                 suffix = self.t(
@@ -263,6 +292,8 @@ class GitHubActionsDialog(QDialog):
             self.sync_buttons()
 
     def load_workflows(self):
+        if self._worker is not None or self._tracking:
+            return
         self.invalidate()
         try:
             service = GitHubActionsService(self.repo.text(), self.token.text())
@@ -271,8 +302,20 @@ class GitHubActionsDialog(QDialog):
             return
         self.status.setText(self.t("Workflows werden geladen …", "Loading workflows …"))
 
-        def loaded(workflows):
+        ref = self.ref.text()
+        def load():
+            workflows = service.list_workflows()
+            try:
+                owner = service.can_open_fork_sync(ref)
+            except ActionsError:
+                # An optional identity check must not break normal Actions use.
+                owner = False
+            return workflows, owner
+
+        def loaded(result):
+            workflows, owner = result
             self._service = service
+            self._fork_owner_verified = owner
             self._url = service.web_url
             for workflow in workflows:
                 if workflow.state == "active":
@@ -289,7 +332,53 @@ class GitHubActionsDialog(QDialog):
                 "Active workflows loaded. Choose a workflow with workflow_dispatch."
             ) if self.workflows.count() else self.t("Keine aktiven Workflows.", "No active workflows."))
 
-        self._launch(service.list_workflows, loaded)
+        self._launch(load, loaded)
+
+    def _open_fork_page(self, *, compare):
+        if (self._worker is not None or self._tracking or not self._fork_owner_verified
+                or self._service is None or not is_fork_target(self.repo.text(), self.ref.text())
+                or not self.token.text().strip()):
+            return
+        service, ref = self._service, self.ref.text()
+        self._fork_owner_verified = False
+        self.status.setText(self.t("GitHub-Identität wird erneut geprüft …", "Rechecking GitHub identity …"))
+
+        def verified(owner):
+            self._fork_owner_verified = owner
+            if not owner:
+                self.status.setText(self.t("Fork-Funktion nicht freigegeben.", "Fork feature not authorized."))
+                return
+            if compare:
+                instruction = self.t(
+                    "Wähle auf GitHub als Basis speedy005/oscam-emu-new:master und als Vergleich "
+                    "MOHAMED19OS/oscam-emu:master. Prüfe besonders Änderungen an .github/workflows.",
+                    "On GitHub select speedy005/oscam-emu-new:master as base and "
+                    "MOHAMED19OS/oscam-emu:master as compare. Review .github/workflows changes."
+                )
+            else:
+                instruction = self.t(
+                    "GitHub öffnet deinen Fork. Melde dich dort als speedy005 an. Prüfe zuerst die "
+                    "Upstream-Änderungen und bestätige anschließend Sync fork. Bei Konflikten abbrechen; "
+                    "niemals eigene Commits verwerfen. Ein Merge kann Workflows ändern.",
+                    "GitHub opens your fork. Sign in there as speedy005. Review upstream changes first, "
+                    "then confirm Sync fork. Stop on conflicts; never discard your own commits. "
+                    "A merge can change workflows."
+                )
+            answer = QMessageBox.question(
+                self, "GitHub", instruction,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer == QMessageBox.StandardButton.Yes:
+                opened = QDesktopServices.openUrl(QUrl(FORK_COMPARE_URL if compare else FORK_WEB_URL))
+                self.status.setText(self.t(
+                    "GitHub geöffnet. Keine Synchronisierung im Programm ausgeführt.",
+                    "GitHub opened. No synchronization performed by the application."
+                ) if opened else self.t("Browser konnte nicht geöffnet werden.", "Could not open browser."))
+            else:
+                self.status.setText(self.t("Abgebrochen. Keine Änderung.", "Cancelled. No changes."))
+
+        self._launch(lambda: service.can_open_fork_sync(ref), verified)
 
     def start_workflow(self):
         if self._worker is not None or self._tracking or not self._service:

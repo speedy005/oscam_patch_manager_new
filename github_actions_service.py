@@ -12,6 +12,19 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 API = "https://api.github.com"
 API_VERSION = "2026-03-10"
 MAX_RESPONSE = 2 * 1024 * 1024
+FORK_OWNER = "speedy005"
+FORK_REPOSITORY = "speedy005/oscam-emu-new"
+FORK_BRANCH = "master"
+FORK_WEB_URL = "https://github.com/" + FORK_REPOSITORY + "/tree/" + FORK_BRANCH
+FORK_COMPARE_URL = "https://github.com/" + FORK_REPOSITORY + "/compare"
+
+
+def is_fork_target(repository, ref):
+    try:
+        return (normalize_repository(repository).casefold() == FORK_REPOSITORY
+                and validate_ref(ref) == FORK_BRANCH)
+    except ActionsError:
+        return False
 
 
 class ActionsError(Exception):
@@ -103,6 +116,14 @@ class _GitHubActionsTransport:
         self.web_url = f"https://github.com/{self.repository}/actions"
 
     def _request(self, method, path, body=None):
+        return self._request_url(method, self._root + path, body)
+
+    def _request_url(self, method, url, body=None):
+        # Limit the extra endpoint to the fixed, authenticated identity read.
+        if not (url.startswith(self._root + "/") or
+                (url == API + "/user" and method == "GET" and
+                 self._token is not None and body is None)):
+            raise ActionsError("Unsupported GitHub API endpoint.")
         if self._token is None and (method != "GET" or body is not None):
             raise ActionsError("Public mode is read-only.")
         data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -114,7 +135,7 @@ class _GitHubActionsTransport:
         }
         if self._token is not None:
             headers["Authorization"] = "Bearer " + self._token
-        request = Request(self._root + path, data=data, method=method, headers=headers)
+        request = Request(url, data=data, method=method, headers=headers)
         try:
             with self._open(request, timeout=self._timeout) as response:
                 status = response.getcode()
@@ -183,6 +204,15 @@ class GitHubActionsService(_GitHubActionsTransport):
         if not isinstance(token, str):
             raise ActionsError("Provide a valid GitHub access token.")
         super().__init__(repository, token, opener=opener, timeout=timeout)
+
+    def can_open_fork_sync(self, ref):
+        """Read identity only; no synchronization or repository write."""
+        if not is_fork_target(self.repository, ref):
+            return False
+        status, payload = self._request_url("GET", API + "/user")
+        login = payload.get("login")
+        return (status == 200 and isinstance(login, str)
+                and login.casefold() == FORK_OWNER)
 
     def list_workflows(self):
         workflows = []

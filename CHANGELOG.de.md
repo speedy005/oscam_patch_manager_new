@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 2.8.1
+
+- Fork-Vergleich und Sync-fork-Browserbuttons für speedy005/oscam-emu-new:master nach authentifizierter Inhaberprüfung. Manuelle Bestätigung auf GitHub, keine zusätzlichen Schreibrechte. Signiertes Delta von 2.8.0.
+
+---
+
 # OSCam Patch-Manager 2.8.0
 
 - Actions-Repository, Branch und Workflow merken; optionaler Token im Windows-Anmeldedatenspeicher; erzwungene Neuinstallation der festgeschriebenen Python-Pakete bei Reparatur; signiertes Delta von 2.7.9 und Vollpaket.
