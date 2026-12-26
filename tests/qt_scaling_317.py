@@ -5,6 +5,7 @@ if __name__ == "__main__":
     w,h,dpr,lang,saved=sys.argv[1:]
     td=tempfile.TemporaryDirectory()
     root=Path(td.name)
+    os.environ.update(USERPROFILE=str(root), APPDATA=str(root), LOCALAPPDATA=str(root))
     os.environ.update(HOME=str(root),XDG_DATA_HOME=str(root),XDG_CONFIG_HOME=str(root),QT_SCALE_FACTOR=dpr,QT_QPA_PLATFORM='offscreen:configfile='+'s.json')
     (root/'s.json').write_text(json.dumps(dict(screens=[dict(name='test',width=int(w),height=int(h),logicalDpi=96,logicalBaseDpi=96,dpr=1.0)])))
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -88,17 +89,59 @@ if __name__ == "__main__":
         assert banner.isVisible()
     sha = "a" * 40
     result = RevisionResult("local", remote_rev="12091", remote=sha, heads=(sha, sha))
-    win._oscam_revision_result = result
-    win.status_label.setText(source_badge(result, lang))
-    win.status_label.show()
-    started = win._start_revision_blink()
-    assert started
-    timer = win._revision_blink_timer
-    for tick in range(6):
-        assert win._revision_blink_timer is timer
-        timer.timeout.emit()
-        assert ("transparent" in banner.styleSheet()) == (tick % 2 == 0)
-    assert win._revision_blink_timer is None
+    from PyQt6.QtTest import QTest
+    from time import monotonic
+    win._checking_active = False
+    win._system_check_display_finished = win._oscam_check_completed = True
+    win._startup_animation_done = False
+
+    def check_cycle(hidden):
+        win._oscam_revision_result = result
+        win.status_label.setText(source_badge(result, win.LANG))
+        win.status_label.show()
+        win._show_final_label_after_system_check()
+        win._maybe_start_revision_blink()
+        timer = win._revision_blink_timer
+        assert timer is not None
+        timer.stop()  # drive the actual slot deterministically during expensive layout passes
+        for tick, scale in enumerate((70, 125, 50, 100, 200, 75)):
+            win.interface_scale.apply(scale)
+            app.processEvents()
+            win._maybe_start_revision_blink()
+            assert win._revision_blink_timer is timer
+            timer.timeout.emit()
+            assert banner.isHidden() == hidden
+            assert ("transparent" in banner.styleSheet()) == (tick % 2 == 0)
+            status = win.status_label.text()
+            assert ("#F70606" in status) == (tick % 2 == 0 or tick == 5)
+            assert "#00FF00" in status.split("</span>")[0]
+            assert status.count("font-weight:bold") == 2
+        assert win._revision_blink_timer is None
+        app.processEvents()
+        assert "#F70606" in win.status_label.text()
+
+    check_cycle(False)
+    languages = ("de", "en", "gr", "it", "pl", "tr")
+    target = languages[(languages.index(lang) + 1) % len(languages)]
+    win.current_config["show_build_banner"] = False
+    assert APP_PATHS.config_file.resolve().is_relative_to(root.resolve())
+    if not gui.save_config({"show_build_banner": False}, silent=True):
+        raise AssertionError("Could not save isolated banner preference")
+    ready = []
+    with patch.object(win, "show_language_animation", lambda code, callback: callback()), \
+            patch.object(win, "run_full_system_check", lambda **kw: ready.append(True)):
+        win.language_box.blockSignals(True)
+        win.language_box.setCurrentText(target.upper())
+        win.language_box.blockSignals(False)
+        win.change_language()
+        deadline = monotonic() + 8
+        while not ready and monotonic() < deadline:
+            QTest.qWait(20)
+    assert ready and win.LANG == target and win._language_revision_blink_pending
+    check_cycle(True)
+    win.current_config["show_build_banner"] = True
+    win._set_build_banner_visible(True)
+    print("BLINK", lang, target, flush=True)
     edit = win.info_text
     edit.append('<span style="font-size:26px;color:#ff0000">pixel317</span> <b style="font-size:18pt">point317</b>')
     edit.append('✓ 123 <font size="7">symbol318</font>')

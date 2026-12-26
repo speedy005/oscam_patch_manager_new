@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 3.1.8."""
+"""Qt-free command-line entry point for OSCam Patch Manager 3.1.9."""
 from __future__ import annotations
 
 import argparse

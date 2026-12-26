@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.9
+
+- La riga del copyright resta centrata anche dopo un messaggio [MUSIC].
+- Il cambio di scala non interrompe più i tre lampeggi sincronizzati. La revisione lampeggia anche se il banner è nascosto. Se la revisione è confermata come aggiornata, il numero resta rosso e lo stato verde in grassetto.
+
+---
+
 # OSCam Patch-Manager 3.1.8
 
 - Il testo semplice, HTML e formattato della console segue la stessa scala dell’interfaccia. Colori, grassetto e simboli restano invariati.

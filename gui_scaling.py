@@ -136,7 +136,20 @@ class InterfaceScale:
             button = isinstance(widget, QAbstractButton)
             if widget is not self.console.editor and widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
                 update(widget, "font", widget.font(), widget.setFont, font_size)
-            update(widget, "style", widget.styleSheet(), widget.setStyleSheet, stylesheet)
+            frames = getattr(self.window, "_blink_frames", None)
+            current = widget.styleSheet()
+            if frames and widget is frames[1] and current in frames[-2:]:
+                # Scale the visible style once, even during a transparent phase.
+                hidden, visible = frames[-2:]
+                scaled = update(widget, "style", visible, None, stylesheet)
+                transparent = re.sub(r"""(?<![\w-])color\s*:\s*[^;'"}]+""",
+                                     "color: transparent", scaled, flags=re.I)
+                self.window._blink_frames = (*frames[:-2], transparent, scaled)
+                target = transparent if current == hidden else scaled
+                if current != target:
+                    widget.setStyleSheet(target)
+            else:
+                update(widget, "style", current, widget.setStyleSheet, stylesheet)
             if widget is self.window:
                 continue
             # Setting a minimum can also change the maximum. Read both

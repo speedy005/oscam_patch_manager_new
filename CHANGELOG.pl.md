@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.9
+
+- Wiersz praw autorskich pozostaje wyśrodkowany również po komunikacie [MUSIC].
+- Zmiana skali nie przerywa już trzech zsynchronizowanych mignięć. Numer rewizji miga także po ukryciu banera. Po potwierdzeniu aktualności rewizji numer pozostaje czerwony, a komunikat zielony i pogrubiony.
+
+---
+
 # OSCam Patch-Manager 3.1.8
 
 - Zwykły tekst, HTML i tekst sformatowany w konsoli mają wspólną skalę zgodną z interfejsem. Zachowano kolory, pogrubienie i symbole.

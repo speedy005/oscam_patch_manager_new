@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.9
+
+- Die Copyright-Zeile bleibt auch nach einer [MUSIC]-Meldung zentriert.
+- Ein Skalierungswechsel unterbricht das dreimalige synchrone Blinken nicht mehr. Die Revision blinkt auch bei ausgeblendetem Banner. Bei bestätigter aktueller Revision bleibt die Nummer danach rot und der Status grün und fett.
+
+---
+
 # OSCam Patch-Manager 3.1.8
 
 - Die Live-Konsole skaliert einfachen Text, HTML und RichText einheitlich mit der Oberfläche. Farben, Fettschrift und Symbole bleiben erhalten.

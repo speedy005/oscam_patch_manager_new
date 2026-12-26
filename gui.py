@@ -1427,6 +1427,12 @@ class PatchManagerGUI(
                 # Jedes neue HTML-Fragment in einem eigenen Absatz beginnen.
                 if widget.document().characterCount() > 1:
                     cursor.insertBlock()
+                    # Qt übernimmt nach einer Logzeile die Ausrichtung des vorherigen Absatzes.
+                    if "© 2026 speedy005" in fragment:
+                        from PyQt6.QtCore import Qt
+                        paragraph = cursor.blockFormat()
+                        paragraph.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+                        cursor.setBlockFormat(paragraph)
 
                 widget.setTextCursor(cursor)
                 cursor.insertHtml(fragment)
@@ -1831,6 +1837,8 @@ class PatchManagerGUI(
         self._blink_frames = None
         if status.text() in (red_html, green_html):
             status.setText(resting_html)
+            if self._blink_scale != getattr(getattr(self, "interface_scale", None), "percent", None):
+                self._schedule_button_fit()
         if label.styleSheet() == hidden_style:
             label.setStyleSheet(visible_style)
 
@@ -1866,6 +1874,7 @@ class PatchManagerGUI(
         self._blink_frames = (status, label, red_html, html, resting_html, hidden_style, style)
         self._blink_result = self._oscam_revision_result
         self._blink_language = self.LANG
+        self._blink_scale = getattr(getattr(self, "interface_scale", None), "percent", None)
         timer = QTimer(self)
         timer.setTimerType(Qt.TimerType.PreciseTimer)
         timer.setInterval(300)
@@ -1878,6 +1887,8 @@ class PatchManagerGUI(
             nonlocal phase
             if self._revision_blink_timer is not timer:
                 return
+            # A scale change can update both styles while this timer is running.
+            hidden_style, style = self._blink_frames[-2:]
             if (closing(self) or not status.isVisible()
                     or (not label.isVisible() and not getattr(self, "_banner_suppressed", False))
                     or self.isMinimized() or self._blink_result != self._oscam_revision_result

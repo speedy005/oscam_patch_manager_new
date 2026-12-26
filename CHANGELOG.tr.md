@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.9
+
+- Telif hakkı satırı bir [MUSIC] mesajından sonra da ortalanır.
+- Ölçek değişikliği artık üç eşzamanlı yanıp sönmeyi kesmez. Başlık gizliyken de revizyon numarası yanıp söner. Güncellik doğrulandığında numara kırmızı, durum metni ise yeşil ve kalın kalır.
+
+---
+
 # OSCam Patch-Manager 3.1.8
 
 - Konsoldaki düz metin, HTML ve biçimlendirilmiş metin arayüzle aynı ölçekte gösterilir. Renkler, kalın yazı ve simgeler korunur.

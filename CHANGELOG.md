@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.9
+
+## 3.1.9 – Startup console and revision blinking
+
+- The copyright line stays centred even after a [MUSIC] message.
+- Changing the interface scale no longer interrupts the three synchronized flashes. The revision still flashes if the banner is hidden. For a confirmed current revision, the number stays red and the status stays bold and green.
+
+---
+
 # OSCam Patch-Manager 3.1.8
 
 ## 3.1.8 – Console text and scrolling
