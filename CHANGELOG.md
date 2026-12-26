@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.8
+
+## 3.1.8 – Console text and scrolling
+
+- Plain text, HTML and rich text in the live console follow the same interface scale. Colours, bold text and symbols are preserved.
+- The “What are we building today?” banner scrolls with the progress bar and can be hidden in the scaling dialog. Revision blinking continues when the banner is hidden.
+
+---
+
 # OSCam Patch-Manager 3.1.7
 
 ## 3.1.7 – EMU repository review, patch sounds and scaling

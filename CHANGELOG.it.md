@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.8
+
+- Il testo semplice, HTML e formattato della console segue la stessa scala dell’interfaccia. Colori, grassetto e simboli restano invariati.
+- Il banner «Cosa compiliamo oggi?» scorre con la barra di avanzamento e si può nascondere nelle impostazioni di scala. La revisione continua a lampeggiare anche con il banner nascosto.
+
+---
+
 # OSCam Patch-Manager 3.1.7
 
 - Per EMU 802/803 è possibile scegliere un repository salvato e vedere il ramo di destinazione. I permessi GitHub e la protezione del ramo si verificano su richiesta. Il caricamento resta bloccato.

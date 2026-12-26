@@ -6,7 +6,7 @@ from weakref import WeakKeyDictionary
 from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
-    QAbstractButton, QDialog, QDialogButtonBox, QGridLayout, QLabel,
+    QAbstractButton, QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel,
     QLayout, QMessageBox, QPushButton, QSlider, QWidget,
 )
 
@@ -134,7 +134,7 @@ class InterfaceScale:
             if widget is not self.window and widget.window() is not self.window:
                 continue
             button = isinstance(widget, QAbstractButton)
-            if widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
+            if widget is not self.console.editor and widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
                 update(widget, "font", widget.font(), widget.setFont, font_size)
             update(widget, "style", widget.styleSheet(), widget.setStyleSheet, stylesheet)
             if widget is self.window:
@@ -240,6 +240,11 @@ def show_scaling_settings(window):
     slider.sliderMoved.connect(update_label)
     slider.valueChanged.connect(preview)
 
+    previous_banner = window.current_config.get("show_build_banner", True)
+    banner = QCheckBox(texts["show_build_banner"], dialog)
+    banner.setChecked(previous_banner)
+    layout.addWidget(banner)
+
     # Give the reset text its own full-width row so translations cannot clip.
     reset = QPushButton(texts["ui_scale_reset"], dialog)
     reset.clicked.connect(lambda: slider.setValue(DEFAULT_PERCENT))
@@ -259,15 +264,20 @@ def show_scaling_settings(window):
     def save():
         value = slider.value()
         preview(value)
-        if value == previous and not scaling.automatic:
-            dialog.accept()
-            return
-        if not save_config({"ui_scale_percent": value}, silent=True):
+        updates = {}
+        if value != previous or (scaling.automatic and banner.isChecked() == previous_banner):
+            updates["ui_scale_percent"] = value
+        if banner.isChecked() != previous_banner:
+            updates["show_build_banner"] = banner.isChecked()
+        if updates and not save_config(updates, silent=True):
             QMessageBox.warning(dialog, texts["ui_scale_title"], texts["ui_scale_save_error"])
             return
-        scaling.automatic = False
-        window.current_config["ui_scale_percent"] = value
-        window.cfg["ui_scale_percent"] = value
+        if "ui_scale_percent" in updates:
+            scaling.automatic = False
+        window.current_config.update(updates)
+        window.cfg.update(updates)
+        if "show_build_banner" in updates:
+            window._set_build_banner_visible(banner.isChecked())
         dialog.accept()
 
     buttons.accepted.connect(save)
@@ -282,33 +292,36 @@ class ConsoleScale:
     def __init__(self, editor):
         from PyQt6.QtCore import QTimer
         self.document = editor.document()
-        self.percent = 100
-        self.pending = None
+        self.editor = editor
+        self.pending = 0
         self.timer = QTimer(editor)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.flush)
         self.document.contentsChange.connect(self.changed)
 
     def changed(self, position, removed, added):
-        if added and self.percent != 100 and not getattr(self, "busy", False):
+        if added and not getattr(self, "busy", False):
             self.pending = position if self.pending is None else min(self.pending, position)
             if not self.timer.isActive():
                 self.timer.start(0)
 
     def apply(self, percent):
-        if self.percent != percent:
-            self.percent = percent
-            self.pending = 0
-            self.flush()
+        font = self.editor.font()
+        font.setPointSizeF(max(8.5, 11 * percent / 100))
+        if self.editor.font() != font:
+            self.editor.setFont(font)
+        if self.document.defaultFont() != font:
+            self.document.setDefaultFont(font)
+        self.flush()
 
     def flush(self):
-        from PyQt6.QtGui import QTextCursor, QTextFormat, QTextCharFormat
+        from PyQt6.QtGui import QTextCursor, QTextFormat
         if self.pending is None:
             return
         self.timer.stop()
         block = self.document.findBlock(self.pending)
         self.pending = None
-        key = QTextFormat.Property.UserProperty.value + 317
+        prop = QTextFormat.Property
         edits = []
         while block.isValid():
             it = block.begin()
@@ -316,21 +329,12 @@ class ConsoleScale:
                 fragment = it.fragment()
                 it += 1
                 fmt = fragment.charFormat()
-                for prop, floor in ((QTextFormat.Property.FontPixelSize, 11),
-                                    (QTextFormat.Property.FontPointSize, 8)):
-                    if not fmt.hasProperty(prop):
-                        continue
-                    current = fmt.property(prop)
-                    original = fmt.property(key) or current
-                    size = max(min(original, floor), original * self.percent / 100)
-                    if prop == QTextFormat.Property.FontPixelSize:
-                        size = round(size)
-                    if current != size:
-                        delta = QTextCharFormat()
-                        delta.setProperty(key, original)
-                        delta.setProperty(prop, size)
-                        edits.append((fragment.position(), fragment.length(), delta))
-                    break
+                # Let the document font control size, preserving all other rich text.
+                sizes = (prop.FontPixelSize, prop.FontPointSize, prop.FontSizeAdjustment)
+                if any(fmt.hasProperty(key) for key in sizes):
+                    for key in sizes:
+                        fmt.clearProperty(key)
+                    edits.append((fragment.position(), fragment.length(), fmt))
             block = block.next()
         if not edits:
             return
@@ -341,7 +345,7 @@ class ConsoleScale:
             for start, count, delta in edits:
                 cursor.setPosition(start)
                 cursor.setPosition(start + count, QTextCursor.MoveMode.KeepAnchor)
-                cursor.mergeCharFormat(delta)
+                cursor.setCharFormat(delta)
         finally:
             cursor.endEditBlock()
             self.busy = False

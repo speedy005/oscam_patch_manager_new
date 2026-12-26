@@ -275,6 +275,12 @@ class RainbowProgressBar(QProgressBar):
         self._activity_timer.setInterval(60)
         self._activity_timer.timeout.connect(self._advance_activity)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        banner = getattr(self, "_banner", None)
+        if banner is not None:
+            banner.setGeometry(self.rect())
+
     def _advance_activity(self):
         self._activity_phase = (self._activity_phase + 1) % 40
         self.update()
@@ -1054,21 +1060,7 @@ class PatchManagerGUI(
                         current_text = current_dict.get(
                             "final_label", "🛠️ What are we building today?"
                         )
-                        final_geom = (
-                            QRect(pbar.mapTo(self, pbar.rect().topLeft()), pbar.size())
-                            if pbar is not None else QRect(20, 20, 400, 40)
-                        )
-                        final_label = getattr(self, "final_label", None)
-
-                        if final_label is None:
-                            final_label = QLabel(
-                                lang_dict.get(
-                                    "final_label",
-                                    _main_gui_text(getattr(self, "LANG", "de"), "final_label"),
-                                ),
-                                self,
-                            )
-                            self.final_label = final_label
+                        final_label = self.final_label
 
                         # Nur den Text aktualisieren. Das eigentliche Blinken
                         # übernimmt der gemeinsame Timer, damit Revision
@@ -1077,7 +1069,6 @@ class PatchManagerGUI(
                         final_label.setAlignment(
                             Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignVCenter
                         )
-                        final_label.setGeometry(final_geom)
 
                         # Abschlussmeldung bis zum Ende des Systemchecks verbergen.
                         final_label.hide()
@@ -1586,7 +1577,6 @@ class PatchManagerGUI(
     def _show_final_label_after_system_check(self):
         """Zeigt die Abschlussmeldung in der aktuellen Sprache an."""
         from PyQt6.QtCore import Qt
-        from PyQt6.QtWidgets import QLabel
 
         pbar = getattr(self, "progress_bar", None)
         if pbar is None:
@@ -1601,24 +1591,25 @@ class PatchManagerGUI(
         text = _gui_action_text(self, "revision_banner" if update else "build_today")
         color = "#F70606" if update else "cyan"
 
-        label = getattr(self, "final_label", None)
-        if label is None:
-            label = QLabel(self)
-            label.setObjectName("final_label")
-            self.final_label = label
-
+        label = self.final_label
         label.setText(text)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignVCenter)
-        pos = pbar.mapTo(self, pbar.rect().topLeft())
-        label.setGeometry(pos.x(), pos.y(), pbar.width(), pbar.height())
+        label.setGeometry(pbar.rect())
+        self._build_banner_active = not update
         label.setStyleSheet(
             f"QLabel {{ background-color: black; color: {color}; "
             "border: 2px solid #F70606; border-radius: 6px; "
             "font-family: Arial, Segoe UI, sans-serif; "
             "font-size: 20px; font-weight: bold; }"
         )
-        label.show()
+        self._banner_suppressed = not update and not self.current_config.get("show_build_banner", True)
+        label.setVisible(not self._banner_suppressed)
         label.raise_()
+
+    def _set_build_banner_visible(self, visible):
+        if getattr(self, "_build_banner_active", False):
+            self._banner_suppressed = not visible
+            self.final_label.setVisible(visible)
 
     def _system_check_finished(self):
         """
@@ -1770,6 +1761,7 @@ class PatchManagerGUI(
 
 
     def hide_final_label(self):
+        self._build_banner_active = self._banner_suppressed = False
         self._stop_revision_blink()
         label = getattr(self, "final_label", None)
         if label is not None:
@@ -1800,7 +1792,7 @@ class PatchManagerGUI(
             return
         # Eine inzwischen gestartete Aktion darf nicht vom Abschlusslabel verdeckt werden.
         label = getattr(self, "final_label", None)
-        if label is None or label.isHidden():
+        if label is None or (label.isHidden() and not getattr(self, "_banner_suppressed", False)):
             return
         if self._start_revision_blink():
             self._startup_animation_done = True
@@ -1847,7 +1839,8 @@ class PatchManagerGUI(
         status = getattr(self, "status_label", None)
         label = getattr(self, "final_label", None)
         if (getattr(self, "_revision_blink_timer", None) is not None or status is None
-                or label is None or not status.isVisible() or not label.isVisible()):
+                or label is None or not status.isVisible()
+                or (not label.isVisible() and not getattr(self, "_banner_suppressed", False))):
             return False
 
         html = status.text()
@@ -1885,7 +1878,8 @@ class PatchManagerGUI(
             nonlocal phase
             if self._revision_blink_timer is not timer:
                 return
-            if (closing(self) or not label.isVisible() or not status.isVisible()
+            if (closing(self) or not status.isVisible()
+                    or (not label.isVisible() and not getattr(self, "_banner_suppressed", False))
                     or self.isMinimized() or self._blink_result != self._oscam_revision_result
                     or self._blink_language != self.LANG
                     or status.text() not in (html, red_html)
@@ -2904,28 +2898,6 @@ class PatchManagerGUI(
         if getattr(self, "_fitting_buttons", False):
             return
 
-        # Sichtbares finales Label an die aktuelle Position des Fortschrittsbalkens anpassen.
-        try:
-            pbar = getattr(self, "progress_bar", None)
-            label = getattr(self, "final_label", None)
-
-            if (
-                pbar is not None
-                and label is not None
-                and label.isVisible()
-                and label.parentWidget() == self
-            ):
-                pbar_pos = pbar.mapTo(self, pbar.rect().topLeft())
-                label.setGeometry(
-                    pbar_pos.x(),
-                    pbar_pos.y(),
-                    pbar.width(),
-                    pbar.height(),
-                )
-                label.raise_()
-        except Exception as exc:
-            print(f"[FINAL-LABEL-RESIZE] {exc!r}", flush=True)
-
         # Responsive Breiten für Status- und Einstellungsleiste:
         # feste Pixelbreiten waren auf schmalen Fenstern unnötig platzintensiv.
         try:
@@ -3011,13 +2983,6 @@ class PatchManagerGUI(
             and getattr(self, "original_pixmap", None) is not None
         ):
             QTimer.singleShot(0, self._fit_header_logo)
-
-        # 8. Info-Text aktualisieren
-        if hasattr(self, "info_text"):
-            text_font = QFont(
-                "Courier", max(10, dynamic_size)
-            )
-            self.info_text.setFont(text_font)
 
         # 9. Lade-Overlay nur skalieren, wenn es sichtbar ist.
         # Ein verborgenes Overlay darf nach dem Sprachwechsel nicht
@@ -4352,6 +4317,11 @@ class PatchManagerGUI(
         main_layout.addSpacing(12)
 
         self.progress_bar = RainbowProgressBar()
+        self.final_label = QLabel(self.progress_bar)
+        self.progress_bar._banner = self.final_label
+        self.final_label.setObjectName("final_label")
+        self.final_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.final_label.hide()
         self.progress_bar.setMinimumHeight(self.UI_PROGRESS_H)
         self.progress_bar.setMaximumHeight(45)
         self.progress_bar.setRange(0, 100)

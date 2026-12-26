@@ -36,6 +36,12 @@ class Widget:
     def __getattr__(self, name):
         return lambda *args: None
 
+    def setChecked(self, checked):
+        self.checked = checked
+
+    def isChecked(self):
+        return self.checked
+
     def setText(self, text):
         self.text = text
 
@@ -112,7 +118,7 @@ class ExitAndScalingTests(unittest.TestCase):
             self.assertEqual(calls, ["callback"] if key == "exit" else ["title", "callback"])
 
     def exercise(self, script, save_success=True):
-        state = SimpleNamespace(slider=Slider(), label=Widget(), reset=Widget(),
+        state = SimpleNamespace(banner=Widget(), slider=Slider(), label=Widget(), reset=Widget(),
                                 saved=[], previews=[], warnings=[])
         scaling = SimpleNamespace(percent=93, automatic=False)
 
@@ -122,10 +128,11 @@ class ExitAndScalingTests(unittest.TestCase):
 
         scaling.apply = apply
         window = SimpleNamespace(interface_scale=scaling, current_config={}, cfg={}, TEXT={
-            "ui_scale_title": "Scale", "ui_scale_button": "Scale",
+            "show_build_banner": "Banner", "ui_scale_title": "Scale", "ui_scale_button": "Scale",
             "ui_scale_preview": "{percent} %", "ui_scale_reset": "Reset",
             "save": "Save", "cancel": "Cancel", "ui_scale_save_error": "Error",
         })
+        window._set_build_banner_visible = lambda value: setattr(state, "visible", value)
         dialog = Dialog(state, script)
         box = SimpleNamespace(accepted=Signal(), rejected=Signal(), button=lambda _: Widget())
         state.buttons = box
@@ -140,6 +147,7 @@ class ExitAndScalingTests(unittest.TestCase):
                 "DialogCode": Dialog.DialogCode, "__new__": lambda cls, parent: dialog,
             }),
             "QVBoxLayout": Widget, "QLabel": lambda _: state.label,
+            "QCheckBox": lambda *args: state.banner,
             "QSlider": lambda *args: state.slider,
             "QPushButton": lambda *args: state.reset,
             "QDialogButtonBox": type("BoxFactory", (), {
@@ -156,6 +164,18 @@ class ExitAndScalingTests(unittest.TestCase):
         }
         load_function("gui_scaling.py", "show_scaling_settings", namespace)(window)
         return state, window
+
+    def test_banner_only_preserves_automatic_scaling(self):
+        def script(state):
+            state.scaling.automatic = True
+            self.assertTrue(state.banner.isChecked())
+            state.banner.setChecked(False)
+            state.buttons.accepted.emit()
+        state, window = self.exercise(script)
+        self.assertEqual(state.saved, [{"show_build_banner": False}])
+        self.assertTrue(state.scaling.automatic)
+        self.assertFalse(window.current_config["show_build_banner"])
+        self.assertFalse(state.visible)
 
     def test_drag_updates_label_and_preview_on_release_then_save(self):
         def script(state):

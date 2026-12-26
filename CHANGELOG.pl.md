@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.8
+
+- Zwykły tekst, HTML i tekst sformatowany w konsoli mają wspólną skalę zgodną z interfejsem. Zachowano kolory, pogrubienie i symbole.
+- Baner „Co dziś kompilujemy?” przewija się z paskiem postępu i można go ukryć w ustawieniach skalowania. Numer rewizji miga również po ukryciu banera.
+
+---
+
 # OSCam Patch-Manager 3.1.7
 
 - Dla EMU 802/803 można wybrać zapisane repozytorium i zobaczyć gałąź docelową. Uprawnienia GitHub i ochronę gałęzi można sprawdzić na żądanie. Wysyłanie pozostaje zablokowane.

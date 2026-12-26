@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.8
+
+- Konsoldaki düz metin, HTML ve biçimlendirilmiş metin arayüzle aynı ölçekte gösterilir. Renkler, kalın yazı ve simgeler korunur.
+- “Bugün ne derliyoruz?” başlığı ilerleme çubuğuyla birlikte kayar ve ölçeklendirme ayarlarından gizlenebilir. Başlık gizlense bile revizyon numarası yanıp söner.
+
+---
+
 # OSCam Patch-Manager 3.1.7
 
 - EMU 802/803 için kayıtlı depoyu seçebilir ve hedef dalı görebilirsiniz. GitHub izinleri ve dal koruması istek üzerine denetlenir. Yükleme engeli devam eder.

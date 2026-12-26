@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.8
+
+- Die Live-Konsole skaliert einfachen Text, HTML und RichText einheitlich mit der Oberfläche. Farben, Fettschrift und Symbole bleiben erhalten.
+- Das Banner „Was bauen wir heute?“ scrollt mit dem Fortschrittsbalken und lässt sich im Skalierungsdialog ausblenden. Die Revision blinkt auch bei ausgeblendetem Banner.
+
+---
+
 # OSCam Patch-Manager 3.1.7
 
 - Für EMU 802/803 lassen sich gespeicherte Repositorys mit Ziel-Branch auswählen. GitHub-Berechtigungen und Branch-Schutz können auf Wunsch geprüft werden. Uploads bleiben gesperrt.

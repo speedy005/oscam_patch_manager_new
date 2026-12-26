@@ -111,6 +111,20 @@ class RevisionBlinkTests(unittest.TestCase):
                 self.assertIsNone(win._revision_blink_timer)
                 self.assertEqual(win.status_label.text(), badge)
 
+    def test_hidden_banner_keeps_revision_timer(self):
+        from oscam_revision import source_badge
+        win = self.window(self.result, source_badge(self.result, "de"))
+        win._banner_suppressed = True
+        win.final_label.visible = False
+        win._maybe_start_revision_blink()
+        timer = win._revision_blink_timer
+        for tick in range(6):
+            self.assertIs(timer, win._revision_blink_timer)
+            timer.timeout.callback()
+            self.assertFalse(win.final_label.visible)
+        self.assertIsNone(win._revision_blink_timer)
+        self.assertIn("#F70606", win.status_label.text())
+
     def test_badge_format(self):
         badge = online_only_badge(self.result, "de")
         self.assertIn("OSCam Online-Revision ist aktuell:", badge)

@@ -2782,6 +2782,17 @@ for _lang, _values in _UI_SETTINGS_TEXTS.items():
     ), _values))
 
 
+for _lang, _caption in {
+    "de": "Banner „Was bauen wir heute?“ anzeigen",
+    "en": "Show the “What are we building today?” banner",
+    "gr": "Εμφάνιση του μηνύματος «Τι θα μεταγλωττίσουμε σήμερα;»",
+    "it": "Mostra il banner «Cosa compiliamo oggi?»",
+    "pl": "Pokaż baner „Co dziś kompilujemy?”",
+    "tr": "“Bugün ne derliyoruz?” başlığını göster",
+}.items():
+    TEXTS[_lang]["show_build_banner"] = _caption
+
+
 _EMU_VERSION_TEXTS = {
     "de": (
         "EMU-Version: {version}", "EMU-Version auswählen",

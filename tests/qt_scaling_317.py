@@ -35,7 +35,8 @@ if __name__ == "__main__":
         for font in ("segoeui", "segoeuib", "arial", "arialbd", "consola", "consolab"):
             QFontDatabase.addApplicationFont(str(Path(os.environ["WINDIR"]) / "Fonts" / (font + ".ttf")))
         app.setFont(QFont("Segoe UI", 9))
-    app.setStyle('Fusion')
+    style = app.setStyle(os.environ.get("TEST_QT_STYLE", "Fusion"))
+    assert style is not None
     gui.PatchManagerGUI._start_initial_status_checks=lambda self:None
     gui.auto_install_emoji_font=lambda:None
     gui.SystemSoundManager.play_login=lambda self:None
@@ -61,11 +62,49 @@ if __name__ == "__main__":
     from gui_helpers import fit_revision_label
     from gui_screen_fit import AdaptiveDialog
     from PyQt6.QtWidgets import QPushButton, QLabel
+    win._show_final_label_after_system_check()
+    banner = win.final_label
+    assert banner.isVisible() and banner.parentWidget() is win.progress_bar
+    win._set_build_banner_visible(False)
+    assert banner.isHidden()
+    win._set_build_banner_visible(True)
+    assert banner.isVisible()
+    from oscam_revision import RevisionResult, source_badge
+    from PyQt6.QtWidgets import QCheckBox, QDialogButtonBox
+    from unittest.mock import patch
+    import gui_scaling
+    def toggle(box):
+        check = box.findChild(QCheckBox)
+        assert check.text() == win.TEXT["show_build_banner"]
+        check.click()
+        box.findChild(QDialogButtonBox).accepted.emit()
+        return box.result()
+    with patch.object(AdaptiveDialog, "exec", toggle), patch.object(gui_scaling, "save_config", return_value=True):
+        gui_scaling.show_scaling_settings(win)
+        assert banner.isHidden()
+        win._show_final_label_after_system_check()
+        assert banner.isHidden()
+        gui_scaling.show_scaling_settings(win)
+        assert banner.isVisible()
+    sha = "a" * 40
+    result = RevisionResult("local", remote_rev="12091", remote=sha, heads=(sha, sha))
+    win._oscam_revision_result = result
+    win.status_label.setText(source_badge(result, lang))
+    win.status_label.show()
+    started = win._start_revision_blink()
+    assert started
+    timer = win._revision_blink_timer
+    for tick in range(6):
+        assert win._revision_blink_timer is timer
+        timer.timeout.emit()
+        assert ("transparent" in banner.styleSheet()) == (tick % 2 == 0)
+    assert win._revision_blink_timer is None
     edit = win.info_text
     edit.append('<span style="font-size:26px;color:#ff0000">pixel317</span> <b style="font-size:18pt">point317</b>')
+    edit.append('✓ 123 <font size="7">symbol318</font>')
     doc = edit.document()
     anchor = doc.find("pixel317")
-    for percent in (50, 75, 100, 150, 200, 50):
+    for percent in (50, 70, 75, 100, 150, 200, 50):
         win.interface_scale.apply(percent)
         for _ in range(4):
             app.processEvents()
@@ -73,9 +112,21 @@ if __name__ == "__main__":
         app.processEvents()
         assert anchor.selectedText() == 'pixel317'
         assert anchor.charFormat().foreground().color().name() == '#ff0000'
-        assert anchor.charFormat().font().pixelSize() == round(26 * percent / 100)
-        assert doc.find(f'new{percent}line').charFormat().font().pixelSize() == round(26 * percent / 100)
-        assert doc.find("point317").charFormat().fontPointSize() == 18 * percent / 100
+        from PyQt6.QtGui import QTextFormat
+        prop = QTextFormat.Property
+        assert doc.defaultFont().pointSizeF() == max(8.5, 11 * percent / 100)
+        for word in ("pixel317", "point317", "symbol318", f"new{percent}line"):
+            fmt = doc.find(word).charFormat()
+            assert not any(fmt.hasProperty(k) for k in
+                           (prop.FontPixelSize, prop.FontPointSize, prop.FontSizeAdjustment))
+        assert not doc.find("✓ 123").isNull()
+        assert doc.find("point317").charFormat().fontWeight() >= 600
+        for bar in (s.verticalScrollBar(), s.horizontalScrollBar()):
+            for value in (0, bar.maximum() // 2, bar.maximum()):
+                bar.setValue(value)
+                app.processEvents()
+                assert banner.geometry() == win.progress_bar.rect()
+                assert banner.mapTo(v, banner.rect().center()) == win.progress_bar.mapTo(v, banner.rect().center())
         badge = QLabel(win)
         badge.resize(900, 100)
         badge.show()
