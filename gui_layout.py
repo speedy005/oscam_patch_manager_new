@@ -8,6 +8,7 @@ from button_icons import action_icon, icon_button
 from progress_display import visible_action
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 from gui_helpers import _PatchCreateWorker
+from sound_routing import play_patch
 from ui_components import ui_debug, ui_debug_enabled
 from webif_style_texts import text as webif_style_text
 
@@ -512,10 +513,10 @@ class PatchManagerLayoutMixin:
         font = QFont(btn.font())
         font.setBold(True)
 
-        chosen = 7
+        chosen = 9
         fits = False
 
-        for size in range(max_size, 6, -1):
+        for size in range(max_size, 8, -1):
             font.setPointSize(size)
             if max(QFontMetrics(font, btn).horizontalAdvance(line) for line in text.splitlines()) <= available:
                 chosen = size
@@ -761,6 +762,22 @@ class PatchManagerLayoutMixin:
             ncam.setMinimumWidth(ncam.sizeHint().width() + 12)
         if scaling is not None and scaling.percent != 100:
             scaling.refresh()
+        status = getattr(self, "status_label", None)
+        if (status is not None and getattr(status, "_revision_display", None) == status.text()
+                and getattr(self, "_revision_blink_timer", None) is None):
+            from gui_helpers import fit_revision_label
+            fit_revision_label(status, status._revision_source)
+        if scaling is not None:
+            groups = {}
+            for btn in set(caption_buttons) | managed:
+                groups.setdefault(btn.parentWidget(), []).append(btn)
+            for siblings in groups.values():
+                row_height = max(round(height * scaling.percent / 100),
+                                 max(b.fontMetrics().lineSpacing() * (1 + b.text().count("\n"))
+                                     for b in siblings) + 6)
+                for btn in siblings:
+                    btn.setFixedHeight(row_height)
+                    btn.setMinimumWidth(max(btn.minimumWidth(), btn.sizeHint().width()))
         # Measure in final pixels, including style padding and translated text.
         for button in caption_buttons:
             if id(button) in option_button_ids:
@@ -817,8 +834,6 @@ class PatchManagerLayoutMixin:
                 background-color: {color}; color: {fg}; border-radius: {radius}px;
                 border: 1px solid rgba(255,255,255,0.1); padding: 0px 5px;
                 font-weight: bold;
-                min-height: 45px;
-                max-height: 45px;
             }}
             QPushButton:hover {{
                 background-color: {hover_color};
@@ -1657,7 +1672,7 @@ class PatchManagerLayoutMixin:
         layout.setSpacing(9)
         heading = QLabel(heading_text, box)
         heading.setWordWrap(True)
-        heading.setStyleSheet(f"font-weight: bold; font-size: {round(18 * box.factor)}px;")
+        heading.setStyleSheet(f"font-weight: bold; font-size: {max(13, round(18 * box.factor))}px;")
         layout.addWidget(heading)
         details = QLabel(overview + "\n\n" + description, box)
         details.setTextFormat(Qt.TextFormat.PlainText)
@@ -1691,12 +1706,20 @@ class PatchManagerLayoutMixin:
         diagnostics = add_choice(local_label)
         cancel = QPushButton(cancel_label, box)
         fit_dialog_button(cancel)
+        # Handle these activations once, including keyboard activation and Escape.
+        for button in (standard, workflow, cancel):
+            button.setProperty("patch_choice_sound", True)
         cancel.clicked.connect(box.reject)
         layout.addSpacing(4)
         layout.addWidget(cancel)
         cancel.setDefault(True)
         box.fit_content(600)
         box.exec()
+        if clicked is None:
+            safe_play("warning")
+            return
+        if clicked in (standard, workflow):
+            safe_play("click")
         if clicked is refresh:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
                 self.start_oscam_update_check()
@@ -1754,7 +1777,7 @@ class PatchManagerLayoutMixin:
 
         def failed(message):
             if git_patch:
-                safe_play("error")
+                play_patch("error")
             detail = str(message).strip() or _layout_rest_text(self, "check_unavailable_direct")
             if verified:
                 detail = worker.localized(detail)
@@ -1775,7 +1798,7 @@ class PatchManagerLayoutMixin:
 
         def done(result):
             if git_patch and worker.bridge.git_patch_notice:
-                safe_play("info")
+                safe_play("patch_notice")
                 notice = worker.bridge.git_patch_notice
                 bar.setValue(0)
                 bar.setFormat(notice)
@@ -1786,7 +1809,7 @@ class PatchManagerLayoutMixin:
                 failed(worker.bridge.last_error)
                 return
             if git_patch:
-                safe_play("success")
+                play_patch("success")
             bar.setValue(100)
             bar.setFormat("%p%")
             from paths import PATCH_FILE
@@ -1814,7 +1837,7 @@ class PatchManagerLayoutMixin:
             self.seasonal.schedule()
             worker.finished.connect(self.seasonal.schedule)
         if git_patch:
-            safe_play("start")
+            play_patch("start")
         worker.start()
         return worker
 

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.7
+
+- EMU 802/803 için kayıtlı depoyu seçebilir ve hedef dalı görebilirsiniz. GitHub izinleri ve dal koruması istek üzerine denetlenir. Yükleme engeli devam eder.
+- Her iki yama yöntemi de sessiz moda uyar ve sesleri yinelemez. İptal ve fark bulunmaması ayrı seslerle bildirilir. Özgün WAV dosyaları değişmedi.
+- %50–200 ölçeklendirme, konsoldaki mevcut ve yeni biçimlendirilmiş metinleri, revizyon göstergelerini ve uyarlanabilir iletişim kutularını kapsar. Küçük ekranlarda düğme yazıları daha okunaklı, satır yükseklikleri ve boşluklar daha tutarlıdır.
+
+---
+
 # OSCam Patch-Manager 3.1.6
 
 - Ölçek aralığı artık %50–200. Otomatik ayar kullanılabilir alanı, mantıksal DPI değerini ve satır kaydırmayı dikkate alır. Küçük ekranlarda iletişim kutuları ve düğmeler çevrilmiş metne uyum sağlar. Kayıtlı ölçek korunur.

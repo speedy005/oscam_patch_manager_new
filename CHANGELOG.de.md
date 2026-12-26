@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.7
+
+- Für EMU 802/803 lassen sich gespeicherte Repositorys mit Ziel-Branch auswählen. GitHub-Berechtigungen und Branch-Schutz können auf Wunsch geprüft werden. Uploads bleiben gesperrt.
+- Beide Patch-Methoden vermeiden doppelte Töne und beachten die Stummschaltung. Dialogabbruch und ein Vergleich ohne Unterschiede haben eigene Signale. Die Original-WAV-Dateien bleiben erhalten.
+- Die Skalierung von 50 bis 200 % erfasst auch vorhandenen und neuen RichText in der Konsole, Revisionsanzeigen und adaptive Dialoge. Auf kleinen Bildschirmen sind Button-Texte besser lesbar und die Zeilenhöhen und Abstände gleichmäßiger.
+
+---
+
 # OSCam Patch-Manager 3.1.6
 
 - Die Skalierung reicht jetzt von 50 bis 200 %. Die Automatik berücksichtigt die verfügbare Fläche, die logische DPI und Zeilenumbrüche. Dialoge und Schaltflächen passen sich auf kleinen Bildschirmen an die übersetzten Texte an. Gespeicherte Werte bleiben erhalten.

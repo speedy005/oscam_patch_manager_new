@@ -117,7 +117,7 @@ def show_renew_status_dialog(owner):
     layout.setContentsMargins(18, 18, 18, 18)
     layout.setSpacing(10)
     heading = QLabel(title, dialog)
-    heading.setStyleSheet(f"font-weight: bold; font-size: {round(18 * dialog.factor)}px;")
+    heading.setStyleSheet(f"font-weight: bold; font-size: {max(13, round(18 * dialog.factor))}px;")
     heading.setWordWrap(True)
     heading.setTextFormat(Qt.TextFormat.PlainText)
     layout.addWidget(heading)

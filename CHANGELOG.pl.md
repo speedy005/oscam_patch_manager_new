@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.7
+
+- Dla EMU 802/803 można wybrać zapisane repozytorium i zobaczyć gałąź docelową. Uprawnienia GitHub i ochronę gałęzi można sprawdzić na żądanie. Wysyłanie pozostaje zablokowane.
+- Obie metody tworzenia łatek respektują wyciszenie i unikają podwójnych dźwięków. Anulowanie i brak różnic mają osobne sygnały. Oryginalne pliki WAV pozostają bez zmian.
+- Skalowanie od 50 do 200% obejmuje istniejący i nowy tekst sformatowany w konsoli, wskaźniki rewizji i adaptacyjne okna dialogowe. Na małych ekranach poprawiono czytelność przycisków oraz wyrównano wysokość wierszy i odstępy.
+
+---
+
 # OSCam Patch-Manager 3.1.6
 
 - Zakres skalowania wynosi teraz 50–200%. Automatyczne dopasowanie uwzględnia dostępny obszar, logiczne DPI i zawijanie wierszy. Okna dialogowe i przyciski na małych ekranach dopasowują się do tłumaczeń. Zapisana skala zostaje zachowana.

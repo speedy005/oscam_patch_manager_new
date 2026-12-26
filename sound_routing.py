@@ -68,7 +68,7 @@ def safe_play(filename):
 
 def legacy_sound_name(filename):
     name = os.path.basename(str(filename).replace("\\", "/")).lower()
-    if name in SOUND_NAMES:
+    if name in SOUND_NAMES or name == "patch_notice":
         return name
     for words, sound in (
         (("error", "failed", "failure"), "error"),

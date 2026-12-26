@@ -2906,7 +2906,7 @@ for _lang, _message in {
 _EMU_SOURCE_UPLOAD_TEXTS = {
     "de": (
         "EMU 802/803 hochladen",
-        "Prüft beide EMU-Quellstände und aktualisiert nach Bestätigung gemeinsam emu-802 und emu-803 auf GitHub.",
+        "Nur Ansicht. Die Prüfung liest GitHub-Rechte und Branch-Schutz. Upload bleibt gesperrt.",
         "Die geprüften Quellstände für EMU 802 und 803 jetzt gemeinsam auf GitHub übertragen? Der Patch-Workflow startet anschließend automatisch.",
         "Der gemeinsame create-patch-Workflow fehlt auf master. Lade die neue YAML dort vor dem Quellupload hoch.",
         "Das Git-Ziel für den EMU-Quellupload stimmt nicht.",
@@ -2917,7 +2917,7 @@ _EMU_SOURCE_UPLOAD_TEXTS = {
     ),
     "en": (
         "Upload EMU 802/803",
-        "Verifies both EMU sources and, after confirmation, updates emu-802 and emu-803 together on GitHub.",
+        "Read only. The check reads GitHub permissions and branch protection. Upload remains disabled.",
         "Upload both verified EMU sources to GitHub now? The patch workflow will start automatically.",
         "The dual create-patch workflow is missing on master. Upload the new YAML there before uploading sources.",
         "The Git destination for the EMU source upload does not match.",
@@ -2928,7 +2928,7 @@ _EMU_SOURCE_UPLOAD_TEXTS = {
     ),
     "it": (
         "Carica EMU 802/803",
-        "Verifica entrambi i sorgenti EMU e, dopo conferma, aggiorna insieme emu-802 ed emu-803 su GitHub.",
+        "Sola lettura. La verifica legge i permessi GitHub e la protezione del branch. Il caricamento resta disabilitato.",
         "Caricare ora su GitHub entrambi i sorgenti EMU verificati? Il flusso di creazione delle patch partirà automaticamente.",
         "Il flusso create-patch per entrambe le versioni manca su master. Carica lì il nuovo YAML prima dei sorgenti.",
         "La destinazione Git per il caricamento dei sorgenti EMU non corrisponde.",
@@ -2939,7 +2939,7 @@ _EMU_SOURCE_UPLOAD_TEXTS = {
     ),
     "pl": (
         "Prześlij EMU 802/803",
-        "Sprawdza oba źródła EMU i po potwierdzeniu aktualizuje razem emu-802 i emu-803 na GitHubie.",
+        "Tylko odczyt. Sprawdzane są uprawnienia GitHub i ochrona gałęzi. Wysyłanie pozostaje zablokowane.",
         "Przesłać teraz oba sprawdzone źródła EMU na GitHub? Przepływ tworzenia patchy uruchomi się automatycznie.",
         "Na gałęzi master brakuje wspólnego przepływu create-patch. Najpierw prześlij tam nowy plik YAML.",
         "Cel Git przesyłania źródeł EMU jest nieprawidłowy.",
@@ -2950,7 +2950,7 @@ _EMU_SOURCE_UPLOAD_TEXTS = {
     ),
     "tr": (
         "EMU 802/803 yükle",
-        "Her iki EMU kaynağını doğrular ve onaydan sonra emu-802 ile emu-803 dallarını GitHub’da birlikte günceller.",
+        "Salt okunur. GitHub izinleri ve dal koruması denetlenir. Yükleme devre dışı kalır.",
         "Doğrulanan iki EMU kaynağı şimdi GitHub’a yüklensin mi? Patch iş akışı otomatik olarak başlayacak.",
         "Ortak create-patch iş akışı master dalında yok. Kaynakları yüklemeden önce yeni YAML dosyasını oraya yükleyin.",
         "EMU kaynak yüklemesinin Git hedefi eşleşmiyor.",
@@ -2961,7 +2961,7 @@ _EMU_SOURCE_UPLOAD_TEXTS = {
     ),
     "gr": (
         "Μεταφόρτωση EMU 802/803",
-        "Επαληθεύει και τους δύο πηγαίους κώδικες EMU και, μετά την επιβεβαίωση, ενημερώνει μαζί τα emu-802 και emu-803 στο GitHub.",
+        "Μόνο ανάγνωση. Ελέγχονται τα δικαιώματα GitHub και η προστασία κλάδου. Η μεταφόρτωση παραμένει αποκλεισμένη.",
         "Να μεταφορτωθούν τώρα και οι δύο επαληθευμένοι πηγαίοι κώδικες EMU στο GitHub; Η ροή δημιουργίας patch θα ξεκινήσει αυτόματα.",
         "Η κοινή ροή create-patch λείπει από το master. Μεταφορτώστε εκεί το νέο YAML πριν από τον πηγαίο κώδικα.",
         "Ο προορισμός Git για τη μεταφόρτωση πηγαίου κώδικα EMU δεν ταιριάζει.",

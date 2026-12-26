@@ -22,6 +22,7 @@ class ButtonClickSoundFilter(QObject):
     def eventFilter(self, obj, event):
         if (isinstance(obj, QAbstractButton) and obj.isEnabled()
                 and not obj.property("sound_test_button")
+                and not obj.property("patch_choice_sound")
                 and ((event.type() == QEvent.Type.MouseButtonPress
                       and event.button() == Qt.MouseButton.LeftButton)
                      or (event.type() == QEvent.Type.KeyPress
@@ -80,6 +81,7 @@ class SystemSoundManager(QObject):
             source = patch_audio.original(event)
             if source:
                 self._originals[key] = source
+        patterns["patch_notice"] = patterns["info"]
         self._patterns = patterns
         for name, pattern in patterns.items():
             path = self._path(name)
@@ -163,7 +165,7 @@ class SystemSoundManager(QObject):
                 or name not in self._effects):
             return False
         if name.startswith("patch_"):
-            self._stop_group(("patch_start", "patch_success", "patch_error"), keep=name)
+            self._stop_group(("patch_start", "patch_success", "patch_error", "patch_notice"), keep=name)
         effect = self._effects[name]
         if name in self._processes:
             return True  # coalesce repeated fallback effects

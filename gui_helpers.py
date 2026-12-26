@@ -18,7 +18,7 @@ from ui_components import ui_debug_enabled
 def fit_revision_label(label, text):
     """Keep the original rich-text colours. Only reduce the font if the badge overflows."""
     from PyQt6.QtWidgets import QLabel
-    if not isinstance(label, QLabel) or not label.isVisible():
+    if not isinstance(label, QLabel):
         label.setText(text)
         return
     from PyQt6.QtGui import QTextDocument
@@ -28,14 +28,17 @@ def fit_revision_label(label, text):
     doc.setDocumentMargin(0)
     width = max(1, label.contentsRect().width() - 6)
     height = max(1, label.contentsRect().height() - 2)
-    for size in range(26, 10, -1):
+    percent = getattr(getattr(label.window(), "interface_scale", None), "percent", 100)
+    label._revision_source = text
+    for size in range(max(11, round(26 * percent / 100)), 10, -1):
         rich = re.sub(r"font-size:26px", f"font-size:{size}px", text)
         if "font-size:" not in rich:
             rich = f'<span style="font-size:{min(label.fontMetrics().height(),size)}px">{rich}</span>'
         doc.setHtml(rich)
-        if doc.idealWidth() <= width and doc.size().height() <= height:
+        if not label.isVisible() or (doc.idealWidth() <= width and doc.size().height() <= height):
             break
     label.setText(rich)
+    label._revision_display = rich
 
 
 def translated_patch_line(value, previous, current):

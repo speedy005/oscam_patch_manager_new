@@ -1104,8 +1104,7 @@ class PatchManagerActionsMixin:
                     from datetime import datetime
                     timestamp = datetime.now().strftime("%H:%M:%S")
                     log_html = online_only_info_html(
-                        result, lang, timestamp,
-                        getattr(getattr(self, "interface_scale", None), "percent", 100),
+                        result, lang, timestamp, 100,
                     )
                 self._last_oscam_info_html = log_html or f'<div style="color:{color}">{icon} {text}</div>'
                 if getattr(self, "_pending_oscam_info_html", None):
@@ -1220,9 +1219,9 @@ class PatchManagerActionsMixin:
                     f'{html.escape(str(msg))} </span>'
                     f'<span style="font-size:26px; font-weight:bold; color:#F70606;">'
                     f'(r{html.escape(str(old_rev))})</span><br>'
-                    f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#FF0000;">'
+                    f'<span style="font-size:36px; font-weight:bold; color:#FF0000;">'
                     f'{html.escape(message(lang, "source"))} · </span>'
-                    f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#00FF00;">'
+                    f'<span style="font-size:36px; font-weight:bold; color:#00FF00;">'
                     f'{html.escape(str(git_url))}</span>'
                     f'</div>'
                 )

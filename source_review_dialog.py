@@ -1,4 +1,4 @@
-"""Read-only inspection of a local repository and previously recorded archive refs."""
+"""Read-only target, local Git and archive inspection."""
 import os
 import re
 import subprocess
@@ -27,7 +27,8 @@ def _text(lang):
 
 
 def selection_tooltip(lang):
-    return _text(lang)[1]
+    from emu_review import labels
+    return labels(lang)[-1]
 
 
 def local_revision(git, directory):
@@ -58,21 +59,84 @@ def archive_details(version, lang):
 
 
 def show_source_review(owner):
-    from PyQt6.QtCore import Qt
-    from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
+    from PyQt6.QtCore import Qt, QThread
+    from PyQt6.QtWidgets import QComboBox, QLabel, QPushButton, QPlainTextEdit
+    from gui_screen_fit import AdaptiveDialog
+    from emu_review import labels, saved_targets, check_access, result_text
     from paths import PATCH_EMU_GIT_DIR
     from git_manager import find_git_executable
 
     lang = getattr(owner, 'LANG', 'en')
-    title, notice, current_label, archive_label, missing, _, close_label = _text(lang)
-    dialog = QDialog(owner)
+    title, _, current_label, archive_label, missing, _, close_label = _text(lang)
+    texts = labels(lang)
+
+    class Check(QThread):
+        def run(self):
+            self.result = check_access(*self.target)
+
+    class Review(AdaptiveDialog):
+        job = None
+
+        def reject(self):
+            if self.job is None:
+                super().reject()
+
+        def run_check(self):
+            if self.job is not None or not repo.currentData():
+                return
+            repo.setEnabled(False)
+            check.setEnabled(False)
+            close.setEnabled(False)
+            status.setText(texts[4])
+            self.job = Check(self)
+            self.job.target = repo.currentData()
+            self.job.finished.connect(self.complete)
+            self.job.start()
+
+        def complete(self):
+            job, self.job = self.job, None
+            if job.target == repo.currentData():
+                status.setText(result_text(lang, job.result))
+            job.deleteLater()
+            repo.setEnabled(True)
+            check.setEnabled(True)
+            close.setEnabled(True)
+
+    dialog = Review(owner)
     dialog.setWindowTitle(title)
-    dialog.resize(640, 380)
-    layout = QVBoxLayout(dialog)
-    label = QLabel(notice)
+    layout = dialog.make_content()
+    label = QLabel(texts[-1])
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
     layout.addWidget(label)
+    caption = QLabel(texts[0])
+    repo = QComboBox()
+    repo.setObjectName("emuReviewTarget")
+    caption.setBuddy(repo)
+    for name, ref in saved_targets(owner, CURRENT_REPO):
+        repo.addItem(f"{name} · {ref}", (name, ref))
+    branch = QLabel()
+    branch.setObjectName("emuReviewBranch")
+    status = QLabel()
+    status.setObjectName("emuReviewAccess")
+    for field in (branch, status):
+        field.setTextFormat(Qt.TextFormat.PlainText)
+        field.setWordWrap(True)
+    check = QPushButton(texts[2])
+    check.setObjectName("emuCheckAccess")
+    check.setAutoDefault(False)
+    check.clicked.connect(dialog.run_check)
+
+    def update_target():
+        selected = repo.currentData()
+        check.setEnabled(bool(selected) and dialog.job is None)
+        branch.setText(f"{texts[1]} · {selected[1]}" if selected else "")
+        status.setText(texts[3] if selected else texts[6])
+
+    repo.currentIndexChanged.connect(update_target)
+    update_target()
+    for control in (caption, repo, branch, check, status):
+        layout.addWidget(control)
     details = QPlainTextEdit()
     details.setReadOnly(True)
 
@@ -96,4 +160,6 @@ def show_source_review(owner):
     close.clicked.connect(dialog.reject)
     layout.addWidget(close)
     close.setDefault(True)
+    dialog.fit_content(640, 520)
     dialog.exec()
+    dialog.deleteLater()

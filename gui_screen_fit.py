@@ -78,13 +78,18 @@ class AdaptiveDialog(ScreenDialog):
         super().__init__(owner)
         percent = getattr(getattr(owner, "interface_scale", None), "percent", 100)
         # Keep the scale selector usable even at the extremes of its own range.
-        self.factor = 1.0 if controls else max(0.75, percent / 100)
+        self.factor = 1.0 if controls else percent / 100
         font = self.font()
         font.setPointSizeF(max(8, 10 * self.factor))
         self.setFont(font)
 
     def fit_content(self, width, height=0):
+        from PyQt6.QtWidgets import QAbstractButton
         self.body.ensurePolished()
+        for button in self.body.findChildren(QAbstractButton):
+            button.ensurePolished()
+            button.setMinimumHeight(max(button.minimumHeight(), button.fontMetrics().height() + 8))
+
         layout = self.body.layout()
         layout.activate()
         limit = usable_size(self.screen().availableGeometry())

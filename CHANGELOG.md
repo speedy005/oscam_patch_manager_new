@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.7
+
+## 3.1.7 – EMU repository review, patch sounds and scaling
+
+- Select a saved repository and view its target branch for EMU 802/803. Check GitHub repository permissions and branch protection on demand. Uploads remain blocked.
+- Both patch methods avoid duplicate sounds and respect mute. Cancelling the dialog and finding no differences have distinct cues. The original WAV files are unchanged.
+- Scaling from 50% to 200% now covers existing and new rich text in the console, revision labels and adaptive dialogs. Small screens use more legible button text and consistent row heights and spacing.
+
+---
+
 # OSCam Patch-Manager 3.1.6
 
 ## 3.1.6 – Small screens, repository monitoring and sound feedback

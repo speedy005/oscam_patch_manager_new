@@ -55,6 +55,7 @@ class InterfaceScale:
         self.automatic = percent is None
         self.percent = initial_percent(window.screen(), percent)
         self.metrics = WeakKeyDictionary()
+        self.console = ConsoleScale(window.info_text)
 
     def fit_initial_layout(self):
         if not self.automatic or not self.window.isVisible():
@@ -91,6 +92,9 @@ class InterfaceScale:
     def refresh(self, *, baseline=False):
         factor = 1 if baseline else self.percent / DEFAULT_PERCENT
 
+        if not baseline or self.percent == DEFAULT_PERCENT:
+            self.console.apply(self.percent)
+
         def length(value):
             if value in (-1, 0, UNLIMITED):
                 return value
@@ -110,8 +114,9 @@ class InterfaceScale:
         def stylesheet(style):
             def scaled(match):
                 value = float(match[1]) * factor
-                if factor < 1 and style[:match.start()].rstrip().endswith("font-size:"):
-                    value = max(value, min(float(match[1]), 6 if match[2] == "pt" else 8))
+                if re.search(r"font-size\s*:\s*$", style[:match.start()], re.I):
+                    floor = 8.5 if match[2] == "pt" else 11
+                    value = max(value, floor if button else min(float(match[1]), floor))
                 return f"{value:g}{match[2]}"
             return STYLE_LENGTH.sub(scaled, style) if factor != 1 else style
 
@@ -119,15 +124,16 @@ class InterfaceScale:
             font = QFont(base)
             if factor != 1:
                 if font.pixelSize() > 0:
-                    font.setPixelSize(max(min(8, font.pixelSize()), length(font.pixelSize())))
+                    font.setPixelSize(max(11 if button else min(11, font.pixelSize()), length(font.pixelSize())))
                 elif font.pointSizeF() > 0:
-                    font.setPointSizeF(max(min(6, font.pointSizeF()), font.pointSizeF() * factor))
+                    font.setPointSizeF(max(8.5 if button else min(8, font.pointSizeF()), font.pointSizeF() * factor))
             return font
 
         widgets = [self.window, self.content, *self.content.findChildren(QWidget)]
         for widget in widgets:
             if widget is not self.window and widget.window() is not self.window:
                 continue
+            button = isinstance(widget, QAbstractButton)
             if widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
                 update(widget, "font", widget.font(), widget.setFont, font_size)
             update(widget, "style", widget.styleSheet(), widget.setStyleSheet, stylesheet)
@@ -158,11 +164,14 @@ class InterfaceScale:
             margins = layout.getContentsMargins()
             update(layout, "margins", margins, lambda values: layout.setContentsMargins(*values),
                    lambda values: tuple(map(length, values)))
+            def gap(base):
+                return max(3, length(base)) if base > 2 else length(base)
+
             if isinstance(layout, QGridLayout):
-                update(layout, "h_gap", layout.horizontalSpacing(), layout.setHorizontalSpacing, length)
-                update(layout, "v_gap", layout.verticalSpacing(), layout.setVerticalSpacing, length)
+                update(layout, "h_gap", layout.horizontalSpacing(), layout.setHorizontalSpacing, gap)
+                update(layout, "v_gap", layout.verticalSpacing(), layout.setVerticalSpacing, gap)
             else:
-                update(layout, "gap", layout.spacing(), layout.setSpacing, length)
+                update(layout, "gap", layout.spacing(), layout.setSpacing, gap)
 
 
 def show_scaling_settings(window):
@@ -265,3 +274,74 @@ def show_scaling_settings(window):
     buttons.rejected.connect(dialog.reject)
     if dialog.exec() != QDialog.DialogCode.Accepted and scaling.percent != previous:
         scaling.apply(previous)
+
+
+class ConsoleScale:
+    """Scale explicit rich text in place, preserving links, selections and log anchors."""
+
+    def __init__(self, editor):
+        from PyQt6.QtCore import QTimer
+        self.document = editor.document()
+        self.percent = 100
+        self.pending = None
+        self.timer = QTimer(editor)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.flush)
+        self.document.contentsChange.connect(self.changed)
+
+    def changed(self, position, removed, added):
+        if added and self.percent != 100 and not getattr(self, "busy", False):
+            self.pending = position if self.pending is None else min(self.pending, position)
+            if not self.timer.isActive():
+                self.timer.start(0)
+
+    def apply(self, percent):
+        if self.percent != percent:
+            self.percent = percent
+            self.pending = 0
+            self.flush()
+
+    def flush(self):
+        from PyQt6.QtGui import QTextCursor, QTextFormat, QTextCharFormat
+        if self.pending is None:
+            return
+        self.timer.stop()
+        block = self.document.findBlock(self.pending)
+        self.pending = None
+        key = QTextFormat.Property.UserProperty.value + 317
+        edits = []
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                fragment = it.fragment()
+                it += 1
+                fmt = fragment.charFormat()
+                for prop, floor in ((QTextFormat.Property.FontPixelSize, 11),
+                                    (QTextFormat.Property.FontPointSize, 8)):
+                    if not fmt.hasProperty(prop):
+                        continue
+                    current = fmt.property(prop)
+                    original = fmt.property(key) or current
+                    size = max(min(original, floor), original * self.percent / 100)
+                    if prop == QTextFormat.Property.FontPixelSize:
+                        size = round(size)
+                    if current != size:
+                        delta = QTextCharFormat()
+                        delta.setProperty(key, original)
+                        delta.setProperty(prop, size)
+                        edits.append((fragment.position(), fragment.length(), delta))
+                    break
+            block = block.next()
+        if not edits:
+            return
+        self.busy = True
+        cursor = QTextCursor(self.document)
+        cursor.beginEditBlock()
+        try:
+            for start, count, delta in edits:
+                cursor.setPosition(start)
+                cursor.setPosition(start + count, QTextCursor.MoveMode.KeepAnchor)
+                cursor.mergeCharFormat(delta)
+        finally:
+            cursor.endEditBlock()
+            self.busy = False

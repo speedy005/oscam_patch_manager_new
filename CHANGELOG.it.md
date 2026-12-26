@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.7
+
+- Per EMU 802/803 è possibile scegliere un repository salvato e vedere il ramo di destinazione. I permessi GitHub e la protezione del ramo si verificano su richiesta. Il caricamento resta bloccato.
+- Entrambi i metodi di creazione delle patch evitano suoni duplicati e rispettano la modalità silenziosa. Annullamento e confronto senza differenze hanno segnali distinti. I file WAV originali restano invariati.
+- La scala dal 50 al 200% si applica al testo formattato già presente e nuovo nella console, alle revisioni e alle finestre adattive. Sugli schermi piccoli i pulsanti sono più leggibili, con altezze e spaziature uniformi.
+
+---
+
 # OSCam Patch-Manager 3.1.6
 
 - La scala va dal 50 al 200%. La regolazione automatica considera lo spazio disponibile, i DPI logici e le righe a capo. Le finestre di dialogo e i pulsanti si adattano alle traduzioni sugli schermi piccoli. La scala salvata viene mantenuta.
