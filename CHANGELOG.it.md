@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.0.9
+
+- La durata minima predefinita della schermata iniziale è scesa da 22 a 2 secondi. Tutti i controlli necessari all’avvio vengono comunque completati.
+- SpeedyNitro è stato rimosso completamente.
+- Speedy OSCam Build Tool è stato rimosso.
+- La pulizia elimina i vecchi file del programma solo se le impronte SHA-256 corrispondono a quelle originali. I file personali, i file modificati e i collegamenti simbolici rimangono intatti.
+- Tutti i 201 test automatici sono stati superati.
+
+---
+
 # OSCam Patch-Manager 3.0.8
 
 - La finestra di conferma della chiusura non avvia più la barra animata delle attività. L’animazione finale inizia solo dopo la conferma e la conclusione delle attività in background.

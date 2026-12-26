@@ -1,4 +1,4 @@
-"""Read-only method information for the renewal button."""
+"""Renewal status and local EMU source selection."""
 from revision_overview import revision_overview
 
 _TEXT = {
@@ -78,6 +78,8 @@ def show_renew_status_dialog(owner):
     details.setWordWrap(True)
     details.setTextFormat(Qt.TextFormat.PlainText)
     layout.addWidget(details)
+    from patch_repository import add_source_selector
+    add_source_selector(owner, dialog, layout)
 
     workflow_button = QPushButton(workflow, dialog)
     classic_button = QPushButton(classic, dialog)

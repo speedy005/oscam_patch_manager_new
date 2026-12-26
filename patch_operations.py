@@ -635,11 +635,8 @@ def ensure_git_repository(
             f"{description}: Repository-URL fehlt."
         )
 
-    repo_dir = os.path.abspath(
-        os.path.expanduser(
-            os.path.expandvars(str(repo_dir))
-        )
-    )
+    from paths import staged_git_clone, workspace_git_env, workspace_path
+    repo_dir = str(workspace_path(repo_dir))
 
     from patch_automation_text import message
     def label(key):
@@ -698,48 +695,6 @@ def ensure_git_repository(
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)
 
-    def cleanup_failed_clone():
-        import shutil
-        import stat
-        import time
-
-        def handle_remove_error(func, path, exc_info):
-            try:
-                os.chmod(path, stat.S_IWRITE)
-                func(path)
-            except OSError:
-                raise
-
-        last_error = None
-
-        for attempt in range(10):
-            try:
-                if os.path.islink(repo_dir):
-                    os.remove(repo_dir)
-                elif os.path.isdir(repo_dir):
-                    shutil.rmtree(
-                        repo_dir,
-                        onerror=handle_remove_error,
-                    )
-                elif os.path.exists(repo_dir):
-                    os.remove(repo_dir)
-
-                if not os.path.lexists(repo_dir):
-                    return
-
-                last_error = "Zielverzeichnis ist weiterhin vorhanden."
-
-            except OSError as exc:
-                last_error = str(exc)
-
-            time.sleep(0.5)
-
-        raise RuntimeError(
-            f"{description}: Fehlgeschlagenes Clone-Verzeichnis "
-            f"konnte nicht gelöscht werden: {repo_dir}\n"
-            f"Letzter Fehler: {last_error}"
-        )
-
     # --------------------------------------------------------
     # Git-Clone vorbereiten
     # --------------------------------------------------------
@@ -767,10 +722,7 @@ def ensure_git_repository(
                 str(depth_value),
             ])
 
-    command.extend([
-        str(repo_url),
-        repo_dir,
-    ])
+    command.extend(["--", str(repo_url)])
 
     log(f"[GIT] {label('clone')} · {description} · {repo_url} → {repo_dir} · {depth or '∞'}")
 
@@ -778,94 +730,92 @@ def ensure_git_repository(
     # Klonen ausführen
     # --------------------------------------------------------
 
-    try:
-        import os
-        import signal
-
-        popen_kwargs = {
-            "cwd": parent_dir or None,
-            "stdout": subprocess.PIPE,
-            "stderr": subprocess.PIPE,
-            "stdin": subprocess.DEVNULL,
-            "text": True,
-            "encoding": "utf-8",
-            "errors": "replace",
-            "shell": False,
-        }
-
-        if os.name == "nt":
-            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
-        else:
-            popen_kwargs["start_new_session"] = True
-
-        process = subprocess.Popen(command, **popen_kwargs)
-
+    with staged_git_clone(repo_dir) as clone:
         try:
-            stdout, stderr = process.communicate(timeout=clone_timeout)
-        except subprocess.TimeoutExpired:
+            import os
+            import signal
+
+            popen_kwargs = {
+                "cwd": parent_dir or None,
+                "env": workspace_git_env(),
+                "stdout": subprocess.PIPE,
+                "stderr": subprocess.PIPE,
+                "stdin": subprocess.DEVNULL,
+                "text": True,
+                "encoding": "utf-8",
+                "errors": "replace",
+                "shell": False,
+            }
+
             if os.name == "nt":
-                subprocess.run(
-                    ["taskkill", "/F", "/T", "/PID", str(process.pid)],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=5,
-                    check=False,
-                )
+                popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
             else:
-                os.killpg(process.pid, signal.SIGKILL)
+                popen_kwargs["start_new_session"] = True
+
+            process = subprocess.Popen([*command, clone], **popen_kwargs)
 
             try:
-                stdout, stderr = process.communicate(timeout=5)
+                stdout, stderr = process.communicate(timeout=clone_timeout)
             except subprocess.TimeoutExpired:
-                process.kill()
-                stdout, stderr = process.communicate()
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        timeout=5,
+                        check=False,
+                    )
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
 
-            raise subprocess.TimeoutExpired(
-                command, clone_timeout, output=stdout, stderr=stderr
+                try:
+                    stdout, stderr = process.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    stdout, stderr = process.communicate()
+
+                raise subprocess.TimeoutExpired(
+                    command, clone_timeout, output=stdout, stderr=stderr
+                )
+
+            class CloneResult:
+                pass
+
+            result = CloneResult()
+            result.returncode = process.returncode
+            result.stdout = stdout
+            result.stderr = stderr
+
+        except subprocess.TimeoutExpired as exc:
+            import os
+            timeout_message = f"{description} · {label('timeout')} · {clone_timeout} s\n{repo_url} → {repo_dir}"
+            raise RuntimeError(timeout_message) from exc
+
+        except OSError as exc:
+            raise RuntimeError(
+                f"{description} · {label('fetch')}\n"
+                f"{exc}"
+            ) from exc
+
+        if result.returncode != 0:
+            details = (
+                result.stderr
+                or result.stdout
+                or "Unbekannter Git-Fehler"
+            ).strip()
+
+            raise RuntimeError(
+                f"{description} · {label('fetch')}\n\n"
+                f"Repository: {repo_url}\n"
+                f"{label('target_label')} · {repo_dir}\n\n"
+                f"{details}"
             )
-
-        class CloneResult:
-            pass
-
-        result = CloneResult()
-        result.returncode = process.returncode
-        result.stdout = stdout
-        result.stderr = stderr
-
-    except subprocess.TimeoutExpired as exc:
-        cleanup_failed_clone()
-        import os
-        timeout_message = f"{description} · {label('timeout')} · {clone_timeout} s\n{repo_url} → {repo_dir}"
-        raise RuntimeError(timeout_message) from exc
-
-    except OSError as exc:
-        cleanup_failed_clone()
-        raise RuntimeError(
-            f"{description} · {label('fetch')}\n"
-            f"{exc}"
-        ) from exc
-
-    if result.returncode != 0:
-        cleanup_failed_clone()
-        details = (
-            result.stderr
-            or result.stdout
-            or "Unbekannter Git-Fehler"
-        ).strip()
-
-        raise RuntimeError(
-            f"{description} · {label('fetch')}\n\n"
-            f"Repository: {repo_url}\n"
-            f"{label('target_label')} · {repo_dir}\n\n"
-            f"{details}"
-        )
 
     # --------------------------------------------------------
     # Ergebnis prüfen
     # --------------------------------------------------------
 
     if not is_valid_git_repo(repo_dir):
-        cleanup_failed_clone()
         raise RuntimeError(
             f"{description}: Nach dem Klonen wurde kein gültiges "
             f"Git-Repository gefunden:\n{repo_dir}"

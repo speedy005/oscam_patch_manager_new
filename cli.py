@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 3.0.8."""
+"""Qt-free command-line entry point for OSCam Patch Manager 3.0.9."""
 from __future__ import annotations
 
 import argparse
@@ -509,6 +509,8 @@ def main(argv=None):
         print(m["root"], file=sys.stderr)
         return EXIT_SECURITY
     try:
+        from update_installation import remove_retired_build_files
+        remove_retired_build_files()
         result, code = _run(args, language)
         _emit(result, as_json=args.json, language=language)
         return code

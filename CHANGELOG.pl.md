@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.0.9
+
+- Domyślny minimalny czas wyświetlania ekranu powitalnego skrócono z 22 do 2 sekund. Wszystkie wymagane kontrole przy uruchamianiu nadal są wykonywane w całości.
+- Całkowicie usunięto SpeedyNitro.
+- Usunięto narzędzie Speedy OSCam Build Tool.
+- Podczas porządkowania stare pliki programu są usuwane tylko wtedy, gdy ich sumy kontrolne SHA-256 są zgodne z oryginalnymi. Pliki użytkownika, zmodyfikowane pliki i dowiązania symboliczne pozostają bez zmian.
+- Wszystkie 201 testów automatycznych zakończyło się pomyślnie.
+
+---
+
 # OSCam Patch-Manager 3.0.8
 
 - Okno potwierdzenia zamknięcia nie uruchamia już ruchomego paska zadań. Animacja końcowa rozpoczyna się dopiero po potwierdzeniu i zakończeniu zadań w tle.

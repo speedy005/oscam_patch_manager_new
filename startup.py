@@ -516,6 +516,8 @@ def _ensure_qtsvg():
 
 def main():
     """Configure Qt and start the OSCam Patch Manager GUI."""
+    from update_installation import remove_retired_build_files
+    remove_retired_build_files()
     # Avoid accidental recursive elevation.
     
 
@@ -804,11 +806,11 @@ def main():
         QTimer.singleShot(0, actually_start)
     else:
         try:
-            splash_duration = splash_config.get("splash_duration", 22000)
+            splash_duration = splash_config.get("splash_duration", 2000)
             try:
-                splash_duration = max(5000, min(60000, int(splash_duration)))
+                splash_duration = max(2000, min(60000, int(splash_duration)))
             except (TypeError, ValueError):
-                splash_duration = 22000
+                splash_duration = 2000
             splash_sound_enabled = bool(
                 splash_config.get("splash_sound_enabled", True)
             )

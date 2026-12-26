@@ -144,9 +144,9 @@ class StartupSettingsDialog(ModuleViewDialog):
         form.addRow(self._tr("Lautstärke:", "Volume:"), volume_row)
 
         self.duration = QSlider(Qt.Orientation.Horizontal)
-        self.duration.setRange(5, 60)
+        self.duration.setRange(2, 60)
         self.duration.setValue(
-            self._config_int("splash_duration", 22000, 5000, 60000) // 1000
+            self._config_int("splash_duration", 2000, 2000, 60000) // 1000
         )
         self.duration_label = QLabel()
         self.duration.valueChanged.connect(

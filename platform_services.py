@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import errno
 import hashlib
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import platform
 import signal
 import shutil
@@ -558,7 +558,26 @@ def _write_migration_journal(path, journal):
     encoded = (json.dumps(journal, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     atomic_write_bytes(path, encoded, mode=0o600)
 
-def _load_migration_journal(paths, *, max_bytes=1024 * 1024):
+def _completed_source_root(source, relative):
+    """Parse historical paths lexically. Never open or resolve a recorded root."""
+    path_type = PureWindowsPath if isinstance(relative, PureWindowsPath) else Path
+    recorded = path_type(source)
+    if (not recorded.is_absolute() or ".." in recorded.parts or "\x00" in source
+            or len(recorded.parts) <= len(relative.parts)):
+        return None
+    if isinstance(recorded, PureWindowsPath):
+        if (len(recorded.drive) != 2 or not recorded.drive[0].isascii()
+                or not recorded.drive[0].isalpha()
+                or any(part.endswith((" ", ".")) or any(c in '<>:"|?*' or ord(c) < 32 for c in part)
+                       for part in recorded.parts[1:])):
+            return None
+    root = recorded.parents[len(relative.parts) - 1]
+    if str(root / relative) != source:
+        return None
+    return root
+
+
+def _load_migration_journal(paths, *, max_bytes=1024 * 1024, read_only_history=False):
     path = _migration_journal_path(paths)
     payload = read_regular_file_nofollow(path, max_size=max_bytes)
     try:
@@ -576,16 +595,29 @@ def _load_migration_journal(paths, *, max_bytes=1024 * 1024):
             raise ValueError
     except ValueError as exc:
         raise PlatformServiceError("Legacy migration transaction id is invalid") from exc
-    allowed = {(str(src.absolute()), str(dst.absolute())) for src, dst in paths.legacy_file_targets()}
+    allowed = {str(dst.absolute()): src.absolute() for src, dst in paths.legacy_file_targets()}
+    history = read_only_history and value["state"] == "completed"
+    recorded_root = None
     seen = set()
     for item in value["items"]:
         allowed_item_keys = {"source", "target", "sha256", "status", "dev", "ino"}
         if not isinstance(item, dict) or not {"source", "target", "sha256", "status"} <= set(item) or not set(item) <= allowed_item_keys:
             raise PlatformServiceError("Legacy migration journal item is invalid")
-        pair = (item["source"], item["target"])
-        if pair not in allowed or pair in seen:
+        source, target = item["source"], item["target"]
+        if (not isinstance(source, str) or not isinstance(target, str)
+                or target not in allowed or target in seen):
             raise PlatformServiceError("Legacy migration journal contains an unrecognized path")
-        seen.add(pair)
+        seen.add(target)
+        expected = allowed[target]
+        if source == str(expected):
+            root = paths.install_dir
+        elif history and item["status"] in ("copied", "destination-exists", "ambiguous", "preserved-modified"):
+            root = _completed_source_root(source, expected.relative_to(paths.install_dir))
+        else:
+            root = None
+        if root is None or (recorded_root is not None and root != recorded_root):
+            raise PlatformServiceError("Legacy migration journal contains an unrecognized path")
+        recorded_root = root
         if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64 or any(c not in "0123456789abcdef" for c in item["sha256"]):
             raise PlatformServiceError("Legacy migration journal hash is invalid")
         if item["status"] not in _ITEM_STATES:
@@ -757,7 +789,7 @@ def migrate_legacy_files(paths: AppPaths, *, max_file_size=16 * 1024 * 1024):
     journal_path = _migration_journal_path(paths)
     with FileLock(lock_path, timeout=5.0):
         if journal_path.exists() or journal_path.is_symlink():
-            journal = _load_migration_journal(paths)
+            journal = _load_migration_journal(paths, read_only_history=True)
             if journal["state"] == "active":
                 return _resume_legacy_journal(paths, journal, max_file_size=max_file_size)
             return tuple(_migration_result(item, terminal_status="destination-exists" if journal["state"] == "completed" else None) for item in journal["items"])

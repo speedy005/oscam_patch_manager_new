@@ -13,6 +13,101 @@ def _update_text(translator, language, key, **kwargs):
         text += ": " + ", ".join(f"{name}={value}" for name, value in kwargs.items())
     return text
 
+def remove_retired_build_files():
+    """3.0.8 protects these two files from the normal delta deletion list."""
+    import hashlib
+    import json
+    import os
+    import stat
+    import sys
+    import tempfile
+    from datetime import datetime
+    from pathlib import Path
+    from platform_services import AppPaths
+
+    project = Path(__file__).resolve().parent
+    folder = project / "speedy_oscam_build"
+    try:
+        directory = folder.lstat()
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        print(f"[Update 3.0.9] {exc}", file=sys.stderr)
+        return
+    if not stat.S_ISDIR(directory.st_mode) or getattr(directory, "st_file_attributes", 0) & 0x400:
+        return
+
+    original_files = {
+        "run_speedy.py":
+            '3994417574217b2ab8fedc6fbe1b248576d5a027e24775bd138bb880eec7d05c',
+        "speedy-installer.pyz":
+            '5e9ba5730230ec61e69cb5d93d26e20fb9ff2c1095d668ac31e9ba02d9798a7f',
+    }
+
+    paths = AppPaths.discover(project)
+    log = None
+    try:
+        for config in (project / "config.json", paths.config_file):
+            if not os.path.lexists(config):
+                continue
+            info = config.lstat()
+            if not stat.S_ISREG(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                return
+            settings = json.loads(config.read_text(encoding="utf-8-sig"))
+            if not isinstance(settings, dict):
+                return
+            for key in ("s3_custom_path", "s4_custom_path", "ncam_custom_path"):
+                value = settings.get(key)
+                if value:
+                    custom = (project / Path(value.strip()).expanduser()).resolve()
+                    if folder.is_relative_to(custom) or custom.is_relative_to(folder):
+                        return
+
+        for name, digest in original_files.items():
+            target = folder / name
+            try:
+                info = target.lstat()
+            except FileNotFoundError:
+                continue
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or getattr(info, "st_file_attributes", 0) & 0x400):
+                continue
+            checksum = hashlib.sha256()
+            with target.open("rb") as source:
+                if not os.path.samestat(info, os.fstat(source.fileno())):
+                    continue
+                for chunk in iter(lambda: source.read(65536), b""):
+                    checksum.update(chunk)
+            if checksum.hexdigest() != digest:
+                continue
+
+            if log is None:
+                paths.log_dir.mkdir(parents=True, exist_ok=True)
+                log = tempfile.NamedTemporaryFile(
+                    mode="w", encoding="utf-8", dir=paths.log_dir, delete=False,
+                    prefix="update-3.0.9-", suffix=".log",
+                )
+            current = target.lstat()
+            if (not os.path.samestat(directory, folder.lstat())
+                    or not os.path.samestat(info, current)
+                    or current.st_nlink != 1 or current.st_size != info.st_size
+                    or current.st_mtime_ns != info.st_mtime_ns
+                    or current.st_ctime_ns != info.st_ctime_ns):
+                continue
+            target.unlink()
+            print(datetime.now().isoformat(), "Removed", target, "SHA256", digest,
+                  file=log, flush=True)
+
+        if log and os.path.samestat(directory, folder.lstat()) and not any(folder.iterdir()):
+            folder.rmdir()
+            print(datetime.now().isoformat(), "Removed empty directory", folder, file=log)
+    except (OSError, RuntimeError, TypeError, ValueError, AttributeError) as exc:
+        print(f"[Update 3.0.9] {exc}", file=log or sys.stderr)
+    finally:
+        if log:
+            log.close()
+
+
 def install_verified_release(project_dir, latest_version, current_version, language,
                            protected_dirs, protected_files, custom_keys,
                            update_progress, report_failure, report_log, checkpoint, text=None):
@@ -244,9 +339,7 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                             f"{download_label} ({size})")
         update_archive = update_service.download_verified_update(
             current_version, latest_version,
-            allow_delta=(project_dir / "speedy_oscam_build").is_dir()
-            or (project_dir / "speedy_bootstrap").is_dir(),
-            progress=download_progress, checkpoint=checkpoint,
+            allow_delta=True, progress=download_progress, checkpoint=checkpoint,
         )
         with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
             deletions = read_deletions(archive, installed_version=current_version)
@@ -423,16 +516,7 @@ def install_verified_release(project_dir, latest_version, current_version, langu
     rollback_errors = []
     update_committed = False
 
-    speedy_component_hashes = {
-        "run_speedy.py":
-            '3994417574217b2ab8fedc6fbe1b248576d5a027e24775bd138bb880eec7d05c',
-        "speedy-installer.pyz":
-            '5e9ba5730230ec61e69cb5d93d26e20fb9ff2c1095d668ac31e9ba02d9798a7f',
-    }
-
     try:
-        from speedy_provision import provision_speedy_components
-
         with zipfile.ZipFile(BytesIO(update_archive), "r") as archive:
             members = archive.namelist()
 
@@ -651,23 +735,6 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                     raise RuntimeError(_update_text(text, language, "install_file_failed", target=target))
             if configs != read_configs():
                 raise RuntimeError(_update_text(text, language, "config_error_title"))
-            speedy_result = provision_speedy_components(
-                project_dir,
-                archive,
-                root_name,
-                speedy_component_hashes,
-            )
-
-            if speedy_result not in (
-                "provisioned",
-                "existing_preserved",
-                "legacy_preserved",
-                "legacy_migrated",
-            ):
-                raise RuntimeError(
-                    _update_text(text, language, "speedy_unexpected_result")
-                )
-
             update_committed = True
 
         shutil.rmtree(backup_dir, ignore_errors=True)

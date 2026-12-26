@@ -2804,11 +2804,10 @@ class PatchManagerGUI(
         from PyQt6.QtCore import QTimer
         import re
 
-        presets=[
-            "https://github.com/oscam-mirror/oscam-emu.git",
-            "https://github.com/speedy005/Oscam-emu.git",
-        ]
-        current=str(getattr(self,"EMUREPO",None) or globals().get("EMUREPO",presets[0])).strip()
+        from patch_repository import PRESETS, active_source, save_source
+        presets = list(PRESETS)
+        saved = load_github_config() or {}
+        current = active_source(self, saved)
         if current and current not in presets:
             presets.insert(0,current)
 
@@ -2834,26 +2833,10 @@ class PatchManagerGUI(
         # Die Auswahl sofort als aktive Patch-Quelle merken.
         # create_patch() darf hier NICHT wieder auf eine alte
         # emu_repo_url aus der geladenen Config zurückfallen.
-        from oscam_upstream_replay import selected_branch
-        previous = getattr(self, "selected_emu_repo_url", None) or getattr(self, "EMUREPO", "")
-        branch = getattr(self, "selected_emu_repo_branch", "") if new_url == previous else ""
-        selected_repo_branch = selected_branch(new_url, branch, load_github_config() or {})
-        if not save_config({"EMUREPO": new_url, "emu_repo_url": new_url}, gui_instance=self, silent=True):
+        if not save_source(self, new_url, saved):
             QMessageBox.warning(self, lang_dict.get("emu_git_title", "OSCam-Emu Git"),
                                 lang_dict.get("oscam_source_save_error", "Could not save setting: {error}").format(error=CONFIG_FILE))
             return False
-        self.EMUREPO = new_url
-        self.selected_emu_repo_url = new_url
-        self.selected_emu_repo_branch = selected_repo_branch
-
-        # Eine OSCam-Emu-Revision gehört immer zu genau EINEM Repository.
-        # Wird über "Repo URL" das Repository gewechselt, darf eine zuvor
-        # ausgewählte SHA aus dem alten Repository nicht weiterverwendet werden.
-        self.selected_emu_commit = None
-        self.selected_emu_commit_repo_url = ""
-        self.selected_emu_commit_branch = ""
-        self.selected_emu_branch_tip = None
-        self.display_emu_commit = None
         globals()["SELECTED_EMU_COMMIT"] = ""
         globals()["SELECTED_EMU_COMMIT_REPO_URL"] = ""
 

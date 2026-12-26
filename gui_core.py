@@ -1344,9 +1344,11 @@ class PatchManagerCoreMixin:
             return False
 
         def git_run(args, cwd=stream_dir, check=True, timeout=1200):
+            from paths import workspace_git_env
             result = subprocess.run(
                 [git] + list(args),
                 cwd=cwd,
+                env=workspace_git_env(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -1374,15 +1376,12 @@ class PatchManagerCoreMixin:
 
         try:
             # Repository bei Bedarf anlegen/klonen.
-            if not os.path.isdir(stream_dir) or not os.path.isdir(
-                os.path.join(stream_dir, ".git")
-            ):
-                ensure_git_repository(
-                    stream_dir,
-                    stream_url,
-                    description="Streamboard",
-                    clone_timeout=1200,
-                )
+            ensure_git_repository(
+                stream_dir,
+                stream_url,
+                description="Streamboard",
+                clone_timeout=1200,
+            )
 
             initial_head = checkout_ready()
             if not initial_head:
@@ -1630,7 +1629,7 @@ class PatchManagerCoreMixin:
 
             # Exakt diesen Commit auschecken. Kein Reset --hard und kein git clean.
             git_run(
-                ["checkout", "--detach", selected],
+                ["checkout", "--no-overwrite-ignore", "--detach", selected],
                 timeout=1200,
             )
 
@@ -1730,16 +1729,14 @@ class PatchManagerCoreMixin:
                 de_fallback if is_de else en_fallback
             )
 
-        from paths import EMU_SOURCE_DIR, EMUREPO_URL
+        from paths import EMU_SOURCE_DIR
         from oscam_upstream_replay import selected_branch, fetch_emu_branch
         from patch_automation_text import message
 
         emu_dir = os.path.abspath(EMU_SOURCE_DIR)
         saved = load_github_config() or {}
-        profile = getattr(self, "current_config", None) or {}
-        emu_url = str(getattr(self, "selected_emu_repo_url", None) or
-                      getattr(self, "EMUREPO", None) or saved.get("emu_repo_url") or
-                      profile.get("emu_repo_url") or profile.get("EMUREPO") or EMUREPO_URL).strip()
+        from patch_repository import active_source, PRESETS
+        emu_url = active_source(self, saved)
 
         def branch_for(url):
             active = getattr(self, "selected_emu_repo_branch", "") if url == emu_url else ""
@@ -1749,6 +1746,7 @@ class PatchManagerCoreMixin:
         emu_repo_choices = {
             "OSCam-EMU Mirror": "https://github.com/oscam-mirror/oscam-emu.git",
             "speedy005 OSCam-EMU": "https://github.com/speedy005/Oscam-emu.git",
+            "speedy005/oscam-emu-new": PRESETS[2],
         }
 
         
@@ -1781,9 +1779,11 @@ class PatchManagerCoreMixin:
             return False
 
         def git_run(args, cwd=emu_dir, check=True, timeout=1200):
+            from paths import workspace_git_env
             result = subprocess.run(
                 [git] + list(args),
                 cwd=cwd,
+                env=workspace_git_env(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -1799,15 +1799,12 @@ class PatchManagerCoreMixin:
 
         try:
             # Repository bei Bedarf mit der aktuell konfigurierten URL anlegen.
-            if not os.path.isdir(emu_dir) or not os.path.isdir(
-                os.path.join(emu_dir, ".git")
-            ):
-                ensure_git_repository(
-                    emu_dir,
-                    emu_url,
-                    description="OSCam-Emu",
-                    clone_timeout=1200,
-                )
+            ensure_git_repository(
+                emu_dir,
+                emu_url,
+                description="OSCam-Emu",
+                clone_timeout=1200,
+            )
 
             # Keine lokalen Änderungen überschreiben.
             status = git_run(["status", "--porcelain"], timeout=60)
@@ -2118,7 +2115,7 @@ class PatchManagerCoreMixin:
                              expected=shown, commit=selected)
             # Exakt diesen Commit auschecken.
             git_run(
-                ["checkout", "--detach", selected],
+                ["checkout", "--no-overwrite-ignore", "--detach", selected],
                 timeout=1200,
             )
 

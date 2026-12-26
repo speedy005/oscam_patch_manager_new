@@ -1273,7 +1273,7 @@ class CinematicMatrixSplash(QWidget):
 
     finished = pyqtSignal()
 
-    MIN_DURATION_MS = 5000
+    MIN_DURATION_MS = 2000
     VERSION_TITLE = f"OSCAM EMU PATCH MANAGER v{APP_VERSION}"
     VERSION_COLOR = "#FFA500"
     NEBULA_LOGO_CENTER = 0.52
@@ -1349,7 +1349,7 @@ class CinematicMatrixSplash(QWidget):
 
 
 
-    def __init__(self, duration=22000, parent=None, sound_enabled=True, sound_volume=65, variant='bot', animation_speed=100, sound_profile=None, *, language=None):
+    def __init__(self, duration=2000, parent=None, sound_enabled=True, sound_volume=65, variant='bot', animation_speed=100, sound_profile=None, *, language=None):
         super().__init__(parent)
         self.language = _splash_language(language)
 
@@ -2623,11 +2623,15 @@ class CinematicMatrixSplash(QWidget):
         self._success_sequence_finished = False
 
         if self.sounds.play("ready", 0.70, force=True):
-            QTimer.singleShot(12000, self._play_final_glitch)
+            QTimer.singleShot(min(12000, max(0, self._remaining_ms() - 1500)), self._play_final_glitch)
         else:
             # Audio fehlt oder konnte nicht gestartet werden.
             QTimer.singleShot(0, self._play_final_glitch)
 
+
+    def _remaining_ms(self):
+        elapsed = (time.monotonic() - self.started_at) * 1000
+        return max(0, int(self.duration - elapsed))
 
     def _play_final_glitch(self):
         if self.is_closing:
@@ -2635,7 +2639,7 @@ class CinematicMatrixSplash(QWidget):
 
         if self.sounds.play("glitch", 0.70, force=True):
             QTimer.singleShot(
-                1500,
+                min(1500, self._remaining_ms()),
                 self._finish_final_audio_sequence,
             )
         else:
@@ -2659,7 +2663,7 @@ class CinematicMatrixSplash(QWidget):
             time.monotonic() - self.started_at
         ) * 1000
 
-        # Mindestlaufzeit von 15 Sekunden erzwingen.
+        # Eingestellte Mindestlaufzeit einhalten.
         if elapsed < self.duration:
             return
 

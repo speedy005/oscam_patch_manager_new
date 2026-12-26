@@ -460,7 +460,6 @@ def repository_files():
         if filename.casefold() in SKIP_FILES:
             continue
         if (Path(filename).suffix.lower() in SKIP_EXTENSIONS
-                and name != "speedy_oscam_build.png"
                 and not (len(parts) == 1 and filename.startswith("CHANGELOG") and filename.endswith(".md"))):
             continue
         # Symlinks and other non-regular project files are not installed.

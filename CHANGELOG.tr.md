@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.0.9
+
+- Açılış ekranının varsayılan asgari gösterim süresi 22 saniyeden 2 saniyeye indirildi. Gerekli tüm başlangıç kontrolleri eksiksiz tamamlanır.
+- SpeedyNitro tamamen kaldırıldı.
+- Speedy OSCam Build Tool kaldırıldı.
+- Temizleme işlemi eski program dosyalarını yalnızca SHA-256 değerleri özgün dosyaların değerleriyle eşleştiğinde siler. Kullanıcı dosyaları, değiştirilmiş dosyalar ve sembolik bağlantılar korunur.
+- 201 otomatik testin tamamı başarıyla geçti.
+
+---
+
 # OSCam Patch-Manager 3.0.8
 
 - Çıkış onayı artık hareketli görev çubuğunu başlatmıyor. Kapanış animasyonu yalnızca onay ve arka plan görevlerinin tamamlanmasından sonra başlıyor.

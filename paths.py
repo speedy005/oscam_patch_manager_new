@@ -7,6 +7,9 @@ import platform
 import re
 import shutil
 import subprocess
+import stat
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from platform_services import AppPaths
@@ -16,7 +19,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "3.0.8"
+APP_VERSION = "3.0.9"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -327,6 +330,53 @@ def find_git_executable():
     return None
 
 
+def workspace_git_env():
+    """Keep Git credentials and policy, but never inherit another checkout."""
+    overrides = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+                 "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                 "GIT_NAMESPACE", "GIT_PREFIX"}
+    return {key: value for key, value in os.environ.items() if key.upper() not in overrides}
+
+
+def workspace_path(value):
+    """Use native paths only. A foreign drive must not become a relative folder."""
+    raw = os.path.expanduser(os.path.expandvars(os.fspath(value)))
+    if (not raw.strip() or (os.name != "nt" and re.match(r"^(?:[A-Za-z]:|\\\\)", raw))
+            or (os.name == "nt" and (raw.startswith("/mnt/") or
+                (os.path.splitdrive(raw)[0] and not os.path.isabs(raw))))):
+        raise ValueError(f"Invalid Git workspace: {raw}")
+    directory = Path(os.path.abspath(raw))
+    try:
+        info = directory.lstat()
+    except FileNotFoundError:
+        return directory
+    if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+        raise RuntimeError(f"Invalid Git workspace: {directory}")
+    return directory
+
+
+@contextmanager
+def staged_git_clone(destination):
+    """Only let Git clean up its own private clone, never a user's directory."""
+    target = workspace_path(destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists() and next(target.iterdir(), None) is not None:
+        raise FileExistsError(str(target))
+    with tempfile.TemporaryDirectory(prefix="git-stage-", dir=target.parent) as temp:
+        clone = Path(temp) / "checkout"
+        yield str(clone)
+        if not is_valid_git_repository(clone):
+            raise RuntimeError(f"Invalid Git checkout: {target}")
+        workspace_path(target)
+        if target.exists():
+            # rmdir cannot remove a non-empty directory, even after a race.
+            if os.name == "nt":
+                target.rmdir()
+            elif next(target.iterdir(), None) is not None:
+                raise FileExistsError(str(target))
+        clone.rename(target)
+
+
 def get_git_repository_root(repo_dir):
     """Return the actual Git root for a directory, or None."""
     git_executable = find_git_executable()
@@ -339,6 +389,7 @@ def get_git_repository_root(repo_dir):
                 git_executable, "-C", repo_dir,
                 "rev-parse", "--show-toplevel"
             ],
+            env=workspace_git_env(),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             stdin=subprocess.DEVNULL,
@@ -409,11 +460,7 @@ def ensure_git_repository(
             _path_text('missing_url', description=description)
         )
 
-    repo_dir = os.path.abspath(
-        os.path.expanduser(
-            os.path.expandvars(str(repo_dir))
-        )
-    )
+    repo_dir = str(workspace_path(repo_dir))
 
     git_executable = find_git_executable()
 
@@ -469,45 +516,47 @@ def ensure_git_repository(
         if depth_value > 0:
             command.extend(["--depth", str(depth_value)])
 
-    command.extend([str(repo_url), repo_dir])
+    command.extend(["--", str(repo_url)])
 
     log(_path_text('cloning', description=description))
     log(f"[GIT] URL: {repo_url}")
     log(_path_text('destination', repo_dir=repo_dir))
 
-    try:
-        result = subprocess.run(
-            command,
-            cwd=parent_dir or None,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            stdin=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=clone_timeout,
-            shell=False,
-        )
+    with staged_git_clone(repo_dir) as clone:
+        try:
+            result = subprocess.run(
+                [*command, clone],
+                env=workspace_git_env(),
+                cwd=parent_dir or None,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                stdin=subprocess.DEVNULL,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=clone_timeout,
+                shell=False,
+            )
 
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(
-            _path_text('timeout', clone_timeout=clone_timeout, description=description, repo_url=repo_url)
-        ) from exc
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                _path_text('timeout', clone_timeout=clone_timeout, description=description, repo_url=repo_url)
+            ) from exc
 
-    except OSError as exc:
-        raise RuntimeError(
-            _path_text('start_error', description=description, exc=exc)
-        ) from exc
+        except OSError as exc:
+            raise RuntimeError(
+                _path_text('start_error', description=description, exc=exc)
+            ) from exc
 
-    if result.returncode != 0:
-        details = (
-            result.stderr or result.stdout or
-            _path_text('unknown_error')
-        ).strip()
+        if result.returncode != 0:
+            details = (
+                result.stderr or result.stdout or
+                _path_text('unknown_error')
+            ).strip()
 
-        raise RuntimeError(
-            _path_text('clone_failed', description=description, details=details, repo_dir=repo_dir, repo_url=repo_url)
-        )
+            raise RuntimeError(
+                _path_text('clone_failed', description=description, details=details, repo_dir=repo_dir, repo_url=repo_url)
+            )
 
     if not git_is_valid(repo_dir):
         raise RuntimeError(

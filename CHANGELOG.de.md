@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.0.9
+
+- Die voreingestellte Mindestdauer des Splashscreens wurde von 22 auf 2 Sekunden verkürzt. Alle erforderlichen Startprüfungen laufen weiterhin vollständig durch.
+- SpeedyNitro wurde vollständig entfernt.
+- Das Speedy OSCam Build Tool wurde entfernt.
+- Die Bereinigung entfernt alte Programmdateien nur bei übereinstimmender SHA-256-Prüfsumme. Eigene Dateien, geänderte Dateien und symbolische Links bleiben erhalten.
+- Alle 201 automatisierten Tests wurden bestanden.
+
+---
+
 # OSCam Patch-Manager 3.0.8
 
 - Beim Öffnen der Beenden-Abfrage startet kein wandernder Aufgabenbalken mehr. Die bestehende Abschlussanimation beginnt erst nach Bestätigung und Abschluss der Hintergrundaufgaben.

@@ -96,7 +96,7 @@ ACTION_ICONS = {
     "github_upload_patch": "upload", "github_upload_emu": "upload", "source_upload": "upload",
     "oscam_emu_git_patch": "play", "oscam_emu_git_clear": "trash",
     "s3_menu": "terminal", "s4_menu": "terminal", "ncam_menu": "terminal",
-    "fix_perms": "lock", "speedy_oscam_build": "chip", "streamboard_checkout": "branch",
+    "fix_perms": "lock", "streamboard_checkout": "branch",
     "oscam_emu_revision": "branch", "s3_backup_renew": "copy", "webif_styles": "theme", "oscam_git_sync": "refresh", "patch_automation": "settings",
 }
 

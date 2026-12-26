@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from datetime import date
 import re
+import stat
 import subprocess
 import tempfile
 
@@ -14,7 +15,7 @@ from oscam_source_integration import stream_master
 from patch_automation_text import message
 from patch_gitlinks import source_patch
 from oscam_upstream_replay import fetch_emu_branch, selected_branch
-from paths import APP_PATHS, EMUREPO_URL, STREAMREPO, get_selected_stream_repo_url
+from paths import APP_PATHS, STREAMREPO, get_selected_stream_repo_url
 from translations import TEXTS
 
 
@@ -22,10 +23,8 @@ def target_source(gui):
     """Freeze the same repository and branch as the revision picker, without credentials."""
     from patch_format import load_github_config
     saved = load_github_config() or {}
-    profile = getattr(gui, "current_config", None) or {}
-    url = str(getattr(gui, "selected_emu_repo_url", None) or
-              getattr(gui, "EMUREPO", None) or saved.get("emu_repo_url") or
-              profile.get("emu_repo_url") or profile.get("EMUREPO") or EMUREPO_URL).strip()
+    from patch_repository import active_source
+    url = active_source(gui, saved)
     return url, selected_branch(url, getattr(gui, "selected_emu_repo_branch", ""), saved)
 
 
@@ -62,11 +61,12 @@ def create_git_patch(gui, _widget=None, progress_callback=None):
         local = Path(STREAMREPO)
         url = get_selected_stream_repo_url()
         selected = gui.selected_streamboard_commit
+        from paths import STREAM_REPO_CHOICES
+        if url not in STREAM_REPO_CHOICES.values():
+            raise RuntimeError(message(lang, "invalid"))
         if selected and (not re.fullmatch(r"[a-f0-9]{40}", selected)
                          or gui.selected_streamboard_commit_repo_url != url):
-            raise RuntimeError(message(lang, "invalid"))
-        if not (local / ".git").exists():
-            raise RuntimeError(labels["git_patch_workspace"] + " · " + str(local))
+            raise RuntimeError(message(lang, "origin") + " · " + message(lang, "revision"))
         target_url, branch = gui.git_target
         if branch.casefold() in {"emu-802", "emu-803", "speedy-802", "speedy-803"}:
             raise RuntimeError(labels["choice_invalid"])
@@ -90,6 +90,9 @@ def create_git_patch(gui, _widget=None, progress_callback=None):
         log(labels["git_patch_ok"] + " · " + str(result), "success")
         progress(100)
         return True
+    except subprocess.TimeoutExpired:
+        log("❌ " + message(lang, "timeout"), "error")
+        return False
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         log("❌ " + str(exc), "error")
         return False
@@ -154,10 +157,21 @@ def _build(local, folder, url, selected, lang, log, progress, *,
     def text(*args, **kw):
         return run(*args, **kw).decode("utf-8", "replace").strip()
 
-    if not local.samefile(text("rev-parse", "--show-toplevel", cwd=local)):
-        raise RuntimeError(message(lang, "invalid"))
-
     def snapshot():
+        # A fresh profile may have no checkout yet. Only a genuinely absent
+        # or empty directory can use the disposable upstream repository.
+        try:
+            info = local.lstat()
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise RuntimeError(message(lang, "invalid") + " · " + str(local))
+        if not (local / ".git").exists():
+            if next(local.iterdir(), None) is None:
+                return None
+            raise RuntimeError(labels["git_patch_workspace"] + " · " + str(local))
+        if not local.samefile(text("rev-parse", "--show-toplevel", cwd=local)):
+            raise RuntimeError(message(lang, "invalid") + " · " + str(local))
         if run("ls-files", "--unmerged", "-z", cwd=local):
             raise RuntimeError(labels["git_patch_conflict"] + "\n" +
                                text("diff", "--name-only", "--diff-filter=U", cwd=local))
@@ -166,10 +180,14 @@ def _build(local, folder, url, selected, lang, log, progress, *,
         return text("rev-parse", "--verify", "HEAD^{commit}", cwd=local)
 
     local_head = snapshot()
-    run("clone", "--no-checkout", "--no-local", "--single-branch", "--no-tags",
-        "--", str(local), str(repo), cwd=folder)
-    if text("rev-parse", "HEAD") != local_head:
-        raise RuntimeError(message(lang, "changed"))
+    if local_head is None:
+        log("Git · " + message(lang, "local") + " · " + str(local) + " → " + url)
+        run("init", "--quiet", "--template=", str(repo), cwd=folder)
+    else:
+        run("clone", "--no-checkout", "--no-local", "--single-branch", "--no-tags",
+            "--", str(local), str(repo), cwd=folder)
+        if text("rev-parse", "HEAD") != local_head:
+            raise RuntimeError(message(lang, "changed"))
     # Standard patches follow the chosen upstream, even when its mirror lags.
     source_tip = stream_master(lambda args, **kw: text(*args, **kw), url,
                                selected=selected or None, language=lang)

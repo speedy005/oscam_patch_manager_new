@@ -1,0 +1,101 @@
+"""Classic patch worker with local fixture remotes and no Qt event loop."""
+from pathlib import Path
+import importlib.util
+import shutil
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import paths
+
+GIT = shutil.which("git")
+
+
+@unittest.skipUnless(GIT, "Git required")
+class ClassicWorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory(prefix="classic git ")
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name).resolve()
+        self.source = self.root / "source"
+        self.target = self.root / "target"
+        self.local = self.root / "managed checkout"
+        self.source.mkdir()
+        self.git(self.source, "init", "-q", "--template=", "-b", "master")
+        (self.source / "globals.h").write_text('#define CS_VERSION "1.2.3-12345"\n')
+        (self.source / "module-webif.c").write_text("before\n")
+        self.git(self.source, "add", ".")
+        self.git(self.source, "commit", "-qm", "base")
+        self.base = self.git(self.source, "rev-parse", "HEAD")
+        self.git(self.root, "clone", "-q", str(self.source), str(self.target))
+        (self.target / "module-webif.c").write_text("after\n")
+        self.git(self.target, "commit", "-qam", "target")
+        self.tip = self.git(self.target, "rev-parse", "HEAD")
+        self.logs = []
+        self.gui = SimpleNamespace(
+            LANG="en", git_target=(str(self.target), "master"),
+            selected_streamboard_commit=None, selected_streamboard_commit_repo_url=str(self.source),
+            selected_emu_commit=None, selected_emu_commit_repo_url=str(self.target),
+            selected_emu_commit_branch="master", selected_emu_branch_tip=self.tip,
+            append_info=lambda widget, text, level: self.logs.append(text))
+        labels = {key: key for key in ("git_patch_ok", "git_patch_workspace", "git_patch_dirty",
+                                      "git_patch_empty", "git_patch_conflict")}
+        mocks = {"git_manager": SimpleNamespace(find_git_executable=lambda: GIT),
+                 "translations": SimpleNamespace(TEXTS={"en": labels}),
+                 "patch_format": SimpleNamespace(machine_header=lambda *args: "test header\n")}
+        spec = importlib.util.spec_from_file_location("classic_fixture", Path(__file__).resolve().parents[1] / "git_patch.py")
+        self.worker = importlib.util.module_from_spec(spec)
+        self.modules = mocks
+        with patch.dict(sys.modules, mocks):
+            spec.loader.exec_module(self.worker)
+        self.worker.STREAMREPO = str(self.local)
+        self.worker.get_selected_stream_repo_url = lambda: str(self.source)
+        self.worker.APP_PATHS = SimpleNamespace(install_dir=self.root)
+
+    def git(self, cwd, *args):
+        return subprocess.check_output([GIT, "-c", "user.name=Test", "-c",
+            "user.email=test@example.invalid", *args], cwd=cwd, text=True).strip()
+
+    def create(self):
+        with patch.dict(sys.modules, self.modules), patch.object(paths, "STREAM_REPO_CHOICES", {"test": str(self.source)}):
+            return self.worker.create_git_patch(self.gui)
+
+    def test_missing_and_empty_preserve_workspace(self):
+        self.assertTrue(self.create(), self.logs)
+        self.assertFalse(self.local.exists())
+        self.local.mkdir()
+        self.assertTrue(self.create(), self.logs)
+        self.assertEqual(list(self.local.iterdir()), [])
+        payload = Path(self.gui.git_patch_path).read_bytes()
+        self.assertIn(self.base.encode(), payload)
+        self.assertIn(self.tip.encode(), payload)
+
+    def test_detached_checkout_pinned_revisions_and_dirty_guard(self):
+        self.git(self.root, "clone", "-q", str(self.source), str(self.local))
+        self.git(self.local, "checkout", "-q", "--detach", self.base)
+        self.gui.selected_streamboard_commit = self.base
+        self.gui.selected_emu_commit = self.tip
+        self.assertTrue(self.create(), self.logs)
+        (self.local / "mine.txt").write_text("keep")
+        self.assertFalse(self.create())
+        self.assertIn("git_patch_dirty", self.logs[-1])
+        self.assertEqual((self.local / "mine.txt").read_text(), "keep")
+
+    def test_invalid_nonempty_directory_is_preserved(self):
+        self.local.mkdir()
+        (self.local / "mine.txt").write_text("keep")
+        self.assertFalse(self.create())
+        self.assertIn(str(self.local), self.logs[-1])
+        self.assertEqual((self.local / "mine.txt").read_text(), "keep")
+
+    def test_wrong_repository_and_unrelated_revision_rejected(self):
+        self.gui.selected_streamboard_commit = self.base
+        self.gui.selected_streamboard_commit_repo_url = str(self.target)
+        self.assertFalse(self.create())
+        self.gui.selected_streamboard_commit_repo_url = str(self.source)
+        self.gui.selected_streamboard_commit = self.tip
+        self.assertFalse(self.create())
+        self.assertFalse(list(self.root.glob("*.patch")))

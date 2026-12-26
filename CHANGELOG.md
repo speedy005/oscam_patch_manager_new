@@ -1,3 +1,17 @@
+# OSCam Patch-Manager 3.0.9
+
+## 3.0.9 – Faster startup and removal of legacy build tools
+
+- Reduce the default minimum splash screen duration from 22 seconds to 2 seconds. Saved preferences and all required startup checks are preserved.
+- Remove SpeedyNitro and the separate Speedy OSCam Build Tool. S3, S4 and NCam remain available.
+- Clean up obsolete program files only when their SHA-256 checksums match the originals. Preserve user files, modified files and symbolic links. Log the removal of the two protected legacy files on startup.
+- Fix startup after moving an installation on Windows. Completed migration records can refer to an earlier application folder. Recovery still requires the original paths.
+- Restore classic patch creation when the managed checkout is missing or empty. Preserve older checkouts and local changes, and validate selected revisions against their source.
+- Select the EMU repository in the creation and renewal dialogs. The new speedy005/oscam-emu-new option is available alongside the existing sources. The selection is stored locally. The GitHub-compatible comparison keeps its fixed endpoints.
+- Add regression tests for cleanup, migration, Git workspaces and repository selection.
+
+---
+
 # OSCam Patch-Manager 3.0.8
 
 ## 3.0.8 – Exit dialog and scaling controls

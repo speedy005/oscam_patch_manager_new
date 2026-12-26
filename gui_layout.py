@@ -1639,6 +1639,8 @@ class PatchManagerLayoutMixin:
         details.setTextFormat(Qt.TextFormat.PlainText)
         details.setWordWrap(True)
         layout.addWidget(details)
+        from patch_repository import add_source_selector
+        add_source_selector(self, box, layout)
         layout.addSpacing(8)
         clicked = None
 
