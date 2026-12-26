@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.4
+
+- Nach dreimaligem synchronem Blinken bleibt die bestätigte Revisionsnummer rot und die Statusmeldung grün. Die gesamte Zeile ist fett.
+- Die Dateiinformationen sind fett und farblich hervorgehoben. Die Dateigröße wird in KiB mit zwei Nachkommastellen angezeigt.
+
+---
+
 # OSCam Patch-Manager 3.1.3
 
 - Die Revisionsprüfung läuft weiterhin im Hintergrund. Das Protokoll zeigt das erste Ergebnis und danach nur Änderungen des Status oder der Revision.

@@ -138,10 +138,13 @@ def output_details(path, language, *, member=None):
                 header = patch.readline(512)
     match = re.fullmatch(r"patch version:[ \t]*(\d+(?:\.\d+)*-\d+-\d+(?:[ \t]+\([a-f0-9]+\))?)",
                          header.decode("utf-8-sig", "replace").strip(), re.I)
-    values = (match[1] if match else labels[4], f"{size} B", path.name, str(path))
-    colors = ("#00FF66" if match else "#FFAA00", "#FFCC33", "#55CCFF", "#DDAAFF")
+    amount = f"{size / 1024:.2f}"
+    if lang in ("de", "it", "gr", "el", "pl", "tr"):
+        amount = amount.replace(".", ",")
+    values = (match[1] if match else labels[4], f"{amount} KiB", path.name, str(path))
+    colors = ("#55E6A5" if match else "#FFAA00", "#FFD166", "#62D5FF", "#C9AEFF")
     return "<br>".join(
-        f'<b>{label}</b> · <span style="color:{color}">{escape(value)}</span>'
+        f'<b>{label} · <span style="color:{color}">{escape(value)}</span></b>'
         for label, color, value in zip(labels, colors, values)
     )
 

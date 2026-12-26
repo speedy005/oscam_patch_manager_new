@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.4
+
+## 3.1.4 – Revision colours and file details
+
+- After three synchronized flashes, the verified revision stays red and the status message stays green. The entire line is bold.
+- File details are bold with distinct colours. File sizes appear in KiB with two decimal places.
+
+---
+
 # OSCam Patch-Manager 3.1.3
 
 ## 3.1.3 – Revision notifications and file details

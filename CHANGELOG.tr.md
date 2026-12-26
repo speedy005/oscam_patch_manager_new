@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.4
+
+- Üç eşzamanlı yanıp sönmeden sonra doğrulanan revizyon numarası kırmızı, durum mesajı yeşil kalır. Satırın tamamı kalın yazılır.
+- Dosya bilgileri kalın yazıyla ve farklı renklerle vurgulanır. Dosya boyutu KiB cinsinden virgülden sonra iki basamakla gösterilir.
+
+---
+
 # OSCam Patch-Manager 3.1.3
 
 - Revizyon denetimi arka planda devam eder. Günlüğe ilk sonuçtan sonra yalnızca durum veya revizyon değişiklikleri kaydedilir.

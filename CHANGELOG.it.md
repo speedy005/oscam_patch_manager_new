@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.4
+
+- Dopo tre lampeggi sincronizzati, il numero di revisione verificato rimane rosso e il messaggio di stato verde. L’intera riga è in grassetto.
+- I dettagli del file sono in grassetto e in colori distinti. La dimensione è indicata in KiB con due decimali.
+
+---
+
 # OSCam Patch-Manager 3.1.3
 
 - Il controllo delle revisioni continua in background. Il registro mostra il primo risultato e poi solo le variazioni di stato o revisione.

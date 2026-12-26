@@ -1223,7 +1223,7 @@ class PatchManagerActionsMixin:
                     f'<span style="font-size:26px; font-weight:bold; color:#00FF00;">'
                     f'✅ [{html.escape(str(timestamp))}] '
                     f'{html.escape(str(msg))} </span>'
-                    f'<span style="font-size:26px; font-weight:bold; color:#00FF00;">'
+                    f'<span style="font-size:26px; font-weight:bold; color:#F70606;">'
                     f'(r{html.escape(str(old_rev))})</span><br>'
                     f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#FF0000;">'
                     f'{html.escape(message(lang, "source"))} · </span>'

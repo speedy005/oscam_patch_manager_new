@@ -103,9 +103,9 @@ class RevisionBlinkTests(unittest.TestCase):
                     win._maybe_start_revision_blink()
                     self.assertIs(timer, win._revision_blink_timer)
                     timer.timeout.callback()
-                    red = tick % 2 == 0
+                    red = tick % 2 == 0 or tick == 5
                     self.assertEqual("#F70606" in win.status_label.text(), red)
-                    self.assertEqual("transparent" in win.final_label.styleSheet(), red)
+                    self.assertEqual("transparent" in win.final_label.styleSheet(), tick % 2 == 0)
                     self.assertEqual(win.status_label.text().count("#00FF00"), 1 if red else 2)
                 win._maybe_start_revision_blink()
                 self.assertIsNone(win._revision_blink_timer)
@@ -115,7 +115,9 @@ class RevisionBlinkTests(unittest.TestCase):
         badge = online_only_badge(self.result, "de")
         self.assertIn("OSCam Online-Revision ist aktuell:", badge)
         self.assertTrue(badge.endswith("(r12091)</span>"))
-        self.assertEqual(badge.count("color:#00FF00"), 2)
+        self.assertEqual(badge.count("color:#00FF00"), 1)
+        self.assertIn("color:#F70606", badge)
+        self.assertEqual(badge.count("font-weight:bold"), 2)
         self.assertNotIn(self.sha[:10], badge)
         self.assertIsNone(online_only_badge(replace(self.result, heads=()), "de"))
 
@@ -133,9 +135,9 @@ class RevisionBlinkTests(unittest.TestCase):
         for i in range(2, 7):
             timer.timeout.callback()
             self.assertIn("color:#00FF00", win.status_label.text())
-            self.assertEqual("#F70606" in win.status_label.text(), i % 2 == 1)
-            if not i % 2:
-                self.assertEqual(win.status_label.text(), badge)
+            self.assertEqual("#F70606" in win.status_label.text(), i % 2 == 1 or i == 6)
+            if i in (2, 4):
+                self.assertEqual(win.status_label.text().count("#00FF00"), 2)
             self.assertEqual("color: transparent" in win.final_label.styleSheet(), i % 2 == 1)
         self.assertTrue(timer.stopped)
         self.assertIsNone(win._revision_blink_timer)
@@ -168,7 +170,9 @@ class RevisionBlinkTests(unittest.TestCase):
         result = replace(self.result, state="current", local=self.sha, local_rev="12091")
         badge = current_revision_badge(result, "de")
         self.assertIn("OSCam-Revision ist aktuell:", badge)
-        self.assertEqual(badge.count("color:#00FF00"), 2)
+        self.assertEqual(badge.count("color:#00FF00"), 1)
+        self.assertIn("color:#F70606", badge)
+        self.assertEqual(badge.count("font-weight:bold"), 2)
         win = self.window(result, badge)
         win._maybe_start_revision_blink()
         timer = win._revision_blink_timer
@@ -192,7 +196,7 @@ class RevisionBlinkTests(unittest.TestCase):
         self.assertIn("color:#00FF00", rich)
         self.assertIn("color:#FF0000", rich)
         self.assertIn("OSCam Online-Revision ist aktuell:", rich)
-        self.assertIn('color:#00FF00;">(r12091)</span><br>', rich)
+        self.assertIn('color:#F70606;">(r12091)</span><br>', rich)
         self.assertIn("Git-Quelle", rich)
         self.assertIn("Lokale OSCam-Basis nicht ausgecheckt", rich)
         self.assertIn('<span style="font-size:26px;font-weight:bold;color:#ffaa00;">'
@@ -248,16 +252,17 @@ class RevisionBlinkTests(unittest.TestCase):
                 self.assertIn("#ffaa00", label.setText.call_args.args[0])
                 self.assertNotIn("#00FF00", label.setText.call_args.args[0])
 
-    def test_verified_revision_recovers_from_red_on_relayout(self):
+    def test_verified_revision_finishes_red_after_relayout(self):
         badge = online_only_badge(self.result, "de")
         start, span = badge.rsplit("<span", 1)
-        win = self.window(self.result, start + "<span" + span.replace("#00FF00", "#F70606"))
+        win = self.window(self.result, start + "<span" + span.replace("#F70606", "#00FF00"))
         win._maybe_start_revision_blink()
-        self.assertEqual(win.status_label.text(), badge)
+        self.assertEqual(win.status_label.text().count("#00FF00"), 2)
         timer = win._revision_blink_timer
-        for _ in range(3):
+        for cycle in range(3):
             timer.timeout.callback()
             self.assertIn("#F70606", win.status_label.text())
             timer.timeout.callback()
-            self.assertEqual(win.status_label.text(), badge)
+            self.assertEqual("#F70606" in win.status_label.text(), cycle == 2)
+        self.assertEqual(win.status_label.text(), badge)
         self.assertTrue(timer.stopped)

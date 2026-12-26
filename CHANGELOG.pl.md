@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.4
+
+- Po trzech zsynchronizowanych mignięciach numer potwierdzonej rewizji pozostaje czerwony, a komunikat stanu zielony. Cały wiersz jest pogrubiony.
+- Informacje o pliku są pogrubione i wyróżnione kolorami. Rozmiar jest podawany w KiB z dwoma miejscami po przecinku.
+
+---
+
 # OSCam Patch-Manager 3.1.3
 
 - Sprawdzanie rewizji nadal działa w tle. Dziennik wyświetla pierwszy wynik, a następnie tylko zmiany stanu lub rewizji.

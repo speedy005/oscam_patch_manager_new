@@ -76,7 +76,9 @@ class FileDetails(unittest.TestCase):
                 text = output_details(path, lang)
                 labels.add(text.split("</b>")[0])
                 self.assertIn("2.26.07-11966-802 (5905109e)", text)
-                self.assertIn(f"{path.stat().st_size} B", text)
+                amount = f"{path.stat().st_size / 1024:.2f}"
+                self.assertIn((amount if lang == "en" else amount.replace(".", ",")) + " KiB", text)
+                self.assertEqual(text.count("</span></b>"), 4)
                 self.assertIn(str(path).replace("&", "&amp;"), text)
                 self.assertEqual(text.count("a &amp; b.patch"), 2)
                 self.assertEqual(text.count("color:"), 4)
@@ -84,7 +86,17 @@ class FileDetails(unittest.TestCase):
             self.assertEqual(output_details(path, "el"), output_details(path, "gr"))
             path.write_bytes(b"no version")
             self.assertIn("Unbekannt", output_details(path, "de"))
-            self.assertIn("10 B", output_details(path, "de"))
+            self.assertIn("0,01 KiB", output_details(path, "de"))
+
+    def test_localized_kib_and_bold_values(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder).resolve() / "test.patch"
+            path.write_bytes(b"patch version: 2.26.07-11966-802\n".ljust(1536))
+            for lang in ("de", "en", "gr", "it", "pl", "tr"):
+                rows = output_details(path, lang).split("<br>")
+                self.assertIn("1.50 KiB" if lang == "en" else "1,50 KiB", rows[1])
+                self.assertTrue(all(r.startswith("<b>") and r.endswith("</span></b>") for r in rows))
+                self.assertEqual(len({r.split("color:")[1][:7] for r in rows}), 4)
 
     def test_zip_uses_archived_revision_and_actual_zip_size(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -96,7 +108,7 @@ class FileDetails(unittest.TestCase):
             _, html, level = gui.append_info.call_args.args
             self.assertEqual(level, "html")
             self.assertIn("2.26.07-11967-803", html)
-            self.assertIn(f"{path.stat().st_size} B", html)
+            self.assertIn(f"{path.stat().st_size / 1024:.2f} KiB", html)
             self.assertIn("archive.zip", html)
             show_output_details(gui, None, path.parent / "missing.patch")
             self.assertEqual(gui.append_info.call_args.args[-1], "warning")

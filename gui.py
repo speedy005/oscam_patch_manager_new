@@ -1808,11 +1808,12 @@ class PatchManagerGUI(
         key = QTextFormat.Property.UserProperty.value + 312
         selections = [s for s in self.info_text.extraSelections() if not s.format.property(key)]
         result, cursor = target
-        if (red and result == self._oscam_revision_result
+        if (not red and getattr(self, "_revision_blink_timer", None) is not None
+                and result == self._oscam_revision_result
                 and cursor.selectedText() == f"(r{result.remote_rev})"):
             overlay = QTextEdit.ExtraSelection()
             overlay.cursor = cursor
-            overlay.format.setForeground(QColor("#F70606"))
+            overlay.format.setForeground(QColor("#00FF00"))
             overlay.format.setProperty(key, True)
             selections.append(overlay)
         self.info_text.setExtraSelections(selections)
@@ -1823,14 +1824,14 @@ class PatchManagerGUI(
         if timer is None:
             return
         self._revision_blink_timer = None
-        self._revision_red = False
-        self._paint_console_revision(False)
+        self._revision_red = True
+        self._paint_console_revision(True)
         timer.stop()
         timer.deleteLater()
-        status, label, red_html, visible_html, hidden_style, visible_style = self._blink_frames
+        status, label, red_html, green_html, resting_html, hidden_style, visible_style = self._blink_frames
         self._blink_frames = None
-        if status.text() == red_html:
-            status.setText(visible_html)
+        if status.text() in (red_html, green_html):
+            status.setText(resting_html)
         if label.styleSheet() == hidden_style:
             label.setStyleSheet(visible_style)
 
@@ -1851,22 +1852,26 @@ class PatchManagerGUI(
         if (not revision or len(color.findall(revision[1])) != 1
                 or len(color.findall(style)) != 1):
             return False
-        # Keep the verified green or fallback amber on every even tick.
+        # Only verified revisions finish red. Keep the mirror warning amber.
         from oscam_revision import matched_online_sources
         prefix = html[:revision.start()]
+        resting_html = html
         if matched_online_sources(self._oscam_revision_result):
+            resting_html = prefix + color.sub("color:#F70606", revision[1]) + revision[2]
             html = prefix + color.sub("color:#00FF00", revision[1]) + revision[2]
             if status.text() != html:
                 status.setText(html)
         red_html = prefix + color.sub("color: #F70606", revision[1]) + revision[2]
         hidden_style = color.sub("color: transparent", style)
-        self._blink_frames = (status, label, red_html, html, hidden_style, style)
+        self._blink_frames = (status, label, red_html, html, resting_html, hidden_style, style)
         self._blink_result = self._oscam_revision_result
         self._blink_language = self.LANG
         timer = QTimer(self)
         timer.setTimerType(Qt.TimerType.PreciseTimer)
         timer.setInterval(300)
         self._revision_blink_timer = timer
+        self._revision_red = False
+        self._paint_console_revision(False)
         phase = 0
 
         def advance():
@@ -1882,12 +1887,13 @@ class PatchManagerGUI(
                 return
             phase += 1
             visible = phase % 2 == 0
-            self._revision_red = not visible
-            self._paint_console_revision(self._revision_red)
-            status.setText(html if visible else red_html)
-            label.setStyleSheet(style if visible else hidden_style)
             if phase == 6:
                 self._stop_revision_blink()
+            else:
+                self._revision_red = not visible
+                self._paint_console_revision(self._revision_red)
+                status.setText(html if visible else red_html)
+                label.setStyleSheet(style if visible else hidden_style)
             manager = getattr(self, "sound_manager", None)
             if visible and manager and manager.enabled:
                 try:

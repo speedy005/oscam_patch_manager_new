@@ -20,7 +20,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "3.1.3"
+APP_VERSION = "3.1.4"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY

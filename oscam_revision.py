@@ -77,7 +77,7 @@ def _revision_badge(revision, lang, online=False):
     language = str(lang).lower()[:2]
     title = _BADGE_TITLES.get("gr" if language == "el" else language, _BADGE_TITLES["en"])[int(online)]
     return (f'<span style="color:#00FF00;font-size:26px;font-weight:bold">✓ {escape(title)}</span> '
-            f'<span style="color:#00FF00;font-size:26px;font-weight:bold">(r{escape(revision)})</span>')
+            f'<span style="color:#F70606;font-size:26px;font-weight:bold">(r{escape(revision)})</span>')
 
 
 def online_only_badge(result, lang):
@@ -100,7 +100,7 @@ def online_only_info_html(result, lang, timestamp, scale=100):
         '<div style="width:100%;text-align:left;">'
         '<span style="font-size:26px;font-weight:bold;color:#00FF00;">'
         f'✅ [{escape(str(timestamp))}] {escape(title)} </span>'
-        '<span style="font-size:26px;font-weight:bold;color:#00FF00;">'
+        '<span style="font-size:26px;font-weight:bold;color:#F70606;">'
         f'(r{result.remote_rev})</span><br>'
         f'<span style="font-size:{36 * scale / 100:g}px;font-weight:bold;color:#FF0000;">'
         f'{escape(message(language, "source"))} · </span>'
