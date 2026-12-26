@@ -5319,8 +5319,9 @@ class PatchManagerGUI(
             toolbar_buttons
         )
 
+        from patch_status import display_author
         self.setWindowTitle(
-            f"OSCam Toolkit v{APP_VERSION} | {getattr(self, 'patch_modifier', '')}"
+            f"OSCam Toolkit v{APP_VERSION} | {display_author(self.patch_modifier, self.LANG)}"
         )
 
         # Fenstereinstellungen laden; Wiederherstellung erfolgt nach show().

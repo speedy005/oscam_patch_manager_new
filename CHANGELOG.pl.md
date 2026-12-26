@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.5
+
+- Pojedynczy nieudany test nie oznacza już braku sieci. Rozróżniane są przekroczenie czasu, brak Git, odmowa dostępu i niepotwierdzone wyniki.
+- Brak autora jest oznaczony jako „Nie ustawiono”. Obie metody wpisują wtedy „unknown” w nagłówku. Zapisane nazwy pozostają bez zmian.
+- Dziennik wskazuje metodę. Oba okna pokazują dostępność wariantów. „Stan łatki” wyświetla ostatni stan i nie tworzy pliku.
+- Metoda klasyczna porównuje całe wybrane rewizje. Porównanie GitHub używa dwóch stałych gałęzi master i pomija .github, .gitlab oraz emu.
+
+---
+
 # OSCam Patch-Manager 3.1.4
 
 - Po trzech zsynchronizowanych mignięciach numer potwierdzonej rewizji pozostaje czerwony, a komunikat stanu zielony. Cały wiersz jest pogrubiony.

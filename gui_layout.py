@@ -1654,6 +1654,8 @@ class PatchManagerLayoutMixin:
         layout.addWidget(details)
         from patch_repository import add_source_selector
         add_source_selector(self, box, layout)
+        from patch_status import add_overview
+        add_overview(self, box, layout)
         layout.addSpacing(8)
         clicked = None
 
@@ -1729,6 +1731,8 @@ class PatchManagerLayoutMixin:
         bar.setFormat("%p%")
         bar.setToolTip("")
         bar.setAccessibleDescription("")
+        from patch_status import method_label
+        self.append_info(self.info_text, method_label(self.LANG, git_patch, workflow_patch, verified), "info")
         if git_patch and workflow_patch:
             from workflow_comparison import create_workflow_comparison
             worker = _PatchCreateWorker(self, create_workflow_comparison,

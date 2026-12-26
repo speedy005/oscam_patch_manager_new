@@ -1389,9 +1389,13 @@ class PatchManagerPatchMixin:
                     name
                 )
 
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                from startup_status_checks import status_text
+                code = getattr(exc.response, "status_code", None)
+                reason = "timeout" if isinstance(exc, requests.Timeout) else "unverified"
+                detail = f"HTTP {code}" if code else status_text(self.LANG, reason)
                 display_items[
-                    f"{name} [Offline]"
+                    f"{name} [{detail}]"
                 ] = (
                     url,
                     "unknown",
@@ -1399,8 +1403,9 @@ class PatchManagerPatchMixin:
                 )
 
             except Exception:
+                from startup_status_checks import status_text
                 display_items[
-                    f"{name} [Fehler]"
+                    f"{name} [{status_text(self.LANG, 'unverified')}]"
                 ] = (
                     url,
                     "unknown",

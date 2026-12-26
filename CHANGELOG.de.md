@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.5
+
+- Ein einzelner fehlgeschlagener Test meldet das Netzwerk nicht mehr pauschal als offline. Zeitüberschreitung, fehlendes Git, verweigerter Zugriff und unbestätigte Ergebnisse werden unterschieden.
+- Ein leerer Patch-Autor erscheint als „Nicht festgelegt“. Beide direkten Methoden verwenden dann „unknown“ im Header. Gespeicherte Namen bleiben erhalten.
+- Das Protokoll kennzeichnet die gewählte Methode. Beide Dialoge zeigen die verfügbaren Varianten. „Patch-Status“ zeigt nur den letzten Stand und erzeugt keine Datei.
+- Die klassische Methode vergleicht die vollständigen ausgewählten Commits. Der GitHub-Vergleich verwendet zwei feste master-Zweige und schließt .github, .gitlab und emu aus.
+
+---
+
 # OSCam Patch-Manager 3.1.4
 
 - Nach dreimaligem synchronem Blinken bleibt die bestätigte Revisionsnummer rot und die Statusmeldung grün. Die gesamte Zeile ist fett.

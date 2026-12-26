@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.5
+
+- Tek bir başarısız denetim artık tüm ağı çevrimdışı göstermez. Zaman aşımı, Git eksikliği, erişim reddi ve doğrulanmamış sonuçlar ayırt edilir.
+- Yazar yoksa “Belirtilmedi” gösterilir ve iki yöntem de başlıkta “unknown” kullanır. Kayıtlı adlar korunur.
+- Günlük seçilen yöntemi gösterir. Her iki pencere de varyantları listeler. “Yama durumu” yalnızca son durumu gösterir ve dosya oluşturmaz.
+- Klasik yöntem seçili revizyonların tamamını karşılaştırır. GitHub karşılaştırması iki sabit master dalını kullanır ve .github, .gitlab ile emu dizinlerini dışarıda bırakır.
+
+---
+
 # OSCam Patch-Manager 3.1.4
 
 - Üç eşzamanlı yanıp sönmeden sonra doğrulanan revizyon numarası kırmızı, durum mesajı yeşil kalır. Satırın tamamı kalın yazılır.

@@ -66,6 +66,45 @@ class ClassicWorkspaceTests(unittest.TestCase):
         with patch.dict(sys.modules, self.modules), patch.object(paths, "STREAM_REPO_CHOICES", {"test": str(self.source)}):
             return self.worker.create_git_patch(self.gui)
 
+
+    def test_same_revisions_different_scopes_and_real_headers(self):
+        import ast
+        from workflow_comparison import application_header, compare, format_export
+        # The production serializer is in a Qt module. Load only its pure function.
+        tree = ast.parse((Path(__file__).resolve().parents[1] / "patch_format.py").read_bytes())
+        serializer = next(n for n in tree.body if getattr(n, "name", "") == "machine_header")
+        namespace = {}
+        exec(compile(ast.Module(body=[serializer], type_ignores=[]), "<serializer>", "exec"), namespace)
+        self.modules["patch_format"].machine_header = namespace["machine_header"]
+        for folder in (".github", ".gitlab", "emu"):
+            (self.target / folder).mkdir()
+            (self.target / folder / "test.txt").write_bytes(b"fixture\n")
+        (self.target / "module-emulator-osemu.h").write_bytes(b"#define EMU_VERSION 803\n")
+        self.git(self.target, "add", ".")
+        self.git(self.target, "commit", "-qm", "test scope")
+        target = self.git(self.target, "rev-parse", "HEAD")
+        self.gui.patch_modifier = ""
+        self.assertTrue(self.create(), self.logs)
+        classic = Path(self.gui.git_patch_path).read_bytes()
+        body, tree_id = compare(GIT, self.target, self.base, target, self.root)
+        header = application_header(GIT, self.target, self.base, target, "unknown", namespace["machine_header"])
+        workflow = format_export(header, self.base, target, tree_id, body)
+        for data in (classic, workflow):
+            self.assertIn(b"patch modified by unknown (", data)
+            self.assertIn(("patch base commit: "+self.base).encode(), data)
+            self.assertIn(("patch target commit: "+target).encode(), data)
+            self.assertIn(b"diff --git a/module-webif.c", data)
+        self.assertIn(b"patch version: 1.2.3-12345-802", classic)
+        self.assertIn(b"patch version: 1.2.3-12345-803", workflow)
+        self.assertIn(b"patch validated tree:", workflow)
+        self.assertNotIn(b"patch validated tree:", classic)
+        for folder in (b".github", b".gitlab", b"emu"):
+            self.assertIn(b"a/"+folder+b"/test.txt", classic)
+            self.assertNotIn(b"a/"+folder+b"/test.txt", workflow)
+        self.gui.patch_modifier = "Fixture"
+        self.assertTrue(self.create(), self.logs)
+        self.assertIn(b"patch modified by Fixture (", Path(self.gui.git_patch_path).read_bytes())
+
     def test_missing_and_empty_preserve_workspace(self):
         self.assertTrue(self.create(), self.logs)
         self.assertFalse(self.local.exists())

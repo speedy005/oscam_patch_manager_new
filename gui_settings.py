@@ -2111,7 +2111,8 @@ class PatchManagerSettingsMixin:
         )
 
         # Patch Autor
-        current_name = getattr(self, "patch_modifier", "")
+        from patch_status import display_author
+        current_name = display_author(getattr(self, "patch_modifier", ""), self.LANG)
         safe_ui("btn_modifier", "setText", get_t("modifier_button_text"))
         safe_ui(
             "btn_modifier",

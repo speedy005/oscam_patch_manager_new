@@ -74,7 +74,8 @@ def _language(lang):
 
 
 def renew_dialog_text(lang):
-    return _TEXT[_language(lang)]
+    from patch_status import ui_labels
+    return (ui_labels(lang)[1], *_TEXT[_language(lang)][1:])
 
 
 def create_dialog_text(lang):
@@ -107,6 +108,8 @@ def show_renew_status_dialog(owner):
     if closing(owner):
         return
     title, workflow, classic, cancel, notice, _ = renew_dialog_text(getattr(owner, "LANG", "en"))
+    from patch_status import status_label
+    owner.append_info(owner.info_text, status_label(owner.LANG), "info")
     dialog = QDialog(owner)
     dialog.setWindowTitle(title)
     layout = QVBoxLayout(dialog)
@@ -124,6 +127,8 @@ def show_renew_status_dialog(owner):
     layout.addWidget(details)
     from patch_repository import add_source_selector
     add_source_selector(owner, dialog, layout)
+    from patch_status import add_overview
+    add_overview(owner, dialog, layout)
 
     workflow_button = QPushButton(workflow, dialog)
     classic_button = QPushButton(classic, dialog)

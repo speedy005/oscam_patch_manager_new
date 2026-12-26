@@ -107,7 +107,7 @@ def _standard_header(run, base, target, revision, stream_url, modifier, project,
         raise ValueError("Invalid source repository")
     if not all(re.fullmatch(r"[a-f0-9]{40}", oid) for oid in (base, target)):
         raise ValueError("Invalid Git revision")
-    name = str(modifier or "").strip()
+    name = str(modifier or "").strip() or "unknown"
     if name and (not name.isprintable() or len(name) > 255):
         raise ValueError("Invalid patch metadata")
     core = run("show", base + ":globals.h")

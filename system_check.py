@@ -166,9 +166,7 @@ class SystemCheckWorker(QObject):
                     "CPU Temperature",
                 ),
                 "network": self.tr("Netzwerk", "Network"),
-                "ping": "Ping Test",
                 "online": "Online",
-                "offline": "Offline",
                 "ok": "OK",
                 "missing": self.tr("FEHLT", "MISSING"),
                 "tool": self.tr("Prüfe Tool", "Checking tool"),
@@ -673,61 +671,11 @@ class SystemCheckWorker(QObject):
                 f"🌐 {T['network_check']}",
             )
 
-            ping_html = ""
-            network_status_html = ""
-
             if cancelled():
                 return
-            local_ip = None
-            ping_ms = None
-
-            try:
-                start = time.perf_counter()
-
-                with socket.create_connection(
-                    ("8.8.8.8", 53),
-                    timeout=self.SOCKET_TIMEOUT,
-                ) as conn:
-
-                    local_ip = conn.getsockname()[0]
-
-                ping_ms = int(
-                    (time.perf_counter() - start) * 1000
-                )
-
-                network_status_html = self.row(
-                    "📡",
-                    T["network"],
-                    f"{T['online']} ({local_ip})",
-                    C_GREEN,
-                    C_BLUE,
-                    size="18pt",
-                )
-
-                ping_html += self.row(
-                    "⚡",
-                    T["ping"],
-                    f"{ping_ms} ms",
-                    C_GREEN,
-                    C_BLUE,
-                )
-
-            except Exception:
-                network_status_html = self.row(
-                    "❌",
-                    T["network"],
-                    T["offline"],
-                    C_RED,
-                    C_RED,
-                    size="18pt",
-                )
-
-            self.network_status_html = network_status_html
-            self.html.emit(network_status_html + ping_html)
-
-            # ============================================================
-            # REPOSITORIES
-            # ============================================================
+            # Reuse the HTTPS probe below. A blocked public DNS port is not
+            # evidence of an offline network.
+            endpoint = {}
             repo_list = [
 
                 (
@@ -786,43 +734,28 @@ class SystemCheckWorker(QObject):
 
             total_repos = len(repo_list)
 
-            from startup_status_checks import collect_status_checks
+            from startup_status_checks import (collect_status_checks, network_result,
+                                                probe_repository, status_text)
+            from git_compat import select_git
+            candidate, _ = select_git()
+            git = candidate.path if candidate else None
 
             def probe(item):
-                _icon, r_name, host = item
+                _icon, name, host = item
                 if cancelled():
-                    return False
-                online = False
-
+                    return "unverified"
+                if name != "GitHub API Server":
+                    return probe_repository(git, host, self.SOCKET_TIMEOUT)
                 try:
-                    if r_name == "GitHub API Server":
-                        with socket.create_connection(
-                            (host, 443),
-                            timeout=self.SOCKET_TIMEOUT,
-                        ):
-                            online = True
-                    else:
-                        result = subprocess.run(
-                            ["git", "ls-remote", host, "HEAD"],
-                            capture_output=True,
-                            text=True,
-                            timeout=self.SOCKET_TIMEOUT,
-                            check=False,
-                        )
-
-                        online = (
-                            result.returncode == 0
-                            and bool(result.stdout.strip())
-                        )
-
-                except (
-                    OSError,
-                    socket.timeout,
-                    subprocess.TimeoutExpired,
-                ):
-                    online = False
-
-                return online
+                    start = time.perf_counter()
+                    with socket.create_connection((host, 443), timeout=self.SOCKET_TIMEOUT) as conn:
+                        endpoint["ip"] = conn.getsockname()[0]
+                        endpoint["ms"] = int((time.perf_counter() - start) * 1000)
+                    return "online"
+                except socket.timeout:
+                    return "timeout"
+                except OSError:
+                    return "unverified"
 
             completed_repos = 0
 
@@ -838,27 +771,27 @@ class SystemCheckWorker(QObject):
             if statuses is None:
                 return
 
-            for (icon, r_name, host), online in zip(repo_list, statuses):
+            state = network_result(statuses)
+            confirmed = state == "online"
+            label = status_text(self.lang, state)
+            ping_html = ""
+            if "ms" in endpoint:
+                label += f" ({endpoint['ip']})"
+                ping_html = self.row("⚡", "api.github.com · TCP 443",
+                                     f"{endpoint['ms']} ms", C_GREEN, C_BLUE)
+            self.network_status_html = self.row(
+                "📡", T["network"], label, C_GREEN if confirmed else C_YELLOW,
+                C_BLUE if confirmed else C_YELLOW, size="18pt")
+            self.html.emit(self.network_status_html + ping_html)
+
+            for (icon, r_name, host), result in zip(repo_list, statuses):
                 if cancelled():
                     return
-
+                online = result == "online"
                 repo_html += self.row(
-                    icon,
-                    r_name,
-                    T["online"]
-                    if online
-                    else T["offline"],
-                    (
-                        C_GREEN
-                        if online
-                        else C_RED
-                    ),
-                    (
-                        C_BLUE
-                        if online
-                        else C_RED
-                    ),
-                    S_REPO,
+                    icon, r_name, status_text(self.lang, result),
+                    C_GREEN if online else C_YELLOW,
+                    C_BLUE if online else C_YELLOW, S_REPO,
                 )
 
             # ============================================================

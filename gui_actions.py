@@ -2127,9 +2127,11 @@ class PatchManagerActionsMixin:
 
                 # Sicherer Zugriff auf Config
                 cfg_obj = getattr(self, "cfg", {})
-                author = cfg_obj.get(
-                    "patch_modifier", getattr(self, "patch_modifier", "")
-                )
+                from html import escape
+                from patch_status import display_author
+                author = escape(display_author(
+                    getattr(self, "patch_modifier", "") or cfg_obj.get("patch_modifier"), self.LANG
+                ))
                 repo_url = cfg_obj.get(
                     "EMUREPO",
                     getattr(self, "EMUREPO", "https://github.com/speedy005/Oscam-emu.git"),
@@ -2144,7 +2146,7 @@ class PatchManagerActionsMixin:
                 output.append(
                     f'<div style="font-family:{F_FAMILY}; font-size:{SZ_NORM}; '
                     f'color:{C_BLUE}; text-align:left;"><b>'
-                    f'🌐 {txt.get("repository", "Repository")}: {repo_url}'
+                    f'🌐 {txt.get("repository", "Repository")}: {escape(str(repo_url))}'
                     f'</b></div>'
                 )
                 output.append(

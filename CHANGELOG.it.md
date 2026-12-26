@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.5
+
+- Un singolo controllo fallito non indica più che la rete è offline. Si distinguono timeout, Git non disponibile, accesso negato ed esiti non confermati.
+- Se manca l’autore, appare «Non impostato» e le due modalità usano «unknown» nell’intestazione. I nomi salvati restano invariati.
+- Il registro identifica il metodo. Entrambe le finestre mostrano le varianti. «Stato patch» mostra solo l’ultimo stato e non crea file.
+- Il metodo classico confronta gli interi commit selezionati. Il confronto GitHub usa due rami master fissi ed esclude .github, .gitlab ed emu.
+
+---
+
 # OSCam Patch-Manager 3.1.4
 
 - Dopo tre lampeggi sincronizzati, il numero di revisione verificato rimane rosso e il messaggio di stato verde. L’intera riga è in grassetto.

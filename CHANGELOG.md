@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.1.5
+
+## 3.1.5 – Patch methods and connection status
+
+- A failed individual check no longer marks the entire network offline. Repository checks distinguish timeouts, missing Git, denied access and unconfirmed results.
+- An empty author is shown as not set. Classic patches use the same unknown author marker as GitHub comparisons. Saved names are preserved.
+- The log identifies each method. Both dialogs show variant availability. Patch status displays cached information only and creates no file.
+- Classic patches compare the full selected commits. GitHub comparisons use two fixed master branches and exclude .github, .gitlab and emu.
+
+---
+
 # OSCam Patch-Manager 3.1.4
 
 ## 3.1.4 – Revision colours and file details
