@@ -44,7 +44,7 @@ class MirrorPreviewTests(unittest.TestCase):
         parallel_status(lambda: RevisionResult("timeout"), lambda: PREVIEW,
                         lambda value: seen.append(value), lambda result: seen.append(result))
         self.assertEqual(seen, [PREVIEW, RevisionResult("timeout")])
-        self.assertIn("nicht bestätigt", preview_labels(PREVIEW, "de", failed=True)[1])
+        self.assertIn("Streamboard-Vergleich nicht verfügbar", preview_labels(PREVIEW, "de", failed=True)[0])
 
     def test_conflicting_full_result_not_replaced(self):
         seen = []

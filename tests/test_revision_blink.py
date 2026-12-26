@@ -112,12 +112,13 @@ class RevisionBlinkTests(unittest.TestCase):
         for i in range(2, 7):
             timer.timeout.callback()
             self.assertIn("color:#00FF00", win.status_label.text())
-            self.assertIn("color: #F70606" if i % 2 == 0 else "color: transparent",
-                          win.status_label.text())
+            if i < 6:
+                self.assertIn("color: #F70606" if i % 2 == 0 else "color: transparent",
+                              win.status_label.text())
             self.assertEqual("color: transparent" in win.final_label.styleSheet(), i % 2 == 1)
         self.assertTrue(timer.stopped)
         self.assertIsNone(win._revision_blink_timer)
-        self.assertIn("color: #F70606", win.status_label.text())
+        self.assertEqual(win.status_label.text(), badge)
         self.assertEqual(win.final_label.styleSheet(), original_style)
         self.assertEqual(win._oscam_revision_result, self.result)
 
@@ -145,14 +146,14 @@ class RevisionBlinkTests(unittest.TestCase):
     def test_current_still_uses_original_animation(self):
         result = replace(self.result, state="current", local=self.sha, local_rev="12091")
         badge = current_revision_badge(result, "de")
-        self.assertIn("OSCam Revision ist aktuell:", badge)
+        self.assertIn("OSCam-Revision ist aktuell:", badge)
         self.assertEqual(badge.count("color:#00FF00"), 2)
         win = self.window(result, badge)
         win._maybe_start_revision_blink()
         timer = win._revision_blink_timer
         for _ in range(6):
             timer.timeout.callback()
-        self.assertIn("color: #F70606", win.status_label.text())
+        self.assertEqual(win.status_label.text(), badge)
         self.assertEqual(win._oscam_revision_result.state, "current")
 
     def test_compact_captions_distinguish_local_and_online(self):
@@ -189,3 +190,21 @@ class RevisionBlinkTests(unittest.TestCase):
         win.final_label.visible = False
         win._maybe_start_revision_blink()
         self.assertIsNone(getattr(win, "_revision_blink_timer", None))
+
+    def test_mirror_revision_and_question_blink_three_times_together(self):
+        from mirror_status_preview import MirrorPreview
+        from oscam_revision import source_badge
+        result = RevisionResult("timeout", mirror_preview=MirrorPreview("12091", self.sha))
+        badge = source_badge(result, "de")
+        win = self.window(result, badge)
+        win._maybe_start_revision_blink()
+        timer = win._revision_blink_timer
+        for tick in range(6):
+            timer.timeout.callback()
+            self.assertEqual("transparent" in win.status_label.text(), tick % 2 == 0)
+            self.assertEqual("transparent" in win.final_label.styleSheet(), tick % 2 == 0)
+            self.assertEqual(win.final_label.text(), "Was bauen wir heute?")
+        self.assertTrue(timer.stopped)
+        self.assertEqual(win.status_label.text(), badge)
+        self.assertIn("Streamboard-Vergleich nicht verfügbar", badge)
+        self.assertNotIn("#00FF00", badge)

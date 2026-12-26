@@ -1,5 +1,4 @@
 """Build a Standard patch between two verified Git commits in a disposable clone."""
-import hashlib
 import os
 from pathlib import Path
 from datetime import date
@@ -242,25 +241,9 @@ def _build(local, folder, url, selected, lang, log, progress, *,
             text("ls-remote", "--exit-code", "--refs", target_url, ref).split() != [tip, ref]):
         raise RuntimeError(message(lang, "changed"))
     log("Git · " + message(lang, "source_hash") + " " + target + " · tree " + target_tree)
-    return _publish(payload, revision, base)
-
-
-def _publish(payload, revision, base):
-    directory = APP_PATHS.install_dir.resolve(strict=True)
-    digest = hashlib.sha256(payload).hexdigest()
-    final = directory / f"oscam-r{revision}-{base[:12]}-{digest[:16]}.patch"
-    with tempfile.TemporaryDirectory(dir=directory, prefix=".staging-") as stage:
-        tmp = Path(stage) / "candidate"
-        tmp.write_bytes(payload)
-        if tmp.read_bytes() != payload:
-            raise OSError("Git patch · SHA256")
-        if final.exists():
-            if final.read_bytes() != payload:
-                raise FileExistsError(str(final))
-        else:
-            os.replace(tmp, final)
-    return final
-
+    from workflow_comparison import publish_active
+    path, _ = publish_active(APP_PATHS, payload)
+    return path
 
 
 RENEW_DISABLED = {

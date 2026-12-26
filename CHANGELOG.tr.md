@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.0
+
+- Streamboard ve speedy OSCam Git üzerindeki doğrulanmış commit’ler aynıysa güncel OSCam revizyonu yeşil gösterilir. Yerel durum ayrı belirtilir.
+- Streamboard’a erişilemiyorsa speedy OSCam Git üzerinde doğrulanan çevrimiçi revizyon gösterilir ve karşılaştırmanın yapılamadığı belirtilir. Eşitleme uyarısı yalnızca doğrulanmış iki farklı commit için görünür.
+- Revizyon ve “Bugün ne derliyoruz?” sorusu altı dilde de birlikte üç kez yanıp söner.
+- Her iki yöntem de `oscam-emu.patch` dosyasını uygulamanın veri klasörüne kaydeder. İçeriği farklı bir dosyanın üzerine yazmadan önce aynı klasörde bir yedek oluşturulur ve doğrulanır. Yama başlığı, revizyon bilgileri ve kontroller değişmedi.
+- “Yama oluştur” ve “Yamayı yenile” pencerelerindeki düğme adları ve açıklamalar altı dilde güncellendi. Düğme boyutları yazı boyutuna ve metin uzunluğuna göre ayarlanır.
+
+---
+
 # OSCam Patch-Manager 3.0.9
 
 - Açılış ekranının varsayılan asgari gösterim süresi 22 saniyeden 2 saniyeye indirildi. Gerekli tüm başlangıç kontrolleri eksiksiz tamamlanır.

@@ -53,7 +53,10 @@ class ClassicWorkspaceTests(unittest.TestCase):
             spec.loader.exec_module(self.worker)
         self.worker.STREAMREPO = str(self.local)
         self.worker.get_selected_stream_repo_url = lambda: str(self.source)
-        self.worker.APP_PATHS = SimpleNamespace(install_dir=self.root)
+        self.data = self.root / "user data"
+        self.data.mkdir()
+        self.worker.APP_PATHS = SimpleNamespace(install_dir=self.root,
+                                                patch_file=self.data / "oscam-emu.patch")
 
     def git(self, cwd, *args):
         return subprocess.check_output([GIT, "-c", "user.name=Test", "-c",
@@ -99,3 +102,30 @@ class ClassicWorkspaceTests(unittest.TestCase):
         self.gui.selected_streamboard_commit = self.tip
         self.assertFalse(self.create())
         self.assertFalse(list(self.root.glob("*.patch")))
+
+    def test_both_methods_share_output_and_backup_exact_bytes(self):
+        from workflow_comparison import publish_active
+        previous = b"existing patch\x00\xff"
+        target, _ = publish_active(self.worker.APP_PATHS, previous)
+        self.assertTrue(self.create(), self.logs)
+        self.assertEqual(Path(self.gui.git_patch_path), target)
+        self.assertEqual(target, self.data / "oscam-emu.patch")
+        self.assertFalse(list(self.root.glob("oscam-r*.patch")))
+        backups = list(self.data.glob("oscam-emu.patch.*.bak"))
+        self.assertEqual([p.read_bytes() for p in backups], [previous])
+        classic = target.read_bytes()
+        self.assertIn(b"patch base commit: " + self.base.encode(), classic)
+        self.assertIn(b"patch target commit: " + self.tip.encode(), classic)
+        self.assertTrue(self.create(), self.logs)
+        self.assertEqual(list(self.data.glob("*.bak")), backups)
+        same_path, backup = publish_active(self.worker.APP_PATHS, b"next export")
+        self.assertEqual(same_path, target)
+        self.assertEqual(backup.read_bytes(), classic)
+
+    def test_classic_backup_failure_does_not_replace_patch(self):
+        target = self.worker.APP_PATHS.patch_file
+        target.write_bytes(b"keep")
+        with patch("platform_services.atomic_write_bytes", side_effect=OSError("backup failed")):
+            self.assertFalse(self.create())
+        self.assertEqual(target.read_bytes(), b"keep")
+        self.assertIn("backup failed", self.logs[-1])

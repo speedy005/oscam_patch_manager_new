@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.0
+
+- Stimmen die geprüften Commits von Streamboard und speedy OSCam Git überein, zeigt die Anwendung die aktuelle OSCam-Revision grün an. Der lokale Stand wird separat angezeigt.
+- Ist Streamboard nicht erreichbar, erscheint die geprüfte Online-Revision von speedy OSCam Git mit dem Hinweis „Streamboard-Vergleich nicht verfügbar“. Nur zwei unterschiedliche geprüfte Commits lösen die Synchronisationswarnung aus.
+- Die Revision und „Was bauen wir heute?“ blinken in allen sechs Sprachen dreimal synchron.
+- Beide Erstellungsmethoden speichern `oscam-emu.patch` im Datenordner der Anwendung. Vor dem Überschreiben einer abweichenden Datei wird im selben Ordner eine Sicherung erstellt und geprüft. Patch-Header, Revisionsangaben und Prüfungen bleiben unverändert.
+- Die Dialoge „Patch erstellen“ und „Patch erneuern“ erklären die verfügbaren Aktionen in allen sechs Sprachen. Die Schaltflächen passen sich der Schriftgröße und der Textlänge an.
+
+---
+
 # OSCam Patch-Manager 3.0.9
 
 - Die voreingestellte Mindestdauer des Splashscreens wurde von 22 auf 2 Sekunden verkürzt. Alle erforderlichen Startprüfungen laufen weiterhin vollständig durch.

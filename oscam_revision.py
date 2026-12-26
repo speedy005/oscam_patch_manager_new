@@ -1,4 +1,6 @@
 """Read-only comparison of local and verified upstream OSCam source commits."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 import os
@@ -7,6 +9,10 @@ import subprocess
 import tempfile
 
 from paths import STREAMBOARD_OSCAM_URL, SPEEDY_OSCAM_URL
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mirror_status_preview import MirrorPreview
 
 from patch_automation_text import _LANGS, _MESSAGES, message
 
@@ -22,6 +28,8 @@ class RevisionResult:
     local: str = ""
     remote: str = ""
     heads: tuple[str, ...] = ()
+    # Informational only. A single mirror is never a verified remote pair.
+    mirror_preview: MirrorPreview | None = None
 
     def display(self):
         def label(rev, commit):
@@ -55,7 +63,7 @@ def online_only_status(result, lang):
 
 # Compact status captions; details stay in the tooltip and the system log.
 _BADGE_TITLES = {
-    "de": ("OSCam Revision ist aktuell:", "OSCam Online-Revision ist aktuell:"),
+    "de": ("OSCam-Revision ist aktuell:", "OSCam Online-Revision ist aktuell:"),
     "en": ("OSCam revision is current:", "OSCam online revision is current:"),
     "it": ("Revisione OSCam aggiornata:", "Revisione OSCam online aggiornata:"),
     "pl": ("Rewizja OSCam jest aktualna:", "Rewizja OSCam online jest aktualna:"),
@@ -112,6 +120,49 @@ def current_revision_badge(result, lang):
             or result.heads != (result.remote, result.remote)):
         return None
     return _revision_badge(result.local_rev, lang)
+
+
+def matched_online_sources(result):
+    """The online badge compares upstreams, independently of local checkout age."""
+    return bool(result and result.state in ("current", "local", "update", "history")
+                and isinstance(result.remote, str) and isinstance(result.remote_rev, str)
+                and re.fullmatch(r"[a-f0-9]{40}", result.remote)
+                and re.fullmatch(r"[0-9]{1,10}", result.remote_rev)
+                and result.heads == (result.remote, result.remote)
+                and (result.state != "history" or (result.local and result.local_rev)))
+
+
+def comparison_reason(result, lang):
+    """Only verified, distinct upstream commits justify the sync warning."""
+    if result.state in ("sync_pending", "history"):
+        heads = result.heads
+        if (len(heads) == 2 and heads[0] != heads[1]
+                and all(isinstance(h, str) and re.fullmatch(r"[a-f0-9]{40}", h) for h in heads)):
+            return message(lang, "sync_pending")
+        if result.state == "sync_pending":
+            return message(lang, "invalid")
+    return message(lang, result.state)
+
+
+def mirror_status(result, lang):
+    from mirror_status_preview import NETWORK_STATES, preview_labels
+    if result is None or result.state not in NETWORK_STATES:
+        return None
+    return preview_labels(getattr(result, "mirror_preview", None), lang, failed=True)
+
+
+def source_badge(result, lang):
+    """Keep the revision in the last span for the synchronized blink timer."""
+    from html import escape
+    if matched_online_sources(result):
+        return _revision_badge(result.remote_rev, lang)
+    preview = mirror_status(result, lang)
+    if preview:
+        revision = result.mirror_preview.revision
+        title = preview[0].removesuffix(f" (r{revision})")
+        return (f'<span style="color:#ffaa00;font-size:26px;font-weight:bold">{escape(title)}</span> '
+                f'<span style="color:#ffaa00;font-size:26px;font-weight:bold">(r{escape(revision)})</span>')
+    return None
 
 
 def error_kind(exc):

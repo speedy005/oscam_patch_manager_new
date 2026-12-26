@@ -1,44 +1,44 @@
 """Read-only revision summary for the creation-method chooser."""
 import re
 
-from patch_automation_text import message
+from oscam_revision import comparison_reason, mirror_status
 
 _TEXT = {
     "de": ("Letzte Prüfung", "Online-Basis", "Lokaler HEAD", "Nicht geprüft",
            "Prüfung läuft – bitte warten.", "Kein lokales Checkout.",
            "Online- und lokaler Stand stimmen überein.", "Neuere Online-Basis verfügbar.",
            "Online-Basis bestätigt; lokale Basis fehlt.",
-           "Für die bisherige Methode ist eine lokale Basis erforderlich. Keine automatische Auswahl.",
+           "Keine automatische Auswahl einer Revision. Bei fehlendem oder leerem Arbeitsordner nutzt die klassische Methode ein temporäres Git-Repository.",
            "Revisionsstatus prüfen", "Revisionsprüfung gestartet. Bitte nach Abschluss erneut öffnen."),
     "en": ("Last check", "Online base", "Local HEAD", "Not verified",
            "Checking – please wait.", "No local checkout.",
            "Online and local revisions match.", "Newer online base available.",
            "Online base verified; local base missing.",
-           "The existing method requires a local base. No automatic selection.",
+           "No revision is selected automatically. Classic creation uses a temporary Git repository if the workspace is missing or empty.",
            "Check revision status", "Revision check started. Reopen when it finishes."),
     "it": ("Ultimo controllo", "Base online", "HEAD locale", "Non verificato",
            "Controllo in corso – attendere.", "Checkout locale assente.",
            "Le revisioni online e locale coincidono.", "Base online più recente disponibile.",
            "Base online verificata; base locale assente.",
-           "Il metodo esistente richiede una base locale. Nessuna selezione automatica.",
+           "Nessuna revisione viene selezionata automaticamente. Se la cartella di lavoro manca o è vuota, il metodo classico usa un repository Git temporaneo.",
            "Verifica revisioni", "Controllo avviato. Riaprire al termine."),
     "pl": ("Ostatnia kontrola", "Baza online", "Lokalny HEAD", "Niezweryfikowano",
            "Trwa kontrola – proszę czekać.", "Brak lokalnej kopii roboczej.",
            "Rewizje online i lokalna są zgodne.", "Dostępna nowsza baza online.",
            "Baza online zweryfikowana; brak lokalnej bazy.",
-           "Dotychczasowa metoda wymaga lokalnej bazy. Bez automatycznego wyboru.",
+           "Rewizja nie jest wybierana automatycznie. Jeśli katalog roboczy nie istnieje lub jest pusty, metoda klasyczna używa tymczasowego repozytorium Git.",
            "Sprawdź rewizje", "Rozpoczęto kontrolę. Otwórz ponownie po zakończeniu."),
     "tr": ("Son kontrol", "Çevrimiçi taban", "Yerel HEAD", "Doğrulanmadı",
            "Kontrol sürüyor – lütfen bekleyin.", "Yerel checkout yok.",
            "Çevrimiçi ve yerel revizyonlar aynı.", "Daha yeni çevrimiçi taban var.",
            "Çevrimiçi taban doğrulandı; yerel taban yok.",
-           "Mevcut yöntem yerel taban gerektirir. Otomatik seçim yok.",
+           "Revizyon otomatik seçilmez. Çalışma klasörü yoksa veya boşsa klasik yöntem geçici bir Git deposu kullanır.",
            "Revizyonları kontrol et", "Kontrol başladı. Bitince tekrar açın."),
     "gr": ("Τελευταίος έλεγχος", "Online βάση", "Τοπικό HEAD", "Μη επαληθευμένο",
            "Έλεγχος σε εξέλιξη – περιμένετε.", "Δεν υπάρχει τοπικό checkout.",
            "Η online και η τοπική αναθεώρηση συμπίπτουν.", "Νεότερη online βάση διαθέσιμη.",
            "Η online βάση επαληθεύτηκε· λείπει η τοπική βάση.",
-           "Η υπάρχουσα μέθοδος απαιτεί τοπική βάση. Χωρίς αυτόματη επιλογή.",
+           "Δεν επιλέγεται αυτόματα αναθεώρηση. Αν ο φάκελος εργασίας λείπει ή είναι κενός, η κλασική μέθοδος χρησιμοποιεί προσωρινό αποθετήριο Git.",
            "Έλεγχος αναθεωρήσεων", "Ο έλεγχος ξεκίνησε. Ανοίξτε ξανά όταν ολοκληρωθεί."),
 }
 
@@ -84,5 +84,9 @@ def revision_overview(result, lang, *, pending=False):
                 reason = current if same else update
         if reason == unknown and result.state in ("dns", "network", "timeout", "fetch",
                                                    "invalid", "history", "changed", "sync_pending"):
-            reason = message(lang, result.state)
+            reason = comparison_reason(result, lang)
+        preview = mirror_status(result, lang)
+        if preview:
+            reason = preview[0]
+            remote_label = f"r{result.mirror_preview.revision} · {result.mirror_preview.commit[:10]}"
     return f"{title}: {reason}\n{online}: {remote_label}\n{local}: {local_label}\n\n{hint}"

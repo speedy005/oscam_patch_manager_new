@@ -1314,6 +1314,11 @@ class PatchManagerGitMixin:
         from gui_shutdown import closing
         if closing(self) or getattr(self, "_oscam_revision_refresh_pending", False):
             return
+        from dataclasses import replace
+        from mirror_status_preview import NETWORK_STATES, valid_preview
+        preview = getattr(self, "_mirror_status_preview", None)
+        if result.state in NETWORK_STATES and valid_preview(preview):
+            result = replace(result, mirror_preview=preview)
         self._oscam_revision_result = result
         self.current_rev = result.local_rev or "?"
         self.last_remote_rev = result.remote_rev or None
@@ -1336,9 +1341,6 @@ class PatchManagerGitMixin:
                 self._manual_commit_pending = False
         else:
             self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
-            from mirror_status_preview import NETWORK_STATES
-            if result.state in NETWORK_STATES:
-                self._show_mirror_status_preview(failed=True)
 
     def change_modifier_name(self):
         """Öffnet Autor-Dialog mit Regenbogen-Progress, Sound und DE/EN Support."""
@@ -1658,7 +1660,8 @@ class PatchManagerGitMixin:
         newest = result.remote
         error = ""
         if result.state not in ("current", "update", "local"):
-            error = message(lang, result.state)
+            from oscam_revision import comparison_reason
+            error = comparison_reason(result, lang)
         elif not newest or result.heads != (newest, newest):
             error = message(lang, "invalid")
         else:

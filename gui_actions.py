@@ -1048,7 +1048,8 @@ class PatchManagerActionsMixin:
                 )
 
     def on_update_check_finished(self, update_available=False, new_rev=None, refresh_only=False):
-            from oscam_revision import message, online_only_status, online_only_badge, current_revision_badge, online_only_info_html
+            from oscam_revision import (message, online_only_status, online_only_info_html,
+                                        source_badge, mirror_status, comparison_reason)
             from gui_helpers import fit_revision_label
             from translations import TEXTS as revision_texts
             lang = str(getattr(self, "LANG", "en")).lower()[:2]
@@ -1061,8 +1062,9 @@ class PatchManagerActionsMixin:
                 if self._blink_result == result and self._blink_language == lang:
                     return
                 self._stop_revision_blink()
+            badge = source_badge(result, lang)
             if result and result.state not in ("current", "update"):
-                reason = message(getattr(self, "LANG", "en"), result.state)
+                reason = comparison_reason(result, lang)
                 text = f"OSCam · {reason}"
                 if result.state in ("history", "local") and result.remote and result.remote_rev:
                     # A verified upstream does not imply a matching local HEAD.
@@ -1073,16 +1075,18 @@ class PatchManagerActionsMixin:
                 elif result.remote:
                     text += " · " + result.display()
                 online_text = online_only_status(result, lang)
-                if online_text is not None:
-                    text, color, icon, severity = online_text, "#63b3ed", "ℹ", "info"
+                preview = mirror_status(result, lang)
+                if preview:
+                    text, color, icon, severity = preview[0], "#ffaa00", "ℹ", "info"
+                elif online_text is not None:
+                    text, color, icon, severity = online_text, "#00FF00", "ℹ", "info"
                 else:
                     color, icon, severity = "#ffaa00", "⚠", "warning"
                 label = getattr(self, "status_label", None)
                 if label is not None:
-                    badge = online_only_badge(result, lang)
                     fit_revision_label(label, badge if badge is not None else
                                        f'<span style="color:{color}">{icon} {text}</span>')
-                    tooltip = text
+                    tooltip = preview[1] if preview else text
                     if result.local and result.remote:
                         tooltip += "\n" + message(lang, "commits").format(local=result.local, remote=result.remote)
                     heads = getattr(result, "heads", ())
@@ -1107,7 +1111,7 @@ class PatchManagerActionsMixin:
                             self.append_info(getattr(self, "info_text", None), text, severity)
                     else:
                         self._pending_oscam_info_html = self._last_oscam_info_html
-                if online_text is not None and not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
+                if badge and not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
                     self._maybe_start_revision_blink()
                 return
 
@@ -1183,6 +1187,10 @@ class PatchManagerActionsMixin:
             msg = txt["oscam_uptodate"]
 
             def set_status_ui():
+                if status_label and badge:
+                    fit_revision_label(status_label, badge)
+                    status_label.show()
+                    return
                 if status_label and update_available:
                     fit_revision_label(status_label,
                         f"🚀 <span style='color:{C_TIME};font-size:{F_TIME_SIZE};'>[{timestamp}]</span> "
@@ -1191,11 +1199,6 @@ class PatchManagerActionsMixin:
                     status_label.show()
                     return
                 if status_label:
-                    compact = current_revision_badge(result, lang)
-                    if compact is not None:
-                        fit_revision_label(status_label, compact)
-                        status_label.show()
-                        return
                     html = (
                         f"✅ <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
                         f"<span style='font-size:{MSG_UPTODATE_SIZE}; font-family:{MSG_UPTODATE_FONT}; font-weight:{MSG_UPTODATE_WEIGHT}; color:{MSG_UPTODATE_COLOR};'>{msg}</span> "

@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.0
+
+- Quando i commit verificati di Streamboard e speedy OSCam Git coincidono, la revisione corrente di OSCam appare in verde. Lo stato locale è indicato separatamente.
+- Se Streamboard non è raggiungibile, viene mostrata la revisione online verificata di speedy OSCam Git con un avviso che il confronto non è disponibile. L’avviso di mancata sincronizzazione compare solo per due commit verificati diversi.
+- La revisione e la domanda «Cosa compiliamo oggi?» lampeggiano insieme tre volte in tutte e sei le lingue.
+- Entrambi i metodi salvano `oscam-emu.patch` nella cartella dei dati dell’applicazione. Prima di sostituire un file diverso, viene creata e verificata una copia di sicurezza nella stessa cartella. Intestazione, dati di revisione e controlli restano invariati.
+- I pulsanti e le descrizioni delle finestre «Crea patch» e «Rinnova patch» sono più chiari in tutte e sei le lingue. I pulsanti si adattano alla dimensione dei caratteri e alla lunghezza del testo.
+
+---
+
 # OSCam Patch-Manager 3.0.9
 
 - La durata minima predefinita della schermata iniziale è scesa da 22 a 2 secondi. Tutti i controlli necessari all’avvio vengono comunque completati.

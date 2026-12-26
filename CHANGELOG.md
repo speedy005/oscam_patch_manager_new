@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.1.0
+
+## 3.1.0 – OSCam revision status and patch file location
+
+- Show a green current revision when Streamboard and speedy OSCam Git report the same verified commit. Keep local checkout details separate.
+- If Streamboard is unavailable, show the verified online revision from speedy OSCam Git and mark the comparison as unavailable. Report a synchronization mismatch only for two different verified commits.
+- Keep the revision and “What are we building today?” blinking together three times in all six languages.
+- Both creation methods now save `oscam-emu.patch` in the application data directory. Before replacing a different file, the application saves and verifies a backup alongside it. The patch header, revision information and validation checks are unchanged.
+- Clarify the buttons and descriptions in the Create patch and Renew patch dialogs in all six languages. Buttons adapt to the selected font and label length.
+
+---
+
 # OSCam Patch-Manager 3.0.9
 
 ## 3.0.9 – Faster startup and removal of legacy build tools

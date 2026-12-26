@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.0
+
+- Gdy zweryfikowane commity ze Streamboard i speedy OSCam Git są identyczne, aktualna rewizja OSCam jest wyświetlana na zielono. Stan lokalny jest podawany oddzielnie.
+- Gdy Streamboard jest niedostępny, wyświetlana jest zweryfikowana rewizja online z speedy OSCam Git oraz informacja o braku możliwości porównania. Ostrzeżenie o braku synchronizacji pojawia się tylko dla dwóch różnych zweryfikowanych commitów.
+- Rewizja i pytanie „Co dziś kompilujemy?” migają razem trzy razy we wszystkich sześciu językach.
+- Obie metody zapisują `oscam-emu.patch` w katalogu danych aplikacji. Przed zastąpieniem pliku o innej zawartości aplikacja tworzy i sprawdza jego kopię zapasową w tym samym katalogu. Nagłówek, informacje o rewizji i kontrole pozostają bez zmian.
+- Zaktualizowano nazwy przycisków i opisy w oknach „Utwórz łatkę” i „Odnów łatkę” we wszystkich sześciu językach. Rozmiar przycisków dostosowuje się do czcionki i długości tekstu.
+
+---
+
 # OSCam Patch-Manager 3.0.9
 
 - Domyślny minimalny czas wyświetlania ekranu powitalnego skrócono z 22 do 2 sekund. Wszystkie wymagane kontrole przy uruchamianiu nadal są wykonywane w całości.

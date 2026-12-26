@@ -2,48 +2,92 @@
 from revision_overview import revision_overview
 
 _TEXT = {
-    "de": ("Patch erneuern – Methode auswählen",
-           "GitHub-Vergleich (Workflow-Methode)",
-           "Klassische Patch-Erstellung – nicht verfügbar",
-           "Abbrechen",
-           "Nur Statusinformationen. Über diesen Dialog wird kein Patch erneuert.",
-           "Letzter Revisionsstatus; keine neue Online-Prüfung."),
-    "en": ("Renew patch – choose method",
-           "GitHub Comparison (Workflow Method)",
-           "Classic patch creation – unavailable",
-           "Cancel",
-           "Status information only. This dialog does not renew a patch.",
-           "Last revision status; no new online check."),
-    "it": ("Rinnova patch – scegli metodo",
-           "Confronto GitHub (metodo workflow)",
-           "Creazione classica – non disponibile",
-           "Annulla",
-           "Solo informazioni di stato. Nessuna patch viene rinnovata.",
-           "Ultimo stato; nessun nuovo controllo online."),
-    "pl": ("Odnów łatkę – wybierz metodę",
-           "Porównanie GitHub (metoda workflow)",
-           "Metoda klasyczna – niedostępna",
-           "Anuluj",
-           "Tylko informacje o stanie. Łatka nie jest odnawiana.",
-           "Ostatni stan rewizji; bez nowej kontroli online."),
-    "tr": ("Yama yenile – yöntem seç",
-           "GitHub karşılaştırması (workflow yöntemi)",
-           "Klasik yöntem – kullanılamıyor",
-           "İptal",
-           "Yalnızca durum bilgisi. Bu pencere yama yenilemez.",
-           "Son revizyon durumu; yeni çevrimiçi kontrol yok."),
-    "gr": ("Ανανέωση patch – επιλογή μεθόδου",
-           "Σύγκριση GitHub (μέθοδος workflow)",
-           "Κλασική δημιουργία – μη διαθέσιμη",
-           "Ακύρωση",
-           "Μόνο πληροφορίες κατάστασης. Δεν ανανεώνεται patch.",
-           "Τελευταία κατάσταση αναθεώρησης, χωρίς νέο online έλεγχο."),
+    "de": ("Patch erneuern", "GitHub-Vergleich – Revisionsstatus anzeigen",
+           "Klassische Patch-Erstellung", "Abbrechen",
+           "Hier können Sie die EMU-Quelle auswählen und den letzten Revisionsstatus anzeigen. "
+           "Die klassische Erstellung ist hier deaktiviert. Zum Erstellen einer neuen Datei öffnen Sie „Patch erstellen“.",
+           "Letzter Revisionsstatus – keine neue Online-Prüfung."),
+    "en": ("Renew patch", "GitHub comparison – show revision status",
+           "Classic patch creation", "Cancel",
+           "Select the EMU source or view the last revision status. Classic creation is disabled here. "
+           "Open “Create patch” to generate a new file.",
+           "Last revision status – no new online check."),
+    "it": ("Rinnova patch", "Confronto GitHub – mostra stato della revisione",
+           "Creazione classica della patch", "Annulla",
+           "Seleziona la sorgente EMU o consulta l’ultimo stato della revisione. La creazione classica è disattivata qui. "
+           "Per generare un nuovo file, apri «Crea patch».",
+           "Ultimo stato della revisione – nessuna nuova verifica online."),
+    "pl": ("Odnów łatkę", "Porównanie GitHub – pokaż stan rewizji",
+           "Klasyczne tworzenie łatki", "Anuluj",
+           "Wybierz źródło EMU lub sprawdź ostatni stan rewizji. Metoda klasyczna jest tutaj wyłączona. "
+           "Aby wygenerować nowy plik, otwórz „Utwórz łatkę”.",
+           "Ostatni stan rewizji – bez ponownego sprawdzania online."),
+    "tr": ("Yamayı yenile", "GitHub karşılaştırması – revizyon durumunu göster",
+           "Klasik yama oluşturma", "İptal",
+           "EMU kaynağını seçin veya son revizyon durumunu görüntüleyin. Klasik yöntem burada devre dışıdır. "
+           "Yeni bir dosya oluşturmak için “Yama oluştur” seçeneğini açın.",
+           "Son revizyon durumu – yeni çevrimiçi kontrol yapılmaz."),
+    "gr": ("Ανανέωση patch", "Σύγκριση GitHub – εμφάνιση κατάστασης αναθεώρησης",
+           "Κλασική δημιουργία patch", "Ακύρωση",
+           "Επιλέξτε πηγή EMU ή δείτε την τελευταία κατάσταση αναθεώρησης. Η κλασική μέθοδος είναι εδώ απενεργοποιημένη. "
+           "Για νέο αρχείο ανοίξτε τη «Δημιουργία patch».",
+           "Τελευταία κατάσταση αναθεώρησης – χωρίς νέο διαδικτυακό έλεγχο."),
+}
+
+_CREATE = {
+    "de": ("Patch erstellen", "Erstellungsmethode auswählen", "Patch erstellen – GitHub-Vergleich",
+           "Online-Revision prüfen", "Lokalen Git-Stand prüfen",
+           "Die klassische Methode verwendet die gewählte EMU-Quelle und die ausgewählten Revisionen. "
+           "Der GitHub-Vergleich nutzt die master-Branches von speedy005/oscam-git und speedy005/oscam-emu-new. "
+           "Beide Methoden speichern oscam-emu.patch lokal und sichern eine abweichende Vorgängerversion. Kein Upload."),
+    "en": ("Create patch", "Choose a creation method", "Create patch – GitHub comparison",
+           "Check online revision", "Check local Git status",
+           "Classic creation uses the selected EMU source and revisions. The GitHub comparison uses the master branches "
+           "of speedy005/oscam-git and speedy005/oscam-emu-new. Both methods save oscam-emu.patch locally and back up "
+           "a different previous version. Nothing is uploaded."),
+    "it": ("Crea patch", "Scegli il metodo di creazione", "Crea patch – confronto GitHub",
+           "Verifica la revisione online", "Verifica lo stato Git locale",
+           "Il metodo classico usa la sorgente EMU e le revisioni scelte. Il confronto GitHub usa i rami master di "
+           "speedy005/oscam-git e speedy005/oscam-emu-new. Entrambi salvano oscam-emu.patch in locale e creano una copia "
+           "di sicurezza se la versione precedente è diversa. Nessun caricamento."),
+    "pl": ("Utwórz łatkę", "Wybierz metodę tworzenia", "Utwórz łatkę – porównanie GitHub",
+           "Sprawdź rewizję online", "Sprawdź lokalny stan Git",
+           "Metoda klasyczna używa wybranego źródła EMU i wybranych rewizji. Porównanie GitHub obejmuje gałęzie master "
+           "repozytoriów speedy005/oscam-git i speedy005/oscam-emu-new. Obie metody zapisują oscam-emu.patch lokalnie "
+           "i tworzą kopię poprzedniej wersji, jeśli różni się od nowej. Plik nie jest wysyłany."),
+    "tr": ("Yama oluştur", "Oluşturma yöntemini seçin", "Yama oluştur – GitHub karşılaştırması",
+           "Çevrimiçi revizyonu kontrol et", "Yerel Git durumunu kontrol et",
+           "Klasik yöntem seçilen EMU kaynağını ve revizyonları kullanır. GitHub karşılaştırması speedy005/oscam-git "
+           "ve speedy005/oscam-emu-new depolarının master dallarını kullanır. Her iki yöntem de oscam-emu.patch dosyasını "
+           "yerel olarak kaydeder ve farklıysa önceki sürümü yedekler. Dosya yüklenmez."),
+    "gr": ("Δημιουργία patch", "Επιλέξτε μέθοδο δημιουργίας", "Δημιουργία patch – σύγκριση GitHub",
+           "Έλεγχος online αναθεώρησης", "Έλεγχος τοπικής κατάστασης Git",
+           "Η κλασική μέθοδος χρησιμοποιεί την επιλεγμένη πηγή EMU και τις επιλεγμένες αναθεωρήσεις. Η σύγκριση GitHub "
+           "χρησιμοποιεί τους κλάδους master των speedy005/oscam-git και speedy005/oscam-emu-new. Και οι δύο μέθοδοι "
+           "αποθηκεύουν το oscam-emu.patch τοπικά και κρατούν αντίγραφο της προηγούμενης έκδοσης αν διαφέρει. Δεν γίνεται μεταφόρτωση."),
 }
 
 
-def renew_dialog_text(lang):
+def _language(lang):
     code = str(lang).lower()[:2]
-    return _TEXT.get("gr" if code == "el" else code, _TEXT["en"])
+    return "gr" if code == "el" else code if code in _TEXT else "en"
+
+
+def renew_dialog_text(lang):
+    return _TEXT[_language(lang)]
+
+
+def create_dialog_text(lang):
+    title, heading, workflow, online, local, description = _CREATE[_language(lang)]
+    _, _, classic, cancel, _, _ = renew_dialog_text(lang)
+    return title, heading, classic, workflow, online, local, cancel, description
+
+
+def fit_dialog_button(button):
+    button.ensurePolished()
+    metrics = button.fontMetrics()
+    button.setMinimumWidth(max(button.sizeHint().width(), metrics.horizontalAdvance(button.text()) + 48))
+    button.setMinimumHeight(max(36, button.sizeHint().height(), metrics.height() + 16))
 
 
 def renew_status_text(owner):
@@ -84,9 +128,9 @@ def show_renew_status_dialog(owner):
     workflow_button = QPushButton(workflow, dialog)
     classic_button = QPushButton(classic, dialog)
     cancel_button = QPushButton(cancel, dialog)
-    for button in (workflow_button, classic_button, cancel_button):
+    for button in (classic_button, workflow_button, cancel_button):
         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        button.setMinimumHeight(max(36, button.sizeHint().height()))
+        fit_dialog_button(button)
         button.setAutoDefault(False)
         layout.addWidget(button)
     workflow_button.setToolTip(notice)
@@ -95,6 +139,5 @@ def show_renew_status_dialog(owner):
     cancel_button.clicked.connect(dialog.reject)
     cancel_button.setDefault(True)
     cancel_button.setFocus()
-    dialog.setMinimumWidth(max(540, workflow_button.sizeHint().width() + 36,
-                               classic_button.sizeHint().width() + 36))
+    dialog.setMinimumWidth(max(540, layout.minimumSize().width()))
     dialog.exec()

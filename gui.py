@@ -1600,7 +1600,9 @@ class PatchManagerGUI(
         if getattr(getattr(pbar, "_activity", None), "busy", False):
             return
 
-        update = getattr(self, "_oscam_update_available", False) is True
+        from oscam_revision import matched_online_sources
+        update = (getattr(self, "_oscam_update_available", False) is True
+                  and not matched_online_sources(getattr(self, "_oscam_revision_result", None)))
         text = _gui_action_text(self, "revision_banner" if update else "build_today")
         color = "#F70606" if update else "cyan"
 
@@ -1798,10 +1800,9 @@ class PatchManagerGUI(
                 or not getattr(self, "_oscam_check_completed", False)
                 or getattr(self, "_revision_blink_timer", None) is not None):
             return
-        from oscam_revision import online_only_status
+        from oscam_revision import source_badge
         result = getattr(self, "_oscam_revision_result", None)
-        if result is None or (result.state not in ("current", "update")
-                              and online_only_status(result, self.LANG) is None):
+        if source_badge(result, self.LANG) is None:
             return
         if (getattr(self, "_startup_animation_done", False)
                 and not getattr(self, "_language_revision_blink_pending", False)):
@@ -1810,8 +1811,6 @@ class PatchManagerGUI(
         label = getattr(self, "final_label", None)
         if label is None or label.isHidden():
             return
-        if result.state == "update" and label.text() != _gui_action_text(self, "revision_banner"):
-            self._show_final_label_after_system_check()
         if self._start_revision_blink():
             self._startup_animation_done = True
             self._language_revision_blink_pending = False
@@ -1879,6 +1878,7 @@ class PatchManagerGUI(
             status.setText(visible_html if visible else hidden_html)
             label.setStyleSheet(style if visible else hidden_style)
             if phase == 6:
+                status.setText(html)
                 self._stop_revision_blink()
             manager = getattr(self, "sound_manager", None)
             if visible and manager and manager.enabled:

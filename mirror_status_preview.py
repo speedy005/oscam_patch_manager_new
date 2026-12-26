@@ -104,12 +104,12 @@ def parallel_status(full_probe, mirror_probe, emit_preview, emit_final, *, delay
 
 
 _TEXT = {
-    "de": ("GitHub-Mirror geprüft", "Vollständiger Quellenvergleich läuft.", "Vollständiger Quellenvergleich nicht bestätigt."),
-    "en": ("GitHub mirror checked", "Full source comparison pending.", "Full source comparison not confirmed."),
-    "it": ("Mirror GitHub verificato", "Confronto completo in corso.", "Confronto completo non confermato."),
-    "pl": ("Mirror GitHub sprawdzony", "Trwa pełne porównanie źródeł.", "Pełne porównanie niepotwierdzone."),
-    "tr": ("GitHub aynası kontrol edildi", "Tam kaynak karşılaştırması sürüyor.", "Tam kaynak karşılaştırması doğrulanmadı."),
-    "gr": ("Το GitHub mirror ελέγχθηκε", "Η πλήρης σύγκριση εκκρεμεί.", "Η πλήρης σύγκριση δεν επιβεβαιώθηκε."),
+    "de": ("Online-Revision", "Quellenvergleich läuft.", "Streamboard-Vergleich nicht verfügbar"),
+    "en": ("Online revision", "Comparing sources.", "Streamboard comparison unavailable"),
+    "it": ("Revisione online", "Confronto in corso.", "Confronto con Streamboard non disponibile"),
+    "pl": ("Rewizja online", "Trwa porównywanie źródeł.", "Porównanie ze Streamboard niedostępne"),
+    "tr": ("Çevrimiçi revizyon", "Kaynaklar karşılaştırılıyor.", "Streamboard karşılaştırması yapılamıyor"),
+    "gr": ("Online αναθεώρηση", "Σύγκριση πηγών σε εξέλιξη.", "Σύγκριση με το Streamboard μη διαθέσιμη"),
 }
 
 
@@ -118,5 +118,9 @@ def preview_labels(preview, lang, *, failed=False):
         return None
     code = str(lang).lower()[:2]
     title, pending, unconfirmed = _TEXT.get("gr" if code == "el" else code, _TEXT["en"])
-    short = f"{title}: (r{preview.revision})"
-    return short, f"{short}\n{unconfirmed if failed else pending}\n{MIRROR_URL}\n{preview.commit}"
+    title = f"speedy OSCam Git · {title}"
+    if failed:
+        title += f" · {unconfirmed}"
+    short = f"{title} (r{preview.revision})"
+    detail = short if failed else f"{short}\n{pending}"
+    return short, f"{detail}\n{MIRROR_URL}\n{preview.commit}"
