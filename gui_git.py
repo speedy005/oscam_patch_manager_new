@@ -1066,20 +1066,12 @@ class PatchManagerGitMixin:
         lang_confirm = str(getattr(self, "LANG", "de")).lower()[:2]
         confirm_box = QMessageBox(self)
         confirm_box.setWindowTitle("OSCam-Emu Git")
-        confirm_translations = {
-            'de': ('Möchtest du die lokalen OSCam-Emu-Repositorys (inklusive oscam-emu-source) und die Patch-Dateien wirklich löschen?', 'Ja', 'Nein'),
-            'en': ('Do you really want to delete the local OSCam-Emu repositories (including oscam-emu-source) and patch files?', 'Yes', 'No'),
-            'it': ('Vuoi davvero eliminare i repository OSCam-Emu locali (incluso oscam-emu-source) e i file delle patch?', 'Sì', 'No'),
-            'gr': ('Θέλεις πραγματικά να διαγράψεις τα τοπικά αποθετήρια OSCam-Emu (συμπεριλαμβανομένου του oscam-emu-source) και τα αρχεία patch;', 'Ναι', 'Όχι'),
-            'pl': ('Czy na pewno chcesz usunąć lokalne repozytoria OSCam-Emu (w tym oscam-emu-source) oraz pliki patchy?', 'Tak', 'Nie'),
-            'tr': ('Yerel OSCam-Emu depolarını (oscam-emu-source dahil) ve yama dosyalarını gerçekten silmek istiyor musunuz?', 'Evet', 'Hayır'),
-        }
-        confirm_text, yes_text, no_text = confirm_translations.get(
-            lang_confirm, confirm_translations["en"]
-        )
+        from gui_layout import _layout_rest_text
+        from paths import APP_PATHS
         from patch_automation_text import message
-        confirm_box.setText(confirm_text)
-        confirm_box.setInformativeText(message(lang_confirm, "cleanup_scope").format(repo="oscam-emu-source"))
+        yes_text, no_text = _layout_rest_text(self, "yes"), _layout_rest_text(self, "no")
+        confirm_box.setText(message(lang_confirm, "cleanup_scope"))
+        confirm_box.setInformativeText(str(APP_PATHS.output_dir))
         yes_button = confirm_box.addButton(
             yes_text,
             QMessageBox.ButtonRole.YesRole,

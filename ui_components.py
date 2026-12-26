@@ -78,43 +78,41 @@ class FlowLayout(QLayout):
         return size
 
     def do_layout(self, rect, test_only):
-        x = rect.x()
-        y = rect.y()
-        line_height = 0
         space = self.spacing()
-
+        width = rect.right() - rect.x() + 1
+        rows = []
+        row = []
+        used = 0
         for item in self.item_list:
-            # FIX: Wir holen uns die Größe, aber lassen sie NICHT dynamisch ändern
-            # Wenn der Button eine feste Höhe hat (setMinimumHeight), nutzen wir diese.
-            widget_size = item.sizeHint()
+            size = item.sizeHint()
+            if row and used + space + size.width() > width:
+                rows.append((row, used))
+                row, used = [], 0
+            used += (space if row else 0) + size.width()
+            row.append((item, size))
+        if row:
+            rows.append((row, used))
 
-            # Falls der Button im Klick-Zustand versucht zu wachsen,
-            # nehmen wir stattdessen die Mindestgröße (die du im Code fixiert hast).
-            if item.widget():
-                w = item.widget()
-                # Falls eine feste Breite/Höhe gesetzt wurde, nutzen wir diese strikt
-                final_width = widget_size.width()
-                final_height = widget_size.height()
-                widget_size = QSize(final_width, final_height)
-
-            next_x = x + widget_size.width() + space
-
-            # Zeilenumbruch-Logik
-            if next_x - space > rect.right() and line_height > 0:
-                x = rect.x()
-                y += line_height + space
-                next_x = x + widget_size.width() + space
-                line_height = 0
-
+        y = rect.y()
+        for index, (items, used) in enumerate(rows):
+            if index:
+                y += space
+            height = max(size.height() for _, size in items)
             if not test_only:
-                # Hier wird die Geometrie SCHREIBGESCHÜTZT gesetzt.
-                # Der Button hat keine Chance mehr, sich beim Klick auszudehnen.
-                item.setGeometry(QRect(QPoint(x, y), widget_size))
+                x = rect.x()
+                # The last four console actions wrap as one unit but each
+                # button receives its share of the remaining row width.
+                weights = [getattr(item.widget(), "_flow_weight", 1) for item, _ in items]
+                extra, remainder = divmod(max(0, width - used), sum(weights))
+                for (item, size), weight in zip(items, weights):
+                    bonus = min(remainder, weight)
+                    remainder -= bonus
+                    span = size.width() + extra * weight + bonus
+                    item.setGeometry(QRect(QPoint(x, y), QSize(span, height)))
+                    x += span + space
+            y += height
+        return y - rect.y()
 
-            x = next_x
-            line_height = max(line_height, widget_size.height())
-
-        return y + line_height - rect.y()
 
 def ensure_dir(directory):
     """

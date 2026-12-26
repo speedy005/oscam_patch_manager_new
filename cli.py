@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 3.1.1."""
+"""Qt-free command-line entry point for OSCam Patch Manager 3.1.2."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ import platform
 import sys
 
 from application_services import ApplicationServices, ConfigurationError, PatchApplicationError, ServiceError
-from paths import APP_PATHS, APP_VERSION
+from paths import APP_PATHS, APP_VERSION, project_backup_dir
 from platform_services import PlatformInfo
 from rule_updates import RuleError, candidate as rule_candidate
 from rule_update_ui import label as rule_label
@@ -228,7 +228,7 @@ def _parser(language):
     backup = commands.add_parser("backup", help=m["backup"])
     backup_sub = backup.add_subparsers(dest="backup_command", required=True)
     listing = backup_sub.add_parser("list", help=m["help_backup_list"])
-    listing.add_argument("path", nargs="?", type=Path, default=APP_PATHS.backup_dir)
+    listing.add_argument("path", nargs="?", type=Path, default=project_backup_dir(APP_PATHS.install_dir))
     create_backup = backup_sub.add_parser("create", help=m["help_backup_create"])
     create_backup.add_argument("project", type=Path)
     create_backup.add_argument("--confirm-token")

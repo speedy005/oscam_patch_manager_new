@@ -100,7 +100,7 @@ def online_only_info_html(result, lang, timestamp, scale=100):
         '<div style="width:100%;text-align:left;">'
         '<span style="font-size:26px;font-weight:bold;color:#00FF00;">'
         f'✅ [{escape(str(timestamp))}] {escape(title)} </span>'
-        '<span style="font-size:26px;font-weight:bold;color:#FF0000;">'
+        '<span style="font-size:26px;font-weight:bold;color:#00FF00;">'
         f'(r{result.remote_rev})</span><br>'
         f'<span style="font-size:{36 * scale / 100:g}px;font-weight:bold;color:#FF0000;">'
         f'{escape(message(language, "source"))} · </span>'

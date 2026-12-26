@@ -336,6 +336,9 @@ def load_config(gui_instance=None):
         ]
 
         # Fehlende Standardwerte ergänzen
+        if cfg.get("old_patch_dir") and not cfg.get("s3_patch_path"):
+            cfg["s3_patch_path"] = cfg["old_patch_dir"]
+            needs_save = True
         for key, value in default_cfg.items():
             if key not in cfg:
                 cfg[key] = value

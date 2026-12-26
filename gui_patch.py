@@ -1970,7 +1970,7 @@ class PatchManagerPatchMixin:
 
             # Pfade für die App-Logik setzen
             self.OLD_PATCH_FILE = os.path.join(directory, "oscam-emu.patch")
-            self.ALT_PATCH_FILE = os.path.join(directory, "oscam-emu.altpatch")
+            self.ALT_PATCH_FILE = os.path.join(directory, "oscam-emu.patch.alt")
 
             if pbar:
                 pbar.setValue(100)
@@ -2056,8 +2056,9 @@ class PatchManagerPatchMixin:
         from PyQt6.QtWidgets import QMessageBox
         from application_services import ProjectBackupService
 
-        project_dir = Path(__file__).resolve().parent
-        backup_zip = project_dir / "backup" / "backup_git.zip"
+        from paths import APP_PATHS, project_backup_dir
+        project_dir = APP_PATHS.install_dir
+        backup_zip = project_backup_dir(project_dir) / "backup_git.zip"
         try:
             service = ProjectBackupService()
             preview = service.preview(project_dir)
@@ -2101,16 +2102,16 @@ class PatchManagerPatchMixin:
             return False
 
     def _published_patch_path(self):
-        # The creator publishes every variant to this single user-data path.
-        # Neither the install folder nor a previous copy destination is a source.
         if getattr(self, "_patch_create_worker", None) is not None:
             from gui_layout import _layout_rest_text
             self.append_info(getattr(self, "info_text", None), _layout_rest_text(self, "patch_running"), "warning")
             return None
-        if not PATCH_FILE or not os.path.isabs(PATCH_FILE):
-            self.append_info(getattr(self, "info_text", None), _patch_apply_text(self, "patch_not_configured"), "error")
+        from paths import APP_PATHS, checked_patch_path
+        try:
+            return str(checked_patch_path(APP_PATHS.patch_file))
+        except (OSError, ValueError) as exc:
+            self.append_info(getattr(self, "info_text", None), f"{APP_PATHS.patch_file}: {exc}", "error")
             return None
-        return os.path.abspath(PATCH_FILE)
 
     def zip_patch(self, info_widget=None, progress_callback=None):
         """Erstellt ein ZIP des Patches mit Neon-Regenbogen-Progress und Auto-Reset."""
@@ -2123,12 +2124,8 @@ class PatchManagerPatchMixin:
 
         from PyQt6.QtWidgets import QTextEdit, QApplication
         from PyQt6.QtCore import QTimer
-        import io
-        import zipfile
         import os
-        from paths import ZIP_FILE
-        from build_service import MAX_PATCH_BYTES
-        from platform_services import atomic_write_bytes, read_regular_file_nofollow
+        from portable_patch_files import zip_patch_file
 
         # 1. Widget & ProgressBar Setup
         widget = (
@@ -2174,7 +2171,7 @@ class PatchManagerPatchMixin:
         # Hilfsfunktionen
         from translations import TEXTS
         def get_msg(key, **kwargs):
-            return TEXTS.get(lang, TEXTS["en"])[key].format(**kwargs)
+            return TEXTS.get(lang, TEXTS["en"]).get(key, TEXTS["en"][key]).format(**kwargs)
 
         def play_zip_sound(success=True):
             if "safe_play" in globals():
@@ -2185,7 +2182,6 @@ class PatchManagerPatchMixin:
             patch_file = self._published_patch_path()
             if patch_file is None:
                 return
-            zip_file_path = ZIP_FILE
 
             if pbar: pbar.setValue(30)
 
@@ -2200,15 +2196,7 @@ class PatchManagerPatchMixin:
 
             if pbar: pbar.setValue(60)
 
-            # Zippen
-            data = read_regular_file_nofollow(patch_file, max_size=MAX_PATCH_BYTES)
-            archive = io.BytesIO()
-            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipf:
-                zipf.writestr(os.path.basename(patch_file), data)
-            if read_regular_file_nofollow(patch_file, max_size=MAX_PATCH_BYTES) != data:
-                from patch_automation_text import message
-                raise ValueError(message(lang, "changed"))
-            atomic_write_bytes(zip_file_path, archive.getvalue())
+            zip_file_path = zip_patch_file(owner=self)
 
             if pbar: pbar.setValue(90)
 
@@ -3957,7 +3945,9 @@ class PatchManagerPatchMixin:
         from PyQt6.QtWidgets import QMessageBox
 
         is_de = str(getattr(self, "LANG", "de")).lower()[:2] == "de"
-        current = getattr(self, "NCAM_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
+        from paths import APP_PATHS
+        current = (getattr(self, "current_config", {}).get("ncam_patch_path")
+                   or getattr(self, "NCAM_PATCH_PATH", "") or str(APP_PATHS.backup_dir))
         title = _patch_rest_text(self, "message_3265_16")
         directory = QFileDialog.getExistingDirectory(self, title, current)
         if not directory:
@@ -3984,7 +3974,9 @@ class PatchManagerPatchMixin:
         from PyQt6.QtWidgets import QMessageBox
 
         is_de = str(getattr(self, "LANG", "de")).lower()[:2] == "de"
-        current = getattr(self, "S4_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
+        from paths import APP_PATHS
+        current = (getattr(self, "current_config", {}).get("s4_patch_path")
+                   or getattr(self, "S4_PATCH_PATH", "") or str(APP_PATHS.backup_dir))
         title = _patch_rest_text(self, "message_3292_16")
         directory = QFileDialog.getExistingDirectory(self, title, current)
         if not directory:
@@ -4015,39 +4007,20 @@ class PatchManagerPatchMixin:
         if source is None:
             return
 
-        # Gespeicherte Konfiguration lesen
-        cfg = getattr(self, "cfg", {})
-        if not isinstance(cfg, dict):
-            cfg = {}
-
-        # Zielordner ermitteln
-        if target == "ncam":
-            destination_dir = (
-                getattr(self, "NCAM_PATCH_PATH", None)
-                or globals().get("NCAM_PATCH_PATH")
-                or cfg.get("ncam_patch_path", "")
-            )
-            label = "S3-NCam-Bonecrew"
-
-        elif target == "s4":
-            destination_dir = (
-                getattr(self, "S4_PATCH_PATH", None)
-                or globals().get("S4_PATCH_PATH")
-                or cfg.get("s4_patch_path", "")
-            )
-            label = "S4"
-
-        else:
+        from paths import patch_target_directory
+        from portable_patch_files import copy_patch
+        if target not in ("ncam", "s4"):
             return
-
-        destination_dir = (
-            os.path.abspath(
-                os.path.expanduser(
-                    os.path.expandvars(str(destination_dir))
-                )
-            )
-            if destination_dir else ""
-        )
+        label = "S3-NCam-Bonecrew" if target == "ncam" else "S4"
+        cfg = dict(getattr(self, "current_config", None) or getattr(self, "cfg", None) or {})
+        key = target + "_patch_path"
+        if not cfg.get(key):
+            cfg[key] = getattr(self, key.upper(), "")
+        try:
+            destination_dir = str(patch_target_directory(cfg, target))
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, label, _patch_dynamic_text(self, "copy_error", exc=exc))
+            return
 
         # Quelldatei prüfen
         if not os.path.isfile(source) or os.path.islink(source):
@@ -4076,15 +4049,7 @@ class PatchManagerPatchMixin:
             return
 
         try:
-            destination = os.path.join(
-                destination_dir, "oscam-emu.patch"
-            )
-
-            if os.path.exists(destination) and os.path.samefile(source, destination):
-                return
-            if os.path.islink(destination) or os.path.islink(destination + ".bak"):
-                raise OSError(destination)
-            skipped = import_source_patch(source, destination, backup=True)
+            destination, _, skipped = copy_patch(cfg, target, owner=self)
             if skipped:
                 from translations import TEXTS
                 self.append_info(

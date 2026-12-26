@@ -240,10 +240,11 @@ class PatchDiffViewer(QDialog):
         return widget
 
     def choose_file(self, edit):
+        from paths import patch_selection_start
         path, _ = QFileDialog.getOpenFileName(
             self,
             self.t("Patch-Datei auswählen", "Select patch file"),
-            edit.text(),
+            patch_selection_start(edit.text()),
             self.t("Patch (*.patch *.diff);;Alle Dateien (*)", "Patch (*.patch *.diff);;All files (*)")
         )
         if path:

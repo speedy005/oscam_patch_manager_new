@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.2
+
+- I pulsanti della console occupano la larghezza disponibile con spazi uniformi. I pulsanti delle cartelle e dei repository sono allineati in quattro colonne uguali. La larghezza tiene conto delle traduzioni e della scala dell’interfaccia.
+- La revisione OSCam verificata è verde nella console e nell’indicatore di stato. Lampeggia in rosso tre volte insieme a «Cosa compiliamo oggi?» e poi rimane verde. Un solo timer controlla le tre indicazioni.
+- Percorsi portabili e destinazioni salvate per S3, S3-Speedy, NCam Bonecrew e S4. La pulizia rimuove solo la patch e lo ZIP. Git verifica le modifiche locali. Copia e archiviazione controllano i commit selezionati.
+
+---
+
 # OSCam Patch-Manager 3.1.1
 
 - Dopo un aggiornamento l’interfaccia attende la chiusura del processo precedente. Schermo intero, scala salvata, caratteri e dimensioni dei pulsanti seguono la stessa sequenza dell’avvio manuale.

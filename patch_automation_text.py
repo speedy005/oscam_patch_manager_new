@@ -191,12 +191,12 @@ _MESSAGES.update({
         "Temizlenecek dosya veya klasör yok.",
         "Δεν υπάρχουν αρχεία ή φάκελοι για εκκαθάριση."),
     "cleanup_scope": (
-        "Löscht den lokalen Patch, seine .alt-Sicherung, Patch-ZIPs und Arbeitsordner einschließlich {repo}.",
-        "Deletes the local patch, its .alt backup, patch ZIPs and working directories including {repo}.",
-        "Elimina la patch locale, la copia .alt, gli ZIP delle patch e le cartelle di lavoro, inclusa {repo}.",
-        "Usuwa lokalną łatkę, jej kopię .alt, archiwa ZIP łatek i katalogi robocze, w tym {repo}.",
-        "Yerel yamayı, .alt yedeğini, yama ZIP dosyalarını ve {repo} dahil çalışma klasörlerini siler.",
-        "Διαγράφει την τοπική ενημέρωση κώδικα, το αντίγραφο .alt, τα ZIP και τους φακέλους εργασίας, μαζί με το {repo}."),
+        "Nur oscam-emu.patch und oscam-emu.zip im Ausgabeordner löschen? Repositories und Sicherungen bleiben erhalten.",
+        "Delete only oscam-emu.patch and oscam-emu.zip in the output folder? Repositories and backups are kept.",
+        "Eliminare solo oscam-emu.patch e oscam-emu.zip dalla cartella di output? I repository e i backup saranno conservati.",
+        "Usunąć tylko oscam-emu.patch i oscam-emu.zip z katalogu wyników? Repozytoria i kopie zapasowe zostaną zachowane.",
+        "Çıktı klasöründen yalnızca oscam-emu.patch ve oscam-emu.zip silinsin mi? Depolar ve yedekler korunur.",
+        "Να διαγραφούν μόνο τα oscam-emu.patch και oscam-emu.zip από τον φάκελο εξόδου; Τα αποθετήρια και τα αντίγραφα ασφαλείας διατηρούνται."),
 })
 
 # Shared by the GUI and CLI. Keep Git's raw diagnostics out of CLI summaries.

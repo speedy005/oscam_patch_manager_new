@@ -394,8 +394,7 @@ def _layout_action_tooltip(owner, key, de_text, en_text):
         return renew_dialog_text(getattr(owner, "LANG", "de"))[4]
     if key in ("oscam_emu_git_clear", "clean_folder"):
         from patch_automation_text import message
-        repo = "streamboard-git" if key == "clean_folder" else "oscam-emu-source"
-        return message(owner.LANG, "cleanup_scope").format(repo=repo)
+        return message(owner.LANG, "cleanup_scope")
     if key == "seasonal":
         texts = TEXTS[owner.LANG]
         return texts["seasonal_tip"].format(mode=texts["seasonal_" + owner.seasonal.mode])
@@ -648,6 +647,9 @@ class PatchManagerLayoutMixin:
         scaling = getattr(self, "interface_scale", None)
         if scaling is not None and scaling.percent != 100:
             scaling.refresh(baseline=True)
+        console = getattr(self, "console_buttons", ())
+        repository = getattr(self, "repository_buttons", ())
+        managed = set(console + repository)
         caption_buttons = []
         from PyQt6.QtWidgets import QPushButton, QToolButton, QSizePolicy
         from PyQt6.QtGui import QFont, QFontMetrics
@@ -707,7 +709,11 @@ class PatchManagerLayoutMixin:
                         break
                     ancestor = ancestor.parentWidget()
 
-                if is_patch_grid_button:
+                if btn in managed:
+                    btn.setMaximumWidth(16777215)
+                    btn.setMinimumWidth(0)
+                    btn.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+                elif is_patch_grid_button:
                     btn.setMinimumWidth(0)
                     btn.setSizePolicy(
                         QSizePolicy.Policy.Expanding,
@@ -731,19 +737,35 @@ class PatchManagerLayoutMixin:
                 if "text-align: center;" not in style:
                     btn.setStyleSheet(style + "\n" + center_rule)
 
-                if text:
+                if text and btn not in managed:
                     caption_buttons.append(btn)
                 btn.updateGeometry()
             except RuntimeError:
                 continue
             except Exception as exc:
                 print(f"[_fit_all_button_texts] Button-Anpassung fehlgeschlagen: {exc}")
+        # Use a stable base font instead of fitting to the previous geometry.
+        # InterfaceScale applies the selected scale once below.
+        for btn in managed:
+            points = 12 if btn in repository else 11
+            font = btn.font()
+            font.setPointSize(points)
+            font.setBold(True)
+            btn.setFont(font)
+            style = btn.styleSheet()
+            if "/* toolbar caption */" not in style:
+                btn.setStyleSheet(style + f"\n/* toolbar caption */ QPushButton {{ font-size: {points}pt; }}")
         self._fit_button_caption_rows(caption_buttons)
         ncam = getattr(self, "btn_ncam", None)
         if ncam is not None:
             ncam.setMinimumWidth(ncam.sizeHint().width() + 12)
         if scaling is not None and scaling.percent != 100:
             scaling.refresh()
+        if repository:
+            # Measure after Qt has rounded the scaled font and icon metrics.
+            width = max(btn.sizeHint().width() for btn in repository) + 8
+            for col in range(6, 10):
+                self.controls_grid.setColumnMinimumWidth(col, width)
 
 
     def create_action_button(
@@ -862,7 +884,7 @@ class PatchManagerLayoutMixin:
             "info_button", "btn_s3", "btn_s4", "btn_ncam",
             "header_btn_s3_ncam", "header_btn_s4",
             "header_btn_patch_ncam", "header_btn_patch_s4",
-            "log_button", "music_button", "telemetry_cb", "oscam_source_button",
+            "log_button", "music_button", "telemetry_cb",
         )
         for name in names:
             button = getattr(self, name, None)
@@ -871,12 +893,9 @@ class PatchManagerLayoutMixin:
             button.setFont(QFont("Segoe UI", font_size, QFont.Weight.Bold))
             if name != "info_button":
                 button.setMinimumHeight(30 if compact else 40)
-                if name == "oscam_source_button":
-                    button.setFixedSize(440, 45)
-                else:
-                    if name != "btn_ncam":
-                        button.setMaximumWidth(280 if name in ("btn_s3", "btn_s4") else 340)
-                    button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+                if name != "btn_ncam":
+                    button.setMaximumWidth(280 if name in ("btn_s3", "btn_s4") else 340)
+                button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
         # Alle vier Header-Buttons exakt gleich groß halten.
         for name in (
@@ -2169,8 +2188,9 @@ class PatchManagerLayoutMixin:
                     _layout_rest_text(self, "clear_title")
                 )
                 from patch_automation_text import message
-                confirm.setText(message(self.LANG, "cleanup_scope").format(repo="streamboard-git"))
-                confirm.setInformativeText(_layout_rest_text(self, "clear_warning"))
+                from paths import APP_PATHS
+                confirm.setText(message(self.LANG, "cleanup_scope"))
+                confirm.setInformativeText(str(APP_PATHS.output_dir))
                 confirm.setStandardButtons(
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 )

@@ -680,9 +680,9 @@ class PatchManagerGUI(
         self.PATCH_EMU_GIT_DIR = os.path.join(self.WORK_DIR, "oscam-emu-git")
         self.OLD_PATCH_DIR = effective["s3_patch_path"]
         self.OLD_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.patch")
-        self.ALT_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.altpatch")
+        self.ALT_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.patch.alt")
         # --- Direkt nach ALT_PATCH_FILE einfügen ---
-        target_dirs = [self.TEMP_REPO, self.PATCH_EMU_GIT_DIR, self.OLD_PATCH_DIR]
+        target_dirs = [self.TEMP_REPO, self.PATCH_EMU_GIT_DIR]
 
         for d in target_dirs:
             if d and not os.path.exists(d):
@@ -1804,12 +1804,32 @@ class PatchManagerGUI(
             self._startup_animation_done = True
             self._language_revision_blink_pending = False
 
+    def _paint_console_revision(self, red):
+        """Overlay the revision colour without changing the log or its cursor."""
+        target = getattr(self, "_console_revision", None)
+        if not target:
+            return
+        from PyQt6.QtGui import QTextFormat
+        key = QTextFormat.Property.UserProperty.value + 312
+        selections = [s for s in self.info_text.extraSelections() if not s.format.property(key)]
+        result, cursor = target
+        if (red and result == self._oscam_revision_result
+                and cursor.selectedText() == f"(r{result.remote_rev})"):
+            overlay = QTextEdit.ExtraSelection()
+            overlay.cursor = cursor
+            overlay.format.setForeground(QColor("#F70606"))
+            overlay.format.setProperty(key, True)
+            selections.append(overlay)
+        self.info_text.setExtraSelections(selections)
+
     def _stop_revision_blink(self):
         """Nur die eigene Blinkphase zurücknehmen, nie einen neueren Status."""
         timer = getattr(self, "_revision_blink_timer", None)
         if timer is None:
             return
         self._revision_blink_timer = None
+        self._revision_red = False
+        self._paint_console_revision(False)
         timer.stop()
         timer.deleteLater()
         status, label, red_html, visible_html, hidden_style, visible_style = self._blink_frames
@@ -1837,7 +1857,13 @@ class PatchManagerGUI(
                 or len(color.findall(style)) != 1):
             return False
         # Keep the verified green or fallback amber on every even tick.
-        red_html = html[:revision.start()] + color.sub("color: #F70606", revision[1]) + revision[2]
+        from oscam_revision import matched_online_sources
+        prefix = html[:revision.start()]
+        if matched_online_sources(self._oscam_revision_result):
+            html = prefix + color.sub("color:#00FF00", revision[1]) + revision[2]
+            if status.text() != html:
+                status.setText(html)
+        red_html = prefix + color.sub("color: #F70606", revision[1]) + revision[2]
         hidden_style = color.sub("color: transparent", style)
         self._blink_frames = (status, label, red_html, html, hidden_style, style)
         self._blink_result = self._oscam_revision_result
@@ -1861,6 +1887,8 @@ class PatchManagerGUI(
                 return
             phase += 1
             visible = phase % 2 == 0
+            self._revision_red = not visible
+            self._paint_console_revision(self._revision_red)
             status.setText(html if visible else red_html)
             label.setStyleSheet(style if visible else hidden_style)
             if phase == 6:
@@ -4013,7 +4041,7 @@ class PatchManagerGUI(
         self.oscam_source_button = icon_button('branch', 
             self.TEXT.get("oscam_source_button", "OSCam Git URL")
         )
-        self.oscam_source_button.setFixedSize(440, 45)
+        self.oscam_source_button.setFixedHeight(45)
         self.oscam_source_button.setFont(
             QFont("Segoe UI", 8, QFont.Weight.Bold)
         )
@@ -4272,6 +4300,7 @@ class PatchManagerGUI(
             self.help_button,
         )
 
+        self.console_buttons = tool_buttons
         for tool_button in tool_buttons:
             tool_font = tool_button.font()
             tool_font.setPointSizeF(10.0)
@@ -4280,7 +4309,7 @@ class PatchManagerGUI(
 
             tool_button.setMinimumHeight(30)
             tool_button.setSizePolicy(
-                QSizePolicy.Policy.Fixed,
+                QSizePolicy.Policy.MinimumExpanding,
                 QSizePolicy.Policy.Fixed
             )
 
@@ -4295,7 +4324,8 @@ class PatchManagerGUI(
             console_tools.addWidget(tool_button)
 
         console_group = QWidget(console_panel)
-        console_group.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        console_group._flow_weight = len(tool_buttons[5:])
+        console_group.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
         console_group_layout = QHBoxLayout(console_group)
         console_group_layout.setContentsMargins(0, 0, 0, 0)
         console_group_layout.setSpacing(8)
@@ -4756,7 +4786,7 @@ class PatchManagerGUI(
         # --- 2. Ordner-Buttons (Oben) ---
 
         self.btn_open_work = icon_button('open', " " + self.TEXT.get("work_folder_button", "Program Folder"))
-        self.btn_open_work.setFixedSize(B_WIDTH, B_HEIGHT)
+        self.btn_open_work.setFixedHeight(B_HEIGHT)
         self.btn_open_work.setStyleSheet(button_style)
         from portable_navigation import open_existing_directory
         from local_git_diagnostics import application_directory
@@ -4765,7 +4795,7 @@ class PatchManagerGUI(
         )
 
         self.btn_open_temp = icon_button('open', " " + self.TEXT.get("temp_repo_button", "Temp Repo"))
-        self.btn_open_temp.setFixedSize(B_WIDTH, B_HEIGHT)
+        self.btn_open_temp.setFixedHeight(B_HEIGHT)
         self.btn_open_temp.setStyleSheet(button_style)
         self.btn_open_temp.clicked.connect(
             lambda checked=False: self.open_custom_folder(
@@ -4774,7 +4804,7 @@ class PatchManagerGUI(
         )
 
         self.btn_open_emu = icon_button('open', " " + self.TEXT.get("emu_git_button", "Emu Git"))
-        self.btn_open_emu.setFixedSize(B_WIDTH, B_HEIGHT)
+        self.btn_open_emu.setFixedHeight(B_HEIGHT)
         self.btn_open_emu.setStyleSheet(button_style)
         self.btn_open_emu.clicked.connect(
             lambda checked=False: self.open_custom_folder(
@@ -4794,7 +4824,7 @@ class PatchManagerGUI(
         self.btn_modifier.clicked.connect(self.change_modifier_name)
 
         self.btn_repo_url = icon_button('branch', self.TEXT.get("repo_url_button", "🌐 Repo URL"))
-        self.btn_repo_url.setFixedSize(B_WIDTH, B_HEIGHT)
+        self.btn_repo_url.setFixedHeight(B_HEIGHT)
         self.btn_repo_url.setStyleSheet(button_style)
         self.btn_repo_url.clicked.connect(self.change_emu_repo)
 
@@ -4856,7 +4886,7 @@ class PatchManagerGUI(
 
         # --- Manuelles Projekt-Backup ---
         self.btn_backup_gui = icon_button('save', self.TEXT.get("backup_button", "💾 Create Backup"))
-        self.btn_backup_gui.setFixedSize(B_WIDTH, B_HEIGHT)
+        self.btn_backup_gui.setFixedHeight(B_HEIGHT)
         self.btn_backup_gui.setStyleSheet(button_style)
         self.btn_backup_gui.setToolTip(
             self.TEXT.get("backup_tooltip", "Creates backup/backup_gi.zip with the current project state")
@@ -5049,9 +5079,9 @@ class PatchManagerGUI(
 
         # Repo URL ist bereits oben neben Emu-Git platziert.
 
-        # Keine Grid-Spalte künstlich verbreitern
-        for i in range(grid_layout.columnCount()):
-            grid_layout.setColumnStretch(i, 0)
+        # Leave the settings at their natural width and share the rest equally.
+        for col in range(6, 10):
+            grid_layout.setColumnStretch(col, 1)
 
         # Kleine Abstände zwischen den Grid-Elementen
         grid_layout.setHorizontalSpacing(6)
@@ -5240,6 +5270,12 @@ class PatchManagerGUI(
         
         
         # ---------------------------------------------------------
+        self.repository_buttons = tuple(
+            grid_layout.itemAtPosition(row, col).widget()
+            for row in range(2) for col in range(6, 10)
+            if grid_layout.itemAtPosition(row, col) is not None
+        )
+
         # TIMER & DIGITAL CLOCK
         # ---------------------------------------------------------
         def update_digital_clock():

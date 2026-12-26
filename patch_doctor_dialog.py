@@ -104,8 +104,9 @@ class PatchDoctorDialog(ModuleViewDialog):
             self.repository.setText(value)
 
     def _choose_patch(self):
+        from paths import patch_selection_start
         value, _ = QFileDialog.getOpenFileName(
-            self, self.t("browse_patch"), self.patch.text(),
+            self, self.t("browse_patch"), patch_selection_start(self.patch.text()),
             self.t("file_filter"),
         )
         if value:

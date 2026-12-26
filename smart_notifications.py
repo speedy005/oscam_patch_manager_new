@@ -30,9 +30,10 @@ class SmartNotificationsDialog(ModuleViewDialog):
             normalized_language = "gr"
         self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors or {}
-        self.root = Path(__file__).resolve().parent
-        self.log_dir = self.root / "build_logs"
-        self.backup_dir = self.root / "backup"
+        from paths import APP_PATHS, project_backup_dir
+        self.root = APP_PATHS.install_dir
+        self.log_dir = APP_PATHS.output_dir / "builds"
+        self.backup_dir = project_backup_dir(self.root)
         self.store_path = self.root / "notifications.json"
         self.events = []
         self._load_events()

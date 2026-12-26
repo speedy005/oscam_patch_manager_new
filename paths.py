@@ -20,7 +20,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "3.1.1"
+APP_VERSION = "3.1.2"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -67,6 +67,72 @@ ICON_DIR = os.path.join(PLUGIN_DIR, "icons")
 # BACKUP DIRECTORIES
 # ============================================================
 
+def project_backup_dir(project):
+    """Project archives and restore journals retain their established location."""
+    return Path(project) / "backup"
+
+
+def patch_target_directory(config, target, profile=APP_PATHS):
+    """An explicit selection takes precedence over obsolete GUI attributes."""
+    if target == "s3" and "speedy" in str(config.get("s3_repository_name", "")).lower():
+        target = "s3-speedy"
+    keys = {
+        "s3": ("s3_patch_path", "old_patch_dir"),
+        "s3-speedy": ("s3_speedy_patch_path", "s3_patch_path", "old_patch_dir"),
+        "ncam": ("ncam_patch_path",),
+        "s4": ("s4_patch_path",),
+    }[target]
+    raw = next((config[k] for k in keys if config.get(k)), None)
+    if raw is None:
+        return profile.backup_dir
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError(f"{target}: {raw!r}")
+    value = os.path.expanduser(os.path.expandvars(raw))
+    if (os.name != "nt" and re.match(r"^(?:[A-Za-z]:|\\\\)", value)
+            or os.name == "nt" and (value.startswith("/mnt/") or
+                (os.path.splitdrive(value)[0] and not os.path.isabs(value)))):
+        raise ValueError(f"{target}: {raw}")
+    directory = Path(os.path.normpath(profile.install_dir / value))
+    if directory == profile.data_dir / "backups":
+        return profile.backup_dir
+    if directory.is_relative_to(profile.data_dir / "workspaces"):
+        raise ValueError(f"{target}: {directory}")
+    return directory
+
+
+def patch_selection_start(value="", profile=APP_PATHS):
+    """Preserve an explicit file choice, but never start in an old managed tree."""
+    if value:
+        path = Path(value).expanduser()
+        if path.is_absolute() and not path.is_relative_to(profile.data_dir) and path.exists():
+            return str(path)
+    return str(profile.output_dir)
+
+
+def checked_patch_path(path):
+    """Reject links, junctions and non-regular targets before file operations."""
+    path = Path(path)
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError(str(path))
+    for directory in reversed(path.parents):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise PermissionError(str(directory))
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return path
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, "st_file_attributes", 0) & 0x400
+            or (hasattr(os, "getuid") and info.st_uid != os.getuid())):
+        raise PermissionError(str(path))
+    return path
+
+
+def patch_outputs(profile=APP_PATHS):
+    return profile.patch_file, profile.patch_zip
+
+
 def get_initial_patch_dir():
     return str(APP_PATHS.backup_dir)
 
@@ -78,20 +144,22 @@ def get_best_patch_dir():
 def configured_paths(config, profile=APP_PATHS):
     """Resolve saved paths for this installation without rewriting the profile."""
     result = dict(config)
+    if not result.get("s3_patch_path") and result.get("old_patch_dir"):
+        result["s3_patch_path"] = result["old_patch_dir"]
     for key in ("work_dir", "s3_patch_path", "ncam_patch_path", "s4_patch_path",
                 "s3_custom_path", "s4_custom_path", "ncam_custom_path"):
-        raw = config.get(key)
+        raw = result.get(key)
         default = profile.workspace_dir if key == "work_dir" else profile.backup_dir
         if key.endswith("_custom_path") and (not isinstance(raw, str) or not raw.strip()):
             continue
         if not isinstance(raw, str) or not raw.strip():
             result[key] = str(default)
             continue
-        value = os.path.expanduser(raw)
+        value = os.path.expanduser(os.path.expandvars(raw))
         if ((os.name != "nt" and re.match(r"^(?:[A-Za-z]:|\\\\)", value))
                 or (os.name == "nt" and (value.startswith("/mnt/") or
                     (os.path.splitdrive(value)[0] and not os.path.isabs(value))))):
-            if not key.endswith("_custom_path"):
+            if key == "work_dir":
                 result[key] = str(default)
             continue
         path = Path(os.path.normpath(profile.install_dir / value))
@@ -110,7 +178,7 @@ OLD_PATCH_FILE = os.path.join(
     OLD_PATCH_DIR, "oscam-emu.patch"
 )
 ALT_PATCH_FILE = os.path.join(
-    OLD_PATCH_DIR, "oscam-emu.altpatch"
+    OLD_PATCH_DIR, "oscam-emu.patch.alt"
 )
 PATCH_MANAGER_OLD = os.path.join(
     OLD_PATCH_DIR, "oscam_patch_manager_old.py"
@@ -344,6 +412,26 @@ def find_git_executable():
         activate_git(git)
         return git.path
     return None
+
+
+def checkout_snapshot(run, folder, expected=None):
+    """Check repository identity, commit and local edits around a selection."""
+    top = run(["rev-parse", "--show-toplevel"], timeout=30)
+    head = run(["rev-parse", "--verify", "HEAD^{commit}"], timeout=30)
+    if (not top or not os.path.samefile(folder, top)
+            or not re.fullmatch("[0-9a-f]{40}", head)
+            or expected is not None and head != expected
+            or run(["status", "--porcelain", "--untracked-files=all"], timeout=60)):
+        raise RuntimeError(f"Git HEAD/status: {folder} ({head})")
+    return head
+
+
+def checkout_exact(run, folder, original, selected):
+    if not re.fullmatch("[0-9a-f]{40}", selected):
+        raise ValueError(str(selected))
+    checkout_snapshot(run, folder, original)
+    run(["checkout", "--no-overwrite-ignore", "--detach", selected], timeout=1200)
+    return checkout_snapshot(run, folder, selected)
 
 
 def workspace_git_env():

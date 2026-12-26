@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.2
+
+- Die Konsolenbuttons nutzen die verfügbare Zeilenbreite mit gleichmäßigen Abständen. Ordner- und Repository-Buttons stehen in vier gleich breiten Spalten. Die Breiten berücksichtigen die übersetzten Beschriftungen und die GUI-Skalierung.
+- Die bestätigte OSCam-Revision erscheint in Konsole und Statusanzeige grün. Sie blinkt dreimal rot im Takt mit „Was bauen wir heute?“ und bleibt anschließend grün. Ein gemeinsamer Timer steuert alle drei Anzeigen.
+- Portable Pfade und gespeicherte Ziele für S3, S3-Speedy, NCam Bonecrew und S4 werden bei Dateioperationen berücksichtigt. Die Bereinigung entfernt nur Patch und ZIP. Git-Wechsel prüfen lokale Änderungen. Kopieren und Archivieren prüfen die gewählten Commits.
+
+---
+
 # OSCam Patch-Manager 3.1.1
 
 - Nach einem Update wartet die neue Oberfläche auf das Ende des alten Prozesses. Vollbild, gespeicherte Skalierung, Schriften und Button-Größen werden wie beim manuellen Start eingerichtet.

@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.1.2
+
+## 3.1.2 – Button layout and revision display
+
+- Console buttons fill the available row width with consistent spacing. Folder and repository buttons share four aligned columns. Button widths account for translated labels and interface scaling.
+- The verified OSCam revision appears green in the console and status display. It turns red three times in sync with “What are we building today?” and then stays green. The same timer controls all three displays.
+- Patch copying to S3, S3-Speedy, NCam Bonecrew and S4 uses portable paths and saved destinations. File selection, ZIP creation and project backups use the installation directory. Cleanup only removes the patch and ZIP outputs.
+- Git revision changes check the checkout and local edits. Patch copying and archiving reject mismatched selected commits.
+
+---
+
 # OSCam Patch-Manager 3.1.1
 
 ## 3.1.1 – Update restart, portable paths and revision display

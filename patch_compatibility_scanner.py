@@ -277,10 +277,11 @@ class PatchCompatibilityDialog(ModuleViewDialog):
         return en
 
     def add_files(self):
+        from paths import patch_selection_start
         paths, _ = QFileDialog.getOpenFileNames(
             self,
             self._tr("Patch-Dateien auswählen", "Select patch files"),
-            "",
+            patch_selection_start(),
             self._tr("Dateien (*.patch *.diff);;Alle Dateien (*)", "Files (*.patch *.diff);;All files (*)")
         )
         for path in paths:

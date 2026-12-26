@@ -31,8 +31,9 @@ class UpdateTimeMachineDialog(ModuleViewDialog):
             self.language = 'en'
         self.is_de = self.language == "de"
         self.colors = colors or {}
-        self.project_dir = Path(__file__).resolve().parent
-        self.backup_dir = self.project_dir / "backup"
+        from paths import APP_PATHS, project_backup_dir
+        self.project_dir = APP_PATHS.install_dir
+        self.backup_dir = project_backup_dir(self.project_dir)
         self.archives = {}
 
         self.setWindowTitle(

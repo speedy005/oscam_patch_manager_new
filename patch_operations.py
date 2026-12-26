@@ -80,7 +80,8 @@ def git_command(
     # Environment
     # ------------------------------------------------------------
     if env is None:
-        env = os.environ.copy()
+        from paths import workspace_git_env
+        env = workspace_git_env()
 
     try:
 
@@ -855,21 +856,7 @@ def clean_patch_folder(
     clear_streamboard=False,
     clear_emu_source=False
 ):
-    """
-    Löscht die Dateien und temporären Ordner der Patch-Erstellung.
-
-    GELÖSCHT:
-        - oscam-emu.patch
-        - oscam-emu.patch.alt
-        - oscam-emu.patch.zip
-        - oscam-emu.zip
-        - oscam-emu-git/
-        - oscam-emu-source/ (wenn clear_emu_source=True)
-        - TEMP_PATCH_GIT/ (falls vorhanden)
-
-        - streamboard-git/ (wenn clear_streamboard=True)
-        - oscam-emu-patched/
-    """
+    """Remove only published patch outputs, never checkouts or backups."""
     import traceback
     if ui_debug_enabled():
         print("[CLEAN CALLER]\n" + "".join(traceback.format_stack(limit=12)), flush=True)
@@ -1052,126 +1039,10 @@ def clean_patch_folder(
                 pass
 
     # ---------------------------------------------------------
-    # Schreibschutz entfernen
-    # ---------------------------------------------------------
+    from paths import patch_outputs
+    from portable_patch_files import remove_output
+    targets = [path for path in patch_outputs() if os.path.lexists(path)]
 
-    def remove_readonly(func, path, exc_info):
-        try:
-            os.chmod(
-                path,
-                stat.S_IWRITE | stat.S_IREAD
-            )
-            func(path)
-        except Exception:
-            pass
-
-    # ---------------------------------------------------------
-    # START
-    # ---------------------------------------------------------
-
-    targets = []
-
-    # ---------------------------------------------------------
-    # oscam-emu.patch
-    # ---------------------------------------------------------
-
-    patch_path = os.path.abspath(PATCH_FILE)
-
-    targets.append((patch_path, "file"))
-
-    # ---------------------------------------------------------
-    # oscam-emu.patch.alt
-    # ---------------------------------------------------------
-
-    patch_alt_path = os.path.join(
-        os.path.dirname(patch_path),
-        "oscam-emu.patch.alt"
-    )
-
-    targets.append((patch_alt_path, "file"))
-
-    # ---------------------------------------------------------
-    # oscam-emu.patch.zip
-    # ---------------------------------------------------------
-
-    patch_zip_path = os.path.join(
-        os.path.dirname(patch_path),
-        "oscam-emu.patch.zip"
-    )
-
-    targets.append((patch_zip_path, "file"))
-
-    # ---------------------------------------------------------
-    # oscam-emu.zip
-    # ---------------------------------------------------------
-
-    zip_path = ZIP_FILE
-
-    targets.append((zip_path, "file"))
-
-    # ---------------------------------------------------------
-    # oscam-emu-patched/
-    # ---------------------------------------------------------
-
-    emu_git_path = PATCH_EMU_GIT_DIR
-
-    if emu_git_path:
-        targets.append((emu_git_path, "folder"))
-
-    # OSCam-EMU-Quellrepository optional entfernen
-    if clear_emu_source and EMU_SOURCE_DIR:
-        targets.append((EMU_SOURCE_DIR, "folder"))
-
-    # ---------------------------------------------------------
-    # oscam-emu-patched/
-    # ---------------------------------------------------------
-
-    emu_patched_path = PATCHED_EMU_GIT_DIR
-
-    if emu_patched_path:
-        targets.append((emu_patched_path, "folder"))
-
-    # ---------------------------------------------------------
-    # streamboard-git/ nur beim Button "Patch-Ordner leeren"
-    # ---------------------------------------------------------
-
-    if clear_streamboard and TEMP_REPO:
-        targets.append((TEMP_REPO, "folder"))
-
-    # ---------------------------------------------------------
-    # TEMP_PATCH_GIT/ (falls vorhanden)
-    # ---------------------------------------------------------
-
-    temp_patch_git_path = globals().get("TEMP_PATCH_GIT")
-
-    if temp_patch_git_path:
-        targets.append((temp_patch_git_path, "folder"))
-
-    # ---------------------------------------------------------
-    # Doppelte Pfade entfernen
-    # ---------------------------------------------------------
-
-    unique_targets = []
-    seen = set()
-
-    for path, target_type in targets:
-        if not path:
-            continue
-
-        path = os.path.abspath(path)
-
-        normalized_path = os.path.normcase(
-            os.path.normpath(path)
-        )
-
-        if normalized_path in seen:
-            continue
-
-        seen.add(normalized_path)
-        unique_targets.append((path, target_type))
-
-    # Exclude absent paths, including those created later by another process.
-    targets = [(p, kind) for p, kind in unique_targets if os.path.lexists(p)]
     if not targets:
         from patch_automation_text import message
         text = message(lang, "cleanup_empty")
@@ -1209,52 +1080,13 @@ def clean_patch_folder(
     failed_count = 0
     total = len(targets)
 
-    for index, (path, target_type) in enumerate(
-        targets,
-        start=1
-    ):
-        name = os.path.basename(path)
-
+    for index, path in enumerate(targets, start=1):
+        name = str(path)
         try:
             if not os.path.lexists(path):
-                log(
-                    _clean_text("missing", name=name),
-                    "info"
-                )
+                log(_clean_text("missing", name=name), "info")
             else:
-
-                if target_type == "folder":
-                    if os.path.islink(path):
-                        os.remove(path)
-                    elif os.path.isdir(path):
-                        shutil.rmtree(
-                            path,
-                            onerror=remove_readonly
-                        )
-                    else:
-                        raise RuntimeError(
-                            (_clean_text("not_folder"))
-                        )
-
-                else:
-                    if (
-                        os.path.isdir(path)
-                        and not os.path.islink(path)
-                    ):
-                        raise RuntimeError(
-                            (_clean_text("file_is_folder"))
-                        )
-
-                    try:
-                        os.chmod(
-                            path,
-                            stat.S_IWRITE | stat.S_IREAD
-                        )
-                    except Exception:
-                        pass
-
-                    os.remove(path)
-
+                remove_output(path)
                 if os.path.lexists(path):
                     raise RuntimeError(
                         (_clean_text("delete_failed"))
@@ -1815,9 +1647,10 @@ def create_patch(
             git_executable
         ] + list(args)
 
+        from paths import workspace_git_env
         result = subprocess.run(
             command,
-            cwd=cwd,
+            cwd=cwd, env=workspace_git_env(),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1930,104 +1763,12 @@ def create_patch(
     def update_emu_repository(repo_dir, branch):
         validate_git_repository(repo_dir, "OSCam-Emu")
         branch = str(branch or "master").strip() or "master"
-        fetch_emu_branch(lambda args: run_git(args, cwd=repo_dir), emu_repo_url, branch,
-                         language=current_lang, track=True)
-        remote_ref = "refs/remotes/origin/" + branch
-        local_branch = run_git(["symbolic-ref", "--short", "HEAD"], cwd=repo_dir, check=False, timeout=60).strip()
-        if local_branch == branch:
-            run_git(["reset", "--hard", remote_ref], cwd=repo_dir, check=True, timeout=1200)
-        else:
-            exists = run_git(["show-ref", "--verify", f"refs/heads/{branch}"], cwd=repo_dir, check=False, timeout=60).strip()
-            if exists:
-                run_git(["checkout", branch], cwd=repo_dir, check=True, timeout=1200)
-                run_git(["reset", "--hard", remote_ref], cwd=repo_dir, check=True, timeout=1200)
-            else:
-                run_git(["checkout", "-B", branch, remote_ref], cwd=repo_dir, check=True, timeout=1200)
-        return get_head(repo_dir)
-
-    # ============================================================
-    # Repository aktualisieren
-    # ============================================================
-
-    def update_repository(
-        repo_dir,
-        description
-    ):
-
-        validate_git_repository(repo_dir, description)
-
-        log(
-            f"[GIT] Aktualisiere {description}..."
-        )
-
-        run_git(
-            [
-                "fetch",
-                "--all",
-                "--prune"
-            ],
-            cwd=repo_dir,
-            check=True,
-            timeout=1200
-        )
-
-        remote_branch = (
-            get_remote_branch(
-                repo_dir
-            )
-        )
-
-        if remote_branch:
-
-            remote_exists = run_git(
-                [
-                    "rev-parse",
-                    "--verify",
-                    remote_branch
-                ],
-                cwd=repo_dir,
-                check=False,
-                timeout=60
-            )
-
-            if remote_exists:
-
-                log(
-                    f"[GIT] {description}: "
-                    f"aktualisiere auf "
-                    f"{remote_branch}"
-                )
-
-                run_git(
-                    [
-                        "reset",
-                        "--hard",
-                        remote_branch
-                    ],
-                    cwd=repo_dir,
-                    check=True,
-                    timeout=1200
-                )
-
-                return
-
-        log(
-            f"[GIT] {description}: "
-            "kein Remote-Branch gefunden – "
-            "verwende vorhandenen HEAD."
-        )
-
-    # ============================================================
-    # EXAKTEN STREAMBOARD-MASTER-HEAD ermitteln
-    #
-    # WICHTIG:
-    # Die Patch-Basis kommt direkt von refs/heads/master
-    # des Streamboard-Servers und NICHT vom lokalen HEAD.
-    # ============================================================
-
-    # ============================================================
-    # Remote URL synchronisieren
-    # ============================================================
+        tip = fetch_emu_branch(lambda args: run_git(args, cwd=repo_dir), emu_repo_url, branch,
+                               language=current_lang, track=True)
+        run_git(["checkout", "--no-overwrite-ignore", "--detach", tip], cwd=repo_dir)
+        if get_head(repo_dir) != tip:
+            raise RuntimeError(f"Git HEAD: {repo_dir}")
+        return tip
 
     def sync_emu_origin(
         repo_dir,
@@ -2894,11 +2635,11 @@ def create_patch(
 
         previous_patch = snapshot(patch_file)
         previous_alt = snapshot(patch_file + ".alt")
-        if verified or plain:
-            # The automatic action never resets either existing source checkout.
-            qa_workspace = tempfile.TemporaryDirectory(prefix="oscam-trial-git-")
-            stream_dir = os.path.join(qa_workspace.name, "oscam")
-            emu_dir = os.path.join(qa_workspace.name, "emu")
+        # Keep older checkouts and all local edits isolated from the trial.
+        from paths import APP_PATHS
+        qa_workspace = tempfile.TemporaryDirectory(prefix="oscam-trial-git-", dir=APP_PATHS.workspace_dir)
+        stream_dir = os.path.join(qa_workspace.name, "oscam")
+        emu_dir = os.path.join(qa_workspace.name, "emu")
 
         if not os.path.isdir(stream_dir):
             log(
@@ -3106,7 +2847,7 @@ def create_patch(
             None
         ) if gui_instance is not None else None
 
-        if not selected_stream_commit:
+        if gui_instance is None:
             selected_stream_commit = globals().get(
                 "SELECTED_STREAMBOARD_COMMIT"
             )
@@ -3129,7 +2870,7 @@ def create_patch(
                 None
             ) if gui_instance is not None else None
 
-            if not selected_stream_repo_url:
+            if gui_instance is None and not selected_stream_repo_url:
                 selected_stream_repo_url = globals().get(
                     "SELECTED_STREAMBOARD_COMMIT_REPO_URL"
                 )
@@ -3327,7 +3068,7 @@ def create_patch(
                 None
             )
 
-        if not selected_emu_commit:
+        if gui_instance is None:
             selected_emu_commit = globals().get(
                 "SELECTED_EMU_COMMIT"
             )
@@ -4333,7 +4074,7 @@ def backup_old_patch(
     Sichert den bisher im eingestellten Patch-Ordner vorhandenen
     Patch als:
 
-        alt_oscam-emu.patch
+        oscam-emu.patch.alt
 
     und kopiert anschließend den aktuell erzeugten Patch:
 
@@ -4571,492 +4312,26 @@ def backup_old_patch(
     # ---------------------------------------------------------
     # AKTUELL ERZEUGTEN PATCH ERMITTELN
     # ---------------------------------------------------------
-    new_patch = globals().get(
-        "PATCH_FILE"
-    )
-
-    if not new_patch:
-        return fail(
-            _patch_operation_text(lang, "patch_file_undefined")
-        )
-
-    new_patch = os.path.abspath(
-        str(new_patch)
-    )
-
-    print(
-        "[BACKUP OLD PATCH] Quelle:",
-        flush=True
-    )
-
-    print(
-        f"  {new_patch}",
-        flush=True
-    )
-
-    # ---------------------------------------------------------
-    # QUELLDATEI PRÜFEN
-    # ---------------------------------------------------------
-    if not os.path.isfile(new_patch):
-        return fail(
-            f"Der aktuelle Patch wurde nicht gefunden:\n"
-            f"{new_patch}"
-        )
-
+    from paths import APP_PATHS, patch_target_directory
+    from portable_patch_files import copy_patch
+    cfg = dict(getattr(self, "current_config", None) or getattr(self, "cfg", None) or {})
+    if not cfg.get("s3_patch_path") and not cfg.get("old_patch_dir"):
+        cfg["s3_patch_path"] = getattr(self, "OLD_PATCH_DIR", "")
+    target_dir = cfg.get("s3_patch_path", "")
     try:
-        new_patch_size = os.path.getsize(new_patch)
+        target_dir = patch_target_directory(cfg, "s3")
+        set_progress(25, _patch_operation_text(lang, "checking_patch"))
+        set_progress(40, _patch_operation_text(lang, "backup_old_patch"))
+        old_patch, saved, _ = copy_patch(cfg, "s3", backup=make_backup, owner=self)
+        self.OLD_PATCH_DIR = str(target_dir)
+        self.OLD_PATCH_FILE = str(old_patch)
+        self.ALT_PATCH_FILE = str(saved or old_patch.with_suffix(".patch.alt"))
+        if saved:
+            log("backup_done", "success", path=str(saved))
+        set_progress(90, _patch_operation_text(lang, "patch_installed"))
     except Exception as exc:
-        return fail(
-            f"Größe des aktuellen Patches konnte nicht ermittelt "
-            f"werden:\n{exc}"
-        )
+        return fail(f"{APP_PATHS.patch_file} → {target_dir}\n{exc}")
 
-    if new_patch_size <= 0:
-        return fail(
-            f"Der aktuelle Patch ist leer:\n{new_patch}"
-        )
-
-    print(
-        "[BACKUP OLD PATCH] Quellgröße:",
-        f"{new_patch_size:,} Bytes".replace(",", "."),
-        flush=True
-    )
-
-    # ---------------------------------------------------------
-    # EINGESTELLTEN PATCH-ORDNER ERMITTELN
-    # ---------------------------------------------------------
-    target_dir = None
-
-    # ---------------------------------------------------------
-    # 1. GUI-ATTRIBUTE
-    # ---------------------------------------------------------
-    possible_attrs = (
-        "OLD_PATCH_DIR",
-        "old_patch_dir",
-        "PATCH_DIR",
-        "patch_dir",
-        "OLD_PATCH_PATH",
-        "old_patch_path",
-    )
-
-    for attr_name in possible_attrs:
-
-        value = getattr(
-            self,
-            attr_name,
-            None
-        )
-
-        if not value:
-            continue
-
-        value = str(value).strip()
-
-        if not value:
-            continue
-
-        if os.path.splitext(value)[1].lower() == ".patch":
-            value = os.path.dirname(value)
-
-        target_dir = value
-
-        print(
-            "[BACKUP OLD PATCH] "
-            f"Zielordner aus self.{attr_name}: "
-            f"{target_dir}",
-            flush=True
-        )
-
-        break
-
-    # ---------------------------------------------------------
-    # 2. CURRENT_CONFIG
-    # ---------------------------------------------------------
-    if not target_dir:
-
-        config = getattr(
-            self,
-            "current_config",
-            None
-        )
-
-        if isinstance(config, dict):
-
-            possible_keys = (
-                "old_patch_dir",
-                "OLD_PATCH_DIR",
-                "patch_dir",
-                "PATCH_DIR",
-                "old_patch_path",
-                "OLD_PATCH_PATH",
-            )
-
-            for key in possible_keys:
-
-                value = config.get(key)
-
-                if not value:
-                    continue
-
-                value = str(value).strip()
-
-                if not value:
-                    continue
-
-                if os.path.splitext(value)[1].lower() == ".patch":
-                    value = os.path.dirname(value)
-
-                target_dir = value
-
-                print(
-                    "[BACKUP OLD PATCH] "
-                    f"Zielordner aus config['{key}']: "
-                    f"{target_dir}",
-                    flush=True
-                )
-
-                break
-
-    # ---------------------------------------------------------
-    # 3. OLD_PATCH_FILE ALS FALLBACK
-    # ---------------------------------------------------------
-    if not target_dir:
-
-        existing_old_patch = getattr(
-            self,
-            "OLD_PATCH_FILE",
-            globals().get("OLD_PATCH_FILE")
-        )
-
-        if existing_old_patch:
-
-            existing_old_patch = os.path.abspath(
-                str(existing_old_patch)
-            )
-
-            target_dir = os.path.dirname(
-                existing_old_patch
-            )
-
-            print(
-                "[BACKUP OLD PATCH] "
-                "Zielordner aus bestehendem OLD_PATCH_FILE: "
-                f"{target_dir}",
-                flush=True
-            )
-
-    # ---------------------------------------------------------
-    # KEIN ZIELORDNER
-    # ---------------------------------------------------------
-    if not target_dir:
-        return fail(
-            "Kein Patch-Zielordner ist eingestellt."
-        )
-
-    # ---------------------------------------------------------
-    # ZIELORDNER ABSOLUT MACHEN
-    # ---------------------------------------------------------
-    target_dir = os.path.abspath(
-        os.path.expanduser(
-            target_dir
-        )
-    )
-
-    # ---------------------------------------------------------
-    # FESTE DATEINAMEN
-    # ---------------------------------------------------------
-    old_patch = os.path.join(
-        target_dir,
-        "oscam-emu.patch"
-    )
-
-    alt_patch = os.path.join(
-        target_dir,
-        "oscam-emu.patch.alt"
-    )
-
-    # ---------------------------------------------------------
-    # ATTRIBUTE AKTUALISIEREN
-    # ---------------------------------------------------------
-    self.OLD_PATCH_DIR = target_dir
-    self.OLD_PATCH_FILE = old_patch
-    self.ALT_PATCH_FILE = alt_patch
-
-    # ---------------------------------------------------------
-    # AUSGABE
-    # ---------------------------------------------------------
-    print(
-        "[BACKUP OLD PATCH] Zielordner:",
-        flush=True
-    )
-
-    print(
-        f"  {target_dir}",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] Ziel-Patch:",
-        flush=True
-    )
-
-    print(
-        f"  {old_patch}",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] Backup-Datei:",
-        flush=True
-    )
-
-    print(
-        f"  {alt_patch}",
-        flush=True
-    )
-
-    # ---------------------------------------------------------
-    # ZIELORDNER ERSTELLEN
-    # ---------------------------------------------------------
-    try:
-
-        os.makedirs(
-            target_dir,
-            exist_ok=True
-        )
-
-    except Exception as exc:
-        return fail(
-            f"Zielordner konnte nicht erstellt werden:\n{exc}"
-        )
-
-    if not os.path.isdir(target_dir):
-        return fail(
-            f"Zielordner existiert nicht:\n{target_dir}"
-        )
-
-    # ---------------------------------------------------------
-    # PATCH PRÜFEN
-    # ---------------------------------------------------------
-    set_progress(
-        25,
-        _patch_operation_text(lang, "checking_patch")
-    )
-
-    # ---------------------------------------------------------
-    # ALTEN PATCH SICHERN
-    # ---------------------------------------------------------
-    set_progress(
-        40,
-        _patch_operation_text(lang, "backup_old_patch")
-    )
-
-    if make_backup and os.path.isfile(old_patch):
-
-        try:
-
-            old_patch_size = os.path.getsize(
-                old_patch
-            )
-
-            print(
-                "[BACKUP OLD PATCH] Alter Patch gefunden:",
-                flush=True
-            )
-
-            print(
-                f"  {old_patch}",
-                flush=True
-            )
-
-            print(
-                "[BACKUP OLD PATCH] Größe:",
-                f"{old_patch_size:,} Bytes".replace(",", "."),
-                flush=True
-            )
-
-            # -------------------------------------------------
-            # KOPIEREN
-            # -------------------------------------------------
-            shutil.copy2(
-                old_patch,
-                alt_patch
-            )
-
-            # -------------------------------------------------
-            # WICHTIG:
-            # BACKUP PHYSISCH ÜBERPRÜFEN
-            # -------------------------------------------------
-            if not os.path.isfile(alt_patch):
-                return fail(
-                    "Backup wurde angeblich erstellt, "
-                    "aber die Zieldatei existiert nicht:\n"
-                    f"{alt_patch}"
-                )
-
-            backup_size = os.path.getsize(
-                alt_patch
-            )
-
-            if backup_size != old_patch_size:
-                return fail(
-                    "Backup wurde erstellt, aber die "
-                    "Dateigröße stimmt nicht überein.\n\n"
-                    f"Quelle:\n"
-                    f"{old_patch}\n"
-                    f"{old_patch_size:,} Bytes\n\n"
-                    f"Backup:\n"
-                    f"{alt_patch}\n"
-                    f"{backup_size:,} Bytes"
-                    .replace(",", ".")
-                )
-
-            print(
-                "[BACKUP OLD PATCH] "
-                "Backup physisch verifiziert:",
-                flush=True
-            )
-
-            print(
-                f"  {alt_patch}",
-                flush=True
-            )
-
-            print(
-                "[BACKUP OLD PATCH] Backup-Größe:",
-                f"{backup_size:,} Bytes".replace(",", "."),
-                flush=True
-            )
-
-            # Erst JETZT Erfolg melden
-            log(
-                "backup_done",
-                "success",
-                path=alt_patch
-            )
-
-        except Exception as exc:
-
-            print(
-                "[BACKUP OLD PATCH] "
-                f"Backup fehlgeschlagen: {exc}",
-                flush=True
-            )
-
-            return fail(
-                f"Backup konnte nicht erstellt werden:\n{exc}"
-            )
-
-    else:
-
-        print(
-            "[BACKUP OLD PATCH] "
-            f"Keine alte Patch-Datei gefunden: {old_patch}",
-            flush=True
-        )
-
-        log(
-            "no_old_patch",
-            "info"
-        )
-
-    # ---------------------------------------------------------
-    # NEUEN PATCH INSTALLIEREN
-    # ---------------------------------------------------------
-    set_progress(
-        65,
-        _patch_operation_text(lang, "installing_patch")
-    )
-
-    try:
-
-        # Falls Quelle und Ziel dieselbe Datei sind,
-        # ist kein Kopieren notwendig.
-        source_real = os.path.realpath(
-            new_patch
-        )
-
-        target_real = os.path.realpath(
-            old_patch
-        )
-
-        if source_real == target_real:
-
-            print(
-                "[BACKUP OLD PATCH] "
-                "Quelle und Ziel sind identisch.",
-                flush=True
-            )
-
-        else:
-
-            shutil.copy2(
-                new_patch,
-                old_patch
-            )
-
-        # -----------------------------------------------------
-        # NEUEN PATCH PHYSISCH ÜBERPRÜFEN
-        # -----------------------------------------------------
-        if not os.path.isfile(old_patch):
-            return fail(
-                "Der neue Patch wurde kopiert, "
-                "aber die Zieldatei existiert nicht:\n"
-                f"{old_patch}"
-            )
-
-        installed_size = os.path.getsize(
-            old_patch
-        )
-
-        if installed_size != new_patch_size:
-            return fail(
-                "Der neue Patch wurde kopiert, "
-                "aber die Dateigröße stimmt nicht überein.\n\n"
-                f"Quelle:\n"
-                f"{new_patch}\n"
-                f"{new_patch_size:,} Bytes\n\n"
-                f"Ziel:\n"
-                f"{old_patch}\n"
-                f"{installed_size:,} Bytes"
-                .replace(",", ".")
-            )
-
-        print(
-            "[BACKUP OLD PATCH] "
-            "Neuer Patch physisch verifiziert:",
-            flush=True
-        )
-
-        print(
-            f"  {old_patch}",
-            flush=True
-        )
-
-        print(
-            "[BACKUP OLD PATCH] Größe:",
-            f"{installed_size:,} Bytes".replace(",", "."),
-            flush=True
-        )
-
-        set_progress(
-            90,
-            _patch_operation_text(lang, "patch_installed")
-        )
-
-    except Exception as exc:
-
-        print(
-            "[BACKUP OLD PATCH] "
-            f"Kopieren fehlgeschlagen: {exc}",
-            flush=True
-        )
-
-        return fail(
-            f"Neuer Patch konnte nicht installiert werden:\n{exc}"
-        )
-
-    # ---------------------------------------------------------
     # VERSION AUS HEADER LESEN
     # ---------------------------------------------------------
     patch_version = "???"
@@ -5092,70 +4367,6 @@ def backup_old_patch(
         )
 
     # ---------------------------------------------------------
-    # ABSOLUTE ERFOLGSPRÜFUNG
-    # ---------------------------------------------------------
-    print(
-        "",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] =============================",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] DATEI-CHECK:",
-        flush=True
-    )
-
-    print(
-        f"  Zielordner       : {target_dir}",
-        flush=True
-    )
-
-    print(
-        f"  Neuer Patch      : {old_patch}",
-        flush=True
-    )
-
-    print(
-        f"  Neuer Patch da?  : {os.path.isfile(old_patch)}",
-        flush=True
-    )
-
-    print(
-        f"  Neuer Patch Größe: "
-        f"{os.path.getsize(old_patch):,} Bytes"
-        .replace(",", "."),
-        flush=True
-    )
-
-    print(
-        f"  Backup           : {alt_patch}",
-        flush=True
-    )
-
-    print(
-        f"  Backup vorhanden?: "
-        f"{os.path.isfile(alt_patch)}",
-        flush=True
-    )
-
-    if os.path.isfile(alt_patch):
-        print(
-            f"  Backup Größe     : "
-            f"{os.path.getsize(alt_patch):,} Bytes"
-            .replace(",", "."),
-            flush=True
-        )
-
-    print(
-        "[BACKUP OLD PATCH] =============================",
-        flush=True
-    )
-
-    # ---------------------------------------------------------
     # ERFOLGSMELDUNG
     # ---------------------------------------------------------
     log(
@@ -5172,30 +4383,12 @@ def backup_old_patch(
     # ---------------------------------------------------------
     play_cross_platform_sound("success")
 
-    
 
     # ---------------------------------------------------------
     # FERTIG
     # ---------------------------------------------------------
     finalize_pbar(
         _patch_operation_text(lang, "patch_done")
-    )
-
-    print(
-        "[BACKUP OLD PATCH] ERFOLGREICH",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] "
-        f"Alte Datei -> {alt_patch}",
-        flush=True
-    )
-
-    print(
-        "[BACKUP OLD PATCH] "
-        f"Neue Datei -> {old_patch}",
-        flush=True
     )
 
     return True
@@ -5884,184 +5077,20 @@ def patch_oscam_emu_git(
         ).strip()
 
     # ============================================================
-    # WINDOWS SICHERES LÖSCHEN
-    # ============================================================
+    # Only the temporary directory created by this invocation can be removed.
+    work_identity = None
 
-    def remove_readonly(
-        func,
-        path,
-        exc_info
-    ):
+    def new_workspace():
+        nonlocal work_identity
+        folder = tempfile.mkdtemp(prefix=".oscam_emu_patch_work-", dir=plugin_dir)
+        work_identity = os.lstat(folder)
+        return folder
 
-        try:
-            os.chmod(
-                path,
-                stat.S_IWRITE
-                | stat.S_IREAD
-            )
-        except Exception:
-            pass
+    def safe_remove_directory(directory):
+        if directory != temp_dir or not os.path.samestat(work_identity, os.lstat(directory)):
+            raise PermissionError(directory)
+        shutil.rmtree(directory)
 
-        func(
-            path
-        )
-
-    # ============================================================
-    # VERZEICHNIS LÖSCHEN
-    # ============================================================
-
-    def safe_remove_directory(
-        directory,
-        retries=5
-    ):
-
-        if not directory:
-            raise RuntimeError(
-                "Löschen abgebrochen: Kein Verzeichnispfad angegeben."
-            )
-
-        directory = os.path.abspath(
-            os.path.expanduser(os.fspath(directory))
-        )
-
-        # Nur die beiden ausdrücklich vorgesehenen Arbeitsordner
-        # dürfen durch diese Funktion gelöscht werden.
-        allowed_names = {
-            ".oscam_emu_patch_work",
-            os.path.basename(patch_dir) + ".old",
-        }
-
-        expected_parent = os.path.normcase(
-            os.path.realpath(plugin_dir)
-        )
-        actual_parent = os.path.normcase(
-            os.path.realpath(os.path.dirname(directory))
-        )
-
-        if (
-            os.path.basename(directory) not in allowed_names
-            or actual_parent != expected_parent
-            or os.path.islink(directory)
-        ):
-            raise RuntimeError(
-                "Löschen aus Sicherheitsgründen verweigert. "
-                "Der Pfad ist kein erlaubter temporärer Arbeits- "
-                "oder Backup-Ordner:\n"
-                f"{directory}"
-            )
-
-        if not os.path.exists(directory):
-            return
-
-        last_error = None
-
-        # --------------------------------------------------------
-        # Schreibschutz entfernen
-        # --------------------------------------------------------
-
-        try:
-
-            subprocess.run(
-                [
-                    "attrib",
-                    "-R",
-                    "-S",
-                    "-H",
-                    f"{directory}\\*",
-                    "/S",
-                    "/D"
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                shell=False
-            )
-
-        except Exception:
-            pass
-
-        # --------------------------------------------------------
-        # Dateien beschreibbar machen
-        # --------------------------------------------------------
-
-        try:
-
-            for root, dirs, files in os.walk(
-                directory
-            ):
-
-                for filename in files:
-
-                    path = os.path.join(
-                        root,
-                        filename
-                    )
-
-                    try:
-
-                        os.chmod(
-                            path,
-                            stat.S_IWRITE
-                            | stat.S_IREAD
-                        )
-
-                    except Exception:
-                        pass
-
-        except Exception:
-            pass
-
-        # --------------------------------------------------------
-        # Mehrfach versuchen
-        # --------------------------------------------------------
-
-        for attempt in range(
-            1,
-            retries + 1
-        ):
-
-            try:
-
-                shutil.rmtree(
-                    directory,
-                    onerror=remove_readonly
-                )
-
-                if not os.path.exists(
-                    directory
-                ):
-                    return
-
-            except Exception as exc:
-
-                last_error = exc
-
-                if attempt < retries:
-
-                    log(
-                        f"⚠️ Löschen fehlgeschlagen "
-                        f"(Versuch {attempt}/{retries})...",
-                        "warning"
-                    )
-
-                    try:
-                        QApplication.processEvents()
-                    except Exception:
-                        pass
-
-                    time.sleep(
-                        0.5
-                    )
-
-        raise RuntimeError(
-            "Verzeichnis konnte nicht gelöscht werden.\n\n"
-            f"{directory}\n\n"
-            f"Fehler:\n{last_error}"
-        )
-
-    # ============================================================
-    # START
-    # ============================================================
     # Startsound – einheitlich für Windows und Linux.
     play_cross_platform_sound("start")
 
@@ -6141,11 +5170,6 @@ def patch_oscam_emu_git(
             patch_dir
         )
 
-        temp_dir = os.path.join(
-            plugin_dir,
-            ".oscam_emu_patch_work"
-        )
-
         # ========================================================
         # INFO
         # ========================================================
@@ -6179,8 +5203,9 @@ def patch_oscam_emu_git(
         # EXAKTE STREAMBOARD-BASIS AUS PATCH-HEADER LESEN
         # ========================================================
 
-        with open(patch_file, "r", encoding="utf-8", errors="replace") as f:
-            patch_text = f.read()
+        from portable_patch_files import selected_patch
+        patch_bytes = selected_patch(patch_file, gui)
+        patch_text = patch_bytes.decode("utf-8", "replace")
 
         base_match = re.search(
             r"(?im)^patch base commit:\s*([0-9a-f]{40})\s*$",
@@ -6254,18 +5279,7 @@ def patch_oscam_emu_git(
             )
         )
 
-        if os.path.exists(
-            temp_dir
-        ):
-
-            safe_remove_directory(
-                temp_dir
-            )
-
-        os.makedirs(
-            temp_dir,
-            exist_ok=True
-        )
+        temp_dir = new_workspace()
 
         # ========================================================
         # STREAMBOARD KLONEN
@@ -6328,7 +5342,7 @@ def patch_oscam_emu_git(
                 if candidate_url != stream_candidates[-1]:
                     if os.path.exists(temp_dir):
                         safe_remove_directory(temp_dir)
-                    os.makedirs(temp_dir, exist_ok=True)
+                    temp_dir = new_workspace()
 
         if last_clone_error is not None:
             raise RuntimeError(
@@ -6415,10 +5429,9 @@ def patch_oscam_emu_git(
             "success"
         )
 
-        with open(patch_file, "rb") as stream:
-            payload, skipped = source_patch(
-                stream.read(), gitlinks=indexed_gitlinks(temp_dir, find_git_executable())
-            )
+        payload, skipped = source_patch(
+            patch_bytes, gitlinks=indexed_gitlinks(temp_dir, find_git_executable())
+        )
         if skipped:
             log(f"[PATCH] Git submodule changes skipped: {skipped}")
         with tempfile.TemporaryDirectory(prefix="oscam-emu-source-patch-") as directory:
@@ -6712,22 +5725,19 @@ def patch_oscam_emu_git(
             )
         )
 
-        if os.path.exists(
-            patch_dir
-        ):
+        if os.path.lexists(patch_dir):
+            from paths import checked_patch_path, checkout_snapshot
+            checked_patch_path(os.path.join(patch_dir, ".git", "HEAD"))
+            checkout_snapshot(lambda args, timeout: git_output(args, cwd=patch_dir), patch_dir)
 
             backup_dir = (
                 patch_dir
                 + ".old"
             )
 
-            if os.path.exists(
-                backup_dir
-            ):
-
-                safe_remove_directory(
-                    backup_dir
-                )
+            if os.path.lexists(backup_dir):
+                import uuid
+                backup_dir += "-" + uuid.uuid4().hex
 
             log(
                 "📦 Altes Repository wird gesichert..."
@@ -6778,7 +5788,7 @@ def patch_oscam_emu_git(
                 shutil.copytree(
                     temp_dir,
                     patch_dir,
-                    dirs_exist_ok=True
+                    symlinks=True
                 )
 
                 safe_remove_directory(
@@ -6865,26 +5875,8 @@ def patch_oscam_emu_git(
         # ALTES BACKUP LÖSCHEN
         # ========================================================
 
-        if backup_dir and os.path.exists(
-            backup_dir
-        ):
-
-            try:
-
-                safe_remove_directory(
-                    backup_dir
-                )
-
-                backup_dir = None
-
-            except Exception as exc:
-
-                log(
-                    "⚠️ Altes Repository konnte noch "
-                    "nicht entfernt werden:\n"
-                    f"{exc}",
-                    "warning"
-                )
+        if backup_dir:
+            log(f"Backup: {backup_dir}", "success")
 
         log(
             f"✓ Upload-Ordner synchronisiert: {PATCH_EMU_GIT_DIR}",

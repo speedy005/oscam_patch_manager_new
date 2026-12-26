@@ -815,32 +815,43 @@ class ProjectBackupService:
         if _unsafe_project_link(info) or not stat.S_ISDIR(info.st_mode):
             raise ServiceError("integrity", "Project root must be a real directory.")
         project = project.resolve(strict=True)
-        try:
-            payload = read_regular_file_nofollow(project / "config.json", max_size=4 * 1024 * 1024)
-            config = json.loads(payload.decode("utf-8-sig"))
-        except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
-            raise ServiceError("integrity", "Project backup requires a safe, valid config.json.") from exc
-        if not isinstance(config, dict):
-            raise ServiceError("integrity", "Project config must be a JSON object.")
+        from paths import project_backup_dir, checked_patch_path
+        profile = AppPaths.discover(project)
         custom = []
-        for key in ("s3_custom_path", "ncam_custom_path", "s4_custom_path"):
-            value = config.get(key)
-            if not isinstance(value, str) or not value.strip():
-                raise ServiceError("integrity", f"Missing configured protected path: {key}")
-            candidate = Path(value.strip()).expanduser()
-            if not candidate.is_absolute():
-                candidate = project / candidate
+        # Respect both layouts. Never treat a missing legacy config as permission
+        # to include private folders from a newer profile.
+        for config_path in (project / "config.json", profile.config_file):
             try:
-                resolved = candidate.resolve(strict=False)
-            except (OSError, RuntimeError) as exc:
-                raise ServiceError("integrity", f"Invalid protected path in config: {key}") from exc
-            if resolved == project or not self._inside(resolved, project):
-                raise ServiceError("integrity", f"Protected path must be inside the project: {key}")
-            if any(resolved == other or self._inside(resolved, other) or self._inside(other, resolved)
-                   for other in custom):
-                raise ServiceError("integrity", "Configured protected paths must be distinct and non-overlapping.")
-            custom.append(resolved)
-        backup_dir = project / "backup"
+                checked_patch_path(config_path)
+                payload = read_regular_file_nofollow(config_path, max_size=4 * 1024 * 1024)
+                config = json.loads(payload.decode("utf-8-sig"))
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError, PlatformServiceError) as exc:
+                raise ServiceError("integrity", f"Invalid backup configuration: {config_path}") from exc
+            if not isinstance(config, dict):
+                raise ServiceError("integrity", f"Invalid backup configuration: {config_path}")
+            roots = []
+            for key, default in default_build_paths().items():
+                value = config.get(key, default)
+                if not isinstance(value, str) or not value.strip():
+                    raise ServiceError("integrity", f"{config_path}: {key}")
+                resolved = (project / Path(value.strip()).expanduser()).resolve()
+                if self._inside(project, resolved) or any(
+                        self._inside(other, resolved) or self._inside(resolved, other) for other in roots):
+                    raise ServiceError("integrity", f"Invalid protected path: {resolved}")
+                roots.append(resolved)
+            for key in ("s3_patch_path", "s3_speedy_patch_path", "ncam_patch_path",
+                        "s4_patch_path", "old_patch_dir", "work_dir"):
+                value = config.get(key)
+                if isinstance(value, str) and value.strip():
+                    resolved = (project / Path(os.path.expandvars(value)).expanduser()).resolve()
+                    if self._inside(project, resolved):
+                        raise ServiceError("integrity", f"Invalid protected path: {resolved}")
+                    roots.append(resolved)
+            custom.extend(roots)
+        custom.extend((profile.config_dir, profile.data_dir, profile.cache_dir))
+        backup_dir = project_backup_dir(project)
         backup_file = backup_dir / "backup_git.zip"
         return project, tuple(custom), backup_dir, backup_file
 
@@ -866,6 +877,10 @@ class ProjectBackupService:
             dirs[:] = keep
             for name in sorted(files):
                 path = root_path / name
+                if name.casefold().rstrip(" .") in {"config.json", "settings.json", "github_config.json",
+                                                        "github_upload_config.json", "github_upload_config_old.json",
+                                                        "config_old.json"}:
+                    continue
                 if path == backup_file or _unsafe_project_link(path.lstat()) or any(self._inside(path, item) for item in custom):
                     continue
                 try:
@@ -1063,7 +1078,8 @@ class ProjectRestoreService:
         "noto_color_emoji.zip", "oscam_emu_toolkit2.png", "oscam-patch-generator.png",
         "speedy_oscam_managert.png", "final-oscam-emu-patch-maker.png", "final-englisch.png",
         "speedy_banner.png", "readme.md", "version.txt", "config.json", "settings.json",
-        "github_config.json", "install_counter.txt", "oscam_rev.txt",
+        "github_config.json", "github_upload_config.json", "github_upload_config_old.json",
+        "config_old.json", "install_counter.txt", "oscam_rev.txt",
     }
 
     @staticmethod

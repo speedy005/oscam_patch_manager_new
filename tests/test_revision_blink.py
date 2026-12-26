@@ -62,7 +62,7 @@ class Label:
 
 
 def fake_gui():
-    names = {"_maybe_start_revision_blink", "_start_revision_blink", "_stop_revision_blink"}
+    names = {"_paint_console_revision", "_maybe_start_revision_blink", "_start_revision_blink", "_stop_revision_blink"}
     tree = ast.parse((ROOT / "gui.py").read_text(encoding="utf-8-sig"))
     methods = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name in names]
     assert {n.name for n in methods} == names
@@ -192,7 +192,7 @@ class RevisionBlinkTests(unittest.TestCase):
         self.assertIn("color:#00FF00", rich)
         self.assertIn("color:#FF0000", rich)
         self.assertIn("OSCam Online-Revision ist aktuell:", rich)
-        self.assertIn("(r12091)</span><br>", rich)
+        self.assertIn('color:#00FF00;">(r12091)</span><br>', rich)
         self.assertIn("Git-Quelle", rich)
         self.assertIn("Lokale OSCam-Basis nicht ausgecheckt", rich)
         self.assertIn('<span style="font-size:26px;font-weight:bold;color:#ffaa00;">'
@@ -247,3 +247,17 @@ class RevisionBlinkTests(unittest.TestCase):
                 namespace[fn.name](owner, refresh_only=True)
                 self.assertIn("#ffaa00", label.setText.call_args.args[0])
                 self.assertNotIn("#00FF00", label.setText.call_args.args[0])
+
+    def test_verified_revision_recovers_from_red_on_relayout(self):
+        badge = online_only_badge(self.result, "de")
+        start, span = badge.rsplit("<span", 1)
+        win = self.window(self.result, start + "<span" + span.replace("#00FF00", "#F70606"))
+        win._maybe_start_revision_blink()
+        self.assertEqual(win.status_label.text(), badge)
+        timer = win._revision_blink_timer
+        for _ in range(3):
+            timer.timeout.callback()
+            self.assertIn("#F70606", win.status_label.text())
+            timer.timeout.callback()
+            self.assertEqual(win.status_label.text(), badge)
+        self.assertTrue(timer.stopped)

@@ -1215,7 +1215,7 @@ class PatchManagerActionsMixin:
                     f'<span style="font-size:26px; font-weight:bold; color:#00FF00;">'
                     f'✅ [{html.escape(str(timestamp))}] '
                     f'{html.escape(str(msg))} </span>'
-                    f'<span style="font-size:26px; font-weight:bold; color:#FF0000;">'
+                    f'<span style="font-size:26px; font-weight:bold; color:#00FF00;">'
                     f'(r{html.escape(str(old_rev))})</span><br>'
                     f'<span style="font-size:{36 * getattr(getattr(self, "interface_scale", None), "percent", 100) / 100:g}px; font-weight:bold; color:#FF0000;">'
                     f'{html.escape(message(lang, "source"))} · </span>'
@@ -1713,7 +1713,7 @@ class PatchManagerActionsMixin:
                 # Pfade aktualisieren
                 self.OLD_PATCH_DIR = new_dir
                 self.OLD_PATCH_FILE = os.path.join(new_dir, "oscam-emu.patch")
-                self.ALT_PATCH_FILE = os.path.join(new_dir, "oscam-emu.altpatch")
+                self.ALT_PATCH_FILE = os.path.join(new_dir, "oscam-emu.patch.alt")
                 self.PATCH_MANAGER_OLD = os.path.join(new_dir, "oscam_patch_manager_old.py")
                 self.CONFIG_OLD = os.path.join(new_dir, "config_old.json")
                 self.GITHUB_CONFIG_OLD = os.path.join(new_dir, "github_upload_config_old.json")

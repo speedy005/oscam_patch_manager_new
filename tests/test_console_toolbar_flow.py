@@ -101,3 +101,23 @@ class ToolbarFlowTests(unittest.TestCase):
         self.assertEqual([ast.unparse(n) for n in assignment.value.elts[5:]],
                          ["cyber_center_button", "patch_diff_button",
                           "achievement_button", "self.help_button"])
+
+    def test_exact_width_and_surplus_use_whole_row(self):
+        for width in (316, 349, 720):
+            layout = self.make_layout([100, 100, 100])
+            self.assertEqual(layout.do_layout(Rect(11, 0, width, 80), False), 32)
+            rects = [item.geometry for item in layout.item_list]
+            self.assertEqual(rects[-1].right(), 11 + width - 1)
+            self.assertEqual([b.x() - a.right() - 1 for a, b in zip(rects, rects[1:])], [8, 8])
+            widths = [r.right() - r.x() + 1 for r in rects]
+            self.assertLessEqual(max(widths) - min(widths), 1)
+
+    def test_group_receives_four_shares_and_wrap_uses_full_width(self):
+        layout = self.make_layout([100, 100, 424])
+        layout.item_list[-1]._flow_weight = 4
+        layout.do_layout(Rect(0, 0, 700, 80), False)
+        self.assertEqual([item.geometry.x() for item in layout.item_list], [0, 118, 236])
+        self.assertEqual(layout.item_list[-1].geometry.right(), 699)
+        layout.do_layout(Rect(0, 0, 500, 80), False)
+        self.assertEqual(layout.item_list[1].geometry.right(), 499)
+        self.assertEqual(layout.item_list[-1].geometry.right(), 499)

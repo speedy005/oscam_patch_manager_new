@@ -373,7 +373,8 @@ def install_verified_release(project_dir, latest_version, current_version, langu
     # --------------------------------------------------
     # 5. Dauerhaftes Backup sicher erstellen
     # --------------------------------------------------
-    persistent_backup_dir = project_dir / "backup"
+    from paths import project_backup_dir
+    persistent_backup_dir = project_backup_dir(project_dir)
     persistent_backup_zip = persistent_backup_dir / "backup.zip"
     backup_temp_zip = None
 

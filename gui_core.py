@@ -1627,20 +1627,8 @@ class PatchManagerCoreMixin:
             if not checkout_ready(initial_head):
                 return False
 
-            # Exakt diesen Commit auschecken. Kein Reset --hard und kein git clean.
-            git_run(
-                ["checkout", "--no-overwrite-ignore", "--detach", selected],
-                timeout=1200,
-            )
-
-            checked_out = git_run(
-                ["rev-parse", "HEAD"],
-                timeout=60,
-            )
-            if checked_out != selected:
-                raise RuntimeError(
-                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_1451")
-                )
+            from paths import checkout_exact
+            checkout_exact(git_run, stream_dir, initial_head, selected)
 
             self.selected_streamboard_commit = selected
             self.selected_streamboard_commit_repo_url = stream_url
@@ -1815,6 +1803,9 @@ class PatchManagerCoreMixin:
                     _core_rest_text(getattr(self, "LANG", "de"), "checkout_1662")
                 )
                 return False
+            from paths import checkout_exact, checkout_snapshot
+            initial_head = checkout_snapshot(git_run, emu_dir)
+
 
             # A cancelled picker must not redirect origin or its tracking branch.
             shown = fetch_emu_branch(git_run, emu_url, emu_branch, language=lang)
@@ -2113,22 +2104,7 @@ class PatchManagerCoreMixin:
             branch = branch_for(selected_emu_url)
             fetch_emu_branch(git_run, selected_emu_url, branch, language=lang,
                              expected=shown, commit=selected)
-            # Exakt diesen Commit auschecken.
-            git_run(
-                ["checkout", "--no-overwrite-ignore", "--detach", selected],
-                timeout=1200,
-            )
-
-            checked_out = git_run(
-                ["rev-parse", "HEAD"],
-                check=False,
-                timeout=60,
-            )
-
-            if checked_out != selected:
-                raise RuntimeError(
-                    _core_rest_text(getattr(self, "LANG", "de"), "checkout_2035")
-                )
+            checkout_exact(git_run, emu_dir, initial_head, selected)
 
             # Commit und das dazugehörige Repository gemeinsam merken.
             # Eine Revision darf später niemals versehentlich mit einer

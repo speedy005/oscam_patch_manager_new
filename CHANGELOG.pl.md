@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.2
+
+- Przyciski konsoli wypełniają szerokość wiersza z równymi odstępami. Przyciski folderów i repozytoriów są wyrównane w czterech równych kolumnach. Szerokość uwzględnia tłumaczenia i skalę interfejsu.
+- Potwierdzona rewizja OSCam jest zielona w konsoli i na wskaźniku stanu. Miga trzy razy na czerwono razem z „Co dziś kompilujemy?”, po czym pozostaje zielona. Jeden zegar steruje wszystkimi trzema elementami.
+- Przenośne ścieżki i zapisane cele dla S3, S3-Speedy, NCam Bonecrew i S4. Czyszczenie usuwa tylko łatkę i ZIP. Git sprawdza lokalne zmiany. Kopiowanie i archiwizacja weryfikują wybrane rewizje.
+
+---
+
 # OSCam Patch-Manager 3.1.1
 
 - Po aktualizacji interfejs czeka na zakończenie poprzedniego procesu. Pełny ekran, zapisana skala, czcionki i rozmiary przycisków są ustawiane tak jak przy ręcznym uruchomieniu.

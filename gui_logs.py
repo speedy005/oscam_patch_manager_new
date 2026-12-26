@@ -2400,7 +2400,20 @@ class PatchManagerLogsMixin:
         cursor = widget.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
         widget.setTextCursor(cursor)
+        start = cursor.position()
         cursor.insertHtml(html_output)
+        # Bind only the newly inserted, verified revision. Older log entries
+        # and identical numbers in unrelated messages must not blink.
+        revision_html = getattr(self, "_last_oscam_info_html", None)
+        if widget is getattr(self, "info_text", None) and revision_html and revision_html in html_output:
+            from oscam_revision import matched_online_sources
+            result = getattr(self, "_oscam_revision_result", None)
+            if matched_online_sources(result):
+                number = f"(r{result.remote_rev})"
+                position = widget.document().find(number, start)
+                if not position.isNull() and position.selectionEnd() <= cursor.position():
+                    self._console_revision = (result, position)
+                    self._paint_console_revision(getattr(self, "_revision_red", False))
 
         # 5. Erst nach der Qt-Layout-Aktualisierung zum neuesten Eintrag scrollen.
         from PyQt6.QtCore import QTimer

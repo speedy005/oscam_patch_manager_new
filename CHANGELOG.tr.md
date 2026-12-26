@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.2
+
+- Konsol düğmeleri satır genişliğini eşit aralıklarla doldurur. Klasör ve depo düğmeleri eşit genişlikte dört sütunda hizalanır. Düğme genişlikleri çevirilere ve arayüz ölçeğine göre ayarlanır.
+- Doğrulanan OSCam revizyonu konsolda ve durum göstergesinde yeşil görünür. “Bugün ne derliyoruz?” ile birlikte üç kez kırmızı yanıp söner ve ardından yeşil kalır. Üç göstergeyi tek bir zamanlayıcı yönetir.
+- S3, S3-Speedy, NCam Bonecrew ve S4 için taşınabilir yollar ve kayıtlı hedefler kullanılır. Temizlik yalnızca yama ve ZIP çıktısını kaldırır. Git yerel değişiklikleri denetler. Kopyalama ve arşivleme sırasında seçilen revizyonlar doğrulanır.
+
+---
+
 # OSCam Patch-Manager 3.1.1
 
 - Güncellemeden sonra arayüz önceki işlemin kapanmasını bekler. Tam ekran, kaydedilen ölçek, yazı tipleri ve düğme boyutları elle başlatmadaki sırayla uygulanır.

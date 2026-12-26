@@ -40,7 +40,9 @@ class BackupExplorerDialog(ModuleViewDialog):
             normalized_language = "gr"
         self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.colors = colors or {}
-        self.root = Path(__file__).resolve().parent
+        from paths import APP_PATHS
+        self.root = APP_PATHS.install_dir
+        self.patch_backups = APP_PATHS.backup_dir
         self.records = []
 
         self.setWindowTitle(self.tr("Backup-Explorer", "Backup explorer"))
@@ -343,7 +345,12 @@ class BackupExplorerDialog(ModuleViewDialog):
         return ""
 
     def _scan_source(self, source_key, relative_dir):
+        from paths import checked_patch_path
         base = self.root / relative_dir
+        try:
+            checked_patch_path(base / ".scan")
+        except (OSError, ValueError):
+            return
         if not base.is_dir():
             return
 
@@ -358,7 +365,7 @@ class BackupExplorerDialog(ModuleViewDialog):
                     if depth > self.MAX_DEPTH:
                         continue
 
-                    stat = path.stat()
+                    stat = checked_patch_path(path).lstat()
                     self.records.append({
                         "path": path,
                         "relative": str(relative),
@@ -377,6 +384,9 @@ class BackupExplorerDialog(ModuleViewDialog):
 
         for source_key, _, _ in self.SOURCES:
             self._scan_source(source_key, source_key)
+
+        if not self.patch_backups.parent.is_symlink() and not self.patch_backups.is_symlink():
+            self._scan_source("patch_sicherungen", self.patch_backups.relative_to(self.root))
 
         self.records.sort(
             key=lambda item: item["modified"],
