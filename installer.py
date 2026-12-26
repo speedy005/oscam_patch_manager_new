@@ -452,7 +452,7 @@ def repository_files():
         if any(part in SKIP_DIRS for part in parts):
             continue
         filename = parts[-1]
-        if parts[0].casefold() in {"backup", "streamboard-git", "oscam-emu-git", "oscam-emu-patched", "tests"}:
+        if parts[0].casefold() in {"portable", "backup", "streamboard-git", "oscam-emu-git", "oscam-emu-patched", "tests"}:
             continue
         if parts[0] != "oscam_patch_addons" and (".patch" in filename.casefold()
                 or filename.casefold().endswith((".altpatch", ".diff"))):

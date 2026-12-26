@@ -2,17 +2,17 @@
 from pathlib import Path
 
 _TEXT = {
-    "de": ("Verwendeten Arbeitsordner öffnen", "Pfadübersicht und Git-Status", "Ordner im Programmverzeichnis öffnen",
+    "de": ("Verwendeten Arbeitsordner öffnen", "Pfadübersicht und Git-Status", "Portablen Arbeitsordner öffnen",
            "Ordner öffnen", "Ordner nicht vorhanden oder konnte nicht geöffnet werden:"),
-    "en": ("Open active working directory", "Path overview and Git status", "Open folder in program directory",
+    "en": ("Open active working directory", "Path overview and Git status", "Open portable workspace",
            "Open folder", "Directory missing or could not be opened:"),
-    "it": ("Apri cartella di lavoro in uso", "Percorsi e stato Git", "Apri cartella nel programma",
+    "it": ("Apri cartella di lavoro in uso", "Percorsi e stato Git", "Apri cartella di lavoro portatile",
            "Apri cartella", "Cartella mancante o non apribile:"),
-    "gr": ("Άνοιγμα ενεργού φακέλου εργασίας", "Διαδρομές και κατάσταση Git", "Άνοιγμα φακέλου εφαρμογής",
+    "gr": ("Άνοιγμα ενεργού φακέλου εργασίας", "Διαδρομές και κατάσταση Git", "Άνοιγμα φορητού φακέλου εργασίας",
            "Άνοιγμα φακέλου", "Λείπει ο φάκελος ή δεν ανοίγει:"),
-    "pl": ("Otwórz używany katalog roboczy", "Ścieżki i stan Git", "Otwórz folder w katalogu programu",
+    "pl": ("Otwórz używany katalog roboczy", "Ścieżki i stan Git", "Otwórz przenośny katalog roboczy",
            "Otwórz folder", "Brak folderu lub nie można go otworzyć:"),
-    "tr": ("Kullanılan çalışma klasörünü aç", "Yollar ve Git durumu", "Program klasöründeki dizini aç",
+    "tr": ("Kullanılan çalışma klasörünü aç", "Yollar ve Git durumu", "Taşınabilir çalışma klasörünü aç",
            "Klasörü aç", "Klasör yok veya açılamadı:"),
 }
 

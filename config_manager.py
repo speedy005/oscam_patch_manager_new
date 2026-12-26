@@ -23,7 +23,7 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPolygon, QTextCur
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGraphicsColorizeEffect, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QTextEdit, QVBoxLayout, QWidget, QWidgetItem
 from datetime import datetime, timezone
 
-from paths import APP_PATHS, CONFIG_FILE
+from paths import APP_PATHS, CONFIG_FILE, configured_paths
 from platform_services import default_build_paths
 from workers import safe_play
 
@@ -183,7 +183,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
             cfg_updates["theme_mode"] = "matrix" if matrix else "standard"
         elif change_theme and "matrix" in str(cfg_updates.get("color", "")).lower():
             cfg_updates["theme_mode"] = "matrix"
-        current_cfg = _update_preferences(CONFIG_FILE, cfg_updates, default=defaults)
+        current_cfg = configured_paths(_update_preferences(CONFIG_FILE, cfg_updates, default=defaults))
 
         globals()["S3_PATH"] = current_cfg.get("s3_custom_path", defaults["s3_custom_path"])
         globals()["NCAM_PATH"] = current_cfg.get("ncam_custom_path", defaults["ncam_custom_path"])
@@ -277,9 +277,7 @@ def load_config(gui_instance=None):
     CORRECT_URL = "https://github.com/oscam-mirror/oscam-emu.git"
     CONFIG_FILE = globals().get("CONFIG_FILE", "config.json")
     
-    base_patch_dir = globals().get(
-        "OLD_PATCH_DIR", os.path.dirname(os.path.abspath(__file__))
-    )
+    base_patch_dir = "portable/backups"
 
     # --- Dynamische Standard-Pfade je nach OS ---
     defaults = default_build_paths()
@@ -296,7 +294,7 @@ def load_config(gui_instance=None):
         "language": "de",
         "s3_patch_path": os.path.normpath(base_patch_dir),
         "ncam_patch_path": os.path.normpath(base_patch_dir),
-        "work_dir": str(APP_PATHS.workspace_dir),
+        "work_dir": "portable/workspaces",
         "s4_patch_path": os.path.normpath(base_patch_dir),
         "s3_custom_path": defaults["s3_custom_path"],
         "ncam_custom_path": defaults["ncam_custom_path"],
@@ -382,6 +380,7 @@ def load_config(gui_instance=None):
             except Exception as e:
                 print(_config_manager_text(gui_instance, 'save_config_error', error=e))
 
+        cfg = configured_paths(cfg)
         # --- Globale Variablen setzen ---
         globals()["EMUREPO"] = cfg["EMUREPO"]
         globals()["PATCH_MODIFIER"] = cfg["patch_modifier"]

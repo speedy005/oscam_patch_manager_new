@@ -90,6 +90,27 @@ class RevisionBlinkTests(unittest.TestCase):
         win.final_label = Label("Was bauen wir heute?")
         return win
 
+    def test_three_red_green_cycles_one_timer_in_each_language(self):
+        from oscam_revision import source_badge
+        for lang in ("de", "en", "gr", "it", "pl", "tr"):
+            with self.subTest(lang=lang):
+                badge = source_badge(self.result, lang)
+                win = self.window(self.result, badge)
+                win.LANG = lang
+                win._maybe_start_revision_blink()
+                timer = win._revision_blink_timer
+                for tick in range(6):
+                    win._maybe_start_revision_blink()
+                    self.assertIs(timer, win._revision_blink_timer)
+                    timer.timeout.callback()
+                    red = tick % 2 == 0
+                    self.assertEqual("#F70606" in win.status_label.text(), red)
+                    self.assertEqual("transparent" in win.final_label.styleSheet(), red)
+                    self.assertEqual(win.status_label.text().count("#00FF00"), 1 if red else 2)
+                win._maybe_start_revision_blink()
+                self.assertIsNone(win._revision_blink_timer)
+                self.assertEqual(win.status_label.text(), badge)
+
     def test_badge_format(self):
         badge = online_only_badge(self.result, "de")
         self.assertIn("OSCam Online-Revision ist aktuell:", badge)
@@ -106,15 +127,15 @@ class RevisionBlinkTests(unittest.TestCase):
         timer = win._revision_blink_timer
         self.assertEqual(timer.interval, 300)
         timer.timeout.callback()
-        self.assertIn("color: transparent", win.status_label.text())
+        self.assertIn("color: #F70606", win.status_label.text())
         self.assertIn("Online-Revision ist aktuell", win.status_label.text())
         self.assertIn("color: transparent", win.final_label.styleSheet())
         for i in range(2, 7):
             timer.timeout.callback()
             self.assertIn("color:#00FF00", win.status_label.text())
-            if i < 6:
-                self.assertIn("color: #F70606" if i % 2 == 0 else "color: transparent",
-                              win.status_label.text())
+            self.assertEqual("#F70606" in win.status_label.text(), i % 2 == 1)
+            if not i % 2:
+                self.assertEqual(win.status_label.text(), badge)
             self.assertEqual("color: transparent" in win.final_label.styleSheet(), i % 2 == 1)
         self.assertTrue(timer.stopped)
         self.assertIsNone(win._revision_blink_timer)
@@ -201,10 +222,28 @@ class RevisionBlinkTests(unittest.TestCase):
         timer = win._revision_blink_timer
         for tick in range(6):
             timer.timeout.callback()
-            self.assertEqual("transparent" in win.status_label.text(), tick % 2 == 0)
+            self.assertEqual("#F70606" in win.status_label.text(), tick % 2 == 0)
             self.assertEqual("transparent" in win.final_label.styleSheet(), tick % 2 == 0)
             self.assertEqual(win.final_label.text(), "Was bauen wir heute?")
         self.assertTrue(timer.stopped)
         self.assertEqual(win.status_label.text(), badge)
         self.assertIn("Streamboard-Vergleich nicht verfügbar", badge)
         self.assertNotIn("#00FF00", badge)
+
+    def test_unverified_success_never_falls_back_to_green(self):
+        import sys
+        from unittest.mock import Mock, patch
+        tree = ast.parse((ROOT / "gui_actions.py").read_text(encoding="utf-8-sig"))
+        fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                  and n.name == "on_update_check_finished")
+        namespace = {}
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), "<status>", "exec"), namespace)
+        helpers = SimpleNamespace(fit_revision_label=lambda label, value: label.setText(value))
+        with patch.dict(sys.modules, {"gui_helpers": helpers, "translations": SimpleNamespace(TEXTS={"de": {}})}):
+            for result in (None, replace(self.result, state="current", heads=()),
+                           replace(self.result, state="update", heads=("a"*40, self.sha))):
+                label = Mock()
+                owner = SimpleNamespace(LANG="de", status_label=label, _oscam_revision_result=result)
+                namespace[fn.name](owner, refresh_only=True)
+                self.assertIn("#ffaa00", label.setText.call_args.args[0])
+                self.assertNotIn("#00FF00", label.setText.call_args.args[0])

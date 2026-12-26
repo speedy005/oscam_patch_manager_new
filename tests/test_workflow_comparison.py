@@ -151,7 +151,7 @@ class NamedOutputTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def test_shared_user_data_path_not_install_directory(self):
+    def test_shared_portable_output_preserves_legacy_file(self):
         from platform_services import AppPaths
         install = self.root / "program"
         install.mkdir()

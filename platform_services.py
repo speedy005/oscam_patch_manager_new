@@ -125,9 +125,15 @@ class AppPaths:
         env = dict(os.environ if environ is None else environ)
         system = system or platform.system()
         home = Path(home or env.get("HOME") or Path.home()).expanduser()
+        if not home.is_absolute():
+            home = Path.home()
         if system == "Windows":
             roaming = Path(env.get("APPDATA") or home / "AppData" / "Roaming")
             local = Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local")
+            if not roaming.is_absolute():
+                roaming = home / "AppData" / "Roaming"
+            if not local.is_absolute():
+                local = home / "AppData" / "Local"
             config_root = roaming
             data_root = local
             cache_root = local / "Cache"
@@ -143,15 +149,16 @@ class AppPaths:
         identity = "wsl" if system == "Linux" and (
             env.get("WSL_DISTRO_NAME") or env.get("WSL_INTEROP")
         ) else system.lower()
+        install_dir = Path(install_dir).resolve()
         data_dir = data_root / name
         return cls(
-            install_dir=Path(install_dir).absolute(),
+            install_dir=install_dir,
             config_dir=config_root / name,
             data_dir=data_dir,
             cache_dir=cache_root / name,
             log_dir=data_dir / "logs",
-            backup_dir=data_dir / "backups",
-            workspace_dir=data_dir / "workspaces",
+            backup_dir=install_dir / "portable" / "backups",
+            workspace_dir=install_dir / "portable" / "workspaces",
             runtime_dir=data_root / name / "runtime" / identity,
             system=system,
         )
@@ -165,19 +172,33 @@ class AppPaths:
         return self.config_dir / "github_upload_config.json"
 
     @property
+    def output_dir(self):
+        return self.install_dir / "portable" / "output"
+
+    @property
     def patch_file(self):
-        return self.data_dir / "oscam-emu.patch"
+        return self.output_dir / "oscam-emu.patch"
 
     @property
     def patch_zip(self):
-        return self.data_dir / "oscam-emu.zip"
+        return self.output_dir / "oscam-emu.zip"
 
     def ensure_user_dirs(self):
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             raise PermissionError("Application user-data paths must not be initialized as root.")
         for path in (self.config_dir, self.data_dir, self.cache_dir, self.log_dir,
-                     self.backup_dir, self.workspace_dir, self.runtime_dir):
+                     self.runtime_dir):
             _ensure_private_directory(path)
+        # Keep legacy journal destinations private and stable across upgrades.
+        _ensure_private_directory(self.data_dir / "backups")
+        for path in (self.install_dir / "portable", self.workspace_dir,
+                     self.output_dir, self.backup_dir):
+            path.mkdir(mode=0o700, exist_ok=True, parents=True)
+            info = path.lstat()
+            if (not stat.S_ISDIR(info.st_mode)
+                    or getattr(info, "st_file_attributes", 0) & 0x400
+                    or (hasattr(os, "getuid") and info.st_uid != os.getuid())):
+                raise PermissionError(f"Invalid portable directory: {path}")
         return self
 
     def ensure_config_dir(self):
@@ -203,10 +224,10 @@ class AppPaths:
         return (
             (self.install_dir / "config.json", self.config_file),
             (self.install_dir / "github_upload_config.json", self.github_config_file),
-            (self.install_dir / "oscam-emu.patch", self.patch_file),
-            (self.install_dir / "oscam-emu.zip", self.patch_zip),
-            (old_backup / "oscam-emu.patch", self.backup_dir / "oscam-emu.patch"),
-            (old_backup / "oscam-emu.altpatch", self.backup_dir / "oscam-emu.altpatch"),
+            (self.install_dir / "oscam-emu.patch", self.data_dir / "oscam-emu.patch"),
+            (self.install_dir / "oscam-emu.zip", self.data_dir / "oscam-emu.zip"),
+            (old_backup / "oscam-emu.patch", self.data_dir / "backups" / "oscam-emu.patch"),
+            (old_backup / "oscam-emu.altpatch", self.data_dir / "backups" / "oscam-emu.altpatch"),
         )
 
 

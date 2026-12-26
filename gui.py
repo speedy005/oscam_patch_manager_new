@@ -466,9 +466,10 @@ class PatchManagerGUI(
         # Build-Log-Verzeichnis bereits beim Programmstart anlegen. So ist
         # sichtbar, ob genau diese gui.py ausgeführt wird, auch wenn später
         # kein S3/S4/NCam-Terminal gestartet werden kann.
+        from paths import APP_PATHS
+        APP_PATHS.ensure_user_dirs()
         try:
-            from paths import APP_PATHS
-            self.build_log_dir = os.path.join(str(APP_PATHS.log_dir), "builds")
+            self.build_log_dir = str(APP_PATHS.output_dir / "builds")
             os.makedirs(self.build_log_dir, exist_ok=True)
         except OSError as log_setup_error:
             self.build_log_dir = None
@@ -653,11 +654,6 @@ class PatchManagerGUI(
         )
         self.NCAM_PATH = os.path.normpath(stored_ncam)
 
-        # --- NEU: SOFORT-CHECK BEIM START ---
-        # Wir triggern die Prüfung kurz nach dem Start, damit der Button
-        # von "Install" auf "OK" springt, falls S3 gefunden wurde.
-        QTimer.singleShot(100, self.update_ui_texts)
-
         stored_lang = str(self.current_config.get("language", "de")).lower()
         self.LANG = stored_lang if stored_lang in ("de", "en", "it", "pl", "tr", "gr") else "de"
 
@@ -671,25 +667,18 @@ class PatchManagerGUI(
         )
 
         self.patch_modifier = self.current_config.get("patch_modifier", "")
-        self.base_dir = os.path.dirname(os.path.abspath(__file__))
+        self.base_dir = str(APP_PATHS.install_dir)
         self.PLUGIN_DIR = self.base_dir  # immutable application resources
-        from paths import APP_PATHS
         self.app_paths = APP_PATHS
-        self.app_paths.ensure_user_dirs()
         from application_services import ApplicationServices
         self.services = ApplicationServices(self.app_paths)
 
-        stored_work_dir = self.current_config.get("work_dir", str(self.app_paths.workspace_dir))
-        if not isinstance(stored_work_dir, str) or not stored_work_dir.strip():
-            stored_work_dir = self.base_dir
-
-        self.WORK_DIR = os.path.normpath(stored_work_dir)
+        from paths import configured_paths
+        effective = configured_paths(self.current_config, self.app_paths)
+        self.WORK_DIR = effective["work_dir"]
         self.TEMP_REPO = os.path.join(self.WORK_DIR, "streamboard-git")
         self.PATCH_EMU_GIT_DIR = os.path.join(self.WORK_DIR, "oscam-emu-git")
-        current_path = self.current_config.get(
-            "s3_patch_path", globals().get("OLD_PATCH_DIR", "./")
-        )
-        self.OLD_PATCH_DIR = os.path.normpath(current_path)
+        self.OLD_PATCH_DIR = effective["s3_patch_path"]
         self.OLD_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.patch")
         self.ALT_PATCH_FILE = os.path.join(self.OLD_PATCH_DIR, "oscam-emu.altpatch")
         # --- Direkt nach ALT_PATCH_FILE einfügen ---
@@ -774,9 +763,9 @@ class PatchManagerGUI(
         )
         self.is_loading = False  # Initialisierung abgeschlossen
 
-        # Hauptfenster bei jedem Start im echten Vollbild anzeigen.
-        QTimer.singleShot(0, self.showFullScreen)
-        QTimer.singleShot(0, self.interface_scale.refresh)
+        # Finalize text and button styles once, before scaling and status checks.
+        self.update_ui_texts()
+        self.interface_scale.refresh()
 
         # Both independent read-only checks start on the first event-loop turn,
         # after all widget, signal and shutdown initialization is complete.
@@ -1816,16 +1805,16 @@ class PatchManagerGUI(
             self._language_revision_blink_pending = False
 
     def _stop_revision_blink(self):
-        """Nur die eigene unsichtbare Phase zurücknehmen, nie einen neueren Status."""
+        """Nur die eigene Blinkphase zurücknehmen, nie einen neueren Status."""
         timer = getattr(self, "_revision_blink_timer", None)
         if timer is None:
             return
         self._revision_blink_timer = None
         timer.stop()
         timer.deleteLater()
-        status, label, hidden_html, visible_html, hidden_style, visible_style = self._blink_frames
+        status, label, red_html, visible_html, hidden_style, visible_style = self._blink_frames
         self._blink_frames = None
-        if status.text() == hidden_html:
+        if status.text() == red_html:
             status.setText(visible_html)
         if label.styleSheet() == hidden_style:
             label.setStyleSheet(visible_style)
@@ -1834,7 +1823,8 @@ class PatchManagerGUI(
         """Ein Takt für beide Texte und den Ton. Die Fortschrittsanzeige bleibt unberührt."""
         status = getattr(self, "status_label", None)
         label = getattr(self, "final_label", None)
-        if status is None or label is None or not status.isVisible() or not label.isVisible():
+        if (getattr(self, "_revision_blink_timer", None) is not None or status is None
+                or label is None or not status.isVisible() or not label.isVisible()):
             return False
 
         html = status.text()
@@ -1846,14 +1836,10 @@ class PatchManagerGUI(
         if (not revision or len(color.findall(revision[1])) != 1
                 or len(color.findall(style)) != 1):
             return False
-        def frame(value):
-            return html[:revision.start()] + color.sub("color: " + value, revision[1]) + revision[2]
-
-        # Both validated modes use the same red revision accent and one timer.
-        # The online caption explicitly identifies the remote rather than local state.
-        hidden_html, visible_html = frame("transparent"), frame("#F70606")
+        # Keep the verified green or fallback amber on every even tick.
+        red_html = html[:revision.start()] + color.sub("color: #F70606", revision[1]) + revision[2]
         hidden_style = color.sub("color: transparent", style)
-        self._blink_frames = (status, label, hidden_html, visible_html, hidden_style, style)
+        self._blink_frames = (status, label, red_html, html, hidden_style, style)
         self._blink_result = self._oscam_revision_result
         self._blink_language = self.LANG
         timer = QTimer(self)
@@ -1869,16 +1855,15 @@ class PatchManagerGUI(
             if (closing(self) or not label.isVisible() or not status.isVisible()
                     or self.isMinimized() or self._blink_result != self._oscam_revision_result
                     or self._blink_language != self.LANG
-                    or status.text() not in (html, hidden_html, visible_html)
+                    or status.text() not in (html, red_html)
                     or label.styleSheet() not in (style, hidden_style)):
                 self._stop_revision_blink()
                 return
             phase += 1
             visible = phase % 2 == 0
-            status.setText(visible_html if visible else hidden_html)
+            status.setText(html if visible else red_html)
             label.setStyleSheet(style if visible else hidden_style)
             if phase == 6:
-                status.setText(html)
                 self._stop_revision_blink()
             manager = getattr(self, "sound_manager", None)
             if visible and manager and manager.enabled:
@@ -5275,18 +5260,6 @@ class PatchManagerGUI(
         # ---------------------------------------------------------
         self.change_colors()
         self.update_language()
-
-        # Einheitliches Farbschema nach der vollständigen UI-Initialisierung
-        # nochmals anwenden. Einige Widgets/Statusprüfungen werden verzögert
-        # erstellt oder aktualisiert; diese Aufrufe stellen sicher, dass deren
-        # individuelle Styles nicht dauerhaft das Theme überschreiben.
-        # Stats bleibt eine QCheckBox und wird vom Button-Styling nicht verändert.
-        for _style_delay in (0, 250, 1000):
-            QTimer.singleShot(
-                _style_delay,
-                lambda: self.apply_global_button_style()
-                if hasattr(self, "apply_global_button_style") else None,
-            )
 
         # 2. Fenster- und Konsolengröße bildschirmabhängig konfigurieren.
         from gui_layout_helper import configure_window_layout

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.1
+
+- Po aktualizacji interfejs czeka na zakończenie poprzedniego procesu. Pełny ekran, zapisana skala, czcionki i rozmiary przycisków są ustawiane tak jak przy ręcznym uruchomieniu.
+- Domyślne katalogi robocze, wyniki i kopie łatek trafiają do `portable/workspaces`, `portable/output` i `portable/backups` w katalogu programu. Ścieżki względne odnoszą się do katalogu programu. Istniejące dane i dane logowania pozostają na miejscu.
+- Numer rewizji i „Co dziś kompilujemy?” migają razem trzy razy dzięki jednemu zegarowi. Po każdym czerwonym błysku tylko potwierdzona aktualna rewizja wraca do zieleni. Bez porównania rewizja online pozostaje pomarańczowa.
+
+---
+
 # OSCam Patch-Manager 3.1.0
 
 - Gdy zweryfikowane commity ze Streamboard i speedy OSCam Git są identyczne, aktualna rewizja OSCam jest wyświetlana na zielono. Stan lokalny jest podawany oddzielnie.

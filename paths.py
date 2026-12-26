@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import stat
+import sys
 import tempfile
 from contextlib import contextmanager
 from datetime import datetime
@@ -19,16 +20,15 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.1.1"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
 # ============================================================
 
-PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
+PLUGIN_DIR = str(Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent)
 APP_PATHS = AppPaths.discover(PLUGIN_DIR)
-# Installation files remain read-only application resources; mutable state lives in
-# per-user directories. Initialization is explicit in the launcher, never on import.
+# Private configuration, runtime and credentials remain in the user profile.
 WORK_DIR = str(APP_PATHS.workspace_dir)
 
 
@@ -68,23 +68,39 @@ ICON_DIR = os.path.join(PLUGIN_DIR, "icons")
 # ============================================================
 
 def get_initial_patch_dir():
-    """Choose the backup directory for the current operating system."""
-    # Preserve the legacy S3 location only when it is already mounted and writable;
-    # otherwise keep backups in the private per-user data area.
-    s3_path = "/opt/s3/support/patches"
-    if platform.system() != "Windows" and os.path.isdir(s3_path) and os.access(s3_path, os.W_OK):
-        return s3_path
     return str(APP_PATHS.backup_dir)
 
 
 def get_best_patch_dir():
-    """Choose the best writable patch directory."""
-    s3_path = "/opt/s3/support/patches"
+    return get_initial_patch_dir()
 
-    if os.path.isdir(s3_path) and os.access(s3_path, os.W_OK):
-        return s3_path
 
-    return str(APP_PATHS.backup_dir)
+def configured_paths(config, profile=APP_PATHS):
+    """Resolve saved paths for this installation without rewriting the profile."""
+    result = dict(config)
+    for key in ("work_dir", "s3_patch_path", "ncam_patch_path", "s4_patch_path",
+                "s3_custom_path", "s4_custom_path", "ncam_custom_path"):
+        raw = config.get(key)
+        default = profile.workspace_dir if key == "work_dir" else profile.backup_dir
+        if key.endswith("_custom_path") and (not isinstance(raw, str) or not raw.strip()):
+            continue
+        if not isinstance(raw, str) or not raw.strip():
+            result[key] = str(default)
+            continue
+        value = os.path.expanduser(raw)
+        if ((os.name != "nt" and re.match(r"^(?:[A-Za-z]:|\\\\)", value))
+                or (os.name == "nt" and (value.startswith("/mnt/") or
+                    (os.path.splitdrive(value)[0] and not os.path.isabs(value))))):
+            if not key.endswith("_custom_path"):
+                result[key] = str(default)
+            continue
+        path = Path(os.path.normpath(profile.install_dir / value))
+        if not key.endswith("_custom_path") and (
+                path == profile.data_dir / default.name
+                or (not path.exists() and path.parts[-2:] == ("portable", default.name))):
+            path = default
+        result[key] = str(path)
+    return result
 
 
 OLD_PATCH_DIR = get_initial_patch_dir()
@@ -100,10 +116,10 @@ PATCH_MANAGER_OLD = os.path.join(
     OLD_PATCH_DIR, "oscam_patch_manager_old.py"
 )
 CONFIG_OLD = os.path.join(
-    OLD_PATCH_DIR, "config_old.json"
+    APP_PATHS.data_dir, "backups", "config_old.json"
 )
 GITHUB_CONFIG_OLD = os.path.join(
-    OLD_PATCH_DIR, "github_upload_config_old.json"
+    APP_PATHS.data_dir, "backups", "github_upload_config_old.json"
 )
 
 
@@ -345,7 +361,7 @@ def workspace_path(value):
             or (os.name == "nt" and (raw.startswith("/mnt/") or
                 (os.path.splitdrive(raw)[0] and not os.path.isabs(raw))))):
         raise ValueError(f"Invalid Git workspace: {raw}")
-    directory = Path(os.path.abspath(raw))
+    directory = Path(os.path.abspath(APP_PATHS.install_dir / raw))
     try:
         info = directory.lstat()
     except FileNotFoundError:
@@ -379,6 +395,10 @@ def staged_git_clone(destination):
 
 def get_git_repository_root(repo_dir):
     """Return the actual Git root for a directory, or None."""
+    try:
+        repo_dir = str(workspace_path(repo_dir))
+    except (OSError, ValueError, RuntimeError):
+        return None
     git_executable = find_git_executable()
     if not git_executable or not os.path.isdir(repo_dir):
         return None
@@ -409,6 +429,10 @@ def get_git_repository_root(repo_dir):
 
 def is_valid_git_repository(repo_dir):
     """Accept only an independent repository rooted at repo_dir."""
+    try:
+        repo_dir = str(workspace_path(repo_dir))
+    except (OSError, ValueError, RuntimeError):
+        return False
     target = os.path.normcase(os.path.realpath(repo_dir))
     app_root = os.path.normcase(os.path.realpath(PLUGIN_DIR))
 

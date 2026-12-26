@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.1
+
+- Dopo un aggiornamento l’interfaccia attende la chiusura del processo precedente. Schermo intero, scala salvata, caratteri e dimensioni dei pulsanti seguono la stessa sequenza dell’avvio manuale.
+- Le cartelle di lavoro, i file generati e le copie delle patch si trovano per impostazione predefinita in `portable/workspaces`, `portable/output` e `portable/backups` nella cartella del programma. I percorsi relativi partono da questa cartella. I dati e le credenziali esistenti restano al loro posto.
+- La revisione e «Cosa compiliamo oggi?» lampeggiano tre volte con un solo timer. Dopo ogni lampo rosso solo la revisione confermata torna verde. Senza confronto la revisione online resta arancione.
+
+---
+
 # OSCam Patch-Manager 3.1.0
 
 - Quando i commit verificati di Streamboard e speedy OSCam Git coincidono, la revisione corrente di OSCam appare in verde. Lo stato locale è indicato separatamente.

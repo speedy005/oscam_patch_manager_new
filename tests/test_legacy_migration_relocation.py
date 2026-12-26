@@ -39,7 +39,7 @@ class RelocatedMigrationTests(unittest.TestCase):
             with self.assertRaises(ps.PlatformServiceError):
                 ps.recover_legacy_migration(self.new, action=action)
         self.assertEqual(self.original, self.journal.read_bytes())
-        self.assertEqual(self.new.patch_file.read_bytes(), b"{}")
+        self.assertEqual((self.new.data_dir / "oscam-emu.patch").read_bytes(), b"{}")
 
     def test_rejects_mixed_roots_traversal_wrong_target_and_active_move(self):
         for field, value in (("source", str(self.new.install_dir / "config.json")),

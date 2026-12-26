@@ -112,7 +112,6 @@ def _tool_roots():
         roots.append(Path(sys.executable).resolve().parent)
 
     roots.append(Path(__file__).resolve().parent)
-    roots.append(Path.cwd())
 
     result = []
 

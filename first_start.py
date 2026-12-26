@@ -186,7 +186,7 @@ def runtime_directory():
     identity = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:16]
     if system == "windows":
         local = os.environ.get("LOCALAPPDATA")
-        home = Path(local) if local else Path.home() / "AppData" / "Local"
+        home = Path(local) if local and Path(local).is_absolute() else Path.home() / "AppData" / "Local"
         home = home.resolve()
         short = home / "OPM" / "r" / identity
         if not windows_path_fits(short):
@@ -197,7 +197,7 @@ def runtime_directory():
             return legacy
         return short
     local = os.environ.get("XDG_DATA_HOME")
-    home = Path(local) if local else Path.home() / ".local" / "share"
+    home = Path(local) if local and Path(local).is_absolute() else Path.home() / ".local" / "share"
     return home / "OSCamPatchManager" / "runtime" / f"{system}-{identity}"
 
 
@@ -370,6 +370,75 @@ print(json.dumps(failed))
         return None
 
 
+# Capture launcher settings before any Qt module changes the environment.
+_QT_ENV = {k: v for k, v in os.environ.items() if k.startswith(("QT_", "QTWEBENGINE_", "QML"))}
+_RESTART_PID = "OSCAM_UPDATE_PARENT_PID"
+
+
+def restart_gui():
+    entry = Path(sys.argv[0]).name
+    if entry not in ("main.py", "starter.py", "startup.py"):
+        entry = "main.py"
+    command = [sys.executable]
+    if not getattr(sys, "frozen", False):
+        command.append(str(ROOT / entry))
+    command.extend(arg for arg in sys.argv[1:] if arg != "--perform-update")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("QT_", "QTWEBENGINE_", "QML"))}
+    env.update(_QT_ENV)
+    env[_RESTART_PID] = str(os.getpid())
+    options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+               if os.name == "nt" else {"start_new_session": True})
+    return subprocess.Popen(command, cwd=ROOT, env=env, close_fds=True, **options)
+
+
+def wait_for_update_parent():
+    marker = os.environ.pop(_RESTART_PID, None)
+    if not marker:
+        # 3.1.0 launched the replacement directly, without a PID marker.
+        # Distinguish a running Qt parent from a waiting venv launcher.
+        if "QT_QPA_PLATFORM_PLUGIN_PATH" not in os.environ:
+            return
+        try:
+            import psutil
+        except ImportError:
+            return
+        try:
+            parent = psutil.Process().parent()
+            entries = {ROOT / n for n in ("main.py", "starter.py", "startup.py", "first_start.py")}
+            if parent and any((Path(parent.cwd()) / a) in entries for a in parent.cmdline()[1:]):
+                if any("qt6widgets" in m.path.lower() for m in parent.memory_maps()):
+                    parent.wait()
+        except (psutil.Error, OSError, ValueError, NotImplementedError):
+            pass
+        return
+    pid = int(marker)
+    if pid <= 0 or pid == os.getpid():
+        raise ValueError("Invalid update parent")
+    if os.name == "nt":
+        # The Windows venv launcher may sit between the two interpreters.
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE only
+        if not handle:
+            if ctypes.get_last_error() == 87:  # already gone
+                return
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            if kernel.WaitForSingleObject(handle, 0xffffffff) != 0:
+                raise ctypes.WinError(ctypes.get_last_error())
+        finally:
+            kernel.CloseHandle(handle)
+    else:
+        import time
+        while os.getppid() == pid:
+            time.sleep(0.025)
+
+
 def launch_entry(entry="main"):
     # CLI dispatch happens before the GUI preflight imports or checks Qt/WebEngine.
     args = list(sys.argv[1:])
@@ -377,6 +446,7 @@ def launch_entry(entry="main"):
         from cli import main as cli_main
         return cli_main(args[1:])
     try:
+        wait_for_update_parent()
         return launch(args, entry=entry)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"{t('failed')} {error}", file=sys.stderr)
@@ -481,6 +551,7 @@ def launch(args, *, entry=None):
     except (OSError, ValueError, RuntimeError) as error:
         print(f"{t('failed')} {error}", file=sys.stderr)
         return 1
+    os.chdir(ROOT)
     module = entry or "main"
     sys.argv[:] = [str(ROOT / f"{module}.py"), *args]
     return import_module(module).main()

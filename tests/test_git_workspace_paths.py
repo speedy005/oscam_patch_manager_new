@@ -23,7 +23,7 @@ class PlatformWorkspaces(unittest.TestCase):
                 ("Linux", {"WSL_DISTRO_NAME": "Ubuntu", "XDG_DATA_HOME": str(root / "WSL")}, "WSL"),
             ):
                 profile = AppPaths.discover(root / "program", system=system, environ=env, home=root)
-                self.assertEqual(profile.workspace_dir, root / data / "OSCamPatchManager" / "workspaces")
+                self.assertEqual(profile.workspace_dir, root / "program" / "portable" / "workspaces")
                 self.assertFalse(profile.workspace_dir.exists())
 
     def test_foreign_paths_not_created_relative_to_program(self):

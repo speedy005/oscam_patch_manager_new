@@ -36,7 +36,7 @@ from webif_style_transfer import StyleError
 from paths import (
     CONFIG_FILE,
     PATCH_MODIFIER,
-    PLUGIN_DIR,
+    ZIP_FILE,
     STREAMREPO,
     PATCH_EMU_GIT_DIR,
     EMU_SOURCE_DIR,
@@ -1075,15 +1075,7 @@ def clean_patch_folder(
     # oscam-emu.patch
     # ---------------------------------------------------------
 
-    patch_path = globals().get("PATCH_FILE")
-
-    if not patch_path:
-        patch_path = os.path.join(
-            PLUGIN_DIR,
-            "oscam-emu.patch"
-        )
-
-    patch_path = os.path.abspath(patch_path)
+    patch_path = os.path.abspath(PATCH_FILE)
 
     targets.append((patch_path, "file"))
 
@@ -1113,13 +1105,7 @@ def clean_patch_folder(
     # oscam-emu.zip
     # ---------------------------------------------------------
 
-    zip_path = globals().get("ZIP_FILE")
-
-    if not zip_path:
-        zip_path = os.path.join(
-            PLUGIN_DIR,
-            "oscam-emu.zip"
-        )
+    zip_path = ZIP_FILE
 
     targets.append((zip_path, "file"))
 

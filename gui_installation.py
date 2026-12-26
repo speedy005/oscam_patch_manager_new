@@ -910,7 +910,7 @@ class PatchManagerInstallationMixin:
             base_candidates = ["/opt", os.path.expanduser("~")]
 
         search_paths = [os.path.join(b, project) for b in base_candidates]
-        search_paths.append(os.getcwd()) # Aktuelles Verzeichnis einbeziehen
+        search_paths.append(os.path.dirname(os.path.realpath(__file__)))
 
         # Suche nach der 's3' Datei (mit .exe unter Windows)
         binary = "s3.exe" if is_win else "s3"
@@ -2561,7 +2561,7 @@ class PatchManagerInstallationMixin:
         # bevor ein externes Terminal geöffnet wird. Unter Windows wird der Pfad
         # später durch MSYS2/WSL verarbeitet; dort keine Linux-Rechteprüfung.
         if s3_path and platform.system() == "Linux":
-            start_dir = os.path.dirname(s3_path) or os.getcwd()
+            start_dir = os.path.dirname(s3_path) or os.path.dirname(os.path.realpath(__file__))
             if not os.path.isdir(start_dir):
                 raise_msg = (
                     _terminal_text("directory", path=start_dir)
@@ -2851,7 +2851,7 @@ class PatchManagerInstallationMixin:
             if hasattr(self, "append_info") and hasattr(self, "info_text"):
                 self.append_info(
                     self.info_text,
-                    f"🖥️ [{QTime.currentTime().toString('HH:mm:ss')}] " + _terminal_text("terminal_started", project=proj_name, directory=(os.path.dirname(s3_path) if s3_path else os.getcwd()), log=(_terminal_text("log_path", path=build_log_path) if build_log_path else "")),
+                    f"🖥️ [{QTime.currentTime().toString('HH:mm:ss')}] " + _terminal_text("terminal_started", project=proj_name, directory=(os.path.dirname(s3_path) if s3_path else os.path.dirname(os.path.realpath(__file__))), log=(_terminal_text("log_path", path=build_log_path) if build_log_path else "")),
                     "info",
                 )
 
@@ -3081,7 +3081,7 @@ class PatchManagerInstallationMixin:
 
         def launch():
             script = os.path.realpath(sys.argv[0])
-            cwd = os.path.dirname(script) or os.getcwd()
+            cwd = os.path.dirname(script) or os.path.dirname(os.path.realpath(__file__))
 
             try:
                 if os.name == "nt":

@@ -588,7 +588,7 @@ def main():
             main_window = PatchManagerGUI()
 
             main_window.setWindowTitle("OSCam Emu Patch Manager new - by speedy005")
-            main_window.show()
+            main_window.showFullScreen()
             if ui_debug_enabled():
                 main_window._debug_timer = QTimer(main_window)
                 main_window._debug_timer.setSingleShot(True)
@@ -744,7 +744,7 @@ def main():
                 if ui_debug_enabled():
                     QTimer.singleShot(1500, debug_layout_sizes)
 
-            QTimer.singleShot(1000, restore_main_window)
+            restore_main_window()
 
 
             if "--perform-update" in sys.argv:
@@ -758,9 +758,6 @@ def main():
                     print(
                         _startup_text("update_missing")
                     )
-
-            if hasattr(main_window, "update_ui_texts"):
-                QTimer.singleShot(100, main_window.update_ui_texts)
 
             if system == "Windows":
                 try:

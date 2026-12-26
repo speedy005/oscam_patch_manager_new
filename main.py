@@ -45,10 +45,8 @@ _MAIN_ERROR_TEXTS = {'de': {'header': 'UNBEHANDELTE PYTHON-AUSNAHME IN QT', 'foo
 
 def _main_error_language():
     try:
-        config_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "config.json"
-        )
+        from paths import CONFIG_FILE
+        config_path = CONFIG_FILE
         with open(config_path, "r", encoding="utf-8-sig") as handle:
             config = json.load(handle)
 

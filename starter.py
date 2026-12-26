@@ -298,9 +298,6 @@ def main():
                         _starter_text("update_missing")
                     )
 
-            if hasattr(main_window, "update_ui_texts"):
-                QTimer.singleShot(100, main_window.update_ui_texts)
-
             if platform.system() == "Windows":
                 try:
                     import winsound

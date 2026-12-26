@@ -48,4 +48,4 @@ class PortableNavigationTests(unittest.TestCase):
         calls = {ast.unparse(n.func) for n in ast.walk(portable) if isinstance(n, ast.Call)}
         self.assertNotIn("save_config", calls)
         self.assertIn("open_existing_directory", calls)
-        self.assertIn("application_directory", calls)
+        self.assertIn("self.app_paths.workspace_dir / folder", ast.unparse(portable))

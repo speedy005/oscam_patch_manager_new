@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.1
+
+- Güncellemeden sonra arayüz önceki işlemin kapanmasını bekler. Tam ekran, kaydedilen ölçek, yazı tipleri ve düğme boyutları elle başlatmadaki sırayla uygulanır.
+- Varsayılan çalışma klasörleri, çıktılar ve yama yedekleri program klasöründeki `portable/workspaces`, `portable/output` ve `portable/backups` altında tutulur. Göreli yollar program klasörünü temel alır. Mevcut veriler ve erişim bilgileri yerinde kalır.
+- Revizyon ve “Bugün ne derliyoruz?” tek bir zamanlayıcıyla birlikte üç kez yanıp söner. Her kırmızı aşamadan sonra yalnızca güncelliği doğrulanan revizyon yeşile döner. Karşılaştırma yapılamazsa çevrimiçi revizyon turuncu kalır.
+
+---
+
 # OSCam Patch-Manager 3.1.0
 
 - Streamboard ve speedy OSCam Git üzerindeki doğrulanmış commit’ler aynıysa güncel OSCam revizyonu yeşil gösterilir. Yerel durum ayrı belirtilir.

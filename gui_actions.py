@@ -5,7 +5,7 @@ are imported from gui_support to keep behavior consistent across modules.
 """
 from PyQt6.QtCore import QThread, Qt, pyqtSignal
 
-from gui_shutdown import closing, when_idle, resume, start_owned
+from gui_shutdown import closing, when_idle, start_owned
 from ui_components import ui_debug
 from gui_support import *  # noqa: F401,F403 - legacy GUI methods use shared names via globals()
 
@@ -1013,7 +1013,7 @@ class PatchManagerActionsMixin:
                 action = menu.addAction(labels[2])
                 if menu.exec(button.mapToGlobal(position)) == action:
                     folder = "streamboard-git" if button_name == "btn_open_temp" else "oscam-emu-git"
-                    open_existing_directory(self, application_directory() / folder)
+                    open_existing_directory(self, self.app_paths.workspace_dir / folder)
 
             btn.customContextMenuRequested.connect(show_portable_folder)
 
@@ -1063,7 +1063,11 @@ class PatchManagerActionsMixin:
                     return
                 self._stop_revision_blink()
             badge = source_badge(result, lang)
-            if result and result.state not in ("current", "update"):
+            if result is None or (result.state in ("current", "update") and not badge):
+                # Never fall through to the legacy green success text without two verified heads.
+                from oscam_revision import RevisionResult
+                result = RevisionResult("invalid")
+            if result.state not in ("current", "update"):
                 reason = comparison_reason(result, lang)
                 text = f"OSCam · {reason}"
                 if result.state in ("history", "local") and result.remote and result.remote_rev:
@@ -1149,28 +1153,6 @@ class PatchManagerActionsMixin:
                 else:
                     self._pending_revision_update_line = revision_line
 
-            # --- Zentrale Farben & Schriftarten ---
-            C_TIME = "#FF0000"
-            F_TIME = "Arial, Segoe UI, sans-serif"
-            F_TIME_SIZE = "26px"
-            F_TIME_WEIGHT = "bold"
-
-            C_REV = "#00FF00"
-            F_REV = "Arial, Segoe UI, sans-serif"
-            F_REV_SIZE = "26px"
-            F_REV_WEIGHT = "bold"
-
-            # Nachrichten
-            MSG_UPTODATE_COLOR = "#00FF00"
-            MSG_UPTODATE_FONT = "Arial, Segoe UI, sans-serif"
-            MSG_UPTODATE_SIZE = "26px"
-            MSG_UPTODATE_WEIGHT = "bold"
-
-            MSG_UPDATE_COLOR = "#FFAA00"
-            MSG_UPDATE_FONT = "Arial, Segoe UI, sans-serif"
-            MSG_UPDATE_SIZE = "26px"
-            MSG_UPDATE_WEIGHT = "bold"
-
             # --- System Sound Helper ---
             def play_system_sound(sound_type="info"):
                 safe_play = globals().get("safe_play")
@@ -1187,29 +1169,11 @@ class PatchManagerActionsMixin:
             msg = txt["oscam_uptodate"]
 
             def set_status_ui():
-                if status_label and badge:
-                    fit_revision_label(status_label, badge)
-                    status_label.show()
-                    return
-                if status_label and update_available:
-                    fit_revision_label(status_label,
-                        f"🚀 <span style='color:{C_TIME};font-size:{F_TIME_SIZE};'>[{timestamp}]</span> "
-                        f"<span style='color:{MSG_UPDATE_COLOR};font-size:{MSG_UPDATE_SIZE};'><b>{title}</b></span> "
-                        f"<span style='color:{C_REV};font-size:{F_REV_SIZE};'>({summary})</span>")
-                    status_label.show()
-                    return
                 if status_label:
-                    html = (
-                        f"✅ <span style='font-size:{F_TIME_SIZE}; font-family:{F_TIME}; color:{C_TIME}; font-weight:{F_TIME_WEIGHT};'>[{timestamp}]</span> "
-                        f"<span style='font-size:{MSG_UPTODATE_SIZE}; font-family:{MSG_UPTODATE_FONT}; font-weight:{MSG_UPTODATE_WEIGHT}; color:{MSG_UPTODATE_COLOR};'>{msg}</span> "
-                        f"<span style='color:{C_REV}; font-size:{F_REV_SIZE}; font-family:{F_REV}; font-weight:{F_REV_WEIGHT};'>(r{old_rev})</span>"
-                    )
-                    fit_revision_label(status_label, html)
+                    fit_revision_label(status_label, badge)
                     status_label.show()
 
             if update_available:
-                title = txt["oscam_update_found"]
-            
                 set_status_ui()
                 if not refresh_only:
                     play_system_sound("update")
@@ -1412,6 +1376,7 @@ class PatchManagerActionsMixin:
         protected_dirs = {
             "speedy_oscam_build",
             "speedy_bootstrap",
+            "portable",
             "backup",
             ".git",
             "oscam-emu-git",
@@ -1476,11 +1441,8 @@ class PatchManagerActionsMixin:
         )
 
     def _offer_update_restart(self):
-        from PyQt6.QtCore import QTimer
         from PyQt6.QtWidgets import QApplication, QMessageBox
-        import os
-        import subprocess
-        import sys
+        from first_start import restart_gui
 
         self._update_log(_gui_action_text(self, "update_completed"), "success")
         msg_box = QMessageBox(self)
@@ -1507,36 +1469,9 @@ class PatchManagerActionsMixin:
         should_restart = msg_box.clickedButton() == yes_btn
 
         if should_restart:
-            if getattr(sys, "frozen", False):
-                command = [sys.executable, *sys.argv[1:]]
-                app_path = sys.executable
-            else:
-                script_path = os.path.abspath(sys.argv[0])
-                command = [
-                    sys.executable,
-                    script_path,
-                    *sys.argv[1:],
-                ]
-                app_path = script_path
-
-            popen_kwargs = {
-                "cwd": os.path.dirname(app_path) or None,
-                "close_fds": True,
-            }
-
-            if os.name == "nt":
-                popen_kwargs["creationflags"] = getattr(
-                    subprocess,
-                    "CREATE_NEW_PROCESS_GROUP",
-                    0,
-                )
-            else:
-                popen_kwargs["start_new_session"] = True
-
             def launch():
                 try:
-                    process = subprocess.Popen(command, **popen_kwargs)
-
+                    self._update_process = restart_gui()
                 except Exception as restart_error:
                     QMessageBox.critical(
                         self, _gui_action_text(self, "restart_failed_title"),
@@ -1544,20 +1479,9 @@ class PatchManagerActionsMixin:
                     )
                     return False
 
-                def check_restart():
-                    self._update_restarting = False
-                    if process.poll() is None:
-                        QApplication.quit()
-                    else:
-                        resume(self)
-                        error = _gui_action_text(self, "restart_process_exit", code=process.returncode)
-                        QMessageBox.critical(
-                            self, _gui_action_text(self, "restart_failed_title"),
-                            _gui_action_text(self, "restart_failed_detail", error=error),
-                        )
-
                 self._update_restarting = True
-                QTimer.singleShot(1000, check_restart)
+                self.close()  # closeEvent stops the controller and syncs QSettings
+                QApplication.quit()
 
             return when_idle(self, launch)
 
@@ -1776,7 +1700,7 @@ class PatchManagerActionsMixin:
             set_progress(10, "📂 " + (_gui_action_text(self, "folder_select")))
 
         # Nutzt Standard-Pfad falls OLD_PATCH_DIR nicht gesetzt
-        start_dir = getattr(self, "OLD_PATCH_DIR", os.getcwd())
+        start_dir = getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
         new_dir = QFileDialog.getExistingDirectory(self, "Select S3 Patch Folder", start_dir)
 
         if new_dir:

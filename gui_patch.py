@@ -1534,6 +1534,8 @@ class PatchManagerPatchMixin:
             file_name = f"{clean_name}.patch"
         else:
             file_name = f"{clean_name}_v{version}.patch"
+        from paths import APP_PATHS
+        file_name = str(APP_PATHS.output_dir / file_name)
 
         # ---------------------------------------------------------
         # Download
@@ -1563,7 +1565,7 @@ class PatchManagerPatchMixin:
                 # Datei binär schreiben.
                 # Dadurch funktioniert es auch mit ungewöhnlichen
                 # Patch-Dateien.
-                with tempfile.NamedTemporaryFile(dir=os.getcwd(), suffix=".patch",
+                with tempfile.NamedTemporaryFile(dir=APP_PATHS.output_dir, suffix=".patch",
                                                  delete=False) as file:
                     downloaded_patch = file.name
 
@@ -1819,7 +1821,7 @@ class PatchManagerPatchMixin:
             cmd.append("--dry-run")
 
         target_dir = os.path.abspath(
-            os.path.expanduser(str(getattr(self, "local_oscam_path", os.getcwd())))
+            os.path.expanduser(str(getattr(self, "local_oscam_path", os.path.dirname(os.path.realpath(__file__)))))
         )
 
 
@@ -1944,7 +1946,7 @@ class PatchManagerPatchMixin:
             QApplication.processEvents()
 
         # 3. DIALOG ÖFFNEN
-        start_path = getattr(self, "OLD_PATCH_DIR", os.getcwd())
+        start_path = getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
         directory = QFileDialog.getExistingDirectory(self, T_TITLE, start_path)
 
         if directory:
@@ -2005,6 +2007,7 @@ class PatchManagerPatchMixin:
         excluded_dirs = {
             "speedy_oscam_build",
             "speedy_bootstrap",
+            "portable",
             "backup",
             "oscam-emu-git",
             "streamboard-git",
@@ -3397,7 +3400,7 @@ class PatchManagerPatchMixin:
         bestimmt.
 
         Erwartetes Verzeichnis:
-            <PLUGIN_DIR>\\streamboard-git
+            <PLUGIN_DIR>/portable/workspaces/streamboard-git
         """
 
         if hasattr(self, "hide_final_label"):
@@ -3954,7 +3957,7 @@ class PatchManagerPatchMixin:
         from PyQt6.QtWidgets import QMessageBox
 
         is_de = str(getattr(self, "LANG", "de")).lower()[:2] == "de"
-        current = getattr(self, "NCAM_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.getcwd())
+        current = getattr(self, "NCAM_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
         title = _patch_rest_text(self, "message_3265_16")
         directory = QFileDialog.getExistingDirectory(self, title, current)
         if not directory:
@@ -3981,7 +3984,7 @@ class PatchManagerPatchMixin:
         from PyQt6.QtWidgets import QMessageBox
 
         is_de = str(getattr(self, "LANG", "de")).lower()[:2] == "de"
-        current = getattr(self, "S4_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.getcwd())
+        current = getattr(self, "S4_PATCH_PATH", "") or getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
         title = _patch_rest_text(self, "message_3292_16")
         directory = QFileDialog.getExistingDirectory(self, title, current)
         if not directory:

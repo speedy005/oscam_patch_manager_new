@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.1.1
+
+- Nach einem Update wartet die neue Oberfläche auf das Ende des alten Prozesses. Vollbild, gespeicherte Skalierung, Schriften und Button-Größen werden wie beim manuellen Start eingerichtet.
+- Arbeitsordner, Ausgaben und Patch-Sicherungen liegen standardmäßig unter `portable/workspaces`, `portable/output` und `portable/backups` im Programmordner. Relative Einstellungen beziehen sich auf den Programmordner. Bestehende Daten und Zugangsdaten bleiben an ihrem bisherigen Ort.
+- Die Revision und „Was bauen wir heute?“ blinken dreimal synchron mit einem gemeinsamen Timer. Nach jeder roten Phase wird nur eine bestätigte aktuelle Revision grün. Bei fehlendem Vergleich bleibt die Online-Revision orange.
+
+---
+
 # OSCam Patch-Manager 3.1.0
 
 - Stimmen die geprüften Commits von Streamboard und speedy OSCam Git überein, zeigt die Anwendung die aktuelle OSCam-Revision grün an. Der lokale Stand wird separat angezeigt.

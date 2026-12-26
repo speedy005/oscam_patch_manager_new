@@ -792,7 +792,7 @@ def _project_temp(directory, prefix, suffix):
 
 class ProjectBackupService:
     """Shared, Qt-free GUI/CLI project backup creation and integrity verifier."""
-    EXCLUDED_DIRS = {"speedy_oscam_build", "speedy_bootstrap", "backup", ".git",
+    EXCLUDED_DIRS = {"speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
                      "oscam-emu-git", "streamboard-git", "__pycache__", ".venv", "venv"}
     MAX_ARCHIVE_BYTES = 4 * 1024 * 1024 * 1024
     MAX_ENTRIES = 100_000
@@ -1056,7 +1056,7 @@ class ProjectRestoreService:
     JOURNAL_NAME = ".restore-transaction.json"
     LOCK_NAME = ".restore-transaction.lock"
     PROTECTED_DIRS = {
-        "speedy_oscam_build", "speedy_bootstrap", "backup", ".git",
+        "speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
         "oscam-emu-git", "streamboard-git", "__pycache__", ".venv", "venv",
     }
     PROTECTED_FILES = {

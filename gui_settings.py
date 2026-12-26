@@ -953,7 +953,8 @@ class PatchManagerSettingsMixin:
             with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
                 config = json.load(f)
             if isinstance(config, dict):
-                return config
+                from paths import configured_paths
+                return configured_paths(config)
             print(f"[CONFIG] Ungültiges Format in {CONFIG_FILE}: erwartet wurde ein JSON-Objekt.")
             return {}
         except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
@@ -1725,7 +1726,8 @@ class PatchManagerSettingsMixin:
                 with open(config_file, "r", encoding="utf-8-sig") as handle:
                     loaded_cfg = json.load(handle)
                 if isinstance(loaded_cfg, dict):
-                    file_cfg = loaded_cfg
+                    from paths import configured_paths
+                    file_cfg = configured_paths(loaded_cfg)
                 else:
                     print("[update_ui_texts] config.json enthält kein JSON-Objekt.")
             except (OSError, json.JSONDecodeError) as exc:

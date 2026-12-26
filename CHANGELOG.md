@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.1.1
+
+## 3.1.1 – Update restart, portable paths and revision display
+
+- The replacement GUI waits for the previous process to exit and uses the normal launch sequence for full screen, saved scaling, fonts and button sizes.
+- Managed checkouts, generated files and patch backups now use `portable/workspaces`, `portable/output` and `portable/backups` under the program directory. Relative settings are resolved there from the program root. Existing data and credentials stay in place.
+- One timer synchronizes three flashes of the revision and “What are we building today?”. Only a verified match returns to green after each red flash. A mirror-only result stays amber between flashes.
+
+---
+
 # OSCam Patch-Manager 3.1.0
 
 ## 3.1.0 – OSCam revision status and patch file location

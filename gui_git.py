@@ -1217,7 +1217,7 @@ class PatchManagerGitMixin:
         """
         Speichert die aktuelle OSCam-Revision in:
 
-            <Datenverzeichnis>/oscam_rev.txt
+            <Programmordner>/portable/output/oscam_rev.txt
 
         Nicht os.getcwd() verwenden, da das Arbeitsverzeichnis
         beim Start der Anwendung ein anderes Verzeichnis sein kann.
@@ -1231,7 +1231,7 @@ class PatchManagerGitMixin:
         if value and not (value.isascii() and value.isdigit()):
             return False
         from paths import APP_PATHS
-        target = APP_PATHS.data_dir / "oscam_rev.txt"
+        target = APP_PATHS.output_dir / "oscam_rev.txt"
         pending = None
         try:
             if not value and not target.exists():

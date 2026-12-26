@@ -252,7 +252,7 @@ class PatchDiffViewer(QDialog):
     def choose_repo(self):
         path = QFileDialog.getExistingDirectory(
             self, self.t("Git-Repository auswählen", "Select Git repository"),
-            self.repo.text() or os.getcwd()
+            self.repo.text() or os.path.dirname(os.path.realpath(__file__))
         )
         if path:
             self.repo.setText(path)
