@@ -66,7 +66,7 @@ from gui_helpers import (
 _ACTIVE_SOUND_MANAGER = None
 
 
-from sound_routing import safe_play, set_active_sound_manager
+from sound_routing import safe_play, set_active_sound_manager, sound_text
 from ui_sound import show_sound_test
 from sound_console import FOOTER_MARKER, SoundConsoleStatus
 from help_content import labels as help_labels
@@ -541,7 +541,10 @@ class PatchManagerGUI(
         app = QApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.sound_manager.shutdown)
-        self.sound_manager.play_login()
+        from sound_routing import startup_audio_enabled
+        self._startup_audio = startup_audio_enabled(self.current_config)
+        if self._startup_audio:
+            self.sound_manager.play_login()
         # Globalen Klicksound-Filter registrieren
         self.button_click_sound_filter = ButtonClickSoundFilter(
             self.sound_manager,
@@ -759,7 +762,7 @@ class PatchManagerGUI(
         self.init_button_signals()
 
         self.interface_scale = InterfaceScale(
-            self, self.main_content, self.current_config.get("ui_scale_percent", 100)
+            self, self.main_content, self.current_config.get("ui_scale_percent")
         )
         self.is_loading = False  # Initialisierung abgeschlossen
 
@@ -1530,8 +1533,9 @@ class PatchManagerGUI(
             update_progress
         )
 
-        self._system_check_worker.error.connect(
-            lambda message: append_html(
+        def report_check_error(message):
+            self._system_check_had_error = True
+            append_html(
                 "<br>"
                 "<div style='"
                 "text-align:center;"
@@ -1542,7 +1546,8 @@ class PatchManagerGUI(
                 f"❌ System Check Error:<br>{message}"
                 "</div>"
             )
-        )
+
+        self._system_check_worker.error.connect(report_check_error)
 
         self._system_check_thread.finished.connect(
             self._system_check_finished
@@ -1571,8 +1576,9 @@ class PatchManagerGUI(
         self._system_check_thread.started.connect(
             self._system_check_worker.run
         )
-        if hasattr(self, "sound_manager"):
-            self.sound_manager.play_start()
+        self._check_audio = clear_log or getattr(self, "_startup_audio", True)
+        if clear_log and hasattr(self, "sound_manager"):
+            self.sound_manager.check_sound("start")
 
         self._system_check_thread.start()
             
@@ -1625,11 +1631,9 @@ class PatchManagerGUI(
         if closing(self):
             self._checking_active = self.is_loading = False
             return
-        if (
-            not getattr(self, "_system_check_had_error", False)
-            and hasattr(self, "sound_manager")
-        ):
-            self.sound_manager.play_success()
+        if getattr(self, "_check_audio", True) and hasattr(self, "sound_manager"):
+            failed = getattr(self, "_system_check_had_error", False)
+            self.sound_manager.check_sound("error" if failed else "success")
         pbar = getattr(
             self,
             "progress_bar",
@@ -1773,6 +1777,9 @@ class PatchManagerGUI(
 
     def showEvent(self, event):
         super().showEvent(event)
+        scaling = getattr(self, "interface_scale", None)
+        if scaling is not None and scaling.automatic:
+            QTimer.singleShot(0, scaling.fit_initial_layout)
         self._maybe_start_revision_blink()
 
     def _maybe_start_revision_blink(self):
@@ -2444,7 +2451,7 @@ class PatchManagerGUI(
         # ============================================================
         try:
             safe_play_func = globals().get("safe_play")
-            if safe_play_func:
+            if safe_play_func and not self.is_loading:
                 safe_play_func("dialog-information.oga")
         except Exception:
             pass
@@ -3087,7 +3094,7 @@ class PatchManagerGUI(
         controller = self.oscam_git_sync
         token_labels = controller.token_labels()
         dialog_font = QFont(dialog.font())
-        dialog_font.setPointSizeF(10 * self.interface_scale.percent / 100)
+        dialog_font.setPointSizeF(max(8, 10 * self.interface_scale.percent / 100))
 
         def wrapped_label(text, lines):
             label = QLabel(text, dialog)
@@ -4487,7 +4494,7 @@ class PatchManagerGUI(
             if tool == "snd":
                 self.sound_status_label = lbl
                 lbl.setCursor(Qt.CursorShape.PointingHandCursor)
-                lbl.setToolTip("Systemsounds testen" if self.LANG == "de" else "Test system sounds")
+                lbl.setToolTip(sound_text(self.LANG)[0])
                 lbl.mousePressEvent = lambda event: show_sound_test(self)
             lbl.setStyleSheet(
                 f"color: {c}; font-size: 20px; font-weight: bold; font-family: 'Segoe UI';"

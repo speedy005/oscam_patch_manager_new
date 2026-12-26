@@ -651,7 +651,7 @@ class SplashSoundManager:
         )
         self.files = []
 
-        self.enabled = bool(MULTIMEDIA_AVAILABLE) and bool(enabled)
+        self.enabled = bool(MULTIMEDIA_AVAILABLE) and bool(enabled) and self.master_volume > 0
         self.players = {}
         self.last_play = {}
 
@@ -2445,7 +2445,8 @@ class CinematicMatrixSplash(QWidget):
 
         # Während der finalen Sequenz keine zusätzlichen Sounds.
         if not self._success_sequence_started:
-            if not self.sounds.play("impact", 0.90, force=True):
+            if (self.sounds.sound_profile.get("impact") != "__none__"
+                    and not self.sounds.play("impact", 0.90, force=True)):
                 self.sounds.play("glitch", 0.60, force=True)
 
         self.update()

@@ -702,7 +702,7 @@ class SystemCheckWorker(QObject):
 
                     "⭐",
 
-                    "speedy Oscam Emu",
+                    "speedy OSCam Emu",
 
                     "https://github.com/speedy005/Oscam-emu",
 
@@ -712,6 +712,11 @@ class SystemCheckWorker(QObject):
 
                     "⭐",
 
+                    "speedy OSCam Emu New",
+                    "https://github.com/speedy005/oscam-emu-new",
+                ),
+                (
+                    "⭐",
                     "speedy Oscam Git",
 
                     "https://github.com/speedy005/oscam-git",

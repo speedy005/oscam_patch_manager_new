@@ -7,13 +7,14 @@ from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QAbstractButton, QDialog, QDialogButtonBox, QGridLayout, QLabel,
-    QLayout, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
+    QLayout, QMessageBox, QPushButton, QSlider, QWidget,
 )
 
 from config_manager import save_config
+from gui_screen_fit import AdaptiveDialog
 
 
-MIN_PERCENT = 75
+MIN_PERCENT = 50
 MAX_PERCENT = 200
 DEFAULT_PERCENT = 100
 UNLIMITED = 16777215
@@ -27,16 +28,65 @@ def scale_percent(value):
         return DEFAULT_PERCENT
 
 
+def initial_percent(screen, saved):
+    if saved is not None or screen is None:
+        return scale_percent(saved)
+    # availableGeometry already accounts for Qt's device pixel ratio.
+    area = screen.availableGeometry()
+    dpi = max(96, screen.logicalDotsPerInch())
+    # The compact layout still needs room for the translated action rows.
+    height = 1170 if area.height() <= 800 else 960
+    fit = min(area.width() / 1740, area.height() / height, 1)
+    return scale_percent(round(100 * fit * 96 / dpi))
+
+
+def fit_percent(current, available, minimum):
+    ratio = min(available.width() / max(1, minimum.width()),
+                available.height() / max(1, minimum.height()))
+    if ratio >= 1:
+        return current
+    return scale_percent(int(current * ratio))
+
+
 class InterfaceScale:
     def __init__(self, window, content, percent):
         self.window = window
         self.content = content
-        self.percent = scale_percent(percent)
+        self.automatic = percent is None
+        self.percent = initial_percent(window.screen(), percent)
         self.metrics = WeakKeyDictionary()
+
+    def fit_initial_layout(self):
+        if not self.automatic or not self.window.isVisible():
+            return
+        screen = self.window.screen()
+        if not screen:
+            return
+        # Measure actual Qt layout hints after polishing. Do not divide the
+        # available logical pixels by devicePixelRatio a second time.
+        available = screen.availableGeometry().size()
+        initial = initial_percent(screen, None)
+        if self.percent != initial:
+            self.apply(initial)
+        else:
+            self.window._fit_all_button_texts()
+        for _ in range(3):
+            self.content.layout().activate()
+            minimum = self.content.minimumSizeHint()
+            # Flow rows and wrapped labels can exceed the nominal minimum.
+            wrapped = self.content.heightForWidth(max(available.width(), minimum.width()))
+            minimum.setHeight(max(minimum.height(), wrapped))
+            target = fit_percent(self.percent, available, minimum)
+            if target == self.percent:
+                break
+            self.percent = target
+            self.window._fit_all_button_texts()
 
     def apply(self, percent):
         self.percent = scale_percent(percent)
-        self.refresh()
+        if self.percent == DEFAULT_PERCENT:
+            self.refresh(baseline=True)
+        self.window._fit_all_button_texts()
 
     def refresh(self, *, baseline=False):
         factor = 1 if baseline else self.percent / DEFAULT_PERCENT
@@ -52,22 +102,26 @@ class InterfaceScale:
             if current != last:
                 base = current
             scaled = transform(base)
-            if scaled != current:
+            if scaled != current and setter is not None:
                 setter(scaled)
             state[key] = (base, scaled)
+            return scaled
 
         def stylesheet(style):
-            return STYLE_LENGTH.sub(
-                lambda match: f"{float(match[1]) * factor:g}{match[2]}", style
-            ) if factor != 1 else style
+            def scaled(match):
+                value = float(match[1]) * factor
+                if factor < 1 and style[:match.start()].rstrip().endswith("font-size:"):
+                    value = max(value, min(float(match[1]), 6 if match[2] == "pt" else 8))
+                return f"{value:g}{match[2]}"
+            return STYLE_LENGTH.sub(scaled, style) if factor != 1 else style
 
         def font_size(base):
             font = QFont(base)
             if factor != 1:
                 if font.pixelSize() > 0:
-                    font.setPixelSize(length(font.pixelSize()))
+                    font.setPixelSize(max(min(8, font.pixelSize()), length(font.pixelSize())))
                 elif font.pointSizeF() > 0:
-                    font.setPointSizeF(max(1, font.pointSizeF() * factor))
+                    font.setPointSizeF(max(min(6, font.pointSizeF()), font.pointSizeF() * factor))
             return font
 
         widgets = [self.window, self.content, *self.content.findChildren(QWidget)]
@@ -82,14 +136,14 @@ class InterfaceScale:
             # Setting a minimum can also change the maximum. Read both
             # bounds before applying either, and widen the range first.
             minimum, maximum = widget.minimumSize(), widget.maximumSize()
-            scaled_bounds = {}
+            # A layout can reset only the height. Never adopt the already
+            # scaled width as a new baseline when that happens.
+            bounds = []
             for key, size in (("minimum", minimum), ("maximum", maximum)):
-                update(widget, key, (size.width(), size.height()),
-                       lambda values, key=key: scaled_bounds.update({key: values}),
-                       lambda values: tuple(map(length, values)))
-            if scaled_bounds:
-                low = scaled_bounds.get("minimum", (minimum.width(), minimum.height()))
-                high = scaled_bounds.get("maximum", (maximum.width(), maximum.height()))
+                bounds.append([update(widget, (key, axis), value, None, length)
+                               for axis, value in enumerate((size.width(), size.height()))])
+            low, high = bounds
+            if minimum != QSize(*low) or maximum != QSize(*high):
                 widget.setMaximumSize(*map(max, low, high))
                 widget.setMinimumSize(*low)
             if isinstance(widget, QAbstractButton):
@@ -115,7 +169,7 @@ def show_scaling_settings(window):
     scaling = window.interface_scale
     previous = scaling.percent
     texts = window.TEXT
-    dialog = QDialog(window)
+    dialog = AdaptiveDialog(window, controls=True)
     dialog.setWindowTitle(texts["ui_scale_title"])
     # Keep dialog control metrics independent of the main-window preview.
     # A comfortably sized handle remains usable with every theme.
@@ -143,7 +197,7 @@ def show_scaling_settings(window):
             background: #75E5FF; border: 2px solid #FFFFFF;
         }
     """)
-    layout = QVBoxLayout(dialog)
+    layout = dialog.make_content()
     layout.setContentsMargins(16, 16, 16, 16)
     layout.setSpacing(12)
     label = QLabel(dialog)
@@ -191,17 +245,18 @@ def show_scaling_settings(window):
     layout.addWidget(buttons)
     dialog.ensurePolished()
     layout.activate()
-    dialog.setFixedSize(dialog.sizeHint().expandedTo(QSize(480, 200)))
+    dialog.fit_content(480, 200)
 
     def save():
         value = slider.value()
         preview(value)
-        if value == previous:
+        if value == previous and not scaling.automatic:
             dialog.accept()
             return
         if not save_config({"ui_scale_percent": value}, silent=True):
             QMessageBox.warning(dialog, texts["ui_scale_title"], texts["ui_scale_save_error"])
             return
+        scaling.automatic = False
         window.current_config["ui_scale_percent"] = value
         window.cfg["ui_scale_percent"] = value
         dialog.accept()

@@ -43,8 +43,9 @@ class ResponsiveGridReflow(QObject):
         if self.container is None or self.layout is None:
             return
         width = max(1, self.container.contentsRect().width())
-        spacing = max(0, self.layout.spacing())
-        columns = max(1, (width + spacing) // (self.min_item_width + spacing))
+        spacing = max(0, self.layout.horizontalSpacing())
+        margins = self.layout.contentsMargins()
+        available = max(1, width - margins.left() - margins.right())
         widgets = []
         while self.layout.count():
             item = self.layout.takeAt(0)
@@ -53,6 +54,14 @@ class ResponsiveGridReflow(QObject):
                 widgets.append(widget)
         if not widgets:
             return
+
+        # A fixed divisor can add columns on every resize when translated
+        # captions are wider than the divisor, growing the scroll area forever.
+        scaling = getattr(self.parent(), "interface_scale", None)
+        factor = getattr(scaling, "percent", 100) / 100
+        item_width = max(round(self.min_item_width * factor),
+                         max(max(w.sizeHint().width(), w.minimumWidth()) for w in widgets))
+        columns = max(1, (available + spacing) // (item_width + spacing))
 
         pinned_widgets = [
             widget for widget in widgets

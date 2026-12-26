@@ -1928,8 +1928,6 @@ class PatchManagerPatchMixin:
         T_DONE = _patch_rest_text(self, "message_877_17")
 
         # --- SOUND START ---
-        if "safe_play" in globals():
-            safe_play("service-login.oga")
 
         # 2. REGENBOGEN-PROGRESS AKTIVIEREN
         if pbar:
@@ -1964,6 +1962,7 @@ class PatchManagerPatchMixin:
             new_cfg_data = {"s3_patch_path": directory, "old_patch_dir": directory}
 
             if not save_config(new_cfg_data, gui_instance=self):
+                safe_play("error")
                 from gui_actions import _gui_action_text
                 if pbar:
                     pbar.setValue(0)
@@ -1983,8 +1982,6 @@ class PatchManagerPatchMixin:
                 pbar.setValue(100)
                 pbar.setFormat(f"✅ {T_DONE}")
 
-            if "safe_play" in globals():
-                safe_play("complete.oga")
 
             if hasattr(self, "log_message"):
                 msg = (

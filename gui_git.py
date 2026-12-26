@@ -622,7 +622,7 @@ class PatchManagerGitMixin:
         def play_commit_sound(success=True):
             try:
                 sound_file = (
-                    "message-new-instant.oga"
+                    "complete.oga"
                     if success
                     else
                     "dialog-error.oga"

@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 
 from button_icons import icon_button
 from dialog_theme import apply_dialog_theme
+from gui_screen_fit import ScreenDialog
 from paths import CONFIG_FILE
 from webif_style_profiles import ReceiverProfiles
 from webif_style_texts import text
@@ -40,7 +41,7 @@ class StyleOperation(QThread):
             self.failure.emit("error")
 
 
-class WebIFStyleManager(QDialog):
+class WebIFStyleManager(ScreenDialog):
     def __init__(self, owner, colors, directory=None):
         super().__init__(owner, Qt.WindowType.Window | Qt.WindowType.WindowMinMaxButtonsHint
                          | Qt.WindowType.WindowCloseButtonHint)
@@ -58,8 +59,9 @@ class WebIFStyleManager(QDialog):
         self.style_settings = {}
         self.loaded_profile_id = None
         self.setWindowTitle(self.t("title"))
-        self.resize(790, 710)
         self.font_scale = getattr(getattr(owner, "interface_scale", None), "percent", 100) / 100
+        factor = max(0.8, self.font_scale)
+        self.resize(round(790 * factor), round(710 * factor))
         apply_dialog_theme(self, colors, self.font_scale)
         self.tabs = QTabWidget()
         self.status = QLabel()

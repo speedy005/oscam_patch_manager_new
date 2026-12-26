@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.6
+
+- Ölçek aralığı artık %50–200. Otomatik ayar kullanılabilir alanı, mantıksal DPI değerini ve satır kaydırmayı dikkate alır. Küçük ekranlarda iletişim kutuları ve düğmeler çevrilmiş metne uyum sağlar. Kayıtlı ölçek korunur.
+- Sistem izleyicisi speedy OSCam Emu kaynağından hemen sonra speedy OSCam Emu New kaynağını denetler.
+- Ses efektleri sessiz mod ve ses düzeyi ayarlarına uyar. Yama ve güncelleme sonuçları yinelenen sesler olmadan bildirilir. Ses testi altı dilde kullanılabilir.
+- Yama işlemleri grafik arayüz olmadan da özgün WAV dosyalarını kullanır. Sessiz mod yedek oynatmayı da engeller. Otomatik denetim ikinci bir başlangıç sesi çalmaz.
+
+---
+
 # OSCam Patch-Manager 3.1.5
 
 - Tek bir başarısız denetim artık tüm ağı çevrimdışı göstermez. Zaman aşımı, Git eksikliği, erişim reddi ve doğrulanmamış sonuçlar ayırt edilir.

@@ -102,7 +102,7 @@ def renew_status_text(owner):
 
 def show_renew_status_dialog(owner):
     from PyQt6.QtCore import Qt
-    from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout, QSizePolicy
+    from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy
     from gui_shutdown import closing
 
     if closing(owner):
@@ -110,13 +110,14 @@ def show_renew_status_dialog(owner):
     title, workflow, classic, cancel, notice, _ = renew_dialog_text(getattr(owner, "LANG", "en"))
     from patch_status import status_label
     owner.append_info(owner.info_text, status_label(owner.LANG), "info")
-    dialog = QDialog(owner)
+    from gui_screen_fit import AdaptiveDialog
+    dialog = AdaptiveDialog(owner)
     dialog.setWindowTitle(title)
-    layout = QVBoxLayout(dialog)
+    layout = dialog.make_content()
     layout.setContentsMargins(18, 18, 18, 18)
     layout.setSpacing(10)
     heading = QLabel(title, dialog)
-    heading.setStyleSheet("font-weight: bold; font-size: 18px;")
+    heading.setStyleSheet(f"font-weight: bold; font-size: {round(18 * dialog.factor)}px;")
     heading.setWordWrap(True)
     heading.setTextFormat(Qt.TextFormat.PlainText)
     layout.addWidget(heading)
@@ -144,5 +145,5 @@ def show_renew_status_dialog(owner):
     cancel_button.clicked.connect(dialog.reject)
     cancel_button.setDefault(True)
     cancel_button.setFocus()
-    dialog.setMinimumWidth(max(540, layout.minimumSize().width()))
+    dialog.fit_content(600)
     dialog.exec()

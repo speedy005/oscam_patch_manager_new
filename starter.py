@@ -298,13 +298,6 @@ def main():
                         _starter_text("update_missing")
                     )
 
-            if platform.system() == "Windows":
-                try:
-                    import winsound
-                    winsound.Beep(1500, 100)
-                except Exception:
-                    pass
-
         except Exception:
             details = traceback.format_exc()
             print(_starter_text("fatal_log", details=details), file=sys.stderr)
@@ -326,7 +319,19 @@ def main():
         QTimer.singleShot(200, actually_start)
 
     try:
-        splash = CinematicMatrixSplash(duration=5000)
+        import json
+        from paths import CONFIG_FILE
+        from sound_routing import startup_audio_enabled
+        try:
+            with open(CONFIG_FILE, encoding="utf-8-sig") as handle:
+                settings = json.load(handle)
+            if not isinstance(settings, dict):
+                settings = {}
+        except (OSError, ValueError):
+            settings = {}
+        enabled = startup_audio_enabled(settings)
+        splash = CinematicMatrixSplash(duration=5000, sound_enabled=enabled,
+                                       sound_volume=int(settings.get("splash_volume", 65)) if enabled else 0)
         splash.finished.connect(launch_main_gui)
         splash.show()
     except Exception as exc:

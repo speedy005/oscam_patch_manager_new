@@ -1017,11 +1017,6 @@ class PatchManagerActionsMixin:
 
             btn.customContextMenuRequested.connect(show_portable_folder)
 
-            if hasattr(self, "_play_sys_sound"):
-                btn.clicked.connect(
-                    lambda checked=False: self._play_sys_sound("standard")
-                )
-
         # Funktions-Buttons
         func_names = {
             "btn_check_tools": "run_full_system_check",
@@ -1167,7 +1162,7 @@ class PatchManagerActionsMixin:
                 if safe_play:
                     sounds = {
                         "update": "dialog-information.oga",
-                        "uptodate": "complete.oga",
+                        "error": "dialog-error.oga",
                         "beep": "bell.oga",
                     }
                     safe_play(sounds.get(sound_type, "complete.oga"))
@@ -1183,7 +1178,7 @@ class PatchManagerActionsMixin:
 
             if update_available:
                 set_status_ui()
-                if not refresh_only:
+                if log_change:
                     play_system_sound("update")
 
             else:
@@ -1247,8 +1242,8 @@ class PatchManagerActionsMixin:
                         self._pending_oscam_info_html = oscam_info_html
 
 
-                if not refresh_only:
-                    play_system_sound("uptodate" if new_rev else "error")
+                if log_change and not new_rev:
+                    play_system_sound("error")
 
             if not refresh_only and hasattr(self, "_maybe_start_revision_blink"):
                 self._maybe_start_revision_blink()
@@ -1319,6 +1314,9 @@ class PatchManagerActionsMixin:
                 if closing(self) and progress is None:
                     self._update_dialog_active = False
                     return
+                if progress is not None and not worker.isInterruptionRequested():
+                    ok = worker.result and worker.error is None and worker.failure_detail is None
+                    safe_play("success" if ok else "error")
                 if worker.failure_detail is not None:
                     self._update_failure(*worker.failure_detail)
                 completed(worker.result, worker.error)
@@ -1327,6 +1325,8 @@ class PatchManagerActionsMixin:
                 worker.deleteLater()
 
         worker.finished.connect(finish, queued)
+        if progress is not None:
+            safe_play("start")
         worker.start()
         return True
 
@@ -1969,6 +1969,7 @@ class PatchManagerActionsMixin:
 
                 # --- 3. VERGLEICH & MESSAGEBOX ---
                 if v_latest > v_current:
+                    safe_play("info")
                     log("update_found", "warning", latest=latest_str, current=current_str)
 
                     if pbar:
@@ -1998,10 +1999,12 @@ class PatchManagerActionsMixin:
                             _gui_action_text(self, "check_up_to_date", current_str=current_str)
                         )
                         pbar.setValue(100)
+                    safe_play("success")
                     log("update_no_update", "success")
 
             except Exception as e:
                 error_label = _gui_action_text(self, "action_error")
+                safe_play("error")
                 log("update_fail", "error", error=str(e))
                 if pbar:
                     pbar.setStyleSheet("QProgressBar { color: red; font-weight: bold; }")
@@ -2163,10 +2166,6 @@ class PatchManagerActionsMixin:
                 if hasattr(self, "append_info") and hasattr(self, "info_text"):
                     self.append_info(self.info_text, "\n".join(output), "html")
 
-                # Abschluss-Sound
-                if "safe_play" in globals():
-                    safe_play("complete.oga")
-
                 if is_new:
                     self.show_update_dialog(latest_v, current_v)
 
@@ -2313,6 +2312,8 @@ class PatchManagerActionsMixin:
         from PyQt6.QtWidgets import QApplication
         from exit_animation import animate_exit
 
+        if getattr(self, "_exit_animation", None) is not None:
+            return
         # The existing when_idle guard has already waited for background jobs.
         # Save the configuration before starting the visual closing sweep.
         self.is_closing = True

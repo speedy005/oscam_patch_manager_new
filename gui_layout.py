@@ -761,11 +761,24 @@ class PatchManagerLayoutMixin:
             ncam.setMinimumWidth(ncam.sizeHint().width() + 12)
         if scaling is not None and scaling.percent != 100:
             scaling.refresh()
+        # Measure in final pixels, including style padding and translated text.
+        for button in caption_buttons:
+            if id(button) in option_button_ids:
+                button.setMinimumWidth(max(button.minimumWidth(), button.sizeHint().width()))
+        matrix = getattr(self, "btn_matrix", None)
+        if matrix is not None:
+            base_width = 180 if self.width() < 1150 else 300
+            percent = getattr(scaling, "percent", 100)
+            matrix.setFixedWidth(max(round(base_width * percent / 100), matrix.sizeHint().width()))
         if repository:
             # Measure after Qt has rounded the scaled font and icon metrics.
             width = max(btn.sizeHint().width() for btn in repository) + 8
             for col in range(6, 10):
                 self.controls_grid.setColumnMinimumWidth(col, width)
+        for grid in ("_options_grid_reflow", "_patch_grid_reflow"):
+            reflow = getattr(self, grid, None)
+            if reflow is not None:
+                reflow.reflow()
 
 
     def create_action_button(
@@ -1354,9 +1367,6 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             def create_cb(c, k=key):
                 def wrapper():
-                    if "safe_play" in globals():
-                        safe_play("service-login.oga")
-
                     pbar = getattr(self, "progress_bar", None)
                     try:
                         if hasattr(c, "__self__") or k == "online_patch_dl":
@@ -1621,7 +1631,7 @@ class PatchManagerLayoutMixin:
         return True
 
     def _choose_patch_create_mode(self):
-        from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout, QSizePolicy
+        from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy
         from PyQt6.QtCore import Qt
         from revision_overview import revision_overview, refresh_labels
         from gui_shutdown import closing
@@ -1639,14 +1649,15 @@ class PatchManagerLayoutMixin:
         overview = revision_overview(getattr(self, "_oscam_revision_result", None),
                                      lang, pending=pending)
         _, refresh_notice = refresh_labels(lang)
-        box = QDialog(self)
+        from gui_screen_fit import AdaptiveDialog
+        box = AdaptiveDialog(self)
         box.setWindowTitle(title)
-        layout = QVBoxLayout(box)
+        layout = box.make_content()
         layout.setContentsMargins(18, 18, 18, 18)
         layout.setSpacing(9)
         heading = QLabel(heading_text, box)
         heading.setWordWrap(True)
-        heading.setStyleSheet("font-weight: bold; font-size: 18px;")
+        heading.setStyleSheet(f"font-weight: bold; font-size: {round(18 * box.factor)}px;")
         layout.addWidget(heading)
         details = QLabel(overview + "\n\n" + description, box)
         details.setTextFormat(Qt.TextFormat.PlainText)
@@ -1684,10 +1695,7 @@ class PatchManagerLayoutMixin:
         layout.addSpacing(4)
         layout.addWidget(cancel)
         cancel.setDefault(True)
-        # One full-width button per row; the dialog may grow with the font/theme.
-        box.setMinimumWidth(max(540, layout.minimumSize().width()))
-        width = max(600, box.minimumWidth())
-        box.resize(width, max(box.sizeHint().height(), layout.totalHeightForWidth(width)))
+        box.fit_content(600)
         box.exec()
         if clicked is refresh:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
@@ -1745,6 +1753,8 @@ class PatchManagerLayoutMixin:
         worker.bridge.verified_build = verified
 
         def failed(message):
+            if git_patch:
+                safe_play("error")
             detail = str(message).strip() or _layout_rest_text(self, "check_unavailable_direct")
             if verified:
                 detail = worker.localized(detail)
@@ -1765,6 +1775,7 @@ class PatchManagerLayoutMixin:
 
         def done(result):
             if git_patch and worker.bridge.git_patch_notice:
+                safe_play("info")
                 notice = worker.bridge.git_patch_notice
                 bar.setValue(0)
                 bar.setFormat(notice)
@@ -1774,6 +1785,8 @@ class PatchManagerLayoutMixin:
             if result is not True:
                 failed(worker.bridge.last_error)
                 return
+            if git_patch:
+                safe_play("success")
             bar.setValue(100)
             bar.setFormat("%p%")
             from paths import PATCH_FILE
@@ -1800,6 +1813,8 @@ class PatchManagerLayoutMixin:
         if hasattr(self, "seasonal"):
             self.seasonal.schedule()
             worker.finished.connect(self.seasonal.schedule)
+        if git_patch:
+            safe_play("start")
         worker.start()
         return worker
 

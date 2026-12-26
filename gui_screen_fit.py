@@ -11,6 +11,8 @@ def usable_size(screen_rect):
 class ScreenDialog(QDialog):
     """Keep content accessible on small desktops and after monitor changes."""
 
+    minimum_frame = QSize(640, 400)
+
     def make_content(self):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -32,7 +34,7 @@ class ScreenDialog(QDialog):
             return
         area = screen.availableGeometry()
         limit = usable_size(area)
-        self.setMinimumSize(QSize(640, 400).boundedTo(limit))
+        self.setMinimumSize(self.minimum_frame.boundedTo(limit))
         self.resize(self.size().boundedTo(limit))
         frame = self.frameGeometry()
         point = frame.topLeft()
@@ -65,3 +67,33 @@ class ScreenDialog(QDialog):
     def _queue_fit(self, *_):
         if self.isVisible():
             QTimer.singleShot(0, self.fit_screen)
+
+
+class AdaptiveDialog(ScreenDialog):
+    """Keep translated controls reachable when the page outgrows a small screen."""
+
+    minimum_frame = QSize(320, 180)
+
+    def __init__(self, owner, *, controls=False):
+        super().__init__(owner)
+        percent = getattr(getattr(owner, "interface_scale", None), "percent", 100)
+        # Keep the scale selector usable even at the extremes of its own range.
+        self.factor = 1.0 if controls else max(0.75, percent / 100)
+        font = self.font()
+        font.setPointSizeF(max(8, 10 * self.factor))
+        self.setFont(font)
+
+    def fit_content(self, width, height=0):
+        self.body.ensurePolished()
+        layout = self.body.layout()
+        layout.activate()
+        limit = usable_size(self.screen().availableGeometry())
+        minimum = layout.minimumSize()
+        width = min(limit.width(), max(minimum.width(), round(width * self.factor)))
+        height = max(round(height * self.factor), minimum.height(),
+                     layout.totalHeightForWidth(width), self.body.sizeHint().height())
+        if height > limit.height():
+            width = min(limit.width(), width + self.scroll.verticalScrollBar().sizeHint().width())
+        self.resize(width, min(height, limit.height()))
+        if self.isVisible():
+            self.fit_screen(center=True)

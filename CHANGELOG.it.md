@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.6
+
+- La scala va dal 50 al 200%. La regolazione automatica considera lo spazio disponibile, i DPI logici e le righe a capo. Le finestre di dialogo e i pulsanti si adattano alle traduzioni sugli schermi piccoli. La scala salvata viene mantenuta.
+- Il monitor di sistema verifica speedy OSCam Emu New subito dopo speedy OSCam Emu.
+- Gli effetti rispettano il volume e la modalità silenziosa. Patch e aggiornamenti segnalano il risultato senza suoni duplicati. La prova audio è disponibile in tutte e sei le lingue.
+- Le operazioni sulle patch usano i file WAV originali anche senza interfaccia grafica. La modalità silenziosa blocca anche i suoni di riserva. Il controllo automatico non emette un secondo suono di avvio.
+
+---
+
 # OSCam Patch-Manager 3.1.5
 
 - Un singolo controllo fallito non indica più che la rete è offline. Si distinguono timeout, Git non disponibile, accesso negato ed esiti non confermati.

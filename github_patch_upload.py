@@ -230,35 +230,7 @@ def github_upload_patch_file(
     # Sound – Windows + Linux
     # ------------------------------------------------------------
     def play_sound(success=True):
-
-        sound_file = (
-            "complete.oga"
-            if success
-            else "dialog-error.oga"
-        )
-
-        safe_play_func = globals().get("safe_play")
-
-        # Vorhandenen plattformübergreifenden Player verwenden
-        if callable(safe_play_func):
-            try:
-                safe_play_func(sound_file)
-                return
-            except Exception:
-                pass
-
-        # Windows-Fallback
-        if sys.platform == "win32":
-            try:
-                import winsound
-
-                winsound.MessageBeep(
-                    winsound.MB_OK
-                    if success
-                    else winsound.MB_ICONHAND
-                )
-            except Exception:
-                pass
+        safe_play("success" if success else "error")
 
     # ------------------------------------------------------------
     # Logging
@@ -587,24 +559,7 @@ sys.stdout.write(value)
     # Startsound – Windows + Linux
     # ------------------------------------------------------------
     def play_start_sound():
-        safe_play_func = globals().get("safe_play")
-
-        if callable(safe_play_func):
-            try:
-                safe_play_func("complete.oga")
-                return
-            except Exception:
-                pass
-
-        # Windows-Fallback
-        if sys.platform == "win32":
-            try:
-                import winsound
-                winsound.MessageBeep(
-                    winsound.MB_ICONASTERISK
-                )
-            except Exception:
-                pass
+        safe_play("start")
 
     # ------------------------------------------------------------
     # Start

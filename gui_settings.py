@@ -1606,7 +1606,7 @@ class PatchManagerSettingsMixin:
         )
         sound_manager = getattr(self, "sound_manager", None)
         if sound_manager and sound_manager.enabled:
-            sound_manager.success_sound.play()
+            sound_manager.play_info()
 
         if confirm_update(self, latest_version, txt.get("update_title", "Update"), summary):
             if hasattr(self, "plugin_update_action"):

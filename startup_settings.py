@@ -60,7 +60,6 @@ class StartupSettingsDialog(ModuleViewDialog):
         if QMediaPlayer is not None and QAudioOutput is not None:
             try:
                 self._sound_preview_audio = QAudioOutput(self)
-                self._sound_preview_audio.setVolume(0.8)
                 self._sound_preview_player = QMediaPlayer(self)
                 self._sound_preview_player.setAudioOutput(
                     self._sound_preview_audio
@@ -133,6 +132,10 @@ class StartupSettingsDialog(ModuleViewDialog):
         self.volume = QSlider(Qt.Orientation.Horizontal)
         self.volume.setRange(0, 100)
         self.volume.setValue(self._config_int("splash_volume", 65, 0, 100))
+        if self._sound_preview_player is not None:
+            self.volume.valueChanged.connect(self._update_preview_volume)
+            self.sound.toggled.connect(self._update_preview_volume)
+            self._update_preview_volume()
         self.volume_label = QLabel()
         self.volume.valueChanged.connect(
             lambda value: self.volume_label.setText(f"{value} %")
@@ -317,8 +320,16 @@ class StartupSettingsDialog(ModuleViewDialog):
             and selected not in (None, "", "__auto__", "__none__")
         )
 
+    def _update_preview_volume(self, *_):
+        volume = self.volume.value() if self.sound.isChecked() else 0
+        self._sound_preview_audio.setVolume(volume / 100)
+        if not volume:
+            self._sound_preview_player.stop()
+
     def _preview_sound(self, event):
-        if self._sound_preview_player is None:
+        from sound_routing import preview_allowed
+        if (not preview_allowed() or not self.sound.isChecked()
+                or not self.volume.value() or self._sound_preview_player is None):
             return
 
         combo = self.sound_profile_combos[event]
@@ -365,9 +376,12 @@ class StartupSettingsDialog(ModuleViewDialog):
         try:
             from dialogs_splash import CinematicMatrixSplash
 
+            from sound_routing import preview_allowed
+            if self._sound_preview_player is not None:
+                self._sound_preview_player.stop()
             self._preview_window = CinematicMatrixSplash(
                 duration=self.duration.value() * 1000,
-                sound_enabled=self.sound.isChecked(),
+                sound_enabled=self.sound.isChecked() and preview_allowed(),
                 sound_volume=self.volume.value(),
                 variant=self.mode.currentData(),
                 animation_speed=self.speed.value(),

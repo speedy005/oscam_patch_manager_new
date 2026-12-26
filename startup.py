@@ -759,13 +759,6 @@ def main():
                         _startup_text("update_missing")
                     )
 
-            if system == "Windows":
-                try:
-                    import winsound
-                    winsound.Beep(1500, 100)
-                except Exception:
-                    pass
-
         except Exception:
             details = traceback.format_exc()
             print(f"FATAL ERROR:\n{details}")
@@ -808,9 +801,8 @@ def main():
                 splash_duration = max(2000, min(60000, int(splash_duration)))
             except (TypeError, ValueError):
                 splash_duration = 2000
-            splash_sound_enabled = bool(
-                splash_config.get("splash_sound_enabled", True)
-            )
+            from sound_routing import startup_audio_enabled
+            splash_sound_enabled = startup_audio_enabled(splash_config)
             try:
                 splash_volume = max(0, min(100, int(
                     splash_config.get("splash_volume", 65)

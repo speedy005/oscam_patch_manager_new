@@ -220,7 +220,7 @@ def save_config(cfg_updates, gui_instance=None, silent=False):
 
             if not is_loading and not silent:
                 if "safe_play" in globals() and not is_closing:
-                    safe_play("dialog-information.oga")
+                    safe_play("success" if "s3_patch_path" in cfg_updates else "info")
 
                 lang = getattr(gui_instance, "LANG", "de").lower()[:2]
 

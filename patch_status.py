@@ -82,7 +82,7 @@ def add_overview(owner, dialog, layout):
     def toggle(opened):
         button.setArrowType(Qt.ArrowType.DownArrow if opened else Qt.ArrowType.RightArrow)
         panel.setVisible(opened)
-        dialog.adjustSize()
+        dialog.fit_content(600)
 
     button.setArrowType(Qt.ArrowType.RightArrow)
     button.toggled.connect(toggle)

@@ -277,7 +277,7 @@ def path_conflict_summary(active, program, active_result, program_result, lang):
 
 
 def show_local_git_diagnostics(owner, directory):
-    from PyQt6.QtWidgets import QDialog, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
+    from PyQt6.QtWidgets import QLabel, QPushButton, QPlainTextEdit
     from PyQt6.QtCore import Qt, QUrl
     from PyQt6.QtGui import QDesktopServices
     from git_manager import find_git_executable
@@ -314,10 +314,10 @@ def show_local_git_diagnostics(owner, directory):
     sections.insert(0, path_conflict_summary(active, program_repo, active_result, portable_result, lang))
     sections.append(program_head_comparison(portable_result, online_result, lang, pending=pending))
     sections.append(online)
-    dialog = QDialog(owner)
+    from gui_screen_fit import AdaptiveDialog
+    dialog = AdaptiveDialog(owner)
     dialog.setWindowTitle(button_label(lang))
-    dialog.resize(850, 620)
-    layout = QVBoxLayout(dialog)
+    layout = dialog.make_content()
     heading = QLabel(labels[10])
     heading.setTextFormat(Qt.TextFormat.PlainText)
     heading.setWordWrap(True)
@@ -339,4 +339,5 @@ def show_local_git_diagnostics(owner, directory):
     close.clicked.connect(dialog.reject)
     close.setDefault(True)
     layout.addWidget(close)
+    dialog.fit_content(850, 620)
     dialog.exec()

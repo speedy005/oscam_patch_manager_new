@@ -669,8 +669,9 @@ class PatchManagerInstallationMixin:
         self._system_check_thread.started.connect(
             self._system_check_worker.run
         )
-        if hasattr(self, "sound_manager"):
-            self.sound_manager.play_start()
+        self._check_audio = clear_log or getattr(self, "_startup_audio", True)
+        if clear_log and hasattr(self, "sound_manager"):
+            self.sound_manager.check_sound("start")
 
         self._system_check_thread.start()
 
@@ -685,11 +686,9 @@ class PatchManagerInstallationMixin:
         if closing(self):
             self._checking_active = self.is_loading = False
             return
-        if (
-            not getattr(self, "_system_check_had_error", False)
-            and hasattr(self, "sound_manager")
-        ):
-            self.sound_manager.play_success()
+        if getattr(self, "_check_audio", True) and hasattr(self, "sound_manager"):
+            failed = getattr(self, "_system_check_had_error", False)
+            self.sound_manager.check_sound("error" if failed else "success")
         pbar = getattr(
             self,
             "progress_bar",

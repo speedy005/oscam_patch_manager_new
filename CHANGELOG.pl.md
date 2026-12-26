@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.6
+
+- Zakres skalowania wynosi teraz 50–200%. Automatyczne dopasowanie uwzględnia dostępny obszar, logiczne DPI i zawijanie wierszy. Okna dialogowe i przyciski na małych ekranach dopasowują się do tłumaczeń. Zapisana skala zostaje zachowana.
+- Monitor systemu sprawdza speedy OSCam Emu New zaraz po speedy OSCam Emu.
+- Efekty uwzględniają wyciszenie i głośność. Wyniki tworzenia łatek i aktualizacji są sygnalizowane bez powtórzeń. Test dźwięku jest dostępny we wszystkich sześciu językach.
+- Operacje na łatkach używają oryginalnych plików WAV również bez interfejsu graficznego. Wyciszenie obejmuje odtwarzanie awaryjne. Automatyczna kontrola nie dodaje drugiego dźwięku startowego.
+
+---
+
 # OSCam Patch-Manager 3.1.5
 
 - Pojedynczy nieudany test nie oznacza już braku sieci. Rozróżniane są przekroczenie czasu, brak Git, odmowa dostępu i niepotwierdzone wyniki.

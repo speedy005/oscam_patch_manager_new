@@ -49,6 +49,9 @@ class Dialog(Widget):
         self.script = script
         self.result = 0
 
+    def make_content(self):
+        return Widget()
+
     def sizeHint(self):
         return SimpleNamespace(expandedTo=lambda size: size)
 
@@ -111,7 +114,7 @@ class ExitAndScalingTests(unittest.TestCase):
     def exercise(self, script, save_success=True):
         state = SimpleNamespace(slider=Slider(), label=Widget(), reset=Widget(),
                                 saved=[], previews=[], warnings=[])
-        scaling = SimpleNamespace(percent=93)
+        scaling = SimpleNamespace(percent=93, automatic=False)
 
         def apply(value):
             scaling.percent = value
@@ -146,7 +149,8 @@ class ExitAndScalingTests(unittest.TestCase):
             "QSize": lambda w, h: (w, h),
             "Qt": SimpleNamespace(Orientation=SimpleNamespace(Horizontal=0),
                                   CursorShape=SimpleNamespace(PointingHandCursor=0)),
-            "MIN_PERCENT": 75, "MAX_PERCENT": 200, "DEFAULT_PERCENT": 100,
+            "AdaptiveDialog": lambda parent, controls: dialog,
+            "MIN_PERCENT": 50, "MAX_PERCENT": 200, "DEFAULT_PERCENT": 100,
             "QMessageBox": SimpleNamespace(warning=lambda *args: state.warnings.append(True)),
             "save_config": save_config,
         }
@@ -155,7 +159,7 @@ class ExitAndScalingTests(unittest.TestCase):
 
     def test_drag_updates_label_and_preview_on_release_then_save(self):
         def script(state):
-            self.assertEqual(state.slider.bounds, (75, 200))
+            self.assertEqual(state.slider.bounds, (50, 200))
             self.assertFalse(state.slider.tracking)
             state.slider.drag(110)
             state.slider.drag(125)
@@ -193,3 +197,21 @@ class ExitAndScalingTests(unittest.TestCase):
         state, window = self.exercise(script, save_success=False)
         self.assertEqual(state.previews, [125, 93])
         self.assertEqual(window.cfg, {})
+
+    def test_explicit_save_at_automatic_value_locks_selection(self):
+        def script(state):
+            state.scaling.automatic = True
+            state.buttons.accepted.emit()
+
+        state, window = self.exercise(script)
+        self.assertFalse(state.scaling.automatic)
+        self.assertEqual(window.cfg["ui_scale_percent"], 93)
+
+    def test_smallest_scale_can_be_saved(self):
+        def script(state):
+            state.slider.release(50)
+            state.buttons.accepted.emit()
+
+        state, window = self.exercise(script)
+        self.assertEqual(state.saved, [{"ui_scale_percent": 50}])
+        self.assertEqual(window.cfg["ui_scale_percent"], 50)

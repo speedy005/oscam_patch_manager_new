@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.6
+
+- Die Skalierung reicht jetzt von 50 bis 200 %. Die Automatik berücksichtigt die verfügbare Fläche, die logische DPI und Zeilenumbrüche. Dialoge und Schaltflächen passen sich auf kleinen Bildschirmen an die übersetzten Texte an. Gespeicherte Werte bleiben erhalten.
+- Die Systemüberwachung prüft speedy OSCam Emu New direkt nach speedy OSCam Emu.
+- Toneffekte beachten Stummschaltung und Lautstärke. Patch- und Update-Vorgänge melden ihr Ergebnis ohne doppelte Signale. Der Soundtest ist in allen sechs Sprachen verfügbar.
+- Patch-Aktionen verwenden die Original-WAV-Dateien auch ohne GUI. Bei Stummschaltung bleibt die Ersatzwiedergabe aus. Der automatische Systemcheck beginnt ohne zusätzlichen Startton.
+
+---
+
 # OSCam Patch-Manager 3.1.5
 
 - Ein einzelner fehlgeschlagener Test meldet das Netzwerk nicht mehr pauschal als offline. Zeitüberschreitung, fehlendes Git, verweigerter Zugriff und unbestätigte Ergebnisse werden unterschieden.

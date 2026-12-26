@@ -111,7 +111,7 @@ def qt_consent():
         try:
             settings = _startup_preferences()
             palette = DIFF_COLORS.get(settings.get("color"), DIFF_COLORS["Classics"])
-            scale = min(200, max(75, int(settings.get("ui_scale_percent", 100)))) / 100
+            scale = min(200, max(50, int(settings.get("ui_scale_percent", 100)))) / 100
         except (OSError, ValueError, TypeError, AttributeError):
             palette, scale = DIFF_COLORS["Classics"], 1.0
         box.setTextFormat(Qt.TextFormat.PlainText)

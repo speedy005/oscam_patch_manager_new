@@ -14,7 +14,7 @@ def apply_dialog_theme(dialog, colors, scale):
     active = color("active", "#101827")
     radius = round(6 * scale)
     pad = round(6 * scale)
-    font = 10 * scale
+    font = max(8, 10 * scale)
     window = color("window_bg", "#232A34")
     canvas_text = "#101827" if QColor(window).lightness() > 150 else "#FFFFFF"
     hover_text = "#101827" if QColor(hover).lightness() > 150 else "#FFFFFF"

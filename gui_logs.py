@@ -1907,25 +1907,12 @@ class PatchManagerLogsMixin:
     """Patch Manager Logs"""
 
     def export_log(self):
-        """Speichert Log als Textdatei mit originalem Sound-Code, Regenbogen und Gold-Reset."""
-        import shutil, subprocess, os
+        """Speichert das Log als Textdatei."""
         from datetime import datetime
         from PyQt6.QtWidgets import QFileDialog, QApplication
         from PyQt6.QtCore import QTimer
 
-        # --- 1. ORIGINAL SOUND BEIM STARTEN (Klick) ---
-        for player in ["paplay", "pw-play", "aplay"]:
-            if shutil.which(player):
-                start_sound = (
-                    "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
-                )
-                if os.path.exists(start_sound):
-                    subprocess.Popen(
-                        [player, start_sound],
-                        stderr=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                    )
-                break
+        from sound_routing import safe_play
 
         text = self.info_text.toPlainText()
         if not text.strip():
@@ -1980,25 +1967,14 @@ class PatchManagerLogsMixin:
                         "success",
                     )
 
-                # --- 4. ORIGINAL SOUND BEIM ERFOLG ---
-                for player in ["paplay", "pw-play", "aplay"]:
-                    if shutil.which(player):
-                        success_sound = (
-                            "/usr/share/sounds/freedesktop/stereo/complete.oga"
-                        )
-                        if os.path.exists(success_sound):
-                            subprocess.Popen(
-                                [player, success_sound],
-                                stderr=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL,
-                            )
-                        break
+                safe_play("success")
 
                 if pbar:
                     pbar.setValue(100)
                     pbar.setFormat("✅ " + (_log_save_text(self, "message_104_45")))
 
             except Exception as e:
+                safe_play("error")
                 if hasattr(self, "append_info"):
                     self.append_info(
                         self.info_text,

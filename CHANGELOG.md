@@ -1,3 +1,14 @@
+# OSCam Patch-Manager 3.1.6
+
+## 3.1.6 – Small screens, repository monitoring and sound feedback
+
+- The scale range is now 50–200%. Automatic scaling takes available screen space, logical DPI and wrapped rows into account. Small-screen dialogs and button widths adapt to translated labels. Saved scale settings are preserved.
+- System monitoring checks speedy OSCam Emu New immediately after speedy OSCam Emu.
+- Sound effects respect mute and volume settings. Patch and update actions report their results without redundant cues. The sound test is available in all six languages.
+- Patch actions use the original WAV effects, including without a GUI. Muting blocks fallback playback. The automatic system check skips its extra start cue.
+
+---
+
 # OSCam Patch-Manager 3.1.5
 
 ## 3.1.5 – Patch methods and connection status
