@@ -1650,6 +1650,8 @@ class PatchManagerPatchMixin:
 
             skipped = import_source_patch(downloaded_patch, file_name, backup=True)
             file_size = os.path.getsize(file_name)
+            from portable_patch_files import show_output_details
+            show_output_details(self, self.info_text, file_name)
             if skipped:
                 self.log(f"Git submodule changes skipped: {skipped}", "info")
 
@@ -2203,6 +2205,8 @@ class PatchManagerPatchMixin:
             # Erfolgsmeldung
             msg = get_msg("zip_success", zip_file=zip_file_path)
             if hasattr(self, "append_info"): self.append_info(widget, msg, "success")
+            from portable_patch_files import show_output_details
+            show_output_details(self, widget, zip_file_path, member=os.path.basename(patch_file))
             play_zip_sound(True)
 
             if pbar:

@@ -109,3 +109,47 @@ def remove_output(path, profile=APP_PATHS):
         if not os.path.samestat(original, checked_patch_path(path).lstat()):
             raise PermissionError(str(path))
         path.unlink()
+
+
+_OUTPUT_LABELS = {
+    "de": ("OSCam-Emu.Revision", "Dateigröße", "Dateiname", "Speicherort", "Unbekannt"),
+    "en": ("OSCam-Emu revision", "File size", "File name", "Full path", "Unknown"),
+    "it": ("Revisione OSCam-Emu", "Dimensione", "Nome file", "Percorso completo", "Sconosciuta"),
+    "gr": ("Αναθεώρηση OSCam-Emu", "Μέγεθος αρχείου", "Όνομα αρχείου", "Πλήρης διαδρομή", "Άγνωστη"),
+    "pl": ("Rewizja OSCam-Emu", "Rozmiar pliku", "Nazwa pliku", "Pełna ścieżka", "Nieznana"),
+    "tr": ("OSCam-Emu revizyonu", "Dosya boyutu", "Dosya adı", "Tam yol", "Bilinmiyor"),
+}
+
+
+def output_details(path, language, *, member=None):
+    """Read the published file, including the archived header for ZIP outputs."""
+    from html import escape
+    from pathlib import Path
+
+    lang = str(language).lower()[:2]
+    labels = _OUTPUT_LABELS.get("gr" if lang == "el" else lang, _OUTPUT_LABELS["en"])
+    path = checked_patch_path(Path(path).absolute())
+    with path.open("rb") as stream:
+        size = os.fstat(stream.fileno()).st_size
+        if member is None:
+            header = stream.readline(512)
+        else:
+            with zipfile.ZipFile(stream) as archive, archive.open(member) as patch:
+                header = patch.readline(512)
+    match = re.fullmatch(r"patch version:[ \t]*(\d+(?:\.\d+)*-\d+-\d+(?:[ \t]+\([a-f0-9]+\))?)",
+                         header.decode("utf-8-sig", "replace").strip(), re.I)
+    values = (match[1] if match else labels[4], f"{size} B", path.name, str(path))
+    colors = ("#00FF66" if match else "#FFAA00", "#FFCC33", "#55CCFF", "#DDAAFF")
+    return "<br>".join(
+        f'<b>{label}</b> · <span style="color:{color}">{escape(value)}</span>'
+        for label, color, value in zip(labels, colors, values)
+    )
+
+
+def show_output_details(gui, widget, path, *, member=None):
+    try:
+        details = output_details(path, getattr(gui, "LANG", "en"), member=member)
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        gui.append_info(widget, f"{path} · {exc}", "warning")
+    else:
+        gui.append_info(widget, details, "html")

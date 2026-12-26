@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.3
+
+- Die Revisionsprüfung läuft weiterhin im Hintergrund. Das Protokoll zeigt das erste Ergebnis und danach nur Änderungen des Status oder der Revision.
+- Nach dem Erstellen oder Herunterladen eines Patches und nach der ZIP-Erstellung zeigt die Konsole die OSCam-Emu-Revision, die genaue Dateigröße in Byte, den Dateinamen und den vollständigen Speicherort farbig an.
+
+---
+
 # OSCam Patch-Manager 3.1.2
 
 - Die Konsolenbuttons nutzen die verfügbare Zeilenbreite mit gleichmäßigen Abständen. Ordner- und Repository-Buttons stehen in vier gleich breiten Spalten. Die Breiten berücksichtigen die übersetzten Beschriftungen und die GUI-Skalierung.

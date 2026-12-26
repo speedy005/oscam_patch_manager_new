@@ -1067,6 +1067,12 @@ class PatchManagerActionsMixin:
                 # Never fall through to the legacy green success text without two verified heads.
                 from oscam_revision import RevisionResult
                 result = RevisionResult("invalid")
+            # Compare the immutable result, never the translated, timestamped HTML.
+            log_change = not refresh_only and result != getattr(self, "_last_logged_revision", None)
+            if log_change:
+                self._last_logged_revision = result
+                self._pending_oscam_info_html = self._pending_revision_update_line = None
+                self._last_oscam_info_html = None
             if result.state not in ("current", "update"):
                 reason = comparison_reason(result, lang)
                 text = f"OSCam · {reason}"
@@ -1107,7 +1113,9 @@ class PatchManagerActionsMixin:
                         getattr(getattr(self, "interface_scale", None), "percent", 100),
                     )
                 self._last_oscam_info_html = log_html or f'<div style="color:{color}">{icon} {text}</div>'
-                if not refresh_only:
+                if getattr(self, "_pending_oscam_info_html", None):
+                    self._pending_oscam_info_html = self._last_oscam_info_html
+                if log_change:
                     if getattr(self, "_system_check_display_finished", False):
                         if log_html is not None:
                             self.append_info(getattr(self, "info_text", None), log_html, "html")
@@ -1134,7 +1142,7 @@ class PatchManagerActionsMixin:
             self.last_remote_rev = new_rev
 
             # OSCam-Revision-Update am Ende des Systemchecks ausgeben.
-            if update_available and new_rev and not refresh_only:
+            if update_available and new_rev and log_change:
                 import html
 
                 revision_line = (
@@ -1225,8 +1233,10 @@ class PatchManagerActionsMixin:
                 )
 
                 self._last_oscam_info_html = oscam_info_html
+                if getattr(self, "_pending_oscam_info_html", None):
+                    self._pending_oscam_info_html = self._last_oscam_info_html
 
-                if not refresh_only:
+                if log_change:
                     if getattr(self, "_system_check_display_finished", False):
                         self.append_info(
                             getattr(self, "info_text", None),
@@ -2142,14 +2152,10 @@ class PatchManagerActionsMixin:
                 )
 
                 # OSCam-Status direkt unter der Abschluss-Trennlinie anzeigen
-                self._oscam_info_in_update_block = False
-                oscam_html = (
-                    getattr(self, "_last_oscam_info_html", None)
-                    or getattr(self, "_pending_oscam_info_html", None)
-                )
+                oscam_html = getattr(self, "_pending_oscam_info_html", None)
                 if oscam_html:
                     output.append(oscam_html)
-                    self._oscam_info_in_update_block = True
+                    self._pending_oscam_info_html = None
 
                 # Log ausgeben
                 if hasattr(self, "append_info") and hasattr(self, "info_text"):

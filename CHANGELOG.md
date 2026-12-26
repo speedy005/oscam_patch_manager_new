@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.1.3
+
+## 3.1.3 – Revision notifications and file details
+
+- Background revision checks continue as before. The log shows the first result and subsequent status or revision changes only.
+- After patch creation, download or ZIP creation, the console highlights the OSCam-Emu revision, exact file size in bytes, file name and full path.
+
+---
+
 # OSCam Patch-Manager 3.1.2
 
 ## 3.1.2 – Button layout and revision display

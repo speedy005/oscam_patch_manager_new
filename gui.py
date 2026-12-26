@@ -1723,13 +1723,8 @@ class PatchManagerGUI(
 
         # OSCam-Status zuletzt anzeigen, auch wenn er vor dem Systemcheck fertig war.
         try:
-            oscam_html = (
-                getattr(self, "_last_oscam_info_html", None)
-                or getattr(self, "_pending_oscam_info_html", None)
-            )
-            if oscam_html and not getattr(
-                self, "_oscam_info_in_update_block", False
-            ):
+            oscam_html = getattr(self, "_pending_oscam_info_html", None)
+            if oscam_html:
                 self.append_info(
                     getattr(self, "info_text", None),
                     oscam_html,

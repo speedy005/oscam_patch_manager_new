@@ -1772,27 +1772,13 @@ class PatchManagerLayoutMixin:
                 return
             bar.setValue(100)
             bar.setFormat("%p%")
-            if git_patch:
-                bar.setToolTip(worker.bridge.git_patch_path)
-                bar.setAccessibleDescription(worker.bridge.git_patch_path)
-                return
-            if verified:
-                bar.setToolTip("")
-                bar.setAccessibleDescription("")
-            # create_patch already emitted the completion event. Show its revision once.
-            try:
-                import re
-                with open(PATCH_FILE, encoding="utf-8", errors="replace") as handle:
-                    for line in handle:
-                        match = re.match(r"^\s*patch version:\s*(.*?)\s*$", line, re.I)
-                        if match:
-                            self.append_info(self.info_text, _layout_rest_text(
-                                self, "patch_revision", revision=match[1]), "success")
-                            break
-                    else:
-                        self.append_info(self.info_text, _layout_rest_text(self, "revision_missing"), "warning")
-            except OSError as exc:
-                self.append_info(self.info_text, _layout_rest_text(self, "revision_error", error=exc), "warning")
+            from paths import PATCH_FILE
+            from portable_patch_files import show_output_details
+            path = worker.bridge.git_patch_path if git_patch else PATCH_FILE
+            if git_patch or verified:
+                bar.setToolTip(path if git_patch else "")
+                bar.setAccessibleDescription(path if git_patch else "")
+            show_output_details(self, self.info_text, path)
 
         def clear():
             if getattr(self, "_patch_create_worker", None) is worker:

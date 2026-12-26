@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.3
+
+- Revizyon denetimi arka planda devam eder. Günlüğe ilk sonuçtan sonra yalnızca durum veya revizyon değişiklikleri kaydedilir.
+- Yama oluşturulduğunda veya indirildiğinde ve ZIP dosyası oluşturulduğunda konsol OSCam-Emu revizyonunu, bayt cinsinden tam dosya boyutunu, dosya adını ve tam yolu renkli gösterir.
+
+---
+
 # OSCam Patch-Manager 3.1.2
 
 - Konsol düğmeleri satır genişliğini eşit aralıklarla doldurur. Klasör ve depo düğmeleri eşit genişlikte dört sütunda hizalanır. Düğme genişlikleri çevirilere ve arayüz ölçeğine göre ayarlanır.

@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.3
+
+- Sprawdzanie rewizji nadal działa w tle. Dziennik wyświetla pierwszy wynik, a następnie tylko zmiany stanu lub rewizji.
+- Po utworzeniu lub pobraniu łatki oraz po utworzeniu archiwum ZIP konsola wyróżnia kolorami rewizję OSCam-Emu, dokładny rozmiar w bajtach, nazwę pliku i pełną ścieżkę.
+
+---
+
 # OSCam Patch-Manager 3.1.2
 
 - Przyciski konsoli wypełniają szerokość wiersza z równymi odstępami. Przyciski folderów i repozytoriów są wyrównane w czterech równych kolumnach. Szerokość uwzględnia tłumaczenia i skalę interfejsu.

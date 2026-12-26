@@ -1317,8 +1317,6 @@ class PatchManagerGitMixin:
         self._oscam_update_available = (result.state == "update"
                                         if result.state in ("update", "current") else None)
         self._oscam_check_completed = True
-        self._last_oscam_info_html = self._pending_oscam_info_html = None
-        self._pending_revision_update_line = None
         # The legacy file is output only. An unknown local state invalidates it.
         self.save_local_revision(result.local_rev)
         refresh = getattr(self, "_update_stream_revision_button", None)

@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.1.3
+
+- Il controllo delle revisioni continua in background. Il registro mostra il primo risultato e poi solo le variazioni di stato o revisione.
+- Dopo la creazione o il download di una patch e dopo la creazione dello ZIP, la console evidenzia a colori la revisione OSCam-Emu, la dimensione esatta in byte, il nome del file e il percorso completo.
+
+---
+
 # OSCam Patch-Manager 3.1.2
 
 - I pulsanti della console occupano la larghezza disponibile con spazi uniformi. I pulsanti delle cartelle e dei repository sono allineati in quattro colonne uguali. La larghezza tiene conto delle traduzioni e della scala dell’interfaccia.
