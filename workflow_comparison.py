@@ -6,11 +6,11 @@ Validation uses an entirely separate temporary Git index and a base-only fetch.
 from pathlib import Path
 from datetime import datetime
 import os
-import hashlib
-import stat
 import re
 import subprocess
 import tempfile
+
+from patch_rotation import publish_named
 
 UPSTREAM = "https://github.com/speedy005/oscam-git"
 TARGET = "https://github.com/speedy005/oscam-emu-new"
@@ -159,50 +159,11 @@ def format_export(header, base, target, tree, body):
     return ("\n".join(lines)+"\n\n").encode("utf-8") + body
 
 
-def publish_named(directory, payload):
-    """Save a validated local export under the fixed name without losing its predecessor."""
-    from platform_services import atomic_write_bytes, FileLock
-    directory = Path(directory).resolve(strict=True)
-    target = directory / "oscam-emu.patch"
-
-    def snapshot(path):
-        try:
-            info = path.lstat()
-        except FileNotFoundError:
-            return None
-        if not stat.S_ISREG(info.st_mode):
-            raise OSError("Refusing to replace non-regular file: " + str(path))
-        return path.read_bytes()
-
-    with FileLock(directory / ".oscam-emu.patch.lock"):
-        previous = snapshot(target)
-        if previous == payload:
-            return target, None
-        backup = None
-        if previous is not None:
-            digest = hashlib.sha256(previous).hexdigest()
-            backup = directory / f"oscam-emu.patch.{digest}.bak"
-            saved = snapshot(backup)
-            if saved is None:
-                atomic_write_bytes(backup, previous, overwrite=False)
-            elif saved != previous:
-                raise OSError("Backup name collision: " + str(backup))
-            if snapshot(backup) != previous:
-                raise OSError("Backup did not verify: " + str(backup))
-        if snapshot(target) != previous:
-            raise OSError("Output changed during backup; original retained.")
-        atomic_write_bytes(target, payload, overwrite=previous is not None)
-        if snapshot(target) != payload:
-            raise OSError("Output did not verify: " + str(target))
-        return target, backup
-
-
-def publish_active(paths, payload):
-    """Use the same canonical application data path as the existing file tools."""
+def publish_active(paths, payload, *, lang="en", log=None):
     target = Path(paths.patch_file)
     if target.name != "oscam-emu.patch":
         raise ValueError("Unexpected application patch filename.")
-    return publish_named(target.parent, payload)
+    return publish_named(target.parent, payload, lang=lang, log=log)
 
 
 def create_workflow_comparison(gui, _widget=None, progress_callback=None):
@@ -247,10 +208,9 @@ def create_workflow_comparison(gui, _widget=None, progress_callback=None):
             progress(75)
             header = application_header(git, repo, base, target, author, machine_header)
             payload = format_export(header, base, target, tree, body)
-            path, backup = publish_active(APP_PATHS, payload)
-            if backup is not None:
-                log("Vorherige Datei gesichert: "+str(backup),
-                    "Previous file backed up: "+str(backup))
+            path, _ = publish_active(
+                APP_PATHS, payload, lang=gui.LANG,
+                log=lambda text, level: gui.append_info(None, text, level))
         gui.git_patch_path = str(path)
         log("GitHub-Vergleich gespeichert: "+str(path),
             "GitHub comparison saved: "+str(path), "success")

@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.5
+
+- Only the latest automatic patch backup is retained after verification. The program checks SHA-256 and reads back the new patch before removing older automatic backups. The InfoScreen shows the paths, cleanup results and ZIP checks.
+
 # OSCam Patch-Manager 3.2.4
 
 - The installer checks the exact source commit and tree for this release. The signed installer ZIP includes the verified source files. Python dependencies still use hash-locked packages.

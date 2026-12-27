@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.5
+
+- Doğrulamadan sonra yalnızca en son otomatik yama yedeği saklanır. Program eski otomatik yedekleri silmeden önce SHA-256 değerini doğrular ve yeni yamayı tekrar okur. InfoScreen yolları, temizleme sonuçlarını ve ZIP kontrollerini gösterir.
+
 # OSCam Patch-Manager 3.2.4
 
 - Yükleyici bu sürümün kaynak kodu commit’ini ve Git ağacını doğrular. İmzalı ZIP dosyası doğrulanmış kaynakları içerir. Python bağımlılıkları önceden belirlenmiş özet değerleriyle denetlenmeye devam eder.

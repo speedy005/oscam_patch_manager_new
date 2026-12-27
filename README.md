@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.4
+# ⚡ OSCam Emu Patch Manager 3.2.5
+
+Zip Patch archives only `portable/output/oscam-emu.patch` as `portable/output/oscam-emu.zip`, replacing any existing ZIP without prompting. Use distinct names for manual copies. The names `oscam-emu.patch.auto.<sha256>.bak` and the earlier `oscam-emu.patch.<sha256>.bak` format with an export header are reserved for automatic backups. An unchanged patch does not trigger cleanup. Only the latest automatic patch backup is retained after verification. The program checks SHA-256 and reads back the new patch before removing older automatic backups. The InfoScreen shows the paths, cleanup results and ZIP checks.
 
 Verify the signature and SHA-256 of the matching installer ZIP before extracting it into an empty folder. Run `installer.bat` on Windows or `sh installer.sh` on Linux. Keep `installer-source.zip` beside `installer.py`. The source is included. Installing Python dependencies may require internet access.
 
@@ -14,7 +16,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.3 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.4 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 

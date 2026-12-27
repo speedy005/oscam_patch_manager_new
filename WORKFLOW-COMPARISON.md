@@ -12,15 +12,12 @@ Consequently its header is deliberately not byte-identical to the workflow
 header. The result is checked in a separate temporary index.
 
 The comparison is local-only: no upload, no automatic application, no remote
-workflow dispatch, and no existing source checkout changes. The output path is
-shown in the log and tooltip as `oscam-emu.patch` in the canonical application
-user-data directory, the same location used by the existing file tools.
-On Windows this is `%LOCALAPPDATA%/OSCamPatchManager/oscam-emu.patch`.
-Files saved previously in the program directory are not moved or deleted.
-The explicit cleanup tool still clears the active patch file; do not clean
-the patch directory after generating an output you want to keep. Identical content is not
-rewritten. A changed existing file is backed up as
-`oscam-emu.patch.<sha256>.bak` before replacement.
+workflow dispatch, and no existing source checkout changes. All patch generators use
+`portable/output/oscam-emu.patch` under the program directory on Windows and Linux.
+Identical content is left alone. Before replacing a changed patch the exporter
+saves its predecessor as `oscam-emu.patch.auto.<sha256>.bak`. Older automatic
+backups are removed only after verifying the backup and reading back the new patch.
+Use separate names for manual copies.
 If the scoped comparison is empty, nothing is saved.
 
 The GitHub workflow itself is unchanged. The new comparison does not retrieve

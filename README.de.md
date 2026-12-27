@@ -1,4 +1,6 @@
-# OSCam Patch Manager — 3.2.4
+# OSCam Patch Manager — 3.2.5
+
+„Patch zippen“ packt ausschließlich `portable/output/oscam-emu.patch` in `portable/output/oscam-emu.zip` und ersetzt eine vorhandene ZIP ohne Rückfrage. Manuelle Kopien unter eigenen Namen speichern. Die Namen `oscam-emu.patch.auto.<sha256>.bak` sowie das frühere Format `oscam-emu.patch.<sha256>.bak` mit Exportkopf sind für automatische Sicherungen reserviert. Bei unverändertem Patch erfolgt keine Bereinigung. Nach erfolgreicher Prüfung bleibt nur die letzte automatische Patch-Sicherung erhalten. Vor dem Entfernen älterer automatischer Sicherungen prüft das Programm SHA-256 und liest den neuen Patch zurück. Der InfoScreen zeigt Pfade, Bereinigungen und ZIP-Prüfungen.
 
 Prüfe Signatur und SHA-256 des passenden Installer-ZIPs und entpacke es in einen leeren Ordner. Starte unter Windows `installer.bat` oder unter Linux `sh installer.sh`. Lass `installer-source.zip` neben `installer.py` liegen. Die Quellen sind enthalten. Für die Python-Abhängigkeiten kann Internetzugang erforderlich sein.
 
@@ -12,7 +14,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.3 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.4 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

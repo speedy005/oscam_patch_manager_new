@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.5
+
+- Po weryfikacji pozostaje tylko najnowsza automatyczna kopia łatki. Przed usunięciem starszych kopii program sprawdza SHA-256 i ponownie odczytuje nową łatkę. InfoScreen pokazuje ścieżki, wyniki czyszczenia i kontroli ZIP.
+
 # OSCam Patch-Manager 3.2.4
 
 - Instalator sprawdza commit i drzewo źródeł tej wersji. Podpisane archiwum ZIP zawiera zweryfikowane źródła. Zależności Pythona nadal są sprawdzane na podstawie ustalonych skrótów.

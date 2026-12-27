@@ -79,9 +79,15 @@ def zip_patch_file(profile=APP_PATHS, *, owner=None):
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as output:
         output.writestr(source.name, data)
+    with zipfile.ZipFile(archive) as check:
+        if check.namelist() != [source.name] or check.read(source.name) != data:
+            raise OSError(str(target))
     if _read(source) != data:
         raise OSError(str(source))
-    atomic_write_bytes(checked_patch_path(target), archive.getvalue())
+    raw = archive.getvalue()
+    atomic_write_bytes(checked_patch_path(target), raw)
+    if read_regular_file_nofollow(checked_patch_path(target), max_size=len(raw)) != raw:
+        raise OSError(str(target))
     return target
 
 

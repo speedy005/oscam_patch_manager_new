@@ -278,35 +278,16 @@ def verify_candidate(repo, git, base, expected, patch, version, css, language, t
         raise RuntimeError(message(language, "changed"))
 
 
-def replace_candidate(target, staged, data, previous, previous_alt, language):
-    """Replace only after validation, including a rollback of .alt on final rename failure."""
-    import shutil
+def replace_candidate(target, staged, data, previous, previous_alt, language, *, log=None):
+    """Keep the original validation guard inside the common publication lock."""
+    from patch_rotation import publish_named
     target, staged = Path(target), Path(staged)
     alt = target.with_name(target.name + ".alt")
-    backup = staged.with_name("previous.patch")
-    saved_alt = staged.with_name("previous.alt")
 
     def unchanged():
-        if (snapshot(target) != previous or snapshot(alt) != previous_alt or
-                staged.is_symlink() or staged.read_bytes() != data):
+        if (target.name != "oscam-emu.patch" or snapshot(target) != previous or
+                snapshot(alt) != previous_alt or staged.is_symlink() or staged.read_bytes() != data):
             raise RuntimeError(message(language, "changed"))
 
     unchanged()
-    if previous is None:
-        os.replace(staged, target)
-        return
-    shutil.copy2(target, backup)
-    if previous_alt is not None:
-        shutil.copy2(alt, saved_alt)
-    if snapshot(backup) != previous or snapshot(saved_alt) != previous_alt:
-        raise RuntimeError(message(language, "changed"))
-    unchanged()
-    os.replace(backup, alt)
-    try:
-        os.replace(staged, target)
-    except OSError:
-        if previous_alt is None:
-            alt.unlink()
-        else:
-            os.replace(saved_alt, alt)
-        raise
+    return publish_named(target.parent, data, lang=language, log=log, guard=unchanged)

@@ -242,7 +242,7 @@ def _build(local, folder, url, selected, lang, log, progress, *,
         raise RuntimeError(message(lang, "changed"))
     log("Git · " + message(lang, "source_hash") + " " + target + " · tree " + target_tree)
     from workflow_comparison import publish_active
-    path, _ = publish_active(APP_PATHS, payload)
+    path, _ = publish_active(APP_PATHS, payload, lang=lang, log=log)
     return path
 
 

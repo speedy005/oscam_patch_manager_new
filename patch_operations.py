@@ -3843,9 +3843,7 @@ def create_patch(
 
         from oscam_patch_qa import replace_candidate
         replace_candidate(published_patch_file, final_patch_tmp, final_patch_data,
-                          previous_patch, previous_alt, current_lang)
-        if previous_patch is not None:
-            log(ui("backup") + " · " + published_patch_file + ".alt")
+                          previous_patch, previous_alt, current_lang, log=log)
 
         log(ui("target") + " · " + validated_patch_tree)
 

@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.5
+
+- Dopo la verifica viene conservato solo l’ultimo backup automatico della patch. Prima di eliminare i vecchi backup automatici, il programma verifica SHA-256 e rilegge la nuova patch. InfoScreen mostra percorsi, pulizia e controlli dello ZIP.
+
 # OSCam Patch-Manager 3.2.4
 
 - Il programma di installazione verifica il commit e l’albero dei sorgenti della versione. Lo ZIP firmato include i sorgenti verificati. Le dipendenze Python vengono sempre controllate tramite hash predefiniti.

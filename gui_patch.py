@@ -2138,8 +2138,25 @@ class PatchManagerPatchMixin:
             else getattr(self, "info_text", None)
         )
         lang = getattr(self, "LANG", "de").lower()[:2]
-        is_de = lang == "de"
         pbar = getattr(self, "progress_bar", None)
+
+        from paths import APP_PATHS
+        from patch_rotation import notice
+        patch_file = self._published_patch_path()
+        if patch_file is None:
+            return
+        self.append_info(widget, notice(lang, "source", patch_file), "info")
+        self.append_info(widget, notice(lang, "zip", APP_PATHS.patch_zip), "info")
+        if pbar:
+            pbar.setValue(0)
+            pbar.setFormat("%p%")
+        if not os.path.exists(patch_file):
+            from translations import TEXTS
+            msg = TEXTS.get(lang, TEXTS["en"])["patch_file_missing"].format(path=patch_file)
+            self.append_info(widget, msg, "error")
+            if "safe_play" in globals():
+                safe_play("dialog-error.oga")
+            return
 
         # --- Neon-Styles Definition ---
         STYLE_NEON = """
@@ -2183,24 +2200,12 @@ class PatchManagerPatchMixin:
 
         # --- Eigentliche ZIP-Logik ---
         try:
-            patch_file = self._published_patch_path()
-            if patch_file is None:
-                return
-
-            if pbar: pbar.setValue(30)
-
-            if not os.path.exists(patch_file):
-                msg = get_msg("patch_file_missing", path=patch_file)
-                if hasattr(self, "append_info"): self.append_info(widget, msg, "error")
-                play_zip_sound(False)
-                if pbar:
-                    pbar.setStyleSheet(STYLE_NEON.format(text_color="#FF0000", chunk_color="#800"))
-                    pbar.setValue(100)
-                return
-
             if pbar: pbar.setValue(60)
 
+            if APP_PATHS.patch_zip.exists():
+                self.append_info(widget, notice(lang, "replace", APP_PATHS.patch_zip), "info")
             zip_file_path = zip_patch_file(owner=self)
+            self.append_info(widget, notice(lang, "checked", zip_file_path), "success")
 
             if pbar: pbar.setValue(90)
 
@@ -2225,8 +2230,11 @@ class PatchManagerPatchMixin:
         # --- ABSCHLUSS & AUTO-RESET ---
         if pbar:
             pbar.setValue(100)
+            final_format = pbar.format()
         
             def restore_pbar():
+                if pbar.value() != 100 or pbar.format() != final_format:
+                    return
                 pbar.setValue(0)
                 pbar.setFormat("%p%")
                 pbar.setStyleSheet("""
