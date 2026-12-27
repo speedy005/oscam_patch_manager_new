@@ -28,7 +28,7 @@ from pathlib import Path
 from version_metadata import check_version_files, read_marker
 
 # This standalone installer must reject an older pinned tree before copying it.
-INSTALL_VERSION = "2.7.7"
+INSTALL_VERSION = "3.2.3"
 OWNER = "speedy005"
 REPO = "oscam_patch_manager_new"
 # Separate 2.7.7 source snapshot. Publication is a separate release step.
