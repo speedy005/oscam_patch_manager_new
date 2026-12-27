@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.2
+
+- The resizable update dialog opens centered at 800 × 600 logical pixels when space permits. The changelog scrolls independently so the action buttons stay visible.
+- Long labels and buttons fit better in the build log history, Patch Doctor, music player and startup settings.
+
 # OSCam Patch-Manager 3.2.1
 
 - The InfoScreen also shows progress, warnings and dialog results. Checks preserve the session history. Scroll up to read previous messages and return to the bottom to follow new entries. Recognized credentials are masked. Text follows the interface scale.

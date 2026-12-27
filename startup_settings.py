@@ -126,7 +126,7 @@ class StartupSettingsDialog(ModuleViewDialog):
             "Play startup sound and music"
         ))
         self.sound.setChecked(bool(self.config.get("splash_sound_enabled", True)))
-        form.addRow(self._tr("Audio:", "Audio:"), self.sound)
+        form.addRow(self.sound)
 
         self.volume = QSlider(Qt.Orientation.Horizontal)
         self.volume.setRange(0, 100)

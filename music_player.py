@@ -1522,6 +1522,7 @@ class MusicPlayerWindow(ScreenWindow):
 
         brand = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'title'))
         self._localized_title = brand
+        brand.setWordWrap(True)
         brand.setObjectName("brand")
 
         tagline = QLabel(music_ui_text(getattr(self.host, 'LANG', 'de'), 'tagline'))

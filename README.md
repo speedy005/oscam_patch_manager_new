@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.1
+# ⚡ OSCam Emu Patch Manager 3.2.2
+
+The resizable update dialog opens centered at 800 × 600 logical pixels when space permits. The changelog scrolls independently so the action buttons stay visible.
 
 The main window starts maximized. Choose Restore to resize it freely. F11 switches between full screen and the previous window state.
 
@@ -10,7 +12,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.0 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.1 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 

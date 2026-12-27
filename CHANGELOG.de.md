@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.2
+
+- Der frei skalierbare Update-Dialog öffnet sich zentriert mit 800 × 600 logischen Pixeln, sofern genügend Platz vorhanden ist. Das Änderungsprotokoll lässt sich separat scrollen. Die Aktionsschaltflächen bleiben sichtbar.
+- Lange Beschriftungen und Schaltflächen haben im Build-Protokollverlauf, im Patch Doctor, im Musikplayer und in den Starteinstellungen mehr Platz.
+
 # OSCam Patch-Manager 3.2.1
 
 - Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. Prüfungen behalten den Verlauf. Zum Nachlesen nach oben scrollen und für die automatische Anzeige neuer Einträge ans Ende zurückkehren. Erkannte Zugangsdaten werden maskiert. Die Schrift folgt der Oberflächenskalierung.

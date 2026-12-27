@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.2
+
+- La finestra di aggiornamento è ridimensionabile e si apre al centro con 800 × 600 pixel logici se lo spazio lo consente. Lo scorrimento indipendente delle novità mantiene visibili i pulsanti.
+- Più spazio per testi e pulsanti nella cronologia dei log di compilazione, in Patch Doctor, nel lettore musicale e nelle impostazioni di avvio.
+
 # OSCam Patch-Manager 3.2.1
 
 - La console mostra avanzamento, avvisi ed esiti delle finestre di dialogo. Le verifiche conservano la cronologia. Scorri verso l’alto per leggere i messaggi precedenti e torna in fondo per seguire quelli nuovi. Le credenziali riconosciute vengono oscurate. Il testo segue la scala dell’interfaccia.

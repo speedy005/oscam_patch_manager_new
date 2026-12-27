@@ -44,7 +44,8 @@ class ModuleViewDialog(ScreenDialog):
             if isinstance(widget, (QTextEdit, QPlainTextEdit)) and widget.maximumHeight() < 16777215:
                 self._module_original_limits.append((widget, widget.maximumHeight()))
         for form in self.body.findChildren(QFormLayout):
-            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            if form.rowWrapPolicy() != QFormLayout.RowWrapPolicy.WrapAllRows:
+                form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
 
         label, smaller, larger, reset = self._module_labels
         self._module_font_label = QLabel()

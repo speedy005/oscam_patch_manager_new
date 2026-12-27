@@ -41,7 +41,7 @@ class PatchDoctorDialog(ModuleViewDialog):
         self.intro.setWordWrap(True)
         layout.addWidget(self.intro)
         form = QFormLayout()
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
         self.repository = QLineEdit()
         self.patch = QLineEdit()
         self.base_commit = QLineEdit()

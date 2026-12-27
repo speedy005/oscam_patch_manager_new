@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.2
+
+- Boyutu değiştirilebilen güncelleme penceresi, yeterli alan varsa 800 × 600 mantıksal piksel boyutunda ortalanmış olarak açılır. Değişiklik listesi ayrı olarak kaydırılır ve işlem düğmeleri görünür kalır.
+- Derleme günlüğü geçmişinde, Patch Doctor aracında, müzik çalarda ve başlangıç ayarlarında uzun etiketler ve düğmeler için daha fazla alan ayrıldı.
+
 # OSCam Patch-Manager 3.2.1
 
 - Konsol ilerlemeyi, uyarıları ve iletişim kutularındaki sonuçları gösterir. Denetimler geçmişi korur. Önceki iletileri okumak için yukarı kaydırın, yenilerini izlemek için en alta dönün. Tanınan giriş bilgileri maskelenir. Yazı boyutu arayüz ölçeğine uyar.

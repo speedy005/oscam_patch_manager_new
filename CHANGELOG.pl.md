@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.2
+
+- Okno aktualizacji otwiera się na środku i ma rozmiar 800 × 600 pikseli logicznych, jeśli jest wystarczająco dużo miejsca. Można zmieniać jego rozmiar i przewijać listę zmian bez ukrywania przycisków.
+- Więcej miejsca na napisy i przyciski w historii dzienników kompilacji, w narzędziu Patch Doctor, w odtwarzaczu muzyki i w ustawieniach uruchamiania.
+
 # OSCam Patch-Manager 3.2.1
 
 - Konsola pokazuje postęp, ostrzeżenia i wyniki z okien dialogowych. Kontrole zachowują historię. Przewiń w górę, aby przeczytać wcześniejsze wpisy, i wróć na dół, aby śledzić nowe. Rozpoznane dane logowania są maskowane. Tekst skaluje się wraz z interfejsem.

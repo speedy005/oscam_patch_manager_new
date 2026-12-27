@@ -35,7 +35,7 @@ def matrix(native_only=False):
     return int(bool(failed))
 
 
-def check(root, cleanup, width=None, height=None, percent=None):
+def check(root, cleanup, width=None, height=None, percent=None, dialog_suite=None):
     native = width is None
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
@@ -117,6 +117,8 @@ def check(root, cleanup, width=None, height=None, percent=None):
         print("Qt cleanup complete", flush=True)
 
     cleanup.callback(shutdown)
+    if dialog_suite is not None:
+        return dialog_suite(win, root, app, area)
 
     def inspect(window, scroll):
         settle()

@@ -2982,10 +2982,8 @@ class PatchManagerLogsMixin:
             result_dialog.exec()
 
         # Arrange actions in compact, grouped rows instead of one very wide toolbar.
-        action_area = QVBoxLayout()
-        action_row1 = QHBoxLayout()
-        action_row2 = QHBoxLayout()
-        action_row3 = QHBoxLayout()
+        from PyQt6.QtWidgets import QGridLayout
+        action_area = QGridLayout()
         refresh_button = icon_button('refresh', _log_ui_text(self, 'findings_refresh'))
         refresh_button.setToolTip(_log_ui_text(self, 'findings_refresh_tip'))
         refresh_button.clicked.connect(lambda: safe_callback(refresh))
@@ -3253,21 +3251,13 @@ class PatchManagerLogsMixin:
             table.setToolTip((_log_ui_text(self, 'ui_1499')))
         except Exception:
             pass
-        for button in (refresh_button, open_selected_button, compare_button, summary_button):
-            button.setMinimumWidth(105)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            action_row1.addWidget(button, 1)
-        for button in (integrity_button, duplicates_button, findings_button, report_button):
-            button.setMinimumWidth(105)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            action_row2.addWidget(button, 1)
-        for button in (digest_button, live_button, export_button, json_export_button, close_button):
-            button.setMinimumWidth(105)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            action_row3.addWidget(button, 1)
-        action_area.addLayout(action_row1)
-        action_area.addLayout(action_row2)
-        action_area.addLayout(action_row3)
+        # Leave room for translated labels instead of squeezing
+        # five actions into a fixed row. The scroll area handles extra rows.
+        for index, button in enumerate((refresh_button, open_selected_button, compare_button, summary_button,
+                       integrity_button, duplicates_button, findings_button, report_button,
+                       digest_button, live_button, export_button, json_export_button, close_button)):
+            button.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+            action_area.addWidget(button, *divmod(index, 3))
         layout.addLayout(action_area)
         safe_callback(refresh)
         try:

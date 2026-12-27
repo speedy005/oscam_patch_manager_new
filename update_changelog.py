@@ -4,7 +4,8 @@ from urllib.parse import quote
 import re
 
 import requests
-from PyQt6.QtCore import QObject, QRunnable, QThreadPool, Qt, pyqtSignal
+from PyQt6.QtCore import QSize, QObject, QRunnable, QThreadPool, Qt, pyqtSignal
+from PyQt6.QtGui import QTextOption
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QPlainTextEdit, QVBoxLayout
 
 
@@ -131,17 +132,25 @@ def confirm_update(parent, version, title, summary):
     from gui_screen_fit import ScreenDialog
     dialog = ScreenDialog(parent)
     dialog.setWindowTitle(title)
-    dialog.resize(640, 430)
-    layout = dialog.make_content()
+    dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
+    dialog.setSizeGripEnabled(True)
+    # Qt uses logical pixels. ScreenDialog centers and bounds the frame on show.
+    dialog.resize(800, 600)
+    layout = QVBoxLayout(dialog)
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
     layout.addWidget(label)
     caption = QLabel(heading.format(version=version), dialog)
     caption.setTextFormat(Qt.TextFormat.PlainText)
+    caption.setWordWrap(True)
     layout.addWidget(caption)
     details = QPlainTextEdit(dialog)
     details.setReadOnly(True)
+    details.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+    details.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+    details.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+    details.setMinimumHeight(2 * details.fontMetrics().lineSpacing() + 16)
     details.setAccessibleName(caption.text())
     job = _FetchNotes(version, lang, unavailable)
     job.result.ready.connect(details.setPlainText, Qt.ConnectionType.QueuedConnection)
@@ -152,7 +161,14 @@ def confirm_update(parent, version, title, summary):
     postpone = buttons.addButton(later, QDialogButtonBox.ButtonRole.RejectRole)
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
+    # The action row stays outside the scrolling changelog.
     layout.addWidget(buttons)
+    dialog.ensurePolished()
+    for button in (install, postpone):
+        button.setMinimumSize(button.sizeHint())
+    minimum = layout.minimumSize()
+    width = max(320, minimum.width())
+    dialog.minimum_frame = QSize(width, max(180, minimum.height(), layout.totalHeightForWidth(width)))
     install.setAutoDefault(False)
     postpone.setDefault(True)
     postpone.setFocus()
