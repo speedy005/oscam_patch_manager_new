@@ -1,4 +1,6 @@
-# OSCam Patch Manager — 3.2.3
+# OSCam Patch Manager — 3.2.4
+
+Prüfe Signatur und SHA-256 des passenden Installer-ZIPs und entpacke es in einen leeren Ordner. Starte unter Windows `installer.bat` oder unter Linux `sh installer.sh`. Lass `installer-source.zip` neben `installer.py` liegen. Die Quellen sind enthalten. Für die Python-Abhängigkeiten kann Internetzugang erforderlich sein.
 
 Der frei skalierbare Update-Dialog öffnet sich zentriert mit 800 × 600 logischen Pixeln, sofern genügend Platz vorhanden ist. Das Änderungsprotokoll lässt sich separat scrollen. Die Aktionsschaltflächen bleiben sichtbar.
 
@@ -10,7 +12,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.2 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.3 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -29,7 +31,7 @@ Version 2.7.9 dient dem Test des signierten Updates von 2.7.8. Signaturschlüsse
 - Neues Vollpaket und dessen Signaturen anhand des vom Projektinhaber über einen vertrauenswürdigen, unabhängigen Kanal bestätigten neuen öffentlichen Schlüssels prüfen.
 - Vor der manuellen Installation die bisherige Installation, Benutzereinstellungen und Arbeitsdaten sichern. Das verifizierte Vollpaket in einem getrennten Ordner testen; bevorzugt den bestehenden Installationspfad nach Sicherung aktualisieren, wenn die Legacy-Migration bereits abgeschlossen ist.
 - Spätere Releases werden mit dem neuen Schlüssel signiert und weiterhin vom integrierten Updater geprüft. Signaturprüfungen bleiben aktiv.
-- Die eigenständige Installer-Datei bleibt an den vorherigen verifizierten 2.7.7-Quellcommit gebunden; sie muss nach Veröffentlichung eines 2.7.8-Quellcommits separat aktualisiert werden.
+- Das signierte Installer-ZIP dieser Version verwenden. Vor dem Entpacken Signatur und SHA-256 prüfen. Der Installer prüft Quellcommit, Git-Baum und Dateihashes.
 - Vorhandene optionale Regelpakete mit alter Signatur müssen gegebenenfalls separat migriert und neu freigegeben werden. Keine Signaturprüfung umgehen.
 
 ## Standard-Patch erstellen
@@ -74,11 +76,11 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-
 python -m pip check
 ```
 
-Den bestehenden Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad für 2.7.8. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
+Den bestehenden Lock-Dateinamen an die aktive Python-Version und Plattform anpassen. `requirements.txt` ist kein freigegebener Installationspfad. Keine Abhängigkeit außerhalb des Locks manuell nachinstallieren.
 
 ## Sichere Installer-Migration
 
-Der 2.7.7-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
+Der Release-Installer erstellt eine separate `.venv`, prüft sie vor dem Austausch und installiert ausschließlich mit `--require-hashes --only-binary=:all:`. Die bisherige Runtime wird unter `.installer-backups/` behalten. Ein privates Journal erlaubt reguläre Wiederherstellung nach Abbruch; Platzmangel, manipulierte Locks oder unsichere Symlinks/Rechte brechen fail-closed ab. Benutzerkonfiguration, Backups und vorhandene Startdateien werden nicht als Teil der venv ersetzt.
 
 Der Installer prüft den festgelegten Quellcommit und den zugehörigen Git-Baum. Der Updater prüft die Signatur von `SHA256SUMS`, die SHA256-Prüfsumme des gewählten ZIPs und dessen Ed25519-Signatur. Schlägt eine Integritätsprüfung fehl, bricht das Update ab.
 

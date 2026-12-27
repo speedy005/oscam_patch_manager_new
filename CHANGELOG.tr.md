@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.4
+
+- Yükleyici bu sürümün kaynak kodu commit’ini ve Git ağacını doğrular. İmzalı ZIP dosyası doğrulanmış kaynakları içerir. Python bağımlılıkları önceden belirlenmiş özet değerleriyle denetlenmeye devam eder.
+- Linux’ta özel durum dizininin izinleri düzeltildi. İmzalamadan önce Linux ve Windows üzerinde temiz kurulumlar sınanır.
+
 # OSCam Patch-Manager 3.2.3
 
 - Bilgi ekranı karşılama mesajını, telif hakkını, başlığı, istatistikleri ve ilerlemeyi önceki kayıttan bağımsız olarak ortalar. Sistem bilgileri özgün biçimini korur ve normal günlük satırları sola hizalı kalır.

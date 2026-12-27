@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.4
+
+- The installer checks the exact source commit and tree for this release. The signed installer ZIP includes the verified source files. Python dependencies still use hash-locked packages.
+- Fixed the private state directory permissions for new Linux installations. New installations are tested on Linux and Windows before signing.
+
 # OSCam Patch-Manager 3.2.3
 
 - The InfoScreen centers the greeting, copyright, header, statistics and progress independently of the previous log entry. System information retains its original formatting and ordinary logs remain left-aligned.

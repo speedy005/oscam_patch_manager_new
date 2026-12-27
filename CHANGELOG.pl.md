@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.4
+
+- Instalator sprawdza commit i drzewo źródeł tej wersji. Podpisane archiwum ZIP zawiera zweryfikowane źródła. Zależności Pythona nadal są sprawdzane na podstawie ustalonych skrótów.
+- Poprawiono uprawnienia prywatnego katalogu stanu w systemie Linux. Przed podpisaniem sprawdzana jest nowa instalacja w systemach Linux i Windows.
+
 # OSCam Patch-Manager 3.2.3
 
 - Ekran informacji wyśrodkowuje powitanie, prawa autorskie, nagłówek, statystyki i postęp niezależnie od poprzedniego wpisu. Informacje systemowe zachowują oryginalne formatowanie, a zwykłe wpisy dziennika pozostają wyrównane do lewej.

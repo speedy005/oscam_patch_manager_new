@@ -293,7 +293,8 @@ def _recover_pending_runtime_locked(root: Path):
 def recover_pending_runtime(root: Path):
     """Serialize crash recovery with installer/migration activity."""
     root = Path(root).resolve()
-    with _runtime_lock(root / ".installer-state" / "runtime.lock"):
+    state = _checked_private_dir(root, root / ".installer-state", create=True)
+    with _runtime_lock(state / "runtime.lock"):
         return _recover_pending_runtime_locked(root)
 
 

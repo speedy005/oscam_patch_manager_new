@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.4
+
+- Der Installer prüft den Quellcommit und den Git-Baum dieser Version. Das signierte Installer-ZIP enthält die geprüften Quellen. Für Python-Abhängigkeiten gelten weiterhin feste Hashwerte.
+- Bei Linux-Neuinstallationen erhält der Statusordner von Anfang an private Zugriffsrechte. Vor dem Signieren werden Neuinstallationen unter Linux und Windows getestet.
+
 # OSCam Patch-Manager 3.2.3
 
 - Der InfoScreen zentriert Begrüßung, Copyright, Kopfzeile, Statistiken und Fortschritt unabhängig vom vorherigen Eintrag. Systeminformationen behalten ihre ursprüngliche Formatierung. Normale Protokollzeilen bleiben linksbündig.

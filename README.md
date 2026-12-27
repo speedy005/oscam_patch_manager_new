@@ -1,6 +1,8 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.3
+# ⚡ OSCam Emu Patch Manager 3.2.4
+
+Verify the signature and SHA-256 of the matching installer ZIP before extracting it into an empty folder. Run `installer.bat` on Windows or `sh installer.sh` on Linux. Keep `installer-source.zip` beside `installer.py`. The source is included. Installing Python dependencies may require internet access.
 
 The resizable update dialog opens centered at 800 × 600 logical pixels when space permits. The changelog scrolls independently so the action buttons stay visible.
 
@@ -12,7 +14,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.2 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.3 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -105,7 +107,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 
 - A supported Linux distribution, such as Ubuntu
 - Python 3, `pip`, and `venv`
-- For 2.7.8, use the existing matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. The previous 2.7.7 direct update was tested on Windows x64 and Linux x64. ARM64 is assessed separately.
+- Use the existing matching platform/Python `requirements-lock-*.txt` with `--require-hashes --only-binary=:all:`. ARM64 is assessed separately.
 - System libraries for the graphical interface
 - Native Git 2.40 or newer and any additional build tools required
 - WSLg or another suitable graphical environment when running the GUI under WSL
@@ -142,7 +144,7 @@ If the command is not recognized, install Python from the official website and c
 
 ### 2. Choose the installation source
 
-Use the verified signed full ZIP described in [Updating](#-updating). The 2.7.7 installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
+Use the verified signed full ZIP described in [Updating](#-updating). The release installer checks a fixed source commit and tree. Avoid downloading an installer from a moving branch. Keep test copies separate from a stable installation.
 
 ### 3. Complete setup
 
@@ -239,7 +241,7 @@ Install a fresh development environment only from the lock matching your actual 
 python -m pip install --require-hashes --only-binary=:all: -r requirements-lock-py314-linux-x64.txt
 ```
 
-Do not use the unpinned `requirements.txt` to create or repair a 2.7.8 development environment. Use the signed desktop updater for an existing installation.
+Do not use the unpinned `requirements.txt` to create or repair a development environment. Use the signed desktop updater for an existing installation.
 
 ### 4. Launch the application
 
@@ -559,7 +561,7 @@ Version 2.7.8 rotates the trusted Ed25519 release key. The previous installed ve
 
 - Obtain the new public key through an independently trusted publisher channel, verify the release manifest signature, full package checksum and full package signature, and perform a one-time manual installation.
 - Back up the existing installation and user data before testing or replacing the installation. Subsequent releases signed with the new key can be verified by the integrated updater.
-- The standalone installer remains pinned to the previous verified 2.7.7 snapshot until a new source commit and tree can be verified.
+- Use the signed installer ZIP for this release. Verify its signature and SHA-256 before extraction. The installer checks the exact source commit, tree and blobs.
 - Existing optional rule bundles signed with the old key may need separate reapproval and migration; do not bypass their signature checks.
 
 The updater introduced in Patch Manager 2.3.8 reads the available version from `master/version.txt` and downloads the matching assets from the corresponding GitHub Release. It checks the signature of `SHA256SUMS`, the ZIP checksum and the ZIP signature against the pinned Ed25519 public key before replacing files.

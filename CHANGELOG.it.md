@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.4
+
+- Il programma di installazione verifica il commit e l’albero dei sorgenti della versione. Lo ZIP firmato include i sorgenti verificati. Le dipendenze Python vengono sempre controllate tramite hash predefiniti.
+- Corretti i permessi della cartella di stato privata su Linux. Prima della firma viene provata una nuova installazione su Linux e Windows.
+
 # OSCam Patch-Manager 3.2.3
 
 - La schermata informativa centra saluto, copyright, intestazione, statistiche e avanzamento indipendentemente dalla riga precedente. Le informazioni di sistema mantengono la formattazione originale e i normali messaggi di registro restano allineati a sinistra.
