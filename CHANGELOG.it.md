@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.3
+
+- La schermata informativa centra saluto, copyright, intestazione, statistiche e avanzamento indipendentemente dalla riga precedente. Le informazioni di sistema mantengono la formattazione originale e i normali messaggi di registro restano allineati a sinistra.
+
 # OSCam Patch-Manager 3.2.2
 
 - La finestra di aggiornamento è ridimensionabile e si apre al centro con 800 × 600 pixel logici se lo spazio lo consente. Lo scorrimento indipendente delle novità mantiene visibili i pulsanti.

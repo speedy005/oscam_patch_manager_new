@@ -421,10 +421,7 @@ class PatchManagerInstallationMixin:
         # lost when fragments contain independent HTML blocks/styles.
         # This slot is invoked in the GUI thread through the queued Qt signal.
         try:
-            cursor = widget.textCursor()
-            cursor.movePosition(QTextCursor.MoveOperation.End)
-            cursor.insertHtml(fragment)
-            self.info_text.follow_tail()
+            widget.append_fragment(fragment)
         except Exception as exc:
             # Safe fallback keeps diagnostics visible if rich-text insertion
             # fails for an unusual fragment.

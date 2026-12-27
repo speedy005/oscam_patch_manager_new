@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.3
+
+- The InfoScreen centers the greeting, copyright, header, statistics and progress independently of the previous log entry. System information retains its original formatting and ordinary logs remain left-aligned.
+
 # OSCam Patch-Manager 3.2.2
 
 - The resizable update dialog opens centered at 800 × 600 logical pixels when space permits. The changelog scrolls independently so the action buttons stay visible.

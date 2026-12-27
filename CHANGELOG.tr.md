@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.3
+
+- Bilgi ekranı karşılama mesajını, telif hakkını, başlığı, istatistikleri ve ilerlemeyi önceki kayıttan bağımsız olarak ortalar. Sistem bilgileri özgün biçimini korur ve normal günlük satırları sola hizalı kalır.
+
 # OSCam Patch-Manager 3.2.2
 
 - Boyutu değiştirilebilen güncelleme penceresi, yeterli alan varsa 800 × 600 mantıksal piksel boyutunda ortalanmış olarak açılır. Değişiklik listesi ayrı olarak kaydırılır ve işlem düğmeleri görünür kalır.

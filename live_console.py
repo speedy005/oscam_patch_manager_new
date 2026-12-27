@@ -87,14 +87,46 @@ class LiveConsole(QTextEdit):
             bar = self.verticalScrollBar()
             bar.setValue(bar.maximum())
 
+    def append_fragment(self, html, *, newline=True, centered=False):
+        """Keep the incoming first paragraph independent of preceding output."""
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QTextBlockFormat, QTextCharFormat, QTextDocument
+
+        cursor = QTextCursor(self.document())
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        if newline and not self.document().isEmpty():
+            cursor.insertBlock(QTextBlockFormat(), QTextCharFormat())
+        start = cursor.position()
+        isolated = cursor.atBlockStart()
+        cursor.insertHtml(html)
+        # insertHtml merges the first paragraph into the current block. Use
+        # Qt's HTML interpretation, including inherited alignment on nested divs.
+        if isolated:
+            first = QTextCursor(self.document())
+            first.setPosition(start)
+            fmt = first.blockFormat()
+            alignment = Qt.AlignmentFlag.AlignLeft
+            if centered:
+                alignment = Qt.AlignmentFlag.AlignHCenter
+            elif "align" in html.lower():
+                source = QTextDocument()
+                source.setHtml(html)
+                alignment = source.firstBlock().blockFormat().alignment()
+            fmt.setAlignment(alignment)
+            first.setBlockFormat(fmt)
+        self.follow_tail()
+        return cursor
+
     def append(self, text):
         cursor = QTextCursor(self.document())
         cursor.movePosition(QTextCursor.MoveOperation.End)
         if not self.document().isEmpty():
-            cursor.insertBlock()
+            from PyQt6.QtGui import QTextBlockFormat, QTextCharFormat
+            cursor.insertBlock(QTextBlockFormat(), QTextCharFormat())
         text = self.clean(text, rich=True)
         if re.search(r"</?(?:span|b|br|div|p|font|strong|i|a)\b", text, re.I):
-            cursor.insertHtml(text)
+            self.append_fragment(text, newline=False)
+            return
         else:
             cursor.insertText(self.clean(unescape(text)))
         self.follow_tail()
@@ -131,7 +163,7 @@ class LiveConsole(QTextEdit):
             caption += f" ({value}%)"
         if caption != self._progress:
             self._progress = caption
-            self.owner.append_info(self, caption, "status")
+            self.owner.append_info(self, caption, "status", centered=True)
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Show and isinstance(obj, QMessageBox):

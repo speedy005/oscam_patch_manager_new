@@ -1,4 +1,4 @@
-# OSCam Patch Manager — 3.2.2
+# OSCam Patch Manager — 3.2.3
 
 Der frei skalierbare Update-Dialog öffnet sich zentriert mit 800 × 600 logischen Pixeln, sofern genügend Platz vorhanden ist. Das Änderungsprotokoll lässt sich separat scrollen. Die Aktionsschaltflächen bleiben sichtbar.
 
@@ -10,7 +10,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.1 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.2 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

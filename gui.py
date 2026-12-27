@@ -1426,23 +1426,7 @@ class PatchManagerGUI(
             self._system_check_html.append(fragment)
 
             try:
-                from PyQt6.QtGui import QTextCursor
-
-                cursor = widget.textCursor()
-                cursor.movePosition(QTextCursor.MoveOperation.End)
-
-                # Jedes neue HTML-Fragment in einem eigenen Absatz beginnen.
-                if widget.document().characterCount() > 1:
-                    cursor.insertBlock()
-                    # Qt übernimmt nach einer Logzeile die Ausrichtung des vorherigen Absatzes.
-                    if "© 2026 speedy005" in fragment:
-                        from PyQt6.QtCore import Qt
-                        paragraph = cursor.blockFormat()
-                        paragraph.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-                        cursor.setBlockFormat(paragraph)
-
-                cursor.insertHtml(fragment)
-                self.info_text.follow_tail()
+                cursor = widget.append_fragment(fragment)
                 if sound_status is not None and FOOTER_MARKER in fragment:
                     sound_status.mark_footer(cursor)
             except Exception as exc:

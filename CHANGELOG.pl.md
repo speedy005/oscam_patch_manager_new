@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.3
+
+- Ekran informacji wyśrodkowuje powitanie, prawa autorskie, nagłówek, statystyki i postęp niezależnie od poprzedniego wpisu. Informacje systemowe zachowują oryginalne formatowanie, a zwykłe wpisy dziennika pozostają wyrównane do lewej.
+
 # OSCam Patch-Manager 3.2.2
 
 - Okno aktualizacji otwiera się na środku i ma rozmiar 800 × 600 pikseli logicznych, jeśli jest wystarczająco dużo miejsca. Można zmieniać jego rozmiar i przewijać listę zmian bez ukrywania przycisków.

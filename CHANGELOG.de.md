@@ -1,3 +1,7 @@
+# OSCam Patch-Manager 3.2.3
+
+- Der InfoScreen zentriert Begrüßung, Copyright, Kopfzeile, Statistiken und Fortschritt unabhängig vom vorherigen Eintrag. Systeminformationen behalten ihre ursprüngliche Formatierung. Normale Protokollzeilen bleiben linksbündig.
+
 # OSCam Patch-Manager 3.2.2
 
 - Der frei skalierbare Update-Dialog öffnet sich zentriert mit 800 × 600 logischen Pixeln, sofern genügend Platz vorhanden ist. Das Änderungsprotokoll lässt sich separat scrollen. Die Aktionsschaltflächen bleiben sichtbar.

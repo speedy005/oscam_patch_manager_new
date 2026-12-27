@@ -2253,7 +2253,8 @@ class PatchManagerLogsMixin:
             cursor = widget.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.End)
             if not getattr(widget, "_in_log_stream", False) and not cursor.atBlockStart():
-                cursor.insertBlock()
+                from PyQt6.QtGui import QTextBlockFormat
+                cursor.insertBlock(QTextBlockFormat())
             widget._in_log_stream = True
             fmt = QTextCharFormat()
             if lvl_str == "stderr":
@@ -2312,7 +2313,7 @@ class PatchManagerLogsMixin:
         from html import escape as _html_escape
 
         html_output = ""
-        if do_newline and not widget.document().isEmpty():
+        if do_newline and not hasattr(widget, "append_fragment") and not widget.document().isEmpty():
             html_output += "<br>"
 
         if lvl_str == "html":
@@ -2349,7 +2350,11 @@ class PatchManagerLogsMixin:
         cursor = widget.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
         start = cursor.position()
-        cursor.insertHtml(html_output)
+        if hasattr(widget, "append_fragment"):
+            cursor = widget.append_fragment(html_output, newline=do_newline,
+                                            centered=kwargs.get("centered", False))
+        else:
+            cursor.insertHtml(html_output)
         # Bind only the newly inserted, verified revision. Older log entries
         # and identical numbers in unrelated messages must not blink.
         revision_html = getattr(self, "_last_oscam_info_html", None)
