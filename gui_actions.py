@@ -1710,7 +1710,8 @@ class PatchManagerActionsMixin:
 
         # Nutzt Standard-Pfad falls OLD_PATCH_DIR nicht gesetzt
         start_dir = getattr(self, "OLD_PATCH_DIR", os.path.dirname(os.path.realpath(__file__)))
-        new_dir = QFileDialog.getExistingDirectory(self, "Select S3 Patch Folder", start_dir)
+        from live_console import label
+        new_dir = QFileDialog.getExistingDirectory(self, label(self, 3), start_dir)
 
         if new_dir:
             if pbar:
@@ -1782,19 +1783,11 @@ class PatchManagerActionsMixin:
         widget = getattr(self, "info_text", None)
 
         def log(text_key, level="info", **kwargs):
-            colors = {
-                "success": "green",
-                "warning": "orange",
-                "error": "red",
-                "info": "gray",
-            }
-            color = colors.get(level, "gray")
-            text_template = TEXTS[LANG].get(text_key, text_key)
+            text_template = TEXTS.get(self.LANG, TEXTS["en"]).get(text_key, text_key)
             text = text_template.format(**kwargs)
 
             if isinstance(widget, QTextEdit):
-                widget.append(f'<span style="color:{color}">{text}</span>')
-                widget.moveCursor(QTextCursor.MoveOperation.End)
+                self.append_info(widget, text, level)
                 QApplication.processEvents()
             else:
                 print(f"[{level.upper()}] {text}")
@@ -1913,13 +1906,6 @@ class PatchManagerActionsMixin:
                     return self.v == other.v
 
         def log(text_key, level="info", **kwargs):
-            colors = {
-                "success": "#00FF00",
-                "warning": "orange",
-                "error": "red",
-                "info": "#00ADFF",
-            }
-            color = colors.get(level, "gray")
             lang_dict = (
                 globals()
                 .get("TEXTS", {})
@@ -1938,10 +1924,7 @@ class PatchManagerActionsMixin:
                 text = text_template
 
             if isinstance(widget, QTextEdit):
-                widget.append(
-                    f'<div style="text-align:center;"><span style="color:{color}"><b>{text}</b></span></div>'
-                )
-                widget.moveCursor(QTextCursor.MoveOperation.End)
+                self.append_info(widget, text, level)
     
         log("update_check_start", "info")
         if pbar:

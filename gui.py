@@ -293,6 +293,8 @@ class RainbowProgressBar(QProgressBar):
 
     def begin_activity(self, caption):
         self._error_caption = None
+        if hasattr(self, "console"):
+            self.console.owner.append_info(caption, "status")
         ticket = self._activity.begin(caption)
         self._activity_phase = 0
         self.setTextVisible(True)
@@ -340,11 +342,15 @@ class RainbowProgressBar(QProgressBar):
     def setValue(self, value):
         self._clear_activity()
         super().setValue(value)
+        if hasattr(self, "console"):
+            self.console.queue_progress(self)
 
     def setFormat(self, text):
         self._clear_activity()
         self._error_caption = None
         super().setFormat(text)
+        if hasattr(self, "console"):
+            self.console.queue_progress(self)
         self.update()
 
     def set_error_caption(self, text):
@@ -568,7 +574,8 @@ class PatchManagerGUI(
         self.current_rev = getattr(
             self, "current_rev", "?"
         )  # Falls nicht schon gesetzt
-        self.info_text = QTextEdit()
+        from live_console import LiveConsole
+        self.info_text = LiveConsole(self)
         self.info_text.setReadOnly(True)
         self._sound_console_status = SoundConsoleStatus(self.info_text)
         self.sound_manager.console_status_callback = self._sound_console_status.receive
@@ -1405,10 +1412,6 @@ class PatchManagerGUI(
         if sound_status is not None:
             sound_status.begin_check()
 
-        # Anzeige nur leeren, wenn dies ausdrücklich angefordert wurde.
-        if clear_log:
-            widget.setHtml("")
-
         def append_html(fragment):
             """
             Dieser Slot läuft im GUI-Thread.
@@ -1419,6 +1422,7 @@ class PatchManagerGUI(
 
             # Systemcheck-Ausgabe nicht-destruktiv am Ende einfügen.
             # So bleiben Update- und Konfigurationsmeldungen erhalten.
+            fragment = self.info_text.clean(fragment, rich=True)
             self._system_check_html.append(fragment)
 
             try:
@@ -1437,9 +1441,8 @@ class PatchManagerGUI(
                         paragraph.setAlignment(Qt.AlignmentFlag.AlignHCenter)
                         cursor.setBlockFormat(paragraph)
 
-                widget.setTextCursor(cursor)
                 cursor.insertHtml(fragment)
-                widget.setTextCursor(cursor)
+                self.info_text.follow_tail()
                 if sound_status is not None and FOOTER_MARKER in fragment:
                     sound_status.mark_footer(cursor)
             except Exception as exc:
@@ -1600,6 +1603,7 @@ class PatchManagerGUI(
         text = _gui_action_text(self, "revision_banner" if update else "build_today")
         color = "#F70606" if update else "cyan"
 
+        self.append_info(text, "warning" if update else "success")
         label = self.final_label
         label.setText(text)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignVCenter)
@@ -1643,9 +1647,9 @@ class PatchManagerGUI(
         if pbar:
             if getattr(self, "_system_check_had_error", False):
                 pbar.setValue(0)
-                pbar.set_error_caption(
-                    "Systemcheck: Fehler – siehe Protokoll"
-                    if self.LANG == "de" else "System check: error – see log")
+                from live_console import label
+                pbar.set_error_caption(label(self, 1))
+                self.append_info(label(self, 1), "error")
             else:
                 pbar.setValue(100)
                 pbar.setFormat("%p%")
@@ -2896,7 +2900,7 @@ class PatchManagerGUI(
                 f"<b>{lang_dict.get('emu_revision_reset', 'Selection reset')}</b>"
             )
 
-            self.info_text.ensureCursorVisible()
+            self.info_text.follow_tail()
         return True
 
 
@@ -3030,20 +3034,16 @@ class PatchManagerGUI(
         try:
             geometry = settings.value("window/geometry")
             restored = bool(geometry and self.restoreGeometry(geometry))
-            maximize = restored and settings.value("window/maximized", False, type=bool)
         except (TypeError, ValueError, RuntimeError) as exc:
             ui_debug("[WINDOW]", exc)
-            restored = maximize = False
+            restored = False
         legacy = self.isFullScreen()
         self.setWindowState(Qt.WindowState.WindowNoState)
         if not restored or legacy:
             area = self.screen().availableGeometry()
             self.resize(QSize(1600, 960).boundedTo(usable_size(area)))
             self.fit_screen(center=True)
-        if maximize and not legacy:
-            self.showMaximized()
-        else:
-            self.show()
+        self.showMaximized()
 
     def _toggle_fullscreen(self):
         if self.isFullScreen():
@@ -3051,8 +3051,20 @@ class PatchManagerGUI(
                 self.showMaximized()
             else:
                 self.showNormal()
+                previous = getattr(self, "_before_fullscreen_geometry", None)
+                if previous is not None:
+                    # Window managers may deliver a late fullscreen resize.
+                    def restore():
+                        if (self.isVisible() and not self.isFullScreen() and
+                                not self.isMaximized() and not self.isMinimized() and
+                                self._before_fullscreen_geometry is previous):
+                            self.setGeometry(previous)
+                            self.fit_screen()
+                    restore()
+                    QTimer.singleShot(60, restore)
         else:
             self._save_window_state()
+            self._before_fullscreen_geometry = self.geometry()
             self._before_fullscreen_maximized = self.isMaximized()
             self.showFullScreen()
 
@@ -4201,12 +4213,6 @@ class PatchManagerGUI(
         self.info_text.setObjectName("liveConsole")
         self._log_contrast = LiveLogContrast(self.info_text)
         self.info_text.setReadOnly(True)
-        # Begrenzung der sichtbaren Live-Konsole verhindert, dass sehr lange
-        # Sitzungen unbegrenzt Speicher belegen. Build-Log-Dateien bleiben unberührt.
-        try:
-            self.info_text.document().setMaximumBlockCount(10000)
-        except Exception as exc:
-            print(f"[console] Begrenzung der Konsolenhistorie nicht verfügbar: {exc}")
         self.info_text.setMinimumHeight(0)
         self.info_text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.info_text.setFont(QFont("Consolas", 11))
@@ -4362,6 +4368,7 @@ class PatchManagerGUI(
         main_layout.addSpacing(12)
 
         self.progress_bar = RainbowProgressBar()
+        self.progress_bar.console = self.info_text
         self.final_label = QLabel(self.progress_bar)
         self.progress_bar._banner = self.final_label
         self.final_label.setObjectName("final_label")

@@ -1,12 +1,14 @@
-# OSCam Patch Manager — 3.2.0
+# OSCam Patch Manager — 3.2.1
 
-Hauptfenster, Patch-Vergleich, Musikplayer und Dialoge lassen sich verkleinern. Scrollleisten halten die Bedienelemente bei hoher DPI-Skalierung erreichbar. Hauptfenster, Patch-Vergleich und Musikplayer merken sich Größe und Position. F11 schaltet das Hauptfenster in den Vollbildmodus und zurück.
+Das Hauptfenster startet maximiert. Über „Wiederherstellen“ lässt es sich frei skalieren. F11 wechselt zwischen Vollbild und dem vorherigen Fensterzustand.
+
+Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. Prüfungen behalten den Verlauf. Zum Nachlesen nach oben scrollen und für die automatische Anzeige neuer Einträge ans Ende zurückkehren. Erkannte Zugangsdaten werden maskiert. Die Schrift folgt der Oberflächenskalierung.
 
 ## Fenster und Skalierung
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.1.9 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.0 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

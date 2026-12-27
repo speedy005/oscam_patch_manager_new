@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.1
+
+- Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. Prüfungen behalten den Verlauf. Zum Nachlesen nach oben scrollen und für die automatische Anzeige neuer Einträge ans Ende zurückkehren. Erkannte Zugangsdaten werden maskiert. Die Schrift folgt der Oberflächenskalierung.
+- Das Hauptfenster startet maximiert. Über „Wiederherstellen“ lässt es sich frei skalieren. F11 wechselt zwischen Vollbild und dem vorherigen Fensterzustand.
+
 # OSCam Patch-Manager 3.2.0
 
 - Hauptfenster, Patch-Vergleich, Musikplayer und Dialoge lassen sich verkleinern. Scrollleisten halten die Bedienelemente bei hoher DPI-Skalierung erreichbar. Hauptfenster, Patch-Vergleich und Musikplayer merken sich Größe und Position. F11 schaltet das Hauptfenster in den Vollbildmodus und zurück.

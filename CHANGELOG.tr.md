@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.1
+
+- Konsol ilerlemeyi, uyarıları ve iletişim kutularındaki sonuçları gösterir. Denetimler geçmişi korur. Önceki iletileri okumak için yukarı kaydırın, yenilerini izlemek için en alta dönün. Tanınan giriş bilgileri maskelenir. Yazı boyutu arayüz ölçeğine uyar.
+- Ana pencere büyütülmüş olarak açılır. Boyutunu değiştirmek için geri yükleyin. F11 tam ekran modunu açıp kapatır.
+
 # OSCam Patch-Manager 3.2.0
 
 - Ana pencere, yama karşılaştırması, müzik çalar ve iletişim kutuları yeniden boyutlandırılabilir. Kaydırma çubukları yüksek DPI değerlerinde denetimlere erişim sağlar. İlk üç pencere boyut ve konumunu hatırlar. F11 ana pencerede tam ekran modunu açıp kapatır.

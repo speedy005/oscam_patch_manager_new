@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.1
+
+- The InfoScreen also shows progress, warnings and dialog results. Checks preserve the session history. Scroll up to read previous messages and return to the bottom to follow new entries. Recognized credentials are masked. Text follows the interface scale.
+- The main window starts maximized. Choose Restore to resize it freely. F11 switches between full screen and the previous window state.
+
 # OSCam Patch-Manager 3.2.0
 
 ## 3.2.0 – Resizable windows and high-DPI layouts

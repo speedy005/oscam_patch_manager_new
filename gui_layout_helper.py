@@ -1,5 +1,4 @@
 from PyQt6.QtWidgets import QApplication, QSizePolicy, QAbstractButton
-from PyQt6.QtGui import QFont
 from gui_screen_fit import usable_size
 
 
@@ -48,14 +47,6 @@ def configure_window_layout(window, info_text, toolbar_buttons):
     console_panel = getattr(window, 'console_panel', None)
     if console_panel is not None:
         console_panel.setMinimumHeight(0)
-
-    # DPI-abhängige Grundschrift.
-    dpi = screen.logicalDotsPerInchY()
-    scale = dpi / 96.0 if dpi > 0 else 1.0
-
-    font = QFont("Courier")
-    font.setPointSize(max(10, min(14, round(10.5 * scale))))
-    info_text.setFont(font)
 
     # Fenster passend zur verfügbaren Bildschirmfläche.
     width = min(sw, max(min_width, int(sw * 0.92)))

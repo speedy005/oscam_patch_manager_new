@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.1
+
+- Konsola pokazuje postęp, ostrzeżenia i wyniki z okien dialogowych. Kontrole zachowują historię. Przewiń w górę, aby przeczytać wcześniejsze wpisy, i wróć na dół, aby śledzić nowe. Rozpoznane dane logowania są maskowane. Tekst skaluje się wraz z interfejsem.
+- Okno główne uruchamia się zmaksymalizowane. Przywróć je, aby zmienić rozmiar. F11 przełącza tryb pełnoekranowy.
+
 # OSCam Patch-Manager 3.2.0
 
 - Można zmieniać rozmiar głównego okna, porównania łatek, odtwarzacza muzyki i okien dialogowych. Paski przewijania zapewniają dostęp do elementów sterujących przy wysokim DPI. Pierwsze trzy okna zapamiętują rozmiar i położenie. F11 przełącza tryb pełnoekranowy głównego okna.

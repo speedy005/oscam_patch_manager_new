@@ -11,7 +11,8 @@ def check():
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from PyQt6.QtWidgets import QApplication, QTextEdit
+    from PyQt6.QtWidgets import QApplication, QWidget
+    from live_console import LiveConsole
     from PyQt6.QtCore import Qt
     from gui_scaling import ConsoleScale
     from sound_console import FOOTER_MARKER
@@ -36,7 +37,8 @@ def check():
                                     source.index("            self.html.emit(header)")])
     owner = SimpleNamespace(_system_check_html=[])
     owner.tr = lambda de, en: tr(owner, de, en)
-    widget = QTextEdit()
+    parent = QWidget()
+    widget = owner.info_text = LiveConsole(parent)
     widget.resize(1280, 380)
     scale = ConsoleScale(widget)
     ns = dict(widget=widget, self=owner, sound_status=None, log_error=fail,

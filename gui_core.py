@@ -1254,13 +1254,6 @@ class PatchManagerCoreMixin:
         ):
             QTimer.singleShot(0, self._fit_header_logo)
 
-        # 8. Info-Text aktualisieren
-        if hasattr(self, "info_text"):
-            text_font = QFont(
-                "Courier", max(10, dynamic_size)
-            )
-            self.info_text.setFont(text_font)
-
         # 9. Lade-Overlay auf Fenstergröße halten
         if getattr(self, "loading_overlay", None):
             self.loading_overlay.setGeometry(self.rect())
@@ -1649,7 +1642,7 @@ class PatchManagerCoreMixin:
                     self.info_text.append(
                         f"<b>✅ {status_text}</b>"
                     )
-                    self.info_text.ensureCursorVisible()
+                    self.info_text.follow_tail()
             except Exception:
                 pass
 
@@ -2127,7 +2120,7 @@ class PatchManagerCoreMixin:
             try:
                 if hasattr(self, "info_text"):
                     self.info_text.append(f"<b>✅ {status_text}</b>")
-                    self.info_text.ensureCursorVisible()
+                    self.info_text.follow_tail()
                 QApplication.processEvents()
             except Exception:
                 pass

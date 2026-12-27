@@ -413,6 +413,7 @@ class PatchManagerInstallationMixin:
         if buffer is None:
             buffer = []
             self._system_check_html = buffer
+        fragment = self.info_text.clean(fragment, rich=True)
         buffer.append(fragment)
 
         # Append only the new fragment. Replacing the complete document with
@@ -423,8 +424,7 @@ class PatchManagerInstallationMixin:
             cursor = widget.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.End)
             cursor.insertHtml(fragment)
-            widget.setTextCursor(cursor)
-            widget.ensureCursorVisible()
+            self.info_text.follow_tail()
         except Exception as exc:
             # Safe fallback keeps diagnostics visible if rich-text insertion
             # fails for an unusual fragment.
@@ -554,13 +554,6 @@ class PatchManagerInstallationMixin:
                 f"{t['system_check_initializing']}   %p%"
             )
             pbar.show()
-
-        # ------------------------------------------------------------
-        # Info-Widget leeren
-        # ------------------------------------------------------------
-
-        if clear_log:
-            widget.setHtml("")
 
         # ------------------------------------------------------------
         # HTML-Puffer und Startstatus
@@ -814,7 +807,7 @@ class PatchManagerInstallationMixin:
         final_msg = t["permission_fix_done"].format(count=count)
         if hasattr(self, "info_text"):
             self.info_text.append(f"<span style='color:#39FF14'><b>{final_msg}</b></span>")
-            self.info_text.ensureCursorVisible()
+            self.info_text.follow_tail()
 
     def check_ncam_updates(self):
         """
@@ -1921,7 +1914,8 @@ class PatchManagerInstallationMixin:
         self.current_config["s3_custom_path"] = s3_path
 
         if hasattr(self, "append_info"):
-            self.append_info(f"{variant_name}: {s3_exec}")
+            from live_console import label
+            self.append_info(f"{label(self, 2)} – {variant_name}: {s3_exec}", "status")
 
         self.open_terminal(s3_path=s3_exec, use_sudo=True)
 
@@ -2246,7 +2240,6 @@ class PatchManagerInstallationMixin:
             QApplication.processEvents()
 
         try:
-            self.info_text.clear()
             msg_init = (
                 _build_menu_text(self, 'check_initializing', timestamp=timestamp)
             )

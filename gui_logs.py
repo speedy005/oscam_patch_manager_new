@@ -1999,30 +1999,10 @@ class PatchManagerLogsMixin:
     def log_message(self, message):
         """Zentrale Funktion: Zeit in ROT, Inhalt in CYAN - sauber untereinander."""
         from datetime import datetime
-        from PyQt6.QtCore import QTimer
 
         now = datetime.now().strftime("%H:%M:%S")
 
-        # 1. Sicherstellen, dass wir eine neue Zeile haben
-        self.info_text.append("")
-
-        # 2. HTML-Zeile bauen (Zeit ROT, Nachricht CYAN/Inhalt)
-        full_html = f"<span style='color:red;'>[{now}]</span> {message}"
-
-        # 3. Cursor ans Ende und HTML einfügen
-        self.info_text.moveCursor(QTextCursor.MoveOperation.End)
-        self.info_text.insertHtml(full_html)
-
-        # 4. Automatisch bis ganz nach unten scrollen.
-        self.info_text.moveCursor(QTextCursor.MoveOperation.End)
-
-        def _scroll_to_end():
-            widget = getattr(self, "info_text", None)
-            if widget is not None:
-                scrollbar = widget.verticalScrollBar()
-                scrollbar.setValue(scrollbar.maximum())
-
-        QTimer.singleShot(0, _scroll_to_end)
+        self.append_info(self.info_text, f"<span style='color:red;'>[{now}]</span> {message}", "html")
 
     def scroll_to_bottom_smooth(self):
         """Scrollt das Info-Fenster sanft nach unten."""
@@ -2031,6 +2011,8 @@ class PatchManagerLogsMixin:
         if not hasattr(self, "info_text") or not self.info_text:
             return
 
+        if not getattr(self.info_text, "_follow", True):
+            return
         scrollbar = self.info_text.verticalScrollBar()
 
         # Animation für die Eigenschaft 'value' der Scrollbar
@@ -2220,33 +2202,30 @@ class PatchManagerLogsMixin:
 
     def append_info(self, *args, **kwargs):
         from PyQt6.QtGui import QTextCursor
-        from PyQt6.QtWidgets import QApplication, QTextEdit
-        from PyQt6.QtCore import QPropertyAnimation, QEasingCurve, QAbstractAnimation
+        from PyQt6.QtWidgets import QTextEdit
+        from console_privacy import scrub
 
-        # 1. Argumente sicher entpacken
-        try:
-            if len(args) == 3:
-                widget, text, level = args[0], args[1], args[2]
-            elif len(args) == 2:
-                widget = getattr(self, "info_text", None)
-                text, level = args[0], args[1]
-            else:
-                return
-        except:
+        if len(args) == 3:
+            widget, text, level = args
+        elif len(args) == 2 and isinstance(args[0], QTextEdit):
+            widget, text = args
+            level = kwargs.get("level", "info")
+        elif len(args) in (1, 2):
+            widget = getattr(self, "info_text", None)
+            text = args[0]
+            level = args[1] if len(args) == 2 else kwargs.get("level", "info")
+        else:
             return
 
-        if not isinstance(widget, QTextEdit) or widget is None:
+        if not isinstance(widget, QTextEdit):
             return
 
-        # Infoscreen immer automatisch beim neuesten Eintrag halten.
-        scrollbar = widget.verticalScrollBar()
-
-        # 2. Farben & Variablen
         colors = {
             "success": "#00FF00",
             "warning": "orange",
             "error": "red",
             "info": "yellow",
+            "status": "#60dfff",
             "white": "white",
             "raw": "transparent",
         }
@@ -2256,6 +2235,11 @@ class PatchManagerLogsMixin:
         # and empty lines. Never turn terminal output into rich text.
         is_stream = lvl_str in ("stdout", "stderr")
         event_level = "error" if lvl_str == "stderr" else lvl_str
+        if hasattr(widget, "clean"):
+            text = widget.stream(text, lvl_str) if is_stream else widget.clean(text, rich=lvl_str == "html")
+        else:
+            text = scrub(text)
+
         if is_stream:
             text = str(text)
             if not text:
@@ -2275,7 +2259,8 @@ class PatchManagerLogsMixin:
             if lvl_str == "stderr":
                 fmt.setForeground(QColor("red"))
             cursor.insertText(text, fmt)
-            scrollbar.setValue(scrollbar.maximum())
+            if hasattr(widget, "follow_tail"):
+                widget.follow_tail()
             if lvl_str == "stdout" or not text.strip():
                 return
         else:
@@ -2327,7 +2312,7 @@ class PatchManagerLogsMixin:
         from html import escape as _html_escape
 
         html_output = ""
-        if do_newline and widget.toPlainText().strip() != "":
+        if do_newline and not widget.document().isEmpty():
             html_output += "<br>"
 
         if lvl_str == "html":
@@ -2341,20 +2326,7 @@ class PatchManagerLogsMixin:
                 .replace("\n", "<br>")
             )
 
-            important_markers = (
-                "Kein Update vorhanden",
-                "Plugin ist aktuell",
-                "Aktive Konfiguration",
-                "Patch Autor:",
-                "Repository:",
-                "OSCam Git ist aktuell",
-                "Git-URL:",
-            )
-            is_important = any(
-                marker.casefold() in str(text).casefold()
-                for marker in important_markers
-            )
-
+            is_important = lvl_str in {"warning", "success", "error", "status"}
             if lvl_str == "raw":
                 html_output += f'<div style="display:inline;">{safe_text}</div>'
             elif is_important:
@@ -2376,7 +2348,6 @@ class PatchManagerLogsMixin:
         # große Infoscreen mit allen bisherigen Meldungen sichtbar bleibt.
         cursor = widget.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
-        widget.setTextCursor(cursor)
         start = cursor.position()
         cursor.insertHtml(html_output)
         # Bind only the newly inserted, verified revision. Older log entries
@@ -2392,18 +2363,8 @@ class PatchManagerLogsMixin:
                     self._console_revision = (result, position)
                     self._paint_console_revision(getattr(self, "_revision_red", False))
 
-        # 5. Erst nach der Qt-Layout-Aktualisierung zum neuesten Eintrag scrollen.
-        from PyQt6.QtCore import QTimer
-
-        def _scroll_to_latest(w=widget):
-            if w is None:
-                return
-            bar = w.verticalScrollBar()
-            bar.setValue(bar.maximum())
-            w.ensureCursorVisible()
-            bar.setValue(bar.maximum())
-
-        QTimer.singleShot(0, _scroll_to_latest)
+        if hasattr(widget, "follow_tail"):
+            widget.follow_tail()
 
     def log(self, msg, level="info"):
         """
@@ -2420,18 +2381,6 @@ class PatchManagerLogsMixin:
         else:
             # Notfall-Fallback falls append_info nicht erreichbar ist
             self.info_text.append(msg)
-
-        # Sicherstellen, dass das Fenster zum Ende scrollt
-        self.info_text.moveCursor(QTextCursor.MoveOperation.End)
-
-        # Nach der Aktualisierung zuverlässig ganz nach unten scrollen.
-        def _scroll_log_to_end():
-            widget = getattr(self, "info_text", None)
-            if widget is not None:
-                scrollbar = widget.verticalScrollBar()
-                scrollbar.setValue(scrollbar.maximum())
-
-        QTimer.singleShot(0, _scroll_log_to_end)
 
         # GUI aktualisieren, damit der Text sofort erscheint (wichtig bei Prozessen)
         QApplication.processEvents()

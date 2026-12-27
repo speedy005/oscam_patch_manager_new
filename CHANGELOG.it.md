@@ -1,3 +1,8 @@
+# OSCam Patch-Manager 3.2.1
+
+- La console mostra avanzamento, avvisi ed esiti delle finestre di dialogo. Le verifiche conservano la cronologia. Scorri verso l’alto per leggere i messaggi precedenti e torna in fondo per seguire quelli nuovi. Le credenziali riconosciute vengono oscurate. Il testo segue la scala dell’interfaccia.
+- La finestra principale si apre ingrandita. Ripristinala per ridimensionarla. F11 attiva e disattiva lo schermo intero.
+
 # OSCam Patch-Manager 3.2.0
 
 - La finestra principale, il confronto delle patch, il lettore musicale e le finestre di dialogo sono ridimensionabili. Le barre di scorrimento facilitano l’accesso ai comandi con DPI elevati. Le prime tre finestre ricordano dimensioni e posizione. F11 attiva o disattiva lo schermo intero nella finestra principale.
