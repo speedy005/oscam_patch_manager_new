@@ -107,7 +107,10 @@ class Job(QThread):
             self.result = None
 
 
-class SourceDialog(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class SourceDialog(ScreenDialog):
     def __init__(self, owner, source):
         super().__init__(owner)
         self.source = source
@@ -115,7 +118,8 @@ class SourceDialog(QDialog):
         self.job = self.scratch = None
         self.t = lambda key: owner.get_t('source_upload' + key)
         self.setWindowTitle(self.t(''))
-        form = QFormLayout(self)
+        form = QFormLayout()
+        self.make_content().addLayout(form)
         self.repo = QLineEdit()
         self.repo.setPlaceholderText('owner/repository')
         self.load = QPushButton(self.t('_load'))

@@ -1188,7 +1188,10 @@ def music_ui_text(language, key):
     return MUSIC_UI_TEXT[normalize_music_language(language)][key]
 
 
-class MusicPlayerWindow(QWidget):
+from gui_screen_fit import ScreenWindow
+
+
+class MusicPlayerWindow(ScreenWindow):
 
     def __init__(self, host, parent=None):
         super().__init__(parent or host, Qt.WindowType.Window)
@@ -1228,7 +1231,6 @@ class MusicPlayerWindow(QWidget):
         self.setWindowTitle(
             "OSCam Patch Manager Player • NEON BEAST ULTIMATE"
         )
-        self.setMinimumSize(850, 680)
 
         self._build_ui()
         self._restore_window_geometry()
@@ -1504,7 +1506,8 @@ class MusicPlayerWindow(QWidget):
     def _build_ui(self):
         self._apply_style()
 
-        root = QVBoxLayout(self)
+        root = self.make_content()
+        self.body.setMinimumSize(850, 680)  # Keep the instrument panel intact while scrolling.
         root.setContentsMargins(12, 12, 12, 12)
 
         chassis = QFrame()

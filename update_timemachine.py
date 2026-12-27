@@ -40,7 +40,6 @@ class UpdateTimeMachineDialog(ModuleViewDialog):
             self.tr('Update-Zeitmaschine', 'Update Time Machine')
         )
         self.resize(1050, 700)
-        self.setMinimumSize(760, 500)
 
         self._build_ui()
         self._apply_theme()

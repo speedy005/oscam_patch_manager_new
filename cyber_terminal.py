@@ -96,7 +96,6 @@ class CyberTerminalDialog(ModuleViewDialog):
 
         self.setWindowTitle(self.tr("Cyber-Terminal", "Cyber Terminal"))
         self.resize(850, 570)
-        self.setMinimumSize(650, 420)
 
         self.build_ui()
         self.apply_theme()

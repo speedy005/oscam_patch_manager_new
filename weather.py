@@ -550,7 +550,10 @@ class WeatherWorker(QThread):
 # MAIN WEATHER WINDOW
 # ---------------------------------------------------------
 
-class WeatherWindow(QDialog):
+from gui_screen_fit import ControlScrollArea, ScreenDialog
+
+
+class WeatherWindow(ScreenDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -563,7 +566,6 @@ class WeatherWindow(QDialog):
         self._close_pending = False
 
         self.setWindowTitle(self.t["title"])
-        self.setMinimumSize(650, 700)
 
         saved_size = self._load_saved_size()
         if saved_size:
@@ -668,7 +670,7 @@ class WeatherWindow(QDialog):
         outer_layout = QVBoxLayout(self)
         outer_layout.setContentsMargins(0, 0, 0, 0)
 
-        scroll = QScrollArea()
+        self.scroll = scroll = ControlScrollArea()
         scroll.setWidgetResizable(True)
         outer_layout.addWidget(scroll)
 

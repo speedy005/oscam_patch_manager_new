@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.0
+
+- Ana pencere, yama karşılaştırması, müzik çalar ve iletişim kutuları yeniden boyutlandırılabilir. Kaydırma çubukları yüksek DPI değerlerinde denetimlere erişim sağlar. İlk üç pencere boyut ve konumunu hatırlar. F11 ana pencerede tam ekran modunu açıp kapatır.
+
+---
+
 # OSCam Patch-Manager 3.1.9
 
 - Telif hakkı satırı bir [MUSIC] mesajından sonra da ortalanır.

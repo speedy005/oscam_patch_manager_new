@@ -974,13 +974,12 @@ class PatchManagerCoreMixin:
         # --------------------------------------------------
         # Dialog erstellen
         # --------------------------------------------------
-        info_dialog = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        info_dialog = ScreenDialog(self)
         info_dialog.setWindowTitle(
             t.get("info_title", "About OSCam Emu Toolkit")
         )
         info_dialog.resize(450, 410)
-        info_dialog.setMinimumHeight(390)
-        info_dialog.setMaximumHeight(450)
 
         # --------------------------------------------------
         # Farben aus dem aktuellen Theme laden
@@ -1000,7 +999,7 @@ class PatchManagerCoreMixin:
             """
         )
 
-        layout = QVBoxLayout(info_dialog)
+        layout = info_dialog.make_content()
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(15)
 
@@ -1387,7 +1386,8 @@ class PatchManagerCoreMixin:
             if not initial_head:
                 return False
 
-            dialog = QDialog(self)
+            from gui_screen_fit import ScreenDialog
+            dialog = ScreenDialog(self)
             dialog.setModal(True)
             dialog.resize(900, 620)
             
@@ -1400,7 +1400,7 @@ class PatchManagerCoreMixin:
             )
 
 
-            layout = QVBoxLayout(dialog)
+            layout = dialog.make_content()
 
             info = QLabel(
                 _core_rest_text(getattr(self, "LANG", "de"), "checkout_1106")
@@ -1832,7 +1832,8 @@ class PatchManagerCoreMixin:
                 commits.append((sha.lower(), date_text, subject))
 
             
-            dialog = QDialog(self)
+            from gui_screen_fit import ScreenDialog
+            dialog = ScreenDialog(self)
             dialog.setWindowTitle(
                 tr(
                     "select_revision",
@@ -1842,7 +1843,7 @@ class PatchManagerCoreMixin:
             )
             dialog.resize(850, 600)
 
-            layout = QVBoxLayout(dialog)
+            layout = dialog.make_content()
             repo_label = QLabel(
                 tr(
                     "select_repository",

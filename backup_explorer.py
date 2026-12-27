@@ -47,7 +47,6 @@ class BackupExplorerDialog(ModuleViewDialog):
 
         self.setWindowTitle(self.tr("Backup-Explorer", "Backup explorer"))
         self.resize(1150, 760)
-        self.setMinimumSize(850, 560)
 
         self._build_ui()
         self._apply_theme()

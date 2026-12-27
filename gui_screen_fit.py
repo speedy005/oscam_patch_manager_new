@@ -8,15 +8,36 @@ def usable_size(screen_rect):
     return QSize(max(1, screen_rect.width() - 32), max(1, screen_rect.height() - 72))
 
 
-class ScreenDialog(QDialog):
+class ControlScrollArea(QScrollArea):
+    """Keep the entire focused editor in view when space permits."""
+
+    def reveal_control(self, control):
+        body = self.widget()
+        if body is None or control is None or not body.isAncestorOf(control):
+            return
+        center = control.mapTo(body, control.rect().center())
+        view = self.viewport()
+        self.ensureVisible(center.x(), center.y(),
+                           min(control.width() // 2 + 3, view.width() // 2),
+                           min(control.height() // 2 + 3, view.height() // 2))
+
+    def focusNextPrevChild(self, forward):
+        changed = super().focusNextPrevChild(forward)
+        if changed:
+            self.reveal_control(self.focusWidget())
+        return changed
+
+
+class ScreenFitMixin:
     """Keep content accessible on small desktops and after monitor changes."""
 
-    minimum_frame = QSize(640, 400)
+    minimum_frame = QSize(320, 180)
+    center_on_show = True
 
     def make_content(self):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        self.scroll = QScrollArea()
+        self.scroll = ControlScrollArea()
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setWidgetResizable(True)
         self.body = QWidget()
@@ -27,13 +48,18 @@ class ScreenDialog(QDialog):
         return layout
 
     def fit_screen(self, center=False):
-        if self.isMaximized() or self.isFullScreen():
+        if self.isMaximized() or self.isFullScreen() or self.isMinimized():
             return
         screen = self.screen()
         if not screen:
             return
         area = screen.availableGeometry()
-        limit = usable_size(area)
+        # Use the actual frame once available, preserving large saved windows.
+        margins = self.frameGeometry().size() - self.size()
+        if self.isVisible() and margins.isValid():
+            limit = (area.size() - margins).expandedTo(QSize(1, 1))
+        else:
+            limit = usable_size(area)
         self.setMinimumSize(self.minimum_frame.boundedTo(limit))
         self.resize(self.size().boundedTo(limit))
         frame = self.frameGeometry()
@@ -45,7 +71,7 @@ class ScreenDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
-        self.fit_screen(center=True)
+        self.fit_screen(center=self.center_on_show)
         if not hasattr(self, "_screen_handle"):
             self._screen_handle = self.windowHandle()
             self._screen_handle.screenChanged.connect(self._screen_changed)
@@ -67,6 +93,14 @@ class ScreenDialog(QDialog):
     def _queue_fit(self, *_):
         if self.isVisible():
             QTimer.singleShot(0, self.fit_screen)
+
+
+class ScreenDialog(ScreenFitMixin, QDialog):
+    """Dialog with scrollable content and native window controls."""
+
+
+class ScreenWindow(ScreenFitMixin, QWidget):
+    center_on_show = False
 
 
 class AdaptiveDialog(ScreenDialog):
@@ -101,4 +135,4 @@ class AdaptiveDialog(ScreenDialog):
             width = min(limit.width(), width + self.scroll.verticalScrollBar().sizeHint().width())
         self.resize(width, min(height, limit.height()))
         if self.isVisible():
-            self.fit_screen(center=True)
+            self.fit_screen(center=self.center_on_show)

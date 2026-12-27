@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.0
+
+- La finestra principale, il confronto delle patch, il lettore musicale e le finestre di dialogo sono ridimensionabili. Le barre di scorrimento facilitano l’accesso ai comandi con DPI elevati. Le prime tre finestre ricordano dimensioni e posizione. F11 attiva o disattiva lo schermo intero nella finestra principale.
+
+---
+
 # OSCam Patch-Manager 3.1.9
 
 - La riga del copyright resta centrata anche dopo un messaggio [MUSIC].

@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
 
 from button_icons import icon_button
 from dialog_theme import apply_dialog_theme
-from gui_screen_fit import ScreenDialog
+from gui_screen_fit import ControlScrollArea, ScreenDialog
 from paths import CONFIG_FILE
 from webif_style_profiles import ReceiverProfiles
 from webif_style_texts import text
@@ -90,7 +90,7 @@ class WebIFStyleManager(ScreenDialog):
         return button
 
     def page(self, name):
-        scroll = QScrollArea()
+        scroll = ControlScrollArea()
         scroll.setWidgetResizable(True)
         page = QWidget()
         page.setObjectName("webifStylesPage")

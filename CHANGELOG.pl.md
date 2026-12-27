@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.0
+
+- Można zmieniać rozmiar głównego okna, porównania łatek, odtwarzacza muzyki i okien dialogowych. Paski przewijania zapewniają dostęp do elementów sterujących przy wysokim DPI. Pierwsze trzy okna zapamiętują rozmiar i położenie. F11 przełącza tryb pełnoekranowy głównego okna.
+
+---
+
 # OSCam Patch-Manager 3.1.9
 
 - Wiersz praw autorskich pozostaje wyśrodkowany również po komunikacie [MUSIC].

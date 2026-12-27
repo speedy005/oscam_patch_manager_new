@@ -109,9 +109,10 @@ def show_warning(owner, title, text):
 
 
 def request_password(owner, title, prompt):
-    dialog = QDialog(owner)
+    from gui_screen_fit import ScreenDialog
+    dialog = ScreenDialog(owner)
     dialog.setWindowTitle(title)
-    layout = QVBoxLayout(dialog)
+    layout = dialog.make_content()
     label = QLabel(prompt, dialog)
     label.setWordWrap(True)
     edit = QLineEdit(dialog)

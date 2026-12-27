@@ -345,7 +345,10 @@ class APITestWorker(QThread):
             self.failed.emit(f"{self.t['connection_failed']}\\n{exc}")
 
 
-class AIAssistantDialog(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class AIAssistantDialog(ScreenDialog):
     def __init__(self, parent=None, language="de"):
         super().__init__(parent)
         self.lang = str(language).lower()[:2]
@@ -356,9 +359,8 @@ class AIAssistantDialog(QDialog):
 
         self.setWindowTitle(self.t["title"])
         self.resize(850, 680)
-        self.setMinimumSize(650, 500)
 
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
 
         heading = QLabel("🤖 " + self.t["title"])
         heading.setStyleSheet("font-size: 20px; font-weight: bold;")

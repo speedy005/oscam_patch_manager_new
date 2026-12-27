@@ -40,7 +40,6 @@ class StartupSettingsDialog(ModuleViewDialog):
             "Startanimation – Einstellungen",
             "Startup animation – Settings"
         ))
-        self.setMinimumWidth(520)
 
         self.config = {}
         try:

@@ -72,7 +72,10 @@ class PreviewPage(QWebEnginePage):
         return kind != QWebEnginePage.NavigationType.NavigationTypeLinkClicked
 
 
-class WebIFStylePreview(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class WebIFStylePreview(ScreenDialog):
     def __init__(self, owner, selection):
         super().__init__(owner, Qt.WindowType.Window | Qt.WindowType.WindowMinMaxButtonsHint
                          | Qt.WindowType.WindowCloseButtonHint)
@@ -110,7 +113,7 @@ class WebIFStylePreview(QDialog):
         toolbar.addWidget(self.style, 2)
         toolbar.addWidget(self.section, 1)
         toolbar.addWidget(self.close_button)
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.addLayout(toolbar)
         layout.addWidget(self.status)
 

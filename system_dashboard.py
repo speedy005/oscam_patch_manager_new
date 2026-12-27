@@ -28,7 +28,6 @@ class SystemDashboardDialog(ModuleViewDialog):
 
         self.setWindowTitle(self.tr("Live-System-Dashboard", "Live System Dashboard"))
         self.resize(760, 520)
-        self.setMinimumSize(650, 440)
 
         self.timer = QTimer(self)
         self.timer.setInterval(2000)

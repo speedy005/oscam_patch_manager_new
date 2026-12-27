@@ -75,5 +75,5 @@ def fitted_size(preferences, screen_width, screen_height):
     default_h = min(690, int(screen_height * .9))
     width = _dimension(preferences.width) or default_w
     height = _dimension(preferences.height) or default_h
-    return (min(max_w, max(min(480, max_w), width)),
-            min(max_h, max(min(340, max_h), height)))
+    return (min(max_w, max(min(320, max_w), width)),
+            min(max_h, max(min(180, max_h), height)))

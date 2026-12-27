@@ -34,12 +34,14 @@ class _RequestThread(QThread):
             self.error = "Unexpected GitHub Actions error."
 
 
-class GitHubActionsDialog(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class GitHubActionsDialog(ScreenDialog):
     def __init__(self, parent, config=None):
         super().__init__(parent)
         self.de = str(getattr(parent, "LANG", "en")).lower() == "de"
         self.setWindowTitle(self.t("GitHub Actions – Entwicklermodus", "GitHub Actions – Developer mode"))
-        self.setMinimumWidth(660)
         self.resize(690, 640)
         self._worker = None
         self._callback = None
@@ -118,7 +120,7 @@ class GitHubActionsDialog(QDialog):
             "Optional token storage uses Windows Credential Manager only. JSON inputs are never saved."
         ))
         hint.setWordWrap(True)
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         layout.addLayout(form)
         layout.addWidget(hint)
         prefs_row = QHBoxLayout()
@@ -529,7 +531,7 @@ PUBLIC_WORKFLOW = "create-patch.yml"
 PUBLIC_BRANCH = "master"
 
 
-class PublicActionsDialog(QDialog):
+class PublicActionsDialog(ScreenDialog):
     """Default mode. Only a public GET is possible; no token field or dispatch."""
 
     DOWNLOAD = 2
@@ -539,11 +541,10 @@ class PublicActionsDialog(QDialog):
         super().__init__(parent)
         self.de = str(getattr(parent, "LANG", "en")).lower() == "de"
         self.setWindowTitle(self.t("GitHub Actions – Öffentlicher Modus", "GitHub Actions – Public mode"))
-        self.setMinimumWidth(520)
         self._worker = None
         self._service = PublicGitHubActionsService(PUBLIC_REPOSITORY)
         self._url = self._service.web_url
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
         heading = QLabel(self.t("Öffentlicher Modus · Kein Token nötig", "Public mode · No token required"))
         font = heading.font()
         font.setBold(True)

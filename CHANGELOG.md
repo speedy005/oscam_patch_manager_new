@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.0
+
+## 3.2.0 – Resizable windows and high-DPI layouts
+
+- Resize the main window, patch comparison, music player and dialogs. Scroll bars keep controls accessible on smaller desktops and at higher display scales.
+- Restore window size and position for the main window, patch comparison and music player. The main window also remembers maximization. Press F11 to toggle full screen.
+- Keep the existing interface scale and adjust windows to the available desktop when the screen changes.
+
+---
+
 # OSCam Patch-Manager 3.1.9
 
 ## 3.1.9 – Startup console and revision blinking

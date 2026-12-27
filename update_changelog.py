@@ -128,10 +128,11 @@ class _FetchNotes(QRunnable):
 def confirm_update(parent, version, title, summary):
     lang = str(getattr(parent, "LANG", "de")).strip().lower()[:2]
     now, later, heading, unavailable = TEXT.get("gr" if lang == "el" else lang, TEXT["en"])
-    dialog = QDialog(parent)
+    from gui_screen_fit import ScreenDialog
+    dialog = ScreenDialog(parent)
     dialog.setWindowTitle(title)
     dialog.resize(640, 430)
-    layout = QVBoxLayout(dialog)
+    layout = dialog.make_content()
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)

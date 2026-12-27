@@ -2342,10 +2342,11 @@ class PatchManagerPatchMixin:
             return
 
         # 2. Dialog erstellen
-        dlg = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        dlg = ScreenDialog(self)
         dlg.setWindowTitle(f"{T_TITLE} · {p_file}")
         dlg.resize(900, 700)
-        ly = QVBoxLayout(dlg)
+        ly = dlg.make_content()
 
         edit = QTextEdit()
         # Matrix-Style: Schwarz mit grüner Schrift

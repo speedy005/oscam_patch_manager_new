@@ -429,6 +429,9 @@ class RainbowProgressBar(QProgressBar):
         super().setStyleSheet(style)
 
 
+from gui_screen_fit import ControlScrollArea, ScreenWindow, usable_size
+
+
 class PatchManagerGUI(
     PatchManagerActionsMixin,
     PatchManagerGitMixin,
@@ -439,7 +442,7 @@ class PatchManagerGUI(
     PatchManagerSettingsMixin,
     PatchManagerCoreMixin,
     MusicPlayerMixin,
-    QWidget,
+    ScreenWindow,
 ):
     def update_emu_version_button(self):
         from gui_helpers import PATCH_CHOICES, patch_description
@@ -3010,6 +3013,9 @@ class PatchManagerGUI(
                 self, "_window_settings",
                 QSettings("speedy005", "OSCamPatchManager")
             )
+            if self.isFullScreen():
+                # Keep the last normal geometry recorded when entering F11.
+                return
             settings.setValue("window/geometry", self.saveGeometry())
             settings.setValue("window/maximized", self.isMaximized())
             settings.sync()
@@ -3017,14 +3023,38 @@ class PatchManagerGUI(
         except Exception as exc:
             print(f"[WINDOW] Speichern fehlgeschlagen: {exc}")
 
-    def _restore_window_state_after_show(self):
-        """Startet das Hauptfenster immer im echten Vollbildmodus."""
+    def show_saved_window(self):
+        """Restore before the first paint. Ignore legacy forced fullscreen."""
+        settings = self._window_settings
+        restored = False
         try:
+            geometry = settings.value("window/geometry")
+            restored = bool(geometry and self.restoreGeometry(geometry))
+            maximize = restored and settings.value("window/maximized", False, type=bool)
+        except (TypeError, ValueError, RuntimeError) as exc:
+            ui_debug("[WINDOW]", exc)
+            restored = maximize = False
+        legacy = self.isFullScreen()
+        self.setWindowState(Qt.WindowState.WindowNoState)
+        if not restored or legacy:
+            area = self.screen().availableGeometry()
+            self.resize(QSize(1600, 960).boundedTo(usable_size(area)))
+            self.fit_screen(center=True)
+        if maximize and not legacy:
+            self.showMaximized()
+        else:
+            self.show()
+
+    def _toggle_fullscreen(self):
+        if self.isFullScreen():
+            if getattr(self, "_before_fullscreen_maximized", False):
+                self.showMaximized()
+            else:
+                self.showNormal()
+        else:
+            self._save_window_state()
+            self._before_fullscreen_maximized = self.isMaximized()
             self.showFullScreen()
-            self.updateGeometry()
-            ui_debug("[WINDOW] Echtes Vollbild aktiviert.", flush=True)
-        except Exception as exc:
-            print(f"[WINDOW] Vollbild fehlgeschlagen: {exc}", flush=True)
 
     def show_patch_automation(self):
         from PyQt6.QtWidgets import QDialogButtonBox
@@ -3047,7 +3077,8 @@ class PatchManagerGUI(
             # Allow correction in this dialog, without enabling a malformed preference.
             show_warning(self, title, self.TEXT["choice_invalid_auto"])
             initial_auto_fix = False
-        dialog = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        dialog = ScreenDialog(self)
         dialog.setObjectName("patchAutomationSettings")
         dialog.setWindowTitle(title)
         style_dialog(self, dialog)
@@ -3142,9 +3173,9 @@ class PatchManagerGUI(
         max_width = max(240, available.width() - 32)
         max_height = max(160, available.height() - 64)
         hint = dialog.sizeHint().expandedTo(layout.minimumSize())
-        if hint.height() > max_height or hint.width() > max_width:
-            from PyQt6.QtWidgets import QScrollArea, QWidget, QFrame
-            scroll = QScrollArea(dialog)
+        if layout.count() > 1:
+            from PyQt6.QtWidgets import QWidget, QFrame
+            scroll = ControlScrollArea(dialog)
             scroll.setFrameShape(QFrame.Shape.NoFrame)
             scroll.setWidgetResizable(True)
             body = QWidget()
@@ -3162,7 +3193,6 @@ class PatchManagerGUI(
             layout.activate()
             dialog.resize(min(max_width, hint.width() + scroll.verticalScrollBar().sizeHint().width() + 6),
                           min(max_height, hint.height()))
-            dialog.setMaximumSize(max_width, max_height)
 
         controller.settings_status = show_connection_result
         try:
@@ -3393,20 +3423,24 @@ class PatchManagerGUI(
         B_WIDTH = 300
         CONTROL_HEIGHT = self.UI_BUTTON_H
         self.BUTTON_HEIGHT = self.UI_BUTTON_H
-        from PyQt6.QtWidgets import QScrollArea
 
         self.main_content = QWidget()
-        scroll_area = QScrollArea(self)
+        scroll_area = ControlScrollArea(self)
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
-        scroll_area.setWidget(self.main_content)
+        scroll_area.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.main_scroll = scroll_area
 
         window_layout = QVBoxLayout(self)
         window_layout.setContentsMargins(0, 0, 0, 0)
+        window_layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         window_layout.addWidget(scroll_area)
+        self.setMinimumSize(self.minimum_frame.boundedTo(usable_size(self.screen().availableGeometry())))
 
         main_layout = QVBoxLayout(self.main_content)
+        scroll_area.setWidget(self.main_content)
         main_layout.setSpacing(3 if hd_mode else 6 if compact_fhd else 12)
         main_layout.setContentsMargins(
             5 if hd_mode else 8 if compact_fhd else 12,
@@ -5312,7 +5346,9 @@ class PatchManagerGUI(
             f"OSCam Toolkit v{APP_VERSION} | {display_author(self.patch_modifier, self.LANG)}"
         )
 
-        # Fenstereinstellungen laden; Wiederherstellung erfolgt nach show().
+        from PyQt6.QtGui import QKeySequence, QShortcut
+        self._fullscreen_shortcut = QShortcut(QKeySequence("F11"), self)
+        self._fullscreen_shortcut.activated.connect(self._toggle_fullscreen)
         self._window_settings = QSettings("speedy005", "OSCamPatchManager")
 
         app = QApplication.instance()

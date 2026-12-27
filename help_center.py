@@ -42,7 +42,17 @@ class HelpCenterDialog(QDialog):
         self._initial_size = None
         self._auto_fitted_size = None
         self._topics = {}
-        root = QVBoxLayout(self)
+        from PyQt6.QtWidgets import QFrame, QWidget
+        from gui_screen_fit import ControlScrollArea
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.scroll = ControlScrollArea(self)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setWidgetResizable(True)
+        content = QWidget()
+        root = QVBoxLayout(content)
+        self.scroll.setWidget(content)
+        outer.addWidget(self.scroll)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(10)
 
@@ -127,7 +137,7 @@ class HelpCenterDialog(QDialog):
         self._filter("")
         if available is not None:
             limit_w, limit_h = screen_limits(available.width(), available.height())
-            self.setMinimumSize(min(480, limit_w), min(340, limit_h))
+            self.setMinimumSize(min(320, limit_w), min(180, limit_h))
             self._initial_size = fitted_size(
                 self._preferences, available.width(), available.height())
         else:
@@ -157,7 +167,7 @@ class HelpCenterDialog(QDialog):
             return
         area = screen.availableGeometry()
         max_w, max_h = screen_limits(area.width(), area.height())
-        self.setMinimumSize(min(480, max_w), min(340, max_h))
+        self.setMinimumSize(min(320, max_w), min(180, max_h))
         width, height = min(self.width(), max_w), min(self.height(), max_h)
         if (width, height) != (self.width(), self.height()):
             self.resize(width, height)

@@ -7,7 +7,7 @@ import html
 import difflib
 import subprocess
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QSettings
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
     QTabWidget, QWidget, QLabel, QLineEdit, QPushButton,
@@ -15,7 +15,10 @@ from PyQt6.QtWidgets import (
 )
 
 
-class PatchDiffViewer(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class PatchDiffViewer(ScreenDialog):
 
     def __init__(self, parent=None, language="de"):
         super().__init__(parent)
@@ -24,9 +27,21 @@ class PatchDiffViewer(QDialog):
             normalized_language = "gr"
         self.lang = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
         self.report = ""
-        self.setMinimumSize(1000, 700)
+        self.resize(1000, 700)
         self.build_ui()
         self.translate_ui()
+        self._settings = QSettings("speedy005", "OSCamPatchManager")
+        saved = self._settings.value("patch_diff/geometry")
+        if saved:
+            try:
+                self.center_on_show = not self.restoreGeometry(saved)
+            except (TypeError, RuntimeError):
+                self.center_on_show = True
+        self.finished.connect(self._save_geometry)
+
+    def _save_geometry(self, _result):
+        self._settings.setValue("patch_diff/geometry", self.saveGeometry())
+        self._settings.sync()
 
     def t(self, de, en):
         translations = {
@@ -144,7 +159,7 @@ class PatchDiffViewer(QDialog):
         return de if self.lang == "de" else translations.get(de, {}).get(self.lang, en)
 
     def build_ui(self):
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
 
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs)

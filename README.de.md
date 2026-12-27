@@ -1,4 +1,16 @@
-# OSCam Patch Manager — 3.1.9
+# OSCam Patch Manager — 3.2.0
+
+Hauptfenster, Patch-Vergleich, Musikplayer und Dialoge lassen sich verkleinern. Scrollleisten halten die Bedienelemente bei hoher DPI-Skalierung erreichbar. Hauptfenster, Patch-Vergleich und Musikplayer merken sich Größe und Position. F11 schaltet das Hauptfenster in den Vollbildmodus und zurück.
+
+## Fenster und Skalierung
+
+Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
+
+Für das Update von 3.1.9 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+
+Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
+
+## Frühere Versionen
 
 Version 2.8.1 ergänzt Fork-Vergleich und Sync fork für den verifizierten Inhaber speedy005. Repository speedy005/oscam-emu-new und master wählen, Workflows laden, Änderungen prüfen und die Synchronisierung auf GitHub manuell bestätigen. Signiertes Delta von 2.8.0; unveränderter Signaturschlüssel.
 

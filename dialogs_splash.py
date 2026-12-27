@@ -287,7 +287,10 @@ def _splash_rest_text(language, key, **kwargs):
     return _SPLASH_REST_TEXTS[lang][key].format(**kwargs)
 
 
-class GithubConfigDialog(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class GithubConfigDialog(ScreenDialog):
     """GitHub-Konfiguration für den Patch Manager."""
 
     def __init__(self, parent=None):
@@ -305,10 +308,10 @@ class GithubConfigDialog(QDialog):
         self.setWindowTitle(
             tr("github_dialog_title", "GitHub-Konfiguration")
         )
-        self.setMinimumWidth(700)
         self.resize(900, 560)
 
-        layout = QFormLayout(self)
+        layout = QFormLayout()
+        self.make_content().addLayout(layout)
 
         self.patch_repo = QLineEdit()
         self.patch_branch = QLineEdit("master")
@@ -462,7 +465,6 @@ class AnalogClock(QWidget):
         self.timer.timeout.connect(self.update)
         self.timer.start(1000)
 
-        self.setMinimumSize(100, 100)
 
     def paintEvent(self, event):
         side = min(self.width(), self.height())

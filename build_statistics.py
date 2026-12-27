@@ -34,7 +34,6 @@ class BuildStatisticsDialog(ModuleViewDialog):
 
         self.setWindowTitle(self.tr("Build-Statistik", "Build statistics"))
         self.resize(1050, 680)
-        self.setMinimumSize(760, 500)
 
         self._build_ui()
         self._apply_theme()

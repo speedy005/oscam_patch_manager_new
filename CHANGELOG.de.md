@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.0
+
+- Hauptfenster, Patch-Vergleich, Musikplayer und Dialoge lassen sich verkleinern. Scrollleisten halten die Bedienelemente bei hoher DPI-Skalierung erreichbar. Hauptfenster, Patch-Vergleich und Musikplayer merken sich Größe und Position. F11 schaltet das Hauptfenster in den Vollbildmodus und zurück.
+
+---
+
 # OSCam Patch-Manager 3.1.9
 
 - Die Copyright-Zeile bleibt auch nach einer [MUSIC]-Meldung zentriert.

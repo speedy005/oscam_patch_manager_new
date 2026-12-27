@@ -136,7 +136,8 @@ atexit.register((first_start.ROOT/'saved').write_text, '90')
         for launcher in ("starter.py", "startup.py"):
             code = (first_start.ROOT / launcher).read_text(encoding="utf-8-sig")
             self.assertNotIn("main_window.update_ui_texts", code)
-            self.assertIn("main_window.showFullScreen()", code)
+            self.assertIn("main_window.show_saved_window()", code)
+            self.assertNotIn("main_window.showFullScreen()", code)
 
     def test_legacy_qt_parent_wait_excludes_interpreter_wrapper(self):
         from types import SimpleNamespace

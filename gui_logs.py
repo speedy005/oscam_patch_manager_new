@@ -2079,10 +2079,11 @@ class PatchManagerLogsMixin:
 
         def show_analysis_window(window_title, body, severity="info"):
             """Display analysis results in a dedicated, read-only window."""
-            result_dialog = QDialog(self)
+            from gui_screen_fit import ScreenDialog
+            result_dialog = ScreenDialog(self)
             result_dialog.setWindowTitle(window_title)
             result_dialog.resize(900, 650)
-            result_layout = QVBoxLayout(result_dialog)
+            result_layout = result_dialog.make_content()
             heading = QLabel(window_title, result_dialog)
             heading.setWordWrap(True)
             result_layout.addWidget(heading)
@@ -2466,13 +2467,13 @@ class PatchManagerLogsMixin:
 
         is_de = str(getattr(self, "LANG", LANG)).lower().startswith("de")
         title = _log_ui_text(self, 'dialog_995')
-        dialog = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        dialog = ScreenDialog(self)
         dialog.setWindowTitle(title)
         dialog.resize(1080, 650)
         # Avoid forcing a very wide window on smaller displays; action buttons
         # are already arranged in separate rows below.
-        dialog.setMinimumSize(720, 500)
-        layout = QVBoxLayout(dialog)
+        layout = dialog.make_content()
         summary_label = QLabel()
         layout.addWidget(summary_label)
         filter_row = QHBoxLayout()
@@ -2709,10 +2710,11 @@ class PatchManagerLogsMixin:
             if row < 0 or row >= len(current_rows):
                 return
             item = current_rows[row]
-            preview = QDialog(dialog)
+            from gui_screen_fit import ScreenDialog
+            preview = ScreenDialog(dialog)
             preview.setWindowTitle((_log_ui_text(self, 'dialog_1229')) + item["file"])
             preview.resize(900, 600)
-            preview_layout = QVBoxLayout(preview)
+            preview_layout = preview.make_content()
             path_label = QLabel(item["path"])
             path_label.setWordWrap(True)
             preview_layout.addWidget(path_label)
@@ -2745,10 +2747,11 @@ class PatchManagerLogsMixin:
                 )
                 return
             first, second = (current_rows[i] for i in selected_indexes)
-            diff_dialog = QDialog(dialog)
+            from gui_screen_fit import ScreenDialog
+            diff_dialog = ScreenDialog(dialog)
             diff_dialog.setWindowTitle((_log_ui_text(self, 'dialog_1268')) + first["file"] + " ↔ " + second["file"])
             diff_dialog.resize(1000, 680)
-            diff_layout = QVBoxLayout(diff_dialog)
+            diff_layout = diff_dialog.make_content()
             details = QLabel(
                 (_log_ui_text(self, "rest_comparison_details").format(first=first["file"], first_status=_log_display_status(self, first["status"]), second=second["file"], second_status=_log_display_status(self, second["status"])))
             )
@@ -2901,10 +2904,10 @@ class PatchManagerLogsMixin:
                     except OSError as exc:
                         unreadable.append(f"{item['file']}: {exc}")
             duplicates = [group for group in digest_groups.values() if len(group) > 1]
-            result_dialog = QDialog(dialog)
+            result_dialog = ScreenDialog(dialog)
             result_dialog.setWindowTitle(_log_ui_text(self, 'dialog_1419'))
             result_dialog.resize(800, 500)
-            result_layout = QVBoxLayout(result_dialog)
+            result_layout = result_dialog.make_content()
             result_text = QTextEdit(result_dialog)
             result_text.setReadOnly(True)
             lines = []
@@ -2926,10 +2929,11 @@ class PatchManagerLogsMixin:
 
         def show_build_summary():
             """Show a compact read-only health summary for the currently scanned logs."""
-            summary_dialog = QDialog(dialog)
+            from gui_screen_fit import ScreenDialog
+            summary_dialog = ScreenDialog(dialog)
             summary_dialog.setWindowTitle(_log_ui_text(self, 'dialog_1445'))
             summary_dialog.resize(760, 520)
-            summary_layout = QVBoxLayout(summary_dialog)
+            summary_layout = summary_dialog.make_content()
             summary_text = QTextEdit(summary_dialog)
             summary_text.setReadOnly(True)
             summary_layout.addWidget(summary_text, 1)
@@ -2976,10 +2980,10 @@ class PatchManagerLogsMixin:
 
         def check_log_integrity():
             """Perform read-only sanity checks on available log files."""
-            result_dialog = QDialog(dialog)
+            result_dialog = ScreenDialog(dialog)
             result_dialog.setWindowTitle(_log_ui_text(self, 'report_2187'))
             result_dialog.resize(900, 560)
-            result_layout = QVBoxLayout(result_dialog)
+            result_layout = result_dialog.make_content()
             result_text = QTextEdit(result_dialog)
             result_text.setReadOnly(True)
             result_layout.addWidget(result_text, 1)
@@ -3061,10 +3065,11 @@ class PatchManagerLogsMixin:
                 )
                 return
             item = current_rows[row]
-            findings_dialog = QDialog(dialog)
+            from gui_screen_fit import ScreenDialog
+            findings_dialog = ScreenDialog(dialog)
             findings_dialog.setWindowTitle((_log_ui_text(self, 'findings_findings_title')) + item["file"])
             findings_dialog.resize(900, 560)
-            findings_layout = QVBoxLayout(findings_dialog)
+            findings_layout = findings_dialog.make_content()
             findings_path = QLabel(item["path"])
             findings_path.setWordWrap(True)
             findings_layout.addWidget(findings_path)
@@ -3332,11 +3337,11 @@ class PatchManagerLogsMixin:
                                      QLineEdit, QComboBox, QPlainTextEdit,
                                      QPushButton, QFileDialog, QMessageBox)
         is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
-        dialog = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        dialog = ScreenDialog(self)
         dialog.setWindowTitle(_log_ui_text(self, 'ui_1538'))
         dialog.resize(850, 560)
-        dialog.setMinimumSize(600, 380)
-        layout = QVBoxLayout(dialog)
+        layout = dialog.make_content()
         filters = QHBoxLayout()
         filters.addWidget(QLabel(_log_ui_text(self, 'ui_1543')))
         level = QComboBox()
@@ -3426,10 +3431,11 @@ class PatchManagerLogsMixin:
         from PyQt6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QFileDialog, QMessageBox
 
         is_de = str(getattr(self, "LANG", LANG)).lower().startswith("de")
-        dialog = QDialog(self)
+        from gui_screen_fit import ScreenDialog
+        dialog = ScreenDialog(self)
         dialog.setWindowTitle(_log_ui_text(self, 'ui_1632'))
         dialog.resize(900, 620)
-        layout = QVBoxLayout(dialog)
+        layout = dialog.make_content()
         intro = QLabel(
             _log_ui_text(self, 'ui_1636')
         )

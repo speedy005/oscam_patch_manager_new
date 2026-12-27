@@ -282,10 +282,7 @@ def main():
             main_window = PatchManagerGUI()
             main_window.setWindowTitle(APP_TITLE)
 
-            # True fullscreen: no title bar or taskbar. Qt layouts should adapt
-            # to the available screen size; widget-specific fixed sizes in gui.py
-            # may still need responsive-layout adjustments.
-            main_window.showFullScreen()
+            main_window.show_saved_window()
             main_window.raise_()
             main_window.activateWindow()
 

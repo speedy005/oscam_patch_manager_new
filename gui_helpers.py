@@ -384,9 +384,10 @@ def patch_selection(owner, config_path):
         QMessageBox.warning(owner, owner.TEXT["choice_title"], owner.TEXT["choice_invalid"])
         return False
 
-    dlg = QDialog(owner)
-    dlg.setMinimumWidth(530)
-    layout = QVBoxLayout(dlg)
+    from gui_screen_fit import ScreenDialog
+    dlg = ScreenDialog(owner)
+    dlg.resize(560, 440)
+    layout = dlg.make_content()
     from PyQt6.QtWidgets import QButtonGroup
     group = QButtonGroup(dlg)
     radios = {}

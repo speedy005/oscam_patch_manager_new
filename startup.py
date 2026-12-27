@@ -588,7 +588,7 @@ def main():
             main_window = PatchManagerGUI()
 
             main_window.setWindowTitle("OSCam Emu Patch Manager new - by speedy005")
-            main_window.showFullScreen()
+            main_window.show_saved_window()
             if ui_debug_enabled():
                 main_window._debug_timer = QTimer(main_window)
                 main_window._debug_timer.setSingleShot(True)
@@ -599,15 +599,7 @@ def main():
                 QTimer.singleShot(3000, lambda: print(_startup_text("timer_test"), flush=True))
             main_window.raise_()
 
-            # Fenstergeometrie nach dem Anzeigen wiederherstellen.
-
             def restore_main_window():
-                ui_debug(_startup_text("trace_restore"), flush=True)
-                try:
-                    main_window._restore_window_state_after_show()
-                except Exception:
-                    traceback.print_exc()
-
                 def debug_layout_sizes():
                     from ui_components import layout_line
 

@@ -182,7 +182,10 @@ def get_progress():
     return result
 
 
-class AchievementDialog(QDialog):
+from gui_screen_fit import ScreenDialog
+
+
+class AchievementDialog(ScreenDialog):
     def __init__(self, parent=None, language="de"):
         super().__init__(parent)
         self.language = str(language).lower()[:2]
@@ -198,7 +201,6 @@ class AchievementDialog(QDialog):
         }
         self.setWindowTitle(dialog_titles.get(lang, dialog_titles["en"]))
         self.resize(620, 600)
-        self.setMinimumSize(480, 400)
 
         # Gespeicherte Größe und Position des Erfolgsfensters wiederherstellen.
         self._geometry_settings = QSettings(
@@ -208,9 +210,9 @@ class AchievementDialog(QDialog):
             "achievement/geometry"
         )
         if saved_geometry:
-            self.restoreGeometry(saved_geometry)
+            self.center_on_show = not self.restoreGeometry(saved_geometry)
 
-        layout = QVBoxLayout(self)
+        layout = self.make_content()
 
         header_titles = {
             "de": "🏆 OSCam Erfolgssystem",

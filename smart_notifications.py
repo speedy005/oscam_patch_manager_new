@@ -41,7 +41,6 @@ class SmartNotificationsDialog(ModuleViewDialog):
         self.setWindowTitle(self.tr("Smart-Benachrichtigungen",
                                     "Smart notifications"))
         self.resize(1050, 700)
-        self.setMinimumSize(780, 520)
 
         self._build_ui()
         self._apply_theme()

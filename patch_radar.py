@@ -34,7 +34,6 @@ class PatchRadarDialog(ModuleViewDialog):
 
         self.setWindowTitle(self.tr_text("OSCam Patch-Radar", "OSCam Patch Radar"))
         self.resize(900, 650)
-        self.setMinimumSize(740, 520)
 
         # Restore the last window size.
         self.settings = QSettings(
