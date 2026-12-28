@@ -1,4 +1,14 @@
-# OSCam Patch Manager — 3.2.5
+# OSCam Patch Manager — 3.2.6
+
+## WebIf · 3.2.6
+
+Über **WebIf** lassen sich lokale Receiverprofile verwalten, das Webinterface im Browser öffnen und die Anzahl der Clients und Reader prüfen. Private IP-Adresse und Port eingeben. Die Anmeldung erfordert HTTPS mit vertrauenswürdigem Zertifikat und Digest-Authentifizierung. Zugangsdaten werden nur auf Wunsch im Systemtresor gespeichert. Browserlinks enthalten keine Zugangsdaten.
+
+Die Logvorschau zeigt Ereigniszähler. Vor dem Kopieren prüfen. Profiländerungen sichern den vorherigen Stand lokal ohne Passwörter. Der Cleaner verschiebt alte temporäre Receiverdateien nach Bestätigung in Quarantäne. Der Generator erstellt eine neue oscam.conf mit zufälligen Zugangsdaten und Zugriff für localhost. Diese Datei vertraulich behandeln. Die Zugriffsliste beschränkt die Netzwerkbindung des Dienstes nicht.
+
+Ein Klick aufs Banner öffnet die PNG-Vorschau mit Speichern und Zurücksetzen. Das WebIf-Menü bietet auch den Build-Ordner und Style-Mix. Zu den fünf neuen Farbpaletten gehört Speedy005 Neon Green. Das Datum zeigt den Wochentag. Spanisch und Portugiesisch stehen in der Hauptsprachauswahl bereit.
+
+Herzlichen Dank an **Delpiero** für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!
 
 „Patch zippen“ packt ausschließlich `portable/output/oscam-emu.patch` in `portable/output/oscam-emu.zip` und ersetzt eine vorhandene ZIP ohne Rückfrage. Manuelle Kopien unter eigenen Namen speichern. Die Namen `oscam-emu.patch.auto.<sha256>.bak` sowie das frühere Format `oscam-emu.patch.<sha256>.bak` mit Exportkopf sind für automatische Sicherungen reserviert. Bei unverändertem Patch erfolgt keine Bereinigung. Nach erfolgreicher Prüfung bleibt nur die letzte automatische Patch-Sicherung erhalten. Vor dem Entfernen älterer automatischer Sicherungen prüft das Programm SHA-256 und liest den neuen Patch zurück. Der InfoScreen zeigt Pfade, Bereinigungen und ZIP-Prüfungen.
 
@@ -14,7 +24,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.4 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.5 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

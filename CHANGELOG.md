@@ -1,3 +1,35 @@
+# OSCam Patch-Manager 3.2.6
+
+English
+
+Special thanks to Delpiero for his ideas and the new features he contributed through his mod!
+
+- Manage receiver profiles, open WebIf in your browser and check live client and reader counts. You can save credentials in the system vault.
+- The log preview shows only event types and counts. Profiles are backed up before changes. The cleaner quarantines old temporary files.
+- Generate a local oscam.conf and open the build folder directly.
+- See the day of the week, try Style Mix, four Delpiero themes and Speedy005 Neon Green. Preview and save a custom banner or restore the original.
+
+Español
+
+¡Muchas gracias a Delpiero por sus ideas y las nuevas funciones que aportó con su versión modificada!
+
+- Gestiona perfiles de receptores, abre WebIf en el navegador y consulta en directo el número de clientes y lectores. Puedes guardar las credenciales en el almacén seguro del sistema.
+- La vista previa del registro solo muestra los tipos de eventos y su frecuencia. Se crea una copia de los perfiles antes de modificarlos. La herramienta de limpieza pone en cuarentena los archivos temporales antiguos.
+- Genera un archivo oscam.conf local y abre directamente la carpeta de compilación.
+- Consulta el día de la semana y prueba Style Mix, los cuatro temas de Delpiero y Speedy005 Neon Green. Puedes previsualizar y guardar un banner personalizado o restaurar el original.
+
+Português
+
+Muito obrigado ao Delpiero pelas suas ideias e pelas novas funcionalidades que introduziu na sua versão modificada!
+
+- Faça a gestão dos perfis dos recetores, abra o WebIf no navegador e consulte em tempo real o número de clientes e leitores. Pode guardar as credenciais no cofre do sistema.
+- A pré-visualização do registo mostra apenas os tipos de eventos e a sua frequência. Antes de cada alteração é criada uma cópia de segurança dos perfis. A ferramenta de limpeza coloca os ficheiros temporários antigos em quarentena.
+- Gere um ficheiro oscam.conf local e abra diretamente a pasta de compilação.
+- Consulte o dia da semana e experimente o Style Mix, os quatro temas do Delpiero e o Speedy005 Neon Green. Pode pré-visualizar e guardar uma faixa personalizada ou repor a original.
+
+
+---
+
 # OSCam Patch-Manager 3.2.5
 
 - Only the latest automatic patch backup is retained after verification. The program checks SHA-256 and reads back the new patch before removing older automatic backups. The InfoScreen shows the paths, cleanup results and ZIP checks.

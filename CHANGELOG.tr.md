@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.2.6
+
+Fikirleri ve kendi mod sürümünde sunduğu yeni özellikler için Delpiero’ya çok teşekkürler!
+
+- Alıcı profillerini yönetin, WebIf’i tarayıcıda açın ve istemci ve okuyucu sayılarını anlık olarak kontrol edin. İsterseniz oturum açma bilgilerini sistemin kimlik bilgisi kasasına kaydedebilirsiniz.
+- Günlük önizlemesi yalnızca olay türlerini ve sayılarını gösterir. Değişikliklerden önce profiller yedeklenir. Temizleme aracı eski geçici dosyaları karantinaya alır.
+- Yerel bir oscam.conf dosyası oluşturun ve derleme klasörünü doğrudan açın.
+- Haftanın gününü görün, Style Mix’i, Delpiero’nun dört temasını ve Speedy005 Neon Green’i deneyin. Kendi banner görselinizi önizleyip kaydedebilir veya özgün görsele dönebilirsiniz.
+
+
+---
+
 # OSCam Patch-Manager 3.2.5
 
 - Doğrulamadan sonra yalnızca en son otomatik yama yedeği saklanır. Program eski otomatik yedekleri silmeden önce SHA-256 değerini doğrular ve yeni yamayı tekrar okur. InfoScreen yolları, temizleme sonuçlarını ve ZIP kontrollerini gösterir.

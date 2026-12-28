@@ -1,6 +1,16 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.5
+# ⚡ OSCam Emu Patch Manager 3.2.6
+
+## WebIf · 3.2.6
+
+Open **WebIf** to manage local receiver profiles, launch the browser or check the number of clients and readers. Enter a private IP address and port. Login requires HTTPS with a trusted certificate and Digest authentication. Credentials are stored only on request in the system vault. Browser links contain no credentials.
+
+The log preview shows event counts. Review them before copying. Profile changes back up previous settings locally without passwords. The cleaner quarantines old temporary receiver files after confirmation. The generator writes a new oscam.conf with random credentials and localhost access. Keep this file private. The access list does not bind the listening socket.
+
+Click the banner to preview, save or reset a PNG. The WebIf menu also opens the build directory and offers Style Mix. Five new palettes include Speedy005 Neon Green. The date shows the weekday. Spanish and Portuguese are available in the main language list.
+
+Special thanks to **Delpiero** for his ideas and the new features he contributed through his mod!
 
 Zip Patch archives only `portable/output/oscam-emu.patch` as `portable/output/oscam-emu.zip`, replacing any existing ZIP without prompting. Use distinct names for manual copies. The names `oscam-emu.patch.auto.<sha256>.bak` and the earlier `oscam-emu.patch.<sha256>.bak` format with an export header are reserved for automatic backups. An unchanged patch does not trigger cleanup. Only the latest automatic patch backup is retained after verification. The program checks SHA-256 and reads back the new patch before removing older automatic backups. The InfoScreen shows the paths, cleanup results and ZIP checks.
 
@@ -16,7 +26,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.4 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.5 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 

@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.2.6
+
+Herzlichen Dank an Delpiero für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!
+
+- Receiverprofile verwalten, das WebIf im Browser öffnen und Clients und Reader live prüfen. Auf Wunsch speichert der Systemtresor die Zugangsdaten.
+- Die Logvorschau zeigt nur Ereignistypen und Häufigkeiten. Vor Änderungen werden Profile gesichert. Der Cleaner verschiebt alte temporäre Dateien in Quarantäne.
+- Der Generator erstellt eine lokale oscam.conf. Der Build-Ordner lässt sich direkt öffnen.
+- Neu sind die Wochentagsanzeige, Style-Mix, vier Delpiero-Designs und Speedy005 Neon Green. Eigene Banner lassen sich vorab ansehen, speichern und auf das Original zurücksetzen.
+
+
+---
+
 # OSCam Patch-Manager 3.2.5
 
 - Nach erfolgreicher Prüfung bleibt nur die letzte automatische Patch-Sicherung erhalten. Vor dem Entfernen älterer automatischer Sicherungen prüft das Programm SHA-256 und liest den neuen Patch zurück. Der InfoScreen zeigt Pfade, Bereinigungen und ZIP-Prüfungen.

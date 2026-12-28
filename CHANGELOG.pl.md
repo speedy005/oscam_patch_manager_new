@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.2.6
+
+Serdeczne podziękowania dla Delpiero za jego pomysły i nowe funkcje, które wprowadził w swojej modyfikacji!
+
+- Zarządzaj profilami odbiorników, otwieraj WebIf w przeglądarce i sprawdzaj na żywo liczbę klientów i czytników. Dane logowania możesz zapisać w systemowym magazynie poświadczeń.
+- Podgląd dziennika pokazuje tylko typy zdarzeń i liczbę ich wystąpień. Przed zmianami powstaje kopia zapasowa profili. Narzędzie czyszczące przenosi stare pliki tymczasowe do kwarantanny.
+- Wygeneruj lokalny plik oscam.conf i otwórz bezpośrednio folder kompilacji.
+- Sprawdź dzień tygodnia i wypróbuj Style Mix, cztery motywy Delpiero oraz Speedy005 Neon Green. Możesz podejrzeć i zapisać własny baner lub przywrócić oryginał.
+
+
+---
+
 # OSCam Patch-Manager 3.2.5
 
 - Po weryfikacji pozostaje tylko najnowsza automatyczna kopia łatki. Przed usunięciem starszych kopii program sprawdza SHA-256 i ponownie odczytuje nową łatkę. InfoScreen pokazuje ścieżki, wyniki czyszczenia i kontroli ZIP.

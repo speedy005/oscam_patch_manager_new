@@ -586,7 +586,16 @@ DIFF_COLORS = {
     },
 }
 
-current_diff_colors = DIFF_COLORS["Classics"]
+# Colour concepts by delpiero. Hover/pressed colours adjusted for contrast.
+for _style, _palette in {
+    "Delpiero_Azzurro": ("#0055A4","#FFFFFF","#0067C5","#003366","#0F172A"),
+    "Delpiero_Gold_Black": ("#18181B","#FACC15","#27272A","#564000","#09090B"),
+    "Delpiero_Italia": ("#006847","#FFFFFF","#CE2B37","#004D33","#14181C"),
+    "Juve Bianconero": ("#222222","#FFFFFF","#414141","#101010","#0A0A0A"),
+    "Speedy005 Neon Green": ("#103520","#98FF45","#1A4D32","#072314","#06140D"),
+}.items():
+    DIFF_COLORS[_style] = dict(zip(("bg","fg","hover","active","window_bg"),_palette))
+current_diff_colors = DIFF_COLORS["Classics"].copy()
 current_color_name = "Classics"
 
 def fill_missing_keys(texts):

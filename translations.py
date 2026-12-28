@@ -3350,3 +3350,6 @@ for _lang, _caption in {
 from patch_status import ui_labels as _patch_ui_labels
 for _language_key in ("de", "en", "gr", "it", "pl", "tr"):
     TEXTS[_language_key]["patch_renew"] = _patch_ui_labels(_language_key)[0]
+
+from extended_languages import es, pt
+TEXTS.update(es=es, pt=pt)

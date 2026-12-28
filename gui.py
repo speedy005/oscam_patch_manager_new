@@ -674,7 +674,7 @@ class PatchManagerGUI(
         self.NCAM_PATH = os.path.normpath(stored_ncam)
 
         stored_lang = str(self.current_config.get("language", "de")).lower()
-        self.LANG = stored_lang if stored_lang in ("de", "en", "it", "pl", "tr", "gr") else "de"
+        self.LANG = stored_lang if stored_lang in ("de", "en", "it", "pl", "tr", "gr", "es", "pt") else "de"
 
         # TEXT muss VOR init_ui() verfügbar sein.
         # init_ui() erzeugt bereits Buttons/Labels und verwendet dafür
@@ -1134,7 +1134,7 @@ class PatchManagerGUI(
             selected_code = selected.strip().lower()[:2]
             self.LANG = (
                 selected_code
-                if selected_code in ("de", "en", "it", "pl", "tr", "gr")
+                if selected_code in ("de", "en", "it", "pl", "tr", "gr", "es", "pt")
                 else "en"
             )
             if hasattr(self, "seasonal"):
@@ -3738,17 +3738,9 @@ class PatchManagerGUI(
         self.original_pixmap = None
 
         try:
-            url = (
-                "https://raw.githubusercontent.com/"
-                "speedy005/oscam_patch_manager_new/master/"
-                "speedy_banner.png"
-            )
-
-            resp = requests.get(url, timeout=5)
-            resp.raise_for_status()
-
-            pixmap = QPixmap()
-            if pixmap.loadFromData(resp.content):
+            from receiver_dialog import current_banner
+            pixmap = current_banner(self)
+            if not pixmap.isNull():
                 self.original_pixmap = pixmap
                 QTimer.singleShot(0, self._fit_header_logo)
             else:
@@ -4657,7 +4649,7 @@ class PatchManagerGUI(
        
 
         self.language_box = QComboBox()
-        self.language_box.addItems(["DE", "EN", "IT", "PL", "TR", "GR"])
+        self.language_box.addItems(["DE", "EN", "IT", "PL", "TR", "GR", "ES", "PT"])
         self.language_box.setFixedSize(80, B_HEIGHT)
         self.language_box.setStyleSheet(
             f"""
@@ -5077,6 +5069,8 @@ class PatchManagerGUI(
 
         settings_row.addWidget(self.commit_label)
         settings_row.addWidget(self.commit_spin)
+        from receiver_dialog import attach
+        attach(self, settings_row)
 
         # Backup-Button direkt hinter der Commit-Anzahl-Auswahl
         #settings_row.addWidget(self.btn_backup_gui)
@@ -5297,7 +5291,8 @@ class PatchManagerGUI(
             # Aktiviert die digitale Uhrzeit-Aktualisierung:
             self.digital_clock.setText(now.toString("HH:mm:ss"))
             # Aktualisiert das Datum:
-            self.date_label.setText(now.toString("dd.MM.yyyy"))
+            from receiver_dialog import weekday
+            self.date_label.setText(weekday(now, self.LANG))
 
         self.clock_timer = QTimer(self)
         self.clock_timer.timeout.connect(update_digital_clock)
