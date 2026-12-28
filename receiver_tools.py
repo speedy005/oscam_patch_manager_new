@@ -35,14 +35,16 @@ def endpoint(address, port, secure=True):
 
 
 def account(url):
-    require(url.startswith('https://'))
+    from urllib.parse import urlsplit
+    parts = urlsplit(url)
+    require(url == endpoint(parts.hostname, parts.port, parts.scheme == 'https'))
     return hashlib.sha256(url.encode()).hexdigest()
 
 
 def vault(url, action, user='', password=''):
     """Explicit native backends only. Never fall back to plaintext keyrings."""
     from webif_style_transfer import Vault
-    identity = 'receiver-https:' + account(url)
+    identity = ('receiver-https:' if url.startswith('https://') else 'receiver-http:') + account(url)
     key = Vault()
     if action == 'forget':
         key.delete(identity)
@@ -57,33 +59,132 @@ def vault(url, action, user='', password=''):
         raise ValueError('invalid')
 
 
-def status(address, port, secure, user='', password='', *, session_factory=None):
-    """Report only counts, never return raw XML, channel names or server errors."""
-    import requests
-    from requests.auth import HTTPDigestAuth
-    url = endpoint(address, port, secure)
-    require(not (user or password) or (secure and user and password))
+class WebIfError(Exception):
+    """Fixed labels only. No raw receiver response crosses the UI boundary."""
+
+
+STATUS_PATH = '/oscamapi.html?part=status'
+_MEDIA = {'application/xml', 'text/xml', 'text/html', 'application/json',
+          'text/plain', 'application/xhtml+xml', 'application/octet-stream'}
+
+
+def _parse_status(text, detail):
+    detail['stage'] = 'XML'
+    if not text.strip():
+        detail['stage'] = 'EMPTY'
+        raise ValueError
+    start = text.lstrip()[:32].lower()
+    if start.startswith(('<html','<!doctype html','{','[')):
+        detail['stage'] = 'HTML' if start.startswith('<') else 'JSON'
+        raise ValueError
+    require('\x00' not in text)
+    has_log = '<!' in text
+    if has_log:
+        # Only OSCam's single trailing log CDATA is permitted. Never expand
+        # declarations, entities or comments. Do not repair malformed XML.
+        detail['stage'] = 'XML-BLOCKED'
+        require(text.count('<!') == 1)
+        before, marker, after = text.partition('<![CDATA[')
+        require(marker and before.rstrip().endswith('<log>'))
+        _, end, tail = after.partition(']]>')
+        require(end and re.fullmatch(r'\s*</log>\s*</oscam>\s*',tail))
+    detail['stage'] = 'XML'
+    root = ET.fromstring(text)
+    detail['stage'] = 'OSCAM-ROOT'
+    require(root.tag == 'oscam')
+    detail['stage'] = 'API-ERROR'
+    require(root.find('.//error') is None)
+    detail['stage'] = 'STATUS'
+    require(len(root.findall('status')) == 1)
+    if has_log:
+        detail['stage'] = 'LOG-FORMAT'
+        require(len(root.findall('log')) == 1 and root[-1].tag == 'log' and not len(root[-1]))
+        root[-1].clear()
+    detail['stage'] = 'XML-OK'
+    return root
+
+
+def _read_status(session, url, user, password, detail):
+    from requests.auth import HTTPBasicAuth, HTTPDigestAuth
     auth = HTTPDigestAuth(user,password) if user else None
-    with (session_factory or requests.Session)() as session:
-        session.trust_env = False
-        with session.get(url+'/oscamapi.html?part=status', timeout=(3,5), auth=auth,
+    for attempt in range(2):
+        with session.get(url+STATUS_PATH, timeout=(3,5), auth=auth,
                          allow_redirects=False, verify=True, stream=True,
                          headers={'Accept-Encoding':'identity'}) as response:
-            if response.status_code in (401,403):
+            media = response.headers.get('Content-Type','').partition(';')[0].strip().lower()
+            detail.update(code=response.status_code if 100 <= response.status_code <= 599 else 0,
+                          media=media if media in _MEDIA else ('OTHER' if media else '—'),
+                          stage='HTTP')
+            if response.status_code == 403:
+                raise WebIfError('forbidden')
+            if response.status_code == 401:
+                challenge = response.headers.get('WWW-Authenticate','').strip()
+                # Only a Basic-only challenge from the selected origin after policy checks.
+                if (attempt == 0 and user and not response.history
+                        and re.match(r'(?i)^basic(?:\s|$)',challenge)
+                        and not re.search(r'(?i)\bdigest\s',challenge)):
+                    if ':' in user:
+                        raise WebIfError('denied')
+                    if re.search(r'(?i)charset\s*=\s*"?utf-8',challenge):
+                        auth = HTTPBasicAuth(user.encode(), password.encode())
+                    else:
+                        auth = HTTPBasicAuth(user,password)
+                    continue
                 raise PermissionError()
-            require(response.status_code == 200)
-            require(response.headers.get('Content-Encoding','identity')=='identity')
+            if response.status_code != 200:
+                raise WebIfError('api')
+            detail['stage'] = 'CONTENT-ENCODING'
+            require(response.headers.get('Content-Encoding','identity').lower()=='identity')
+            detail['stage'] = 'BODY'
             buf = bytearray()
             end = time.monotonic()+8
             for chunk in response.iter_content(16384):
-                require(len(buf)+len(chunk)<=MAX and time.monotonic()<end)
+                detail['stage'] = 'SIZE'
+                require(len(buf)+len(chunk)<=MAX)
+                detail['stage'] = 'TIME'
+                require(time.monotonic()<end)
+                detail['stage'] = 'BODY'
                 buf.extend(chunk)
-    text = buf.decode('utf-8-sig')
-    require('<!' not in text and '\x00' not in text)
-    root = ET.fromstring(text)
-    require(root.tag=='oscam' and root.find('status') is not None and root.find('.//error') is None)
-    counts = Counter(c.get('type') for c in root.findall('./status/client'))
-    return counts['c'],counts['r']+counts['p']
+            detail['stage'] = 'UTF-8'
+            return buf.decode('utf-8-sig')
+
+
+def report(address, port, secure, user='', password='', *, approved_http=None, session_factory=None, diagnostic=None):
+    """Only totals and fixed status categories leave this function."""
+    import requests
+    detail = {} if diagnostic is None else diagnostic
+    url = endpoint(address, port, secure)
+    require(bool(user) == bool(password))
+    if user and not secure:
+        require(approved_http == url)
+    try:
+        with (session_factory or requests.Session)() as session:
+            session.trust_env = False
+            text = _read_status(session,url,user,password,detail)
+    except requests.exceptions.SSLError:
+        raise WebIfError('tls') from None
+    except requests.exceptions.Timeout:
+        raise WebIfError('timeout') from None
+    except (UnicodeError, ValueError):
+        raise WebIfError('api') from None
+    try:
+        root = _parse_status(text,detail)
+    except (ET.ParseError,ValueError):
+        raise WebIfError('api') from None
+    counts = Counter()
+    states = Counter()
+    for client in root.findall('./status/client'):
+        kind = client.get('type')
+        if kind not in ('c','r','p'):
+            continue
+        counts[kind] += 1
+        state = client.findtext('connection','').strip().lower()
+        states[state if state in ('connected','disconnected','error','timeout','rejected') else 'other'] += 1
+    return counts['c'],counts['r']+counts['p'],dict(sorted(states.items()))
+
+
+def status(*args, **kwargs):
+    return report(*args,**kwargs)[:2]
 
 
 def summary(text):

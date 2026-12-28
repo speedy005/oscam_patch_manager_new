@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Narzędzia odbiornika znajdują się przed przyciskiem Wybierz poprawkę. Można pobrać i skopiować liczniki OSCam bez nazw, adresów i kanałów. HTTPS obsługuje Digest i Basic na żądanie serwera. Osobne komunikaty dla TLS, HTTP 401 i HTTP 403. Po zapisaniu profilu dane logowania pozostają w pamięci. Logowanie przez lokalne HTTP i odświeżanie co 30 sekund wymagają wyraźnej zgody dla wybranego odbiornika. Zalecane HTTPS.
+
+Kontrola na żywo odczytuje stan OSCam w XML i pomija końcowy dziennik CDATA. Diagnostyka pokazuje ścieżkę API, kod HTTP, typ treści i etap analizy. XML-OK potwierdza odczyt stanu. Kopiowane są jedynie anonimowe liczniki. HTTP nie szyfruje danych nawet z Digest. Używaj go tylko w zaufanej sieci lokalnej.
+
 # OSCam Patch-Manager 3.2.6
 
 Serdeczne podziękowania dla Delpiero za jego pomysły i nowe funkcje, które wprowadził w swojej modyfikacji!

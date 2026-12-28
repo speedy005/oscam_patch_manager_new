@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Alıcı araçları, Yama seçimi düğmesinin önündedir. OSCam sayaçları adlar, adresler ve kanallar olmadan alınır ve kopyalanır. HTTPS, Digest ve sunucu isterse Basic yöntemini destekler. TLS, HTTP 401 ve HTTP 403 ayrı gösterilir. Profil kaydedilince oturum bilgileri bellekte kalır. Yerel HTTP girişi ve 30 saniyede bir sorgulama için seçili alıcıya açık onay gerekir. HTTPS önerilir.
+
+Canlı kontrol, OSCam durum XML verisini işler ve sondaki CDATA günlüğünü atar. Tanılama satırında API yolu, HTTP kodu, içerik türü ve işlem aşaması görünür. XML-OK durumun okunduğunu doğrular. Yalnızca anonim sayaçlar kopyalanır. Digest kullanılsa bile HTTP şifresizdir. Yalnızca güvenilir yerel ağda kullanın.
+
 # OSCam Patch-Manager 3.2.6
 
 Fikirleri ve kendi mod sürümünde sunduğu yeni özellikler için Delpiero’ya çok teşekkürler!

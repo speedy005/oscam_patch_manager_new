@@ -1,12 +1,20 @@
-# OSCam Patch Manager — 3.2.6
+# OSCam Patch Manager — 3.2.7
 
-## WebIf · 3.2.6
+## Receiver-Werkzeuge
 
-Über **WebIf** lassen sich lokale Receiverprofile verwalten, das Webinterface im Browser öffnen und die Anzahl der Clients und Reader prüfen. Private IP-Adresse und Port eingeben. Die Anmeldung erfordert HTTPS mit vertrauenswürdigem Zertifikat und Digest-Authentifizierung. Zugangsdaten werden nur auf Wunsch im Systemtresor gespeichert. Browserlinks enthalten keine Zugangsdaten.
+Der Live-Check verarbeitet OSCam-Statusmeldungen mit abschließendem CDATA-Logblock und verwirft dessen Inhalt. Die Diagnose zeigt API-Pfad, HTTP-Code, Medientyp und Prüfschritt. XML-OK bestätigt die Verarbeitung. Nur anonyme Zähler lassen sich kopieren. HTTP bleibt auch mit Digest unverschlüsselt. Nur im vertrauten lokalen Netz verwenden.
+
+Öffne **Receiver-Werkzeuge** direkt vor **Patch auswählen**. Gib die lokale IP und den WebIF-Port ein. **Live-Check** lädt die Statusvorschau. **Anonymisierten Status abrufen und kopieren** fragt den Receiver erneut ab und kopiert bei Erfolg nur die Anzahl der Clients, Reader und Verbindungszustände. Bei einem Fehler bleibt die Zwischenablage unverändert. Ein Rechtsklick auf den Hauptbutton öffnet die weiteren Aktionen.
+
+**HTTPS bevorzugen.** Das Zertifikat muss vertrauenswürdig sein und die eingegebene IP abdecken. Der Manager wechselt nie automatisch zu HTTP.
+
+**Receiver nur mit HTTP** – Öffne Receiver-Werkzeuge, wähle HTTP und trage die lokale IP und den Port aus dem Browser ein. Bei Bedarf Benutzername und Passwort eingeben. Bestätige das angezeigte Ziel für den einzelnen Abruf oder die Abfrage alle 30 Sekunden. HTTP ist unverschlüsselt. Dritte können Antworten manipulieren und bei Basic das Passwort mitlesen. Auch Digest ersetzt kein TLS. Nur im vertrauten lokalen Netz verwenden.
+
+Der Manager antwortet auf Digest oder Basic erst nach einer Serveranforderung. Nur **Login speichern** legt Zugangsdaten im Systemschlüsselbund ab, getrennt nach Protokoll, IP und Port. Ohne sicheren Schlüsselbund bleibt die Eingabe temporär. Bei 401 Anmeldung prüfen, bei 403 WebIF-Rechte prüfen. Fehler, Profil-, Reiter- oder Anmeldedatenwechsel stoppen die Automatik. Nur die Kopiertaste schreibt bereinigte Zähler in die Zwischenablage. Der Browser meldet sich separat an. Die Receiver-Konfiguration bleibt unverändert.
 
 Die Logvorschau zeigt Ereigniszähler. Vor dem Kopieren prüfen. Profiländerungen sichern den vorherigen Stand lokal ohne Passwörter. Der Cleaner verschiebt alte temporäre Receiverdateien nach Bestätigung in Quarantäne. Der Generator erstellt eine neue oscam.conf mit zufälligen Zugangsdaten und Zugriff für localhost. Diese Datei vertraulich behandeln. Die Zugriffsliste beschränkt die Netzwerkbindung des Dienstes nicht.
 
-Ein Klick aufs Banner öffnet die PNG-Vorschau mit Speichern und Zurücksetzen. Das WebIf-Menü bietet auch den Build-Ordner und Style-Mix. Zu den fünf neuen Farbpaletten gehört Speedy005 Neon Green. Das Datum zeigt den Wochentag. Spanisch und Portugiesisch stehen in der Hauptsprachauswahl bereit.
+Ein Klick aufs Banner öffnet die PNG-Vorschau mit Speichern und Zurücksetzen. Das Kontextmenü bietet auch den Build-Ordner und Style-Mix. Zu den fünf neuen Farbpaletten gehört Speedy005 Neon Green. Das Datum zeigt den Wochentag. Spanisch und Portugiesisch stehen in der Hauptsprachauswahl bereit.
 
 Herzlichen Dank an **Delpiero** für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!
 
@@ -24,7 +32,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.5 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.6 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

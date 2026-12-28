@@ -4,9 +4,9 @@ from datetime import datetime
 import secrets
 from PyQt6.QtCore import Qt, QUrl, QThread, pyqtSignal, QLocale, QDate, QTimer, QSize
 from PyQt6.QtGui import QDesktopServices, QPixmap, QImageReader, QIcon
-from PyQt6.QtWidgets import (QApplication,QComboBox,QDialog,QFileDialog,QFormLayout,
+from PyQt6.QtWidgets import (QApplication,QCheckBox,QComboBox,QDialog,QFileDialog,QFormLayout,
     QHBoxLayout,QLabel,QLineEdit,QMessageBox,QPlainTextEdit,QPushButton,QSpinBox,
-    QTabWidget,QVBoxLayout,QWidget,QMenu,QToolButton)
+    QTabWidget,QVBoxLayout,QWidget,QMenu,QScrollArea)
 from receiver_text import LABELS
 import receiver_tools as core
 
@@ -35,20 +35,24 @@ def ask(owner,title,details=''):
 
 
 class Probe(QThread):
-    result=pyqtSignal(str,int,int)
+    result=pyqtSignal(str,int,int,dict)
 
-    def __init__(self,parent,args):
+    def __init__(self,parent,args,approval):
         super().__init__(parent)
         self.args=args
+        self.approval=approval
+        self.diagnostic={}
 
     def run(self):
         try:
-            clients,readers=core.status(*self.args)
-            self.result.emit('online',clients,readers)
+            clients,readers,states=core.report(*self.args,approved_http=self.approval,diagnostic=self.diagnostic)
+            self.result.emit('online',clients,readers,states)
+        except core.WebIfError as exc:
+            self.result.emit(exc.args[0],0,0,{})
         except PermissionError:
-            self.result.emit('denied',0,0)
+            self.result.emit('denied' if self.args[2] or self.args[3] else 'http_login',0,0,{})
         except Exception:
-            self.result.emit('offline',0,0)
+            self.result.emit('offline',0,0,{})
         finally:
             self.args=()
 
@@ -61,7 +65,8 @@ class ReceiverDialog(QDialog):
         self.store=core.Store(folder(owner))
         self.worker=None
         self.setWindowTitle(self.t['tools'])
-        self.resize(760,520)
+        available=owner.screen().availableGeometry()
+        self.resize(min(820,int(available.width()*.92)),min(610,int(available.height()*.9)))
         layout=QVBoxLayout(self)
         self.tabs=QTabWidget()
         layout.addWidget(self.tabs)
@@ -83,7 +88,10 @@ class ReceiverDialog(QDialog):
 
     def tab(self,key):
         page=QWidget()
-        self.tabs.addTab(page,self.t.get(key,key))
+        scroll=QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(page)
+        self.tabs.addTab(scroll,self.t.get(key,key))
         return QVBoxLayout(page)
 
     def actions(self,layout,*entries):
@@ -125,17 +133,71 @@ class ReceiverDialog(QDialog):
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
-        page.addWidget(QLabel(self.t['vault']+' · '+self.t['secure']))
+        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)))
+        hint=QLabel(self.t['vault']+' · '+self.t['secure'])
+        hint.setWordWrap(True)
+        page.addWidget(hint)
         self.actions(page,*[(key,lambda k=key:self.login(k)) for key in ('load','store','forget')])
+        self.switch_tls=QPushButton(self.t['switch_tls'])
+        self.switch_tls.clicked.connect(self.use_https)
+        page.addWidget(self.switch_tls)
+        self.auto=QCheckBox(self.t['auto'])
+        page.addWidget(self.auto)
+        self.refresh_timer=QTimer(self)
+        self.refresh_timer.setSingleShot(True)
+        self.refresh_timer.setInterval(30000)
+        self.refresh_timer.timeout.connect(self.poll)
+        self.auto.clicked.connect(self.toggle_auto)
+        for sig in (self.user.textChanged,self.password.textChanged,self.profile.editTextChanged,
+                    self.tabs.currentChanged,self.finished):
+            sig.connect(self.stop_auto)
         self.state=QLabel('—')
+        self.state.setWordWrap(True)
         page.addWidget(self.state)
 
+    def use_https(self):
+        self.scheme.setCurrentIndex(0)
+        self.port.setFocus()
+        self.port.selectAll()
+
+    def stop_auto(self,*_):
+        self.refresh_timer.stop()
+        self.auto.setChecked(False)
+        self.approved_address=None
+
+    def toggle_auto(self,enabled):
+        self.stop_auto()
+        if enabled:
+            self.safe(self.start_auto)
+
+    def confirm_http(self,url,automatic=False):
+        warning=self.t['http_auth' if self.user.text() else 'http_warn']
+        details=url+('\n'+self.t['auto'] if automatic else '')
+        return ask(self,'HTTP',warning+'\n'+details)
+
+    def start_auto(self):
+        address=self.address()
+        url=core.endpoint(*address)
+        core.require(bool(self.user.text())==bool(self.password.text()))
+        if not address[2] and not self.confirm_http(url,True):
+            return
+        self.approved_address=address
+        self.auto.setChecked(True)
+        self.poll()
+
+    def poll(self):
+        if self.auto.isChecked() and self.approved_address==self.address():
+            self.safe(lambda:self.check(automatic=True))
+
     def clear_login(self):
+        self.stop_auto()
+        secure=self.scheme.currentIndex()==0
+        self.switch_tls.setVisible(not secure)
+        if hasattr(self,'preview'):
+            self.preview.clear()
         self.user.clear()
         self.password.clear()
-        self.state.setText('—')
-        for field in (self.user,self.password):
-            field.setEnabled(self.scheme.currentIndex()==0)
+        self.state.setText('—' if secure else self.t['http_warn'])
 
     def select(self,index):
         if index<0:
@@ -165,7 +227,12 @@ class ReceiverDialog(QDialog):
         if name in self.store.rows and not ask(self,self.t['save'],name):
             return
         self.store.replace({**self.store.rows,name:self.address()})
+        saved_address=self.address()
+        login=self.user.text(),self.password.text()
         self.reload(name)
+        if saved_address==self.address():
+            self.user.setText(login[0])
+            self.password.setText(login[1])
         self.result.setText(self.t['done'])
 
     def remove(self):
@@ -178,7 +245,7 @@ class ReceiverDialog(QDialog):
 
     def browser(self):
         url=core.endpoint(*self.address())
-        if self.address()[2] or ask(self,self.t['secure'],url):
+        if self.address()[2] or ask(self,self.t['http_warn'],url):
             core.require(QDesktopServices.openUrl(QUrl(url)))
 
     def login(self,action):
@@ -191,19 +258,28 @@ class ReceiverDialog(QDialog):
             if data:
                 self.user.setText(data[0])
                 self.password.setText(data[1])
-            else:
+            elif action=='forget':
                 self.clear_login()
             self.result.setText(self.t['done'])
         except Exception:
             self.result.setText(self.t['missing'])
 
-    def check(self):
+    def check(self,copy_result=False,automatic=False):
+        if self.worker is not None:
+            return
         address=self.address()
         url=core.endpoint(*address)
-        if not address[2] and not ask(self,self.t['secure'],url):
+        if automatic:
+            core.require(self.auto.isChecked() and self.approved_address==address)
+        elif not address[2] and not self.confirm_http(url):
             return
         core.require(bool(self.user.text())==bool(self.password.text()))
-        self.worker=Probe(self,(*address,self.user.text(),self.password.text()))
+        core.require(self.address()==address)
+        self.refresh_timer.stop()
+        self.copy_result=copy_result
+        self.preview.clear()
+        self.worker=Probe(self,(*address,self.user.text(),self.password.text()),
+                          None if address[2] else url)
         self.state.setText(self.t['busy'])
         self.tabs.setEnabled(False)
         self.close_btn.setEnabled(False)
@@ -211,14 +287,33 @@ class ReceiverDialog(QDialog):
         self.worker.finished.connect(self.finished_check)
         self.worker.start()
 
-    def show_status(self,key,c,r):
-        self.state.setText(self.t[key].format(c=c,r=r))
+    def show_status(self,key,c,r,states):
+        title=self.t[key].format(c=c,r=r)
+        detail=self.worker.diagnostic if self.worker else {}
+        display=title
+        if 'code' in detail:
+            display+=(f"\n{core.STATUS_PATH} · HTTP {detail['code']}"
+                      f" · Content-Type {detail['media']} · {detail['stage']}")
+        self.state.setText(display)
+        if key!='online':
+            self.stop_auto()
+            self.result.setText(title)
+            return
+        lines=['OSCam · '+title]
+        for name in ('connected','disconnected','error','timeout','rejected','other'):
+            if states.get(name):
+                lines.append(f'{self.t[name]}: {int(states[name])}')
+        self.preview.setPlainText('\n'.join(lines))
+        if self.copy_result:
+            self.safe(self.copy)
 
     def finished_check(self):
         self.tabs.setEnabled(True)
         self.close_btn.setEnabled(True)
         self.worker.deleteLater()
         self.worker=None
+        if self.auto.isChecked():
+            self.refresh_timer.start()
 
     def reject(self):
         if self.worker is None:
@@ -458,7 +553,7 @@ def banner(owner):
     d.deleteLater()
 
 
-def attach(owner,layout):
+def attach(owner):
     t=texts(owner)
     def show():
         try:
@@ -479,22 +574,27 @@ def attach(owner,layout):
         banner(owner)
     owner.logo_label.setCursor(Qt.CursorShape.PointingHandCursor)
     owner.logo_label.mousePressEvent=lambda e: choose() if e.button()==Qt.MouseButton.LeftButton else None
-    btn=QToolButton(owner)
-    btn.setText('WebIf')
-    btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+    from button_icons import icon_button
+    btn=icon_button('settings',t['tools'])
+    btn.setObjectName('rx_tools')
+    btn.clicked.connect(show)
+    btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
     menu=QMenu(btn)
-    btn.setMenu(menu)
+    btn.customContextMenuRequested.connect(lambda point:menu.exec(btn.mapToGlobal(point)))
     buttons={key:menu.addAction(t[key],fn) for key,fn in
              [('tools',show),('banner',choose),('build',builds),('mix',mix)]}
     def refresh():
         for key,act in buttons.items():
             act.setText(texts(owner)[key])
         owner.logo_label.setToolTip(texts(owner)['banner'])
-        btn.setToolTip(texts(owner)['tools'])
+        btn.setText(texts(owner)['tools'])
+        btn.setToolTip(texts(owner)['more'])
+        reflow=getattr(owner,'_patch_grid_reflow',None)
+        if reflow:reflow.reflow()
     menu.aboutToShow.connect(refresh)
     owner.language_box.currentIndexChanged.connect(lambda:QTimer.singleShot(0,refresh))
     refresh()
-    layout.addWidget(btn)
+    return btn
 
 
 def weekday(now,language):

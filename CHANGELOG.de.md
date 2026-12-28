@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Receiver-Werkzeuge steht direkt vor Patch auswählen. Anonymisierten Status abrufen und kopieren übernimmt OSCam-Zähler ohne Namen, Adressen oder Sender. HTTPS unterstützt Digest und auf Anforderung Basic. TLS-Fehler, HTTP 401 und HTTP 403 haben eigene Meldungen. Beim Speichern des Profils bleibt die aktuelle Anmeldung im Arbeitsspeicher. Lokale HTTP-Anmeldung und die Abfrage alle 30 Sekunden erfordern eine ausdrückliche Bestätigung für den gewählten Receiver. HTTPS bevorzugen.
+
+Der Live-Check verarbeitet OSCam-Statusmeldungen mit abschließendem CDATA-Logblock und verwirft dessen Inhalt. Die Diagnose zeigt API-Pfad, HTTP-Code, Medientyp und Prüfschritt. XML-OK bestätigt die Verarbeitung. Nur anonyme Zähler lassen sich kopieren. HTTP bleibt auch mit Digest unverschlüsselt. Nur im vertrauten lokalen Netz verwenden.
+
 # OSCam Patch-Manager 3.2.6
 
 Herzlichen Dank an Delpiero für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!

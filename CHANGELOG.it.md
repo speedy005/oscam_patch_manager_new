@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Strumenti ricevitore precede Scegli patch. I contatori OSCam si possono copiare senza nomi, indirizzi o canali. HTTPS supporta Digest e Basic su richiesta del server. Messaggi distinti per TLS, HTTP 401 e HTTP 403. Il salvataggio del profilo mantiene le credenziali in memoria. L’accesso HTTP locale e il controllo ogni 30 secondi richiedono conferma esplicita per il ricevitore scelto. Preferisci HTTPS.
+
+Il controllo in tempo reale elabora lo stato XML di OSCam e scarta il registro CDATA finale. La diagnosi mostra percorso API, codice HTTP, tipo di contenuto e fase di analisi. XML-OK conferma la lettura dello stato. Si copiano solo conteggi anonimi. HTTP resta in chiaro anche con Digest. Usalo solo su una rete locale fidata.
+
 # OSCam Patch-Manager 3.2.6
 
 Un grazie speciale a Delpiero per le sue idee e le nuove funzionalità che ha introdotto con la sua mod!

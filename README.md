@@ -1,14 +1,22 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.6
+# ⚡ OSCam Emu Patch Manager 3.2.7
 
-## WebIf · 3.2.6
+## Receiver tools
 
-Open **WebIf** to manage local receiver profiles, launch the browser or check the number of clients and readers. Enter a private IP address and port. Login requires HTTPS with a trusted certificate and Digest authentication. Credentials are stored only on request in the system vault. Browser links contain no credentials.
+The live check accepts OSCam status XML with a trailing CDATA log. The log is discarded. The diagnostic line shows the API path, HTTP code, media type and processing step. XML-OK means the status was parsed. Only anonymous counts can be copied. HTTP is unencrypted even with Digest. Use it only on a trusted LAN.
+
+Open **Receiver tools** immediately before **Choose patch**. Enter the private IP and WebIF port. **Live check** loads a preview. **Fetch and copy anonymized status** makes a fresh request and copies only client, reader and connection state counts on success. A failure leaves the clipboard unchanged. Right-click the main button for additional actions.
+
+**Prefer HTTPS.** Use a trusted certificate covering the IP address. The manager never downgrades to HTTP automatically.
+
+**HTTP-only receivers** – Open Receiver tools, select HTTP and enter the local IP and port used in your browser. Enter the username and password if required. Confirm the displayed endpoint for a single request or polling every 30 seconds. HTTP is unencrypted. Others can alter responses and read Basic passwords. Digest does not replace TLS. Use only on a trusted LAN.
+
+The manager responds to Digest or Basic only after a challenge. Only **Save login** stores credentials in the system vault, separately by protocol, IP and port. Without a secure vault, credentials remain temporary. Check credentials for 401 and WebIF permissions for 403. Errors and changes to the profile, tab or login stop polling. Only the copy action writes sanitized counts to the clipboard. The browser handles login separately. Receiver settings remain unchanged.
 
 The log preview shows event counts. Review them before copying. Profile changes back up previous settings locally without passwords. The cleaner quarantines old temporary receiver files after confirmation. The generator writes a new oscam.conf with random credentials and localhost access. Keep this file private. The access list does not bind the listening socket.
 
-Click the banner to preview, save or reset a PNG. The WebIf menu also opens the build directory and offers Style Mix. Five new palettes include Speedy005 Neon Green. The date shows the weekday. Spanish and Portuguese are available in the main language list.
+Click the banner to preview, save or reset a PNG. The context menu also opens the build directory and offers Style Mix. Five new palettes include Speedy005 Neon Green. The date shows the weekday. Spanish and Portuguese are available in the main language list.
 
 Special thanks to **Delpiero** for his ideas and the new features he contributed through his mod!
 
@@ -26,7 +34,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.5 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.6 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 

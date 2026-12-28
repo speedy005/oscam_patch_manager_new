@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Ferramentas do recetor surge antes de Escolher patch. Pode obter e copiar contagens do OSCam sem nomes, endereços ou canais. O HTTPS aceita Digest e Basic a pedido do servidor. TLS, HTTP 401 e HTTP 403 têm mensagens distintas. Guardar o perfil mantém as credenciais na memória. O acesso HTTP local e a consulta a cada 30 segundos requerem confirmação explícita para o recetor selecionado. Prefira HTTPS.
+
+A verificação em direto processa o XML de estado do OSCam e descarta o registo CDATA final. O diagnóstico indica o caminho da API, o código HTTP, o tipo de conteúdo e a fase de análise. XML-OK confirma a leitura do estado. Só são copiados totais anónimos. Mesmo com Digest, o HTTP não cifra os dados. Utilize apenas numa rede local de confiança.
+
 # OSCam Patch-Manager 3.2.6
 
 Muito obrigado ao Delpiero pelas suas ideias e pelas novas funcionalidades que introduziu na sua versão modificada!

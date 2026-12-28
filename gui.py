@@ -5070,7 +5070,7 @@ class PatchManagerGUI(
         settings_row.addWidget(self.commit_label)
         settings_row.addWidget(self.commit_spin)
         from receiver_dialog import attach
-        attach(self, settings_row)
+        self.btn_receiver = attach(self)
 
         # Backup-Button direkt hinter der Commit-Anzahl-Auswahl
         #settings_row.addWidget(self.btn_backup_gui)
@@ -5165,6 +5165,7 @@ class PatchManagerGUI(
             # Rechte fixen
             getattr(self, "btn_fix_perms", None),
 
+            self.btn_receiver,
             self.btn_emu_version,
             self.btn_ui_scale,
             getattr(self, "buttons", {}).get("exit"),
@@ -5190,7 +5191,7 @@ class PatchManagerGUI(
             ordered_patch_buttons.append(button)
             button.setParent(self.grid_container)
             button.setProperty("pin_right", button in (
-                self.btn_emu_version, self.btn_ui_scale, self.buttons.get("exit"),
+                self.btn_receiver, self.btn_emu_version, self.btn_ui_scale, self.buttons.get("exit"),
             ))
             # Alle Buttons im PATCH-&-BUILD-Grid bekommen natürliche Textbreite.
             # Alte setFixedSize()-Vorgaben (z.B. 440 px) werden aufgehoben.

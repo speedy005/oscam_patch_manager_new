@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.7
+
+Receiver tools now appears immediately before Choose patch. Fetch and copy anonymized status retrieves OSCam counts without copying names, addresses or channels. HTTPS supports Digest and challenged Basic authentication. TLS, HTTP 401 and HTTP 403 have distinct messages. Saving a profile keeps the current login in memory. Local HTTP login and 30-second polling require explicit confirmation for the selected receiver. Prefer HTTPS.
+
+The live check accepts OSCam status XML with a trailing CDATA log. The log is discarded. The diagnostic line shows the API path, HTTP code, media type and processing step. XML-OK means the status was parsed. Only anonymous counts can be copied. HTTP is unencrypted even with Digest. Use it only on a trusted LAN.
+
 # OSCam Patch-Manager 3.2.6
 
 English
