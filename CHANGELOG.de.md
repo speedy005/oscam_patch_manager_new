@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.2
+
+Größere, skalierbare System-Werkzeuge und größerer Config-Editor. CAM-Verwaltung im aktiven Design. Anmeldetests für FTP, FTPS, SFTP und SSH. Auto Backup speichert ohne Unterordner in Auto-Backup im Programmverzeichnis, mit Zeitstempel und direktem Ordnerzugriff. Sichtbare HTML-Formatierung in der Konsole korrigiert. Separater SSH-Passworttest mit strenger Hostschlüsselprüfung. systemd-Dienste und init.d-Skripte erkennen, Auswahl oder eigenen Skriptpfad im Profil speichern und den tatsächlichen Prozessstatus prüfen. Vorhandene Konfigurationen auswählen. Beim Schließen speichern, verwerfen oder abbrechen. Automatische Sicherung und Schreibprüfung ohne CAM-Neustart. System-Werkzeuge → Emu Patch-Ordner öffnen (portable/output/). Hinweise zu den Freigaben für Addon-Integration und Ordner-Upload aktualisiert.
+
+---
+
 # OSCam Patch-Manager 3.3.1
 
 Receiver-Profile und Config-Editor über FTP/FTPS/SFTP mit verschlüsselter Sicherung und Rollback. SSH-Steuerung eines einzelnen CAM-Dienstes über systemd oder init.d. System-Werkzeuge mit Style-Mix, Auto Backup und System Cleaner mit Quarantäne.

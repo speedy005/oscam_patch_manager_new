@@ -83,26 +83,34 @@ class Service(unittest.TestCase):
         from unittest.mock import MagicMock
         client=MagicMock()
         fs=client.open_sftp.return_value.__enter__.return_value
-        fs.lstat.return_value=SimpleNamespace(st_mode=stat.S_IFREG|0o755,st_uid=0)
+        fs.lstat.side_effect=lambda path: SimpleNamespace(st_mode=(stat.S_IFREG if path in
+            ('/usr/bin/oscam','/etc/init.d/oscam') else stat.S_IFDIR)|0o755,st_uid=0)
+        fs.open.side_effect=lambda *a:io.BytesIO(b'start) exec /usr/bin/oscam;; stop) exit;;')
+        fs.readlink.side_effect=lambda path:'/sbin/init' if path=='/proc/1/exe' else '/usr/bin/oscam'
         show=(0,'LoadState=loaded\nId=oscam.service\nExecStart={ path=/usr/bin/oscam ; }')
+        active=(0,'ActiveState=active\nMainPID=20')
+        inactive=(0,'ActiveState=inactive\nMainPID=0')
         for manager in ('systemd','init.d'):
-            p=replace(self.p,manager=manager)
+            p=replace(self.p,manager=manager,service='oscam')
             for verb in ('start','stop','status'):
-                fs.open.return_value=io.BytesIO(b'exec /usr/bin/oscam')
                 run.reset_mock()
-                run.side_effect=([show] if manager=='systemd' else [])+([] if verb=='status' else [(0,'')])+[(3,'inactive') if verb=='stop' else (0,'active')]
+                fs.listdir.side_effect=[['1'] if verb=='start' else ['1','20'],['1'] if verb=='stop' else ['1','20']]
+                run.side_effect=([show,inactive if verb=='start' else active] if manager=='systemd' else [])+([] if verb=='status' else [(0,'')])+([inactive if verb=='stop' else active] if manager=='systemd' else [])
                 self.assertEqual(c.control(client,p,verb),'stopped' if verb=='stop' else 'running')
-                for call in run.call_args_list:
-                    cmd=call.args[1]
-                    self.assertTrue(cmd.endswith(' -- oscam.service') if manager=='systemd' else cmd in ['/etc/init.d/oscam '+v for v in ('start','stop','status')])
-        fs.open.return_value=io.BytesIO(b'exec /usr/bin/oscam\nkillall enigma2')
+                commands=[call.args[1] for call in run.call_args_list]
+                if manager=='systemd':
+                    self.assertTrue(all(cmd.endswith(' -- oscam.service') for cmd in commands))
+                    self.assertEqual(sum(' '+verb+' -- ' in cmd for cmd in commands),int(verb!='status'))
+                else:
+                    self.assertEqual(commands,[] if verb=='status' else ['/etc/init.d/oscam '+verb])
+        fs.open.side_effect=lambda *a:io.BytesIO(b'start) exec /usr/bin/oscam;; stop) killall enigma2;;')
         run.reset_mock()
         with self.assertRaises(c.CamError):
             c.control(client,p,'stop')
         run.assert_not_called()
         run.side_effect=[(0,show[1]+'\nRequiredBy=enigma2.service')]
         with self.assertRaises(c.CamError):
-            c.control(client,self.p,'stop')
+            c.control(client,replace(self.p,service='oscam'),'stop')
         self.assertEqual(run.call_count,1)
 
     def test_tools(self):

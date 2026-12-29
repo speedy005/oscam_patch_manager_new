@@ -2,7 +2,7 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.3.1
+# ⚡ OSCam Emu Patch Manager 3.3.2
 
 Version 3.3.0 includes the features of development build 3.2.10. Turkish labels for the update button and interface scaling have been corrected. The update applies to 3.2.9.
 
@@ -50,7 +50,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.3.0 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.3.1 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -714,5 +714,10 @@ The **GitHub Actions** button opens public mode by default: access published fil
 
 ## CAM / System · 3.3.1
 
-Save a WebIf profile first. Use trusted standalone CAM services only. SSH requires a known host key and SFTP for file checks. An init.d script must reference the binary and return status 0 or 3. FTP is clear text. Read an existing file before editing. Encrypted receiver/cam-backups require the original OS keyring. No automatic service restart.
-Style Mix cycles designs. Auto Backup copies top-level PY, INI, JSON and TXT files on demand to the private profile under receiver/Backups_delpiero, excluding protected names. Copies are unencrypted. System Cleaner moves TMP, BAK, layout_info.txt and snippet.txt files into quarantine subdirectories after confirmation. Restore manually by copying back.
+Save a WebIf profile first. Use trusted standalone CAM services only. SSH requires a known host key and SFTP for file checks. An init.d script must reference the binary and support start and stop. FTP is clear text. Read an existing file before editing. Encrypted receiver/cam-backups require the original OS keyring. No automatic service restart.
+Style Mix cycles designs. Auto Backup copies top-level PY, INI, JSON and TXT files on demand to timestamped Auto-Backup subfolders in the program directory, excluding protected names. Copies are unencrypted. System Cleaner moves TMP, BAK, layout_info.txt and snippet.txt files into quarantine under receiver/Backups_delpiero in the private profile after confirmation. Restore manually by copying back.
+
+
+SSH needs its own password and a verified known_hosts entry. Discovery uses SSH and SFTP. Only select trusted dedicated scripts with one explicit absolute CAM executable. For custom paths select init.d and enter an absolute script path, then save the CAM settings. Process checks require access to /proc. Check uncertain states manually. Receiver images require individual testing.
+
+Larger resizable system tools and config editor, themed CAM controls and login tests for FTP, FTPS, SFTP and SSH. Auto Backup now uses timestamped folders under Auto-Backup in the application directory, without recursion. Open the folder directly. Fixed visible console markup. Independent SSH password test with strict host key checks. Discover systemd units and init.d scripts, save a selected service or an absolute script path in the profile and verify the actual process state. Select existing config files. Closing offers Save, Discard or Cancel. Automatic backup and write verification without restarting the CAM. System tools → Open Emu patch folder (portable/output/). Updated the wording of add-on integration and folder upload restrictions.

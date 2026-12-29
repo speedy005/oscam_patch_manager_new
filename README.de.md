@@ -1,4 +1,4 @@
-# OSCam Patch Manager — 3.3.1
+# OSCam Patch Manager — 3.3.2
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
@@ -55,7 +55,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.3.0 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.3.1 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -151,5 +151,10 @@ Der Button **GitHub Actions** öffnet standardmäßig den öffentlichen Modus oh
 
 ## CAM / System · 3.3.1
 
-Zuerst ein WebIf-Profil speichern. Nur vertrauenswürdige, dedizierte CAM-Dienste nutzen. SSH benötigt einen bekannten Hostschlüssel und SFTP für die Dateiprüfung. Bei init.d muss das Skript den Binärpfad enthalten und status mit 0 oder 3 beantworten. FTP ist unverschlüsselt. Vor Änderungen bestehende Datei lesen. Verschlüsselte Sicherungen in receiver/cam-backups benötigen den ursprünglichen Betriebssystem-Schlüsselbund. Kein automatischer Dienstneustart.
-Style-Mix wechselt zum nächsten Design. Auto Backup kopiert auf Knopfdruck lokale PY-, INI-, JSON- und TXT-Dateien aus dem Programmordner ohne Unterordner in receiver/Backups_delpiero im Benutzerprofil. Die Kopien sind unverschlüsselt. Bestimmte geschützte Namen werden ausgelassen. System Cleaner verschiebt nach Bestätigung TMP-, BAK-, layout_info.txt- und snippet.txt-Dateien in quarantine-Unterordner. Wiederherstellung durch manuelles Zurückkopieren.
+Zuerst ein WebIf-Profil speichern. Nur vertrauenswürdige, dedizierte CAM-Dienste nutzen. SSH benötigt einen bekannten Hostschlüssel und SFTP für die Dateiprüfung. Bei init.d muss das Skript den Binärpfad enthalten und die Aktionen start und stop unterstützen. FTP ist unverschlüsselt. Vor Änderungen bestehende Datei lesen. Verschlüsselte Sicherungen in receiver/cam-backups benötigen den ursprünglichen Betriebssystem-Schlüsselbund. Kein automatischer Dienstneustart.
+Style-Mix wechselt zum nächsten Design. Auto Backup kopiert auf Knopfdruck lokale PY-, INI-, JSON- und TXT-Dateien aus dem Programmordner ohne Unterordner in Zeitstempel-Ordner unter Auto-Backup im Programmverzeichnis. Die Kopien sind unverschlüsselt. Bestimmte geschützte Namen werden ausgelassen. System Cleaner verschiebt nach Bestätigung TMP-, BAK-, layout_info.txt- und snippet.txt-Dateien in Quarantäne unter receiver/Backups_delpiero im Benutzerprofil. Wiederherstellung durch manuelles Zurückkopieren.
+
+
+Die SSH-Anmeldung benötigt ein eigenes Passwort und einen geprüften Eintrag in known_hosts. CAM-Dienste erkennen liest Metadaten über SSH und SFTP. Nur dedizierte, vertrauenswürdige Skripte mit eindeutigem absolutem CAM-Binärpfad verwenden. Für eigene Pfade init.d wählen und den absoluten Skriptpfad eingeben. Auswahl mit den CAM-Einstellungen speichern. Die Prozessprüfung benötigt Zugriff auf /proc. Bei unklarem Status keine automatische Wiederholung. Die Unterstützung einzelner Images muss praktisch geprüft werden.
+
+Größere, skalierbare System-Werkzeuge und größerer Config-Editor. CAM-Verwaltung im aktiven Design. Anmeldetests für FTP, FTPS, SFTP und SSH. Auto Backup speichert ohne Unterordner in Auto-Backup im Programmverzeichnis, mit Zeitstempel und direktem Ordnerzugriff. Sichtbare HTML-Formatierung in der Konsole korrigiert. Separater SSH-Passworttest mit strenger Hostschlüsselprüfung. systemd-Dienste und init.d-Skripte erkennen, Auswahl oder eigenen Skriptpfad im Profil speichern und den tatsächlichen Prozessstatus prüfen. Vorhandene Konfigurationen auswählen. Beim Schließen speichern, verwerfen oder abbrechen. Automatische Sicherung und Schreibprüfung ohne CAM-Neustart. System-Werkzeuge → Emu Patch-Ordner öffnen (portable/output/). Hinweise zu den Freigaben für Addon-Integration und Ordner-Upload aktualisiert.

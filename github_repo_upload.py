@@ -447,9 +447,9 @@ def github_upload_oscam_emu_folder(
         except Exception:
             pass
 
-    from patch_plan import PATCH_CHOICES
+    from patch_plan import PATCH_CHOICES, approval_message
     if not {"speedy-802", "speedy-803"}.issubset(PATCH_CHOICES):
-        log(texts["choice_invalid"], "error")
+        log(approval_message(lang, upload=True), "error")
         return False
 
     try:

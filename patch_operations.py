@@ -3439,10 +3439,14 @@ def create_patch(
                     raise IntegrationError(source_error("check") + " · " + str(exc)) from exc
         except IntegrationError as exc:
             if not isinstance(exc, EmuVersionError):
-                context = IntegrationConflictError(str(exc), merge_base=patch_base.merge_base,
+                from patch_plan import approval_message
+                detail = str(exc)
+                if detail == approval_message("en"):
+                    detail = approval_message(current_lang)
+                context = IntegrationConflictError(detail, merge_base=patch_base.merge_base,
                                                    emu_commit=emu_commit, stream_commit=stream_commit)
                 diagnostics = _conflict_diagnostics(emu_repo_url, emu_repo_branch, selected_emu_source_commit, context)
-                raise IntegrationError(diagnostics + "\n" + str(exc)) from exc
+                raise IntegrationError(diagnostics + "\n" + detail) from exc
             raise IntegrationError(messages["emu_version_source_error"].format(
                 source=exc.source_version, version=exc.target_version
             )) from exc

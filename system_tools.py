@@ -7,6 +7,35 @@ from cam_text import TEXT
 LIMIT=16*1024*1024
 
 
+def backup_root(root):
+    core.regular(root,folder=True)
+    return core.private_dir(root/'Auto-Backup')
+
+
+def style_tools(owner,dialog):
+    from dialog_theme import apply_dialog_theme
+    from themes import DIFF_COLORS, current_diff_colors
+    from PyQt6.QtGui import QColor
+    scale=getattr(getattr(owner,'interface_scale',None),'percent',100)/100
+    box=getattr(owner,'color_box',None)
+    palette=DIFF_COLORS.get(box.currentText() if box else '',
+                            getattr(owner,'current_diff_colors',current_diff_colors))
+    apply_dialog_theme(dialog,palette,scale)
+    surface=QColor(palette['window_bg']).name()
+    bg=QColor(palette['bg']).name()
+    fg=QColor(palette['fg']).name()
+    if abs(QColor(bg).lightness()-QColor(fg).lightness())<70:
+        fg='#101827' if QColor(bg).lightness()>145 else '#ffffff'
+    dialog.setStyleSheet(dialog.styleSheet()+f"""
+        QWidget#camPage {{background:{surface};}}
+        QPlainTextEdit, QLineEdit, QComboBox, QSpinBox, QComboBox QAbstractItemView {{
+            background:{bg}; color:{fg}; border:1px solid #8195AB;
+            border-radius:4px; padding:4px; font-size:{max(8,10*scale):g}pt;
+        }}
+    """)
+    return scale
+
+
 def candidates(root,clean):
     core.regular(root,folder=True)
     found={}
@@ -32,7 +61,7 @@ def candidates(root,clean):
 def collect(root,home,clean,preview):
     if not preview or candidates(root,clean)!=preview:
         raise ValueError()
-    base=core.private_dir(home/'Backups_delpiero')
+    base=core.private_dir(home/'Backups_delpiero') if clean else backup_root(root)
     stamp=datetime.now().strftime('%Y%m%d-%H%M%S-')+secrets.token_hex(6)
     dest=base/(('quarantine-' if clean else '')+stamp)
     dest.mkdir(mode=0o700)
@@ -74,6 +103,11 @@ def show(owner):
     t=TEXT[owner.LANG]
     dialog=QDialog(owner)
     dialog.setWindowTitle(t['system'])
+    scale=style_tools(owner,dialog)
+    screen=owner.screen().availableGeometry()
+    dialog.setSizeGripEnabled(True)
+    dialog.resize(min(round(760*scale),max(320,screen.width()-48)),
+                  min(round(580*scale),max(280,screen.height()-80)))
     layout=QVBoxLayout(dialog)
     result=QPlainTextEdit()
     result.setReadOnly(True)
@@ -83,9 +117,24 @@ def show(owner):
                 box=owner.color_box
                 if box.count():
                     box.setCurrentIndex((box.currentIndex()+1)%box.count())
+                    style_tools(owner,dialog)
                     result.setPlainText(box.currentText())
                 return
             root=owner.app_paths.install_dir
+            if key in ('open_backup','open_emu'):
+                from PyQt6.QtCore import QUrl
+                from PyQt6.QtGui import QDesktopServices
+                if key=='open_emu':
+                    dest=owner.app_paths.output_dir
+                    core.require(dest==root/'portable'/'output' and dest.is_absolute())
+                    for directory in (root,dest.parent,dest):
+                        core.regular(directory,folder=True)
+                else:
+                    dest=backup_root(root)
+                if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(dest))):
+                    raise OSError()
+                result.setPlainText((t['emu_open']+'\n' if key=='open_emu' else '')+str(dest))
+                return
             clean=key=='cleaner'
             preview=candidates(root,clean)
             if not preview:
@@ -93,12 +142,14 @@ def show(owner):
                 return
             if clean and not ask(owner,t['quarantine'],str(root)+'\n'+'\n'.join(preview)):
                 return
-            dest=collect(root,folder(owner),clean,preview)
+            dest=collect(root,folder(owner) if clean else None,clean,preview)
             result.setPlainText(t['done']+' · '+str(len(preview))+'\n'+str(dest))
         except Exception:
-            result.setPlainText(t['archive_error'])
-    for key in ('mix','autoback','cleaner'):
+            result.setPlainText(t['emu_error' if key=='open_emu' else 'folder_error' if key in ('open_backup','autoback') else 'archive_error'])
+    for key in ('mix','autoback','open_backup','open_emu','cleaner'):
         button=QPushButton(t[key])
+        button.setObjectName(key)
+        button.setToolTip(t['emu_tip' if key=='open_emu' else key])
         button.clicked.connect(lambda _,k=key:run(k))
         layout.addWidget(button)
     layout.addWidget(result)

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.2
+
+Boyutlandırılabilir sistem araçları ve daha büyük düzenleyici. CAM yönetiminde etkin tema ve FTP, FTPS, SFTP, SSH oturum testleri. Program dizinindeki Auto-Backup klasörüne alt klasörler olmadan zaman damgalı yedekleme ve klasörü açma. Konsoldaki HTML görünümü düzeltildi. Anahtar doğrulamalı ayrı SSH testi. systemd hizmetleri ve init.d betikleri algılanır. Seçim veya özel yol profile kaydedilir ve işlem durumu doğrulanır. Mevcut dosyaları seçin. Kapatırken kaydedin, değişiklikleri silin veya iptal edin. CAM yeniden başlatılmadan otomatik yedekleme ve yazma denetimi. Sistem araçları → Emu yama klasörünü aç (portable/output/). Eklenti entegrasyonu ve klasör yükleme izinlerine ilişkin iletiler güncellendi.
+
+---
+
 # OSCam Patch-Manager 3.3.1
 
 Alıcı profilleri, şifreli yedekleme ve geri yükleme ile FTP/FTPS/SFTP düzenleyicisi. SSH ile tek CAM hizmeti denetimi (systemd veya init.d). Sistem araçlarında Style Mix, Auto Backup ve karantinalı System Cleaner.

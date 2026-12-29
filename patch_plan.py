@@ -21,8 +21,33 @@ VARIANTS = MappingProxyType({
         Variant("speedy-803", 803, True),
     )
 })
-# This isolated test edition allows only the reviewed Standard workflow.
+# Only Standard is approved for named integration variants. Local Git exports are separate.
 PATCH_CHOICES = ("standard",)
+
+
+_APPROVAL_MESSAGES = {
+    "de": ("Für die Addon-Integration ist nur die Variante Standard mit EMU 802 freigegeben.",
+           "Der Ordner-Upload erfordert die Freigabe beider Varianten (speedy-802 und speedy-803)."),
+    "en": ("Only the Standard variant with EMU 802 is approved for add-on integration.",
+           "Folder upload requires approval for both variants (speedy-802 and speedy-803)."),
+    "it": ("Per integrare i componenti aggiuntivi è autorizzata solo la variante Standard con EMU 802.",
+           "Il caricamento della cartella richiede l’autorizzazione di entrambe le varianti (speedy-802 e speedy-803)."),
+    "pl": ("Do integracji dodatków zatwierdzono tylko wariant Standard z EMU 802.",
+           "Przesłanie folderu wymaga zatwierdzenia obu wariantów (speedy-802 i speedy-803)."),
+    "tr": ("Eklenti entegrasyonu için yalnızca EMU 802 ile Standard seçeneği onaylanmıştır.",
+           "Klasör yüklemek için her iki seçeneğin de (speedy-802 ve speedy-803) onaylanması gerekir."),
+    "gr": ("Για την ενσωμάτωση προσθέτων έχει εγκριθεί μόνο η παραλλαγή Standard με EMU 802.",
+           "Η μεταφόρτωση φακέλου απαιτεί έγκριση και των δύο παραλλαγών (speedy-802 και speedy-803)."),
+    "es": ("Solo la variante Standard con EMU 802 está autorizada para integrar complementos.",
+           "La subida de la carpeta requiere la autorización de ambas variantes (speedy-802 y speedy-803)."),
+    "pt": ("Apenas a variante Standard com EMU 802 está autorizada para a integração de complementos.",
+           "O envio da pasta requer a aprovação de ambas as variantes (speedy-802 e speedy-803)."),
+}
+
+
+def approval_message(language, *, upload=False):
+    key = "gr" if language == "el" else language
+    return _APPROVAL_MESSAGES.get(key, _APPROVAL_MESSAGES["en"])[int(upload)]
 
 
 def select_variant(name, configured_version):

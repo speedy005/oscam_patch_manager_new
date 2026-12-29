@@ -247,7 +247,7 @@ def integrate_addons(repo_dir, tree, git="git", *, emu_version=None, auto_fix=Tr
     """Apply the local source additions without touching a checkout or its index."""
     from patch_plan import PATCH_CHOICES
     if variant not in PATCH_CHOICES or emu_version != 802:
-        raise IntegrationError("Test 2.7.7 · Standard only")
+        raise IntegrationError("Only the Standard variant with EMU 802 is approved for add-on integration.")
     addons = ADDON_DIR
     header = "module-emulator-osemu.h"
     emu_patch = str(addons / "oscam-emu-803.patch")

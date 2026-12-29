@@ -4,7 +4,7 @@ import re
 from PyQt6.QtCore import QEvent, QTimer
 from PyQt6.QtGui import QTextCursor, QTextDocumentFragment, QTextOption
 from PyQt6.QtWidgets import QApplication, QMessageBox, QTextEdit
-from console_privacy import scrub, MASK
+from console_privacy import scrub, MASK, console_text
 
 LABELS = {
     "de": ("Fortschritt", "Systemcheck fehlgeschlagen", "S3-Auswahl", "S3-Patchordner auswählen"),
@@ -40,6 +40,12 @@ class LiveConsole(QTextEdit):
     def clean(self, value, rich=False):
         text = str(value)
         config = getattr(self.owner, "current_config", {})
+        if not rich:
+            return scrub(console_text(scrub(text,config)),config)
+        if "&lt;" in text and "<" not in text:
+            plain=console_text(scrub(text,config))
+            if plain!=text:
+                return escape(scrub(plain,config)).replace("\n","<br>")
         if rich and ("<" in text or "&" in text):
             plain = QTextDocumentFragment.fromHtml(text).toPlainText()
             safe = scrub(plain, config)

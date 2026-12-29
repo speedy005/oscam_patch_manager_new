@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.2
+
+Larger resizable system tools and config editor, themed CAM controls and login tests for FTP, FTPS, SFTP and SSH. Auto Backup now uses timestamped folders under Auto-Backup in the application directory, without recursion. Open the folder directly. Fixed visible console markup. Independent SSH password test with strict host key checks. Discover systemd units and init.d scripts, save a selected service or an absolute script path in the profile and verify the actual process state. Select existing config files. Closing offers Save, Discard or Cancel. Automatic backup and write verification without restarting the CAM. System tools → Open Emu patch folder (portable/output/). Updated the wording of add-on integration and folder upload restrictions.
+
+---
+
 # OSCam Patch-Manager 3.3.1
 
 Receiver profiles, FTP/FTPS/SFTP config editor with encrypted backups and rollback, SSH control of a single CAM via systemd or init.d. System tools include Style Mix, Auto Backup and System Cleaner with quarantine.
