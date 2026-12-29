@@ -162,8 +162,24 @@ _MESSAGES.update({
     'language': ('Sprache wählen', 'Select language', 'Seleziona lingua', 'Wybierz język', 'Dil seçin', 'Επιλογή γλώσσας'),
 })
 
+_GIT_EXTRAS = {
+    "es": dict(changed="La fuente cambió durante la verificación", fetch="Error al obtener los datos de Git",
+               invalid="No se puede verificar la fuente", local="Fuente Git local no disponible",
+               mismatch="Proceso detenido. El árbol de destino, el commit o la copia de seguridad no coinciden.",
+               origin="Fuente sin verificar. Compruebe los commits de origen y de base.",
+               revision="Revisión", source_hash="Commit de origen", timeout="Tiempo de espera agotado"),
+    "pt": dict(changed="A origem mudou durante a verificação", fetch="Falha ao obter dados do Git",
+               invalid="Não foi possível verificar a origem", local="Origem Git local indisponível",
+               mismatch="Processo interrompido. A árvore de destino, o commit ou a cópia de segurança não correspondem.",
+               origin="Origem não verificada. Verifique os commits de origem e da base.",
+               revision="Revisão", source_hash="Commit de origem", timeout="Tempo de espera esgotado"),
+}
+
+
 def message(lang, key):
     lang = str(lang).lower()[:2]
+    if key in _GIT_EXTRAS.get(lang, {}):
+        return _GIT_EXTRAS[lang][key]
     return _MESSAGES[key][_LANGS.index("gr" if lang == "el" else lang) if lang in _LANGS + ("el",) else 1]
 
 

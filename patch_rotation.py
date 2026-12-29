@@ -8,6 +8,8 @@ from paths import checked_patch_path
 from platform_services import FileLock, PlatformServiceError, read_regular_file_nofollow
 
 _MESSAGES = {
+    "es": "Origen del parche|Destino del ZIP|Reemplazando ZIP|Destino del parche|Sin cambios|Copia de seguridad|SHA-256 verificado|Copia anterior eliminada|Conservado|Guardado|Sin versión anterior|Error|ZIP verificado",
+    "pt": "Origem do patch|Destino do ZIP|A substituir o ZIP|Destino do patch|Sem alterações|Cópia de segurança|SHA-256 verificado|Cópia anterior removida|Mantido|Guardado|Sem versão anterior|Erro|ZIP verificado",
     "de": "Patch-Quelle|ZIP-Ziel|ZIP wird ersetzt|Patch-Ziel|Unverändert|Sicherung|SHA-256 geprüft|Alte Sicherung entfernt|Beibehalten|Gespeichert|Keine Vorgängerversion|Fehler|ZIP geprüft",
     "en": "Patch source|ZIP destination|Replacing ZIP|Patch destination|Unchanged|Backup|SHA-256 verified|Old backup removed|Retained|Saved|No previous version|Error|ZIP verified",
     "it": "Patch sorgente|Destinazione ZIP|Sostituzione ZIP|Destinazione patch|Invariato|Backup|SHA-256 verificato|Vecchio backup rimosso|Conservato|Salvato|Nessuna versione precedente|Errore|ZIP verificato",

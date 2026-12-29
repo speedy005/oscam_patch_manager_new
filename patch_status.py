@@ -1,5 +1,7 @@
 """Localized patch methods and availability. No permissions are granted here."""
 _LABELS = {
+    "es": ("Método", "Creación clásica", "Comparación de GitHub", "Automatización", "Renovar parche – solo estado, sin crear archivos"),
+    "pt": ("Método", "Criação clássica", "Comparação no GitHub", "Automatização", "Renovar patch – apenas estado, sem criar ficheiros"),
     "de": ("Methode", "Klassische Patch-Erstellung", "GitHub-Vergleich", "Patch-Automatik", "Patch erneuern – nur Status, keine Dateierstellung"),
     "en": ("Method", "Classic patch creation", "GitHub comparison", "Patch automation", "Renew patch – status only, no file created"),
     "it": ("Metodo", "Creazione classica della patch", "Confronto GitHub", "Automazione patch", "Rinnova patch – solo stato, nessun file creato"),
@@ -29,6 +31,8 @@ def status_label(language):
 
 # Each language uses the same row order for the two patch dialogs and the guide.
 _OVERVIEW = {
+    "es": ("Variantes y estado", "Activo · fuente, rama y revisión seleccionables", "Activo · dos ramas master fijas", "Activo · EMU 802 estándar sin CSS propio", "Requiere confirmación, fuentes autorizadas y compilación de prueba", "Bloqueado · solo estándar", "Formato anterior", "Solo estado, sin crear archivos", "Antes ambos botones usaban create_patch()", "Solo integraciones compatibles", "Solo variantes con estilos propios permitidos"),
+    "pt": ("Variantes e estado", "Ativo · origem, ramo e revisão selecionáveis", "Ativo · dois ramos master fixos", "Ativo · EMU 802 padrão sem CSS próprio", "Requer confirmação, origens autorizadas e compilação de teste", "Bloqueado · apenas padrão", "Formato anterior", "Apenas estado, sem criar ficheiros", "Antes ambos os botões usavam create_patch()", "Apenas integrações suportadas", "Apenas variantes com estilos próprios permitidos"),
     "de": ("Varianten und Status", "Aktiv · Quelle, Branch und Revision wählbar", "Aktiv · zwei feste master-Quellen", "Aktiv · Standard mit EMU 802, ohne eigenes CSS", "Bedingt · Bestätigung, erlaubte Quellen und Testkompilierung", "Gesperrt · nur Standard freigegeben", "Altformat · Konfiguration lesbar, keine eigene Auswahl", "Nur Status · keine neue Datei", "Historisch · beide Buttons riefen create_patch() auf", "Nur für unterstützte Integrationen", "Nur für Varianten mit Designfreigabe"),
     "en": ("Variants and status", "Active · selectable source, branch and revision", "Active · two fixed master sources", "Active · standard EMU 802 without custom CSS", "Conditional · confirmation, approved sources and trial build", "Blocked · only Standard is approved", "Legacy · configuration readable, no separate selection", "Status only · no new file", "Historical · both buttons called create_patch()", "Supported integrations only", "Only for variants allowing custom styles"),
     "it": ("Varianti e stato", "Attiva · sorgente, ramo e revisione selezionabili", "Attivo · due sorgenti master fisse", "Attivo · EMU 802 standard senza CSS personalizzato", "Condizionata · conferma, sorgenti autorizzate e compilazione di prova", "Bloccata · solo Standard è autorizzata", "Formato precedente · configurazione leggibile, nessuna scelta separata", "Solo stato · nessun nuovo file", "Storico · entrambi i pulsanti chiamavano create_patch()", "Solo integrazioni supportate", "Solo varianti che consentono stili personalizzati"),
@@ -45,7 +49,7 @@ def overview(language):
     return text[0], (
         (labels[1], text[1]), (labels[2], text[2]), ("Standard", text[3]),
         (labels[3], text[4]), ("Speedy 802", text[5]), ("Speedy 803", text[5]),
-        ("EMU 802 / 803", text[6]), (ui_labels(language)[0], text[7]),
+        ("EMU 802 / 803", f"{labels[1]} · {labels[2]}"), (ui_labels(language)[0], text[7]),
         ("AutoFix", text[9]), ("WebIF CSS", text[10]), ("4.4.0 · create_patch", text[8]),
     )
 
@@ -91,6 +95,8 @@ def add_overview(owner, dialog, layout):
 
 
 _UI = {
+    "es": ("Estado del parche", "Renovar parche – solo estado", "Sin definir"),
+    "pt": ("Estado do patch", "Renovar patch – apenas estado", "Por definir"),
     "de": ("Patch-Status", "Patch erneuern – nur Status", "Nicht festgelegt"),
     "en": ("Patch status", "Renew patch – status only", "Not set"),
     "it": ("Stato patch", "Rinnova patch – solo stato", "Non impostato"),

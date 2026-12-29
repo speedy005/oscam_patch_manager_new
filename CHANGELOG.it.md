@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.9
+
+Creazione classica e confronto GitHub per EMU 802 e 803 con verifica della versione. Finestra più ampia con barra, percentuale e registro in tempo reale. Riavvio facoltativo dopo l’installazione riuscita.
+
+I nuovi comandi, i messaggi di avanzamento, gli errori di versione e il registro di installazione sono disponibili in tutte e otto le lingue.
+
+La barra di aggiornamento usa un colore a contrasto del tema. Gli errori di aggiornamento all’avvio mostrano la causa una sola volta.
+
+---
+
 # OSCam Patch-Manager 3.2.8
 
 La copia del registro e quella dello stato in tempo reale sono separate. I conteggi restano invariati dopo un controllo o un cambio di scheda. Non è possibile copiare o tagliare il testo originale. La finestra ricorda dimensioni e posizione. Su Windows i backup dei profili si trovano in Receiver-Sicherungen su D:.

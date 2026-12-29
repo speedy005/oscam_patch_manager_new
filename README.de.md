@@ -1,4 +1,19 @@
-# OSCam Patch Manager — 3.2.8
+# OSCam Patch Manager — 3.2.9
+
+## Patch erstellen und aktualisieren
+
+Klassische Erstellung und GitHub-Vergleich bieten jeweils EMU 802 und 803. Die Zielversion wird vor dem Export geprüft. Größeres Updatefenster mit Balken, Prozentwert und Live-Protokoll. Nach erfolgreicher Installation kann der Neustart bestätigt oder abgelehnt werden.
+
+| Repository | Aufgabe |
+|---|---|
+| [oscam-git](https://github.com/speedy005/oscam-git) | Basis des GitHub-Vergleichs |
+| [oscam-emu-new](https://github.com/speedy005/oscam-emu-new) | Ziel für EMU 802 |
+| [oscam-emu-803](https://github.com/speedy005/oscam-emu-803) | Ziel für EMU 803 |
+| [oscam-emu-patch](https://github.com/speedy005/oscam-emu-patch) | Quelle fertiger Patches, kein automatischer Upload |
+
+**Klassisch** verwendet die gewählte Quelle, den Branch und die eingestellten Revisionen. Wähle die zum Button passende EMU-Quelle. **GitHub-Vergleich** liest jeweils den master-Branch der Basis und des passenden Ziels. Beide Verfahren speichern lokal. Eine fehlende, mehrdeutige oder abweichende EMU_VERSION im Ziel verhindert den Export. Die gesperrte automatische Speedy-Integration bleibt gesperrt.
+
+Das neue Installationsfenster steht ab dem Start von 3.2.9 zur Verfügung. Beim Wechsel von 3.2.8 läuft noch die bisherige Oberfläche. Schließen des Protokollfensters beendet keine laufende Installation.
 
 ## Receiver-Werkzeuge
 
@@ -34,7 +49,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.7 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.8 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -65,7 +80,7 @@ Version 2.7.9 dient dem Test des signierten Updates von 2.7.8. Signaturschlüsse
 
 Der automatische Header enthält Basis- und Ziel-Commit. Die Eingabefelder für Patch-Autor, Git-Autor und E-Mail bleiben verfügbar.
 
-**Patch erneuern**, **Speedy 802** und **Speedy 803** bleiben deaktiviert. Der Standard-Patch bindet keine [Speedy-Zusatzpatches](oscam_patch_addons/README.md) automatisch ein. Die Patch-Erstellung löst keinen Upload aus. Weitere Informationen stehen in den [Release Notes](CHANGELOG.de.md).
+**Patch erneuern**, die automatische Integration **Speedy 802** und **Speedy 803** bleiben deaktiviert. Der Standard-Patch bindet keine [Speedy-Zusatzpatches](oscam_patch_addons/README.md) automatisch ein. Die Patch-Erstellung löst keinen Upload aus. Weitere Informationen stehen in den [Release Notes](CHANGELOG.de.md).
 
 Unter Windows Python 3.10–3.15 x64 verwenden und die BAT-Dateien mit CRLF speichern. Der Aufruf `"D:\oscam2\start_windows.bat" --check-only` funktioniert auch aus einem anderen Verzeichnis. Python liest requirements.txt neben first_start.py. Der Installer akzeptiert Zielpfade in Anführungszeichen.
 

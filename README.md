@@ -1,6 +1,14 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.8
+# ⚡ OSCam Emu Patch Manager 3.2.9
+
+## Patch creation and updates
+
+Classic creation and GitHub comparison each offer EMU 802 and 803. The target version is checked before export. The larger update window displays progress, percentage and a live log. After successful installation you can accept or decline a restart.
+
+Classic mode uses your selected repository, branch and revisions. Select the matching EMU source. GitHub comparison reads master from [oscam-git](https://github.com/speedy005/oscam-git) and [oscam-emu-new](https://github.com/speedy005/oscam-emu-new) for 802 or [oscam-emu-803](https://github.com/speedy005/oscam-emu-803) for 803. [oscam-emu-patch](https://github.com/speedy005/oscam-emu-patch) hosts existing patches. Both methods export locally and reject missing, ambiguous or mismatched EMU_VERSION. Automatic Speedy integration remains blocked.
+
+The new update UI is available once 3.2.9 is running. Closing the log window leaves installation running.
 
 ## Receiver tools
 
@@ -36,7 +44,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.7 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.8 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -52,9 +60,9 @@ Version 2.7.9 is a maintenance release for testing the signed update from 2.7.8.
 
 Version 2.7.8 supports **Standard** patches. **Renew Patch**, **Speedy 802** and **Speedy 803** remain disabled.
 
-🌍 **Available in 6 Languages**
+🌍 **Available in 8 Languages**
 
-🇩🇪 German · 🇬🇧 English · 🇮🇹 Italian · 🇵🇱 Polish · 🇹🇷 Turkish · 🇬🇷 Greek
+🇩🇪 German · 🇬🇧 English · 🇮🇹 Italian · 🇵🇱 Polish · 🇹🇷 Turkish · 🇬🇷 Greek · 🇪🇸 Spanish · 🇵🇹 Portuguese
 
 📦 [GitHub Repository](https://github.com/speedy005/oscam_patch_manager_new)
 
@@ -89,9 +97,9 @@ The automatic header identifies the base and target commits. The patch author, G
 - 🔍 Check build tools and dependencies
 - 🔒 Exclude supported files and directories from backups
 
-## 🌍 Multilingual Interface – 6 Languages
+## 🌍 Multilingual Interface – 8 Languages
 
-The OSCam Emu Patch Manager now supports six interface languages.
+The OSCam Emu Patch Manager now supports eight interface languages.
 
 | Flag | Language | Code |
 |---|---|---|
@@ -101,6 +109,8 @@ The OSCam Emu Patch Manager now supports six interface languages.
 | 🇵🇱 | Polish | PL |
 | 🇹🇷 | Turkish | TR |
 | 🇬🇷 | Greek | GR |
+| 🇪🇸 | Spanish | ES |
+| 🇵🇹 | Portuguese | PT |
 
 ### 🚀 Language Features
 
@@ -111,7 +121,7 @@ The OSCam Emu Patch Manager now supports six interface languages.
 - 🌐 Translated interface texts, buttons, messages and tooltips
 - ⚡ No manual configuration required
 
-**One application. Six languages. One seamless workflow.**
+**One application. Eight languages. One seamless workflow.**
 
 ---
 
@@ -650,7 +660,7 @@ Back up important files before modifying an existing installation. Successful co
 
 **Built with Python 3 · PyQt6 · Git · GitHub**
 
-🌍 **German · English · Italian · Polish · Turkish · Greek**
+🌍 **German · English · Italian · Polish · Turkish · Greek · Spanish · Portuguese**
 
 ## WebIF-Live-Vorschau · WebIF live preview
 

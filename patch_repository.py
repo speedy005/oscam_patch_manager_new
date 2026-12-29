@@ -7,6 +7,8 @@ PRESETS = (
 )
 
 _LABELS = {
+    "es": ("Fuente EMU para la creación clásica", "No se pudo guardar la fuente."),
+    "pt": ("Origem EMU para a criação clássica", "Não foi possível guardar a origem."),
     "de": ("EMU-Quelle für die klassische Erstellung", "Die Quelle konnte nicht gespeichert werden."),
     "en": ("EMU source for classic patch creation", "Could not save the source."),
     "it": ("Sorgente EMU per la creazione classica", "Impossibile salvare la sorgente."),
@@ -56,7 +58,8 @@ def add_source_selector(owner, dialog, layout):
     label = QLabel(caption, dialog)
     combo = QComboBox(dialog)
     label.setBuddy(combo)
-    combo.addItems(list(dict.fromkeys((*PRESETS, current))))
+    from workflow_comparison import TARGETS
+    combo.addItems(list(dict.fromkeys((*PRESETS, TARGETS[803] + ".git", current))))
     combo.setCurrentText(current)
     combo.setToolTip(current)
 

@@ -1699,15 +1699,17 @@ class PatchManagerLayoutMixin:
             layout.addWidget(button)
             return button
 
-        standard = add_choice(classic_label)
-        workflow = add_choice(workflow_label)
+        standard = add_choice(classic_label + " · EMU 802")
+        classic803 = add_choice(classic_label + " · EMU 803")
+        workflow = add_choice(workflow_label + " · EMU 802")
+        github803 = add_choice(workflow_label + " · EMU 803")
         refresh = add_choice(refresh_label)
         refresh.setEnabled(not pending)
         diagnostics = add_choice(local_label)
         cancel = QPushButton(cancel_label, box)
         fit_dialog_button(cancel)
         # Handle these activations once, including keyboard activation and Escape.
-        for button in (standard, workflow, cancel):
+        for button in (standard, classic803, workflow, github803, cancel):
             button.setProperty("patch_choice_sound", True)
         cancel.clicked.connect(box.reject)
         layout.addSpacing(4)
@@ -1718,7 +1720,7 @@ class PatchManagerLayoutMixin:
         if clicked is None:
             safe_play("warning")
             return
-        if clicked in (standard, workflow):
+        if clicked in (standard, classic803, workflow, github803):
             safe_play("click")
         if clicked is refresh:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
@@ -1729,12 +1731,16 @@ class PatchManagerLayoutMixin:
             if not closing(self):
                 show_local_git_diagnostics(self, STREAMREPO)
             return
+        if clicked is classic803:
+            return self._start_patch_create(git_patch=True, requested_emu=803)
+        if clicked is github803:
+            return self._start_patch_create(git_patch=True, workflow_patch=True, requested_emu=803)
         if clicked is standard:
-            return self._start_patch_create(git_patch=True)
+            return self._start_patch_create(git_patch=True, requested_emu=802)
         if clicked is workflow:
-            return self._start_patch_create(git_patch=True, workflow_patch=True)
+            return self._start_patch_create(git_patch=True, workflow_patch=True, requested_emu=802)
 
-    def _start_patch_create(self, *, verified=False, git_patch=False, renew=False, workflow_patch=False):
+    def _start_patch_create(self, *, verified=False, git_patch=False, renew=False, workflow_patch=False, requested_emu=None):
         if renew:
             from git_patch import renew_standard_patch
             return renew_standard_patch(self)
@@ -1773,6 +1779,13 @@ class PatchManagerLayoutMixin:
             worker = _PatchCreateWorker(self, create_git_patch, git_patch=True)
         else:
             worker = _PatchCreateWorker(self, create_patch)
+        if requested_emu is not None:
+            worker.bridge.requested_emu = requested_emu
+            if workflow_patch:
+                from workflow_comparison import TARGETS, BRANCH
+                worker.bridge.git_target = (TARGETS[requested_emu], BRANCH)
+            from release_text import label as release_label
+            self.append_info(self.info_text, release_label(self.LANG, "selected", version=requested_emu), "info")
         worker.bridge.verified_build = verified
 
         def failed(message):

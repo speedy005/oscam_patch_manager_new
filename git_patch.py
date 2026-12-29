@@ -80,7 +80,8 @@ def create_git_patch(gui, _widget=None, progress_callback=None):
             result = _build(local, Path(folder), url, selected, lang, log, progress,
                             target_url=target_url, project=project, branch=branch, pinned=pinned,
                             expected=gui.selected_emu_branch_tip if pinned else None,
-                            modifier=getattr(gui, "patch_modifier", ""))
+                            modifier=getattr(gui, "patch_modifier", ""),
+                            requested_emu=getattr(gui, "requested_emu", None))
         if result is None:
             gui.git_patch_notice = labels["git_patch_empty"]
             log(gui.git_patch_notice)
@@ -97,7 +98,7 @@ def create_git_patch(gui, _widget=None, progress_callback=None):
         return False
 
 
-def _standard_header(run, base, target, revision, stream_url, modifier, project, branch):
+def _standard_header(run, base, target, revision, stream_url, modifier, project, branch, requested_emu=None):
     """Use exactly the two commits compared by the worker."""
     from patch_format import machine_header
     from patch_plan import select_variant
@@ -120,7 +121,7 @@ def _standard_header(run, base, target, revision, stream_url, modifier, project,
         raise ValueError("Invalid version in globals.h")
     standard = select_variant("standard", None)
     today = date.today()
-    summary = machine_header(f"{versions[0]}-{standard.version}", base[:8],
+    summary = machine_header(f"{versions[0]}-{requested_emu or standard.version}", base[:8],
                              today.isoformat(), name, today.strftime("%d/%m/%Y"))
     return (summary +
             f"patch base commit: {base}\n"
@@ -131,7 +132,7 @@ def _standard_header(run, base, target, revision, stream_url, modifier, project,
 
 
 def _build(local, folder, url, selected, lang, log, progress, *,
-           target_url, project, branch, pinned, expected, modifier=""):
+           target_url, project, branch, pinned, expected, modifier="", requested_emu=None):
     git = find_git_executable()
     repo = folder / "test"
     env = machine_git_env(GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0")
@@ -202,6 +203,9 @@ def _build(local, folder, url, selected, lang, log, progress, *,
     tip = fetch_emu_branch(lambda args, **kw: text(*args, **kw), target_url, branch,
                            language=lang, expected=expected, commit=pinned)
     target = pinned or tip
+    if requested_emu is not None:
+        from workflow_comparison import verify_emu
+        verify_emu(run("show", f"{target}:module-emulator-osemu.h"), requested_emu, lang)
     target_tree = text("rev-parse", "--verify", target + "^{tree}")
     if target_tree == text("rev-parse", "--verify", base + "^{tree}"):
         if snapshot() != local_head:
@@ -216,7 +220,7 @@ def _build(local, folder, url, selected, lang, log, progress, *,
     # Validate submodule/file transitions. Keep the original bytes so a changed
     # submodule pointer is reproduced in the index without fetching its contents.
     source_patch(diff)
-    header = _standard_header(text, base, target, revision, url, modifier, project, branch)
+    header = _standard_header(text, base, target, revision, url, modifier, project, branch, requested_emu)
     payload = header + diff
 
     # Only import the base. Target blobs already present in the comparison

@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.9
+
+Classic creation and GitHub comparison each offer EMU 802 and 803. The target version is checked before export. The larger update window displays progress, percentage and a live log. After successful installation you can accept or decline a restart.
+
+The new controls, progress messages, version errors and installation log are available in all eight languages.
+
+The update progress bar uses a contrasting theme color. Startup update errors now show the actual cause once.
+
+---
+
 # OSCam Patch-Manager 3.2.8
 
 Log privacy and live status now have separate copy actions. Switching tabs or checking the receiver preserves the log counts. Raw log selections cannot be copied or cut. Receiver tools remember window geometry. On Windows, profile backups go to Receiver-Sicherungen in the project directory on D:.

@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.9
+
+EMU 802 ve 803 için sürüm denetimli klasik oluşturma ve GitHub karşılaştırması. Daha büyük pencerede ilerleme çubuğu, yüzde ve canlı günlük. Başarılı kurulumdan sonra isteğe bağlı yeniden başlatma.
+
+Yeni düğmeler, ilerleme iletileri, sürüm hataları ve kurulum günlüğü sekiz dilde sunulur.
+
+Güncelleme çubuğu temayla uyumlu, kontrastlı bir renk kullanır. Başlangıçtaki güncelleme hatasının nedeni yalnızca bir kez gösterilir.
+
+---
+
 # OSCam Patch-Manager 3.2.8
 
 Günlük ve canlı durum ayrı ayrı kopyalanır. Durum kontrolü veya sekme değişikliği sayaçları etkilemez. Ham metin kopyalanamaz veya kesilemez. Pencere boyutu ve konumu kaydedilir. Windows profil yedekleri D: sürücüsündeki Receiver-Sicherungen klasörüne kaydedilir.

@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.9
+
+Klassische Erstellung und GitHub-Vergleich bieten jeweils EMU 802 und 803. Die Zielversion wird vor dem Export geprüft. Größeres Updatefenster mit Balken, Prozentwert und Live-Protokoll. Nach erfolgreicher Installation kann der Neustart bestätigt oder abgelehnt werden.
+
+Die neuen Bedienelemente, Fortschrittsmeldungen, Versionsfehler und das Installationsprotokoll stehen in allen acht Sprachen zur Verfügung.
+
+Der Updatebalken verwendet eine kontrastreiche Farbe des gewählten Designs. Bei der Updateprüfung zum Start erscheint die tatsächliche Fehlerursache genau einmal.
+
+---
+
 # OSCam Patch-Manager 3.2.8
 
 Logvorschau und Live-Status haben getrennte Kopierfunktionen. Die Logzähler bleiben beim Live-Check und beim Tabwechsel erhalten. Rohtext lässt sich weder kopieren noch ausschneiden. Die Receiver-Werkzeuge speichern Fenstergröße und Position. Unter Windows liegen Profilsicherungen in Receiver-Sicherungen in der Projektzentrale auf D:.

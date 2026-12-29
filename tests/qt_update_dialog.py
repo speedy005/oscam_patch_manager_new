@@ -47,8 +47,8 @@ def check(width, height, dpi):
         frame = dialog.frameGeometry()
         assert area.adjusted(-1, -1, 1, 1).contains(frame), (lang, frame, area)
         assert (frame.center() - area.center()).manhattanLength() <= 3, (lang, frame, area)
-        if area.width() >= 832 and area.height() >= 672:
-            assert dialog.size() == QSize(800, 600), dialog.size()
+        if area.width() >= 992 and area.height() >= 792:
+            assert dialog.size() == QSize(960, 720), dialog.size()
         box = dialog.findChild(QDialogButtonBox)
         editor = dialog.findChild(QPlainTextEdit)
         assert editor.isReadOnly() and editor.toPlainText() == notes
@@ -93,7 +93,7 @@ def check(width, height, dpi):
 
     with patch.object(ScreenDialog, "exec", inspect), patch.object(update, "QThreadPool") as pool:
         pool.globalInstance.return_value.start.side_effect = deliver
-        assert set(update.TEXT) == {"de", "en", "it", "gr", "pl", "tr"}
+        assert set(update.TEXT) == {"de", "en", "it", "gr", "pl", "tr", "es", "pt"}
         for lang in update.TEXT:
             owner.LANG = lang
             t = TEXTS[lang]
@@ -101,7 +101,7 @@ def check(width, height, dpi):
                        f"{t['old_version_label']}: v3.2.0")
             notes = (summary + "\n") * 60 + "X" * 300
             assert update.confirm_update(owner, "3.2.1", t["update_title"], summary)
-    print("PASS", width, height, dpi, "6 languages", flush=True)
+    print("PASS", width, height, dpi, "8 languages", flush=True)
 
 
 if __name__ == "__main__":

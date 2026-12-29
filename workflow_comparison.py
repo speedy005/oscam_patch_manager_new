@@ -11,9 +11,19 @@ import subprocess
 import tempfile
 
 from patch_rotation import publish_named
+from release_text import label
 
 UPSTREAM = "https://github.com/speedy005/oscam-git"
 TARGET = "https://github.com/speedy005/oscam-emu-new"
+TARGETS = {802: TARGET, 803: "https://github.com/speedy005/oscam-emu-803"}
+
+
+def verify_emu(raw, expected, language="en"):
+    definitions = re.findall(rb"(?m)^[ \t]*#[ \t]*define[ \t]+EMU_VERSION\b([^\r\n]*)", raw)
+    if expected not in TARGETS or len(definitions) != 1 or definitions[0].strip() != str(expected).encode():
+        raise ValueError(label(language, "mismatch", version=expected) + " (module-emulator-osemu.h)")
+
+
 BRANCH = "master"
 SCOPE = (".", ":!.github", ":!.gitlab", ":!emu")
 _EXCLUDED = {b".github", b".gitlab", b"emu"}
@@ -138,7 +148,7 @@ def application_header(git, repo, base, target, author, serialize, *, now=None):
     return header + f"patch base commit: {base}\n"
 
 
-def format_export(header, base, target, tree, body):
+def format_export(header, base, target, tree, body, *, emu=802):
     """Preserve the application's real header, and add verified metadata only."""
     if not all(_OID.fullmatch(x) for x in (base,target,tree)):
         raise ValueError("Invalid header object ID.")
@@ -153,7 +163,7 @@ def format_export(header, base, target, tree, body):
         raise ValueError("Unexpected application header.")
     lines.extend((f"patch target commit: {target}",
                   f"patch streamboard url: {UPSTREAM}",
-                  f"patch emu repository url: {TARGET}",
+                  f"patch emu repository url: {TARGETS[emu]}",
                   f"patch emu branch: {BRANCH}",
                   f"patch validated tree: {tree}"))
     return ("\n".join(lines)+"\n\n").encode("utf-8") + body
@@ -168,9 +178,8 @@ def publish_active(paths, payload, *, lang="en", log=None):
 
 def create_workflow_comparison(gui, _widget=None, progress_callback=None):
     """Export a reviewed-source comparison locally; never push or start Actions."""
-    de = gui.LANG == "de"
-    def log(de_text, en_text, level="info"):
-        gui.append_info(None, de_text if de else en_text, level)
+    def log(text, level="info"):
+        gui.append_info(None, text, level)
     def progress(n):
         if progress_callback:
             progress_callback(n, "GitHub · %p%")
@@ -179,6 +188,7 @@ def create_workflow_comparison(gui, _widget=None, progress_callback=None):
         from git_manager import find_git_executable
         from patch_format import machine_header
         from paths import APP_PATHS
+        emu = gui.requested_emu
         git = find_git_executable()
         author = str(getattr(gui, "patch_modifier", "") or "").strip() or "unknown"
         if not author.isprintable() or len(author) > 255:
@@ -189,34 +199,32 @@ def create_workflow_comparison(gui, _widget=None, progress_callback=None):
             repo = root/"comparison"
             repo.mkdir()
             _run(git, repo, "init", "--quiet", "--template=")
-            log("Lese beide öffentlichen master-Branches.", "Reading both public master branches.")
+            log(label(gui.LANG, "reading"))
             _run(git, repo, "fetch", "--no-tags", "--no-recurse-submodules",
                  "--depth=1", UPSTREAM, "refs/heads/master:refs/heads/source-base")
             _run(git, repo, "fetch", "--no-tags", "--no-recurse-submodules",
-                 "--depth=1", TARGET, "refs/heads/master:refs/heads/source-target")
+                 "--depth=1", TARGETS[emu], "refs/heads/master:refs/heads/source-target")
             base = _oid(_run(git, repo, "rev-parse","refs/heads/source-base^{commit}"))
             target = _oid(_run(git, repo, "rev-parse","refs/heads/source-target^{commit}"))
-            log(f"Basis: {base}\nZiel: {target}", f"Base: {base}\nTarget: {target}")
+            log(f"{label(gui.LANG, 'base')}: {base}\n{label(gui.LANG, 'target')}: {target}")
             progress(35)
+            verify_emu(_run(git, repo, "show", f"{target}:module-emulator-osemu.h"), emu, gui.LANG)
             result = compare(git, repo, base, target, root)
             if result is None:
-                gui.git_patch_notice = ("Keine Änderungen im Vergleich." if de else
-                                        "No changes in the comparison.")
+                gui.git_patch_notice = label(gui.LANG, "empty")
                 gui.append_info(None, gui.git_patch_notice)
                 return False
             body, tree = result
             progress(75)
             header = application_header(git, repo, base, target, author, machine_header)
-            payload = format_export(header, base, target, tree, body)
+            payload = format_export(header, base, target, tree, body, emu=emu)
             path, _ = publish_active(
                 APP_PATHS, payload, lang=gui.LANG,
                 log=lambda text, level: gui.append_info(None, text, level))
         gui.git_patch_path = str(path)
-        log("GitHub-Vergleich gespeichert: "+str(path),
-            "GitHub comparison saved: "+str(path), "success")
+        log(label(gui.LANG, "saved") + " · " + str(path), "success")
         progress(100)
         return True
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-        log("GitHub-Vergleich fehlgeschlagen: "+str(exc),
-            "GitHub comparison failed: "+str(exc), "error")
+        log(label(gui.LANG, "failed") + " · " + str(exc), "error")
         return False

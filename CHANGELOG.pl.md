@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.2.9
+
+Tworzenie klasyczne i porównanie GitHub dla EMU 802 i 803 z kontrolą wersji. Większe okno z paskiem, procentami i dziennikiem na żywo. Po udanej instalacji można wybrać ponowne uruchomienie.
+
+Nowe przyciski, komunikaty o postępie, błędy wersji i dziennik instalacji są dostępne we wszystkich ośmiu językach.
+
+Pasek aktualizacji używa kontrastowego koloru motywu. Przyczyna błędu sprawdzania aktualizacji przy uruchomieniu pojawia się tylko raz.
+
+---
+
 # OSCam Patch-Manager 3.2.8
 
 Kopiowanie dziennika i bieżącego stanu działa niezależnie. Sprawdzenie stanu i zmiana karty zachowują liczniki. Nie można kopiować ani wycinać tekstu źródłowego. Okno zapamiętuje rozmiar i położenie. W systemie Windows kopie profili trafiają do folderu Receiver-Sicherungen na dysku D:.

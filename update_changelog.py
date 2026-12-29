@@ -18,6 +18,8 @@ RELEASE = re.compile(
     re.IGNORECASE,
 )
 TEXT = {
+    "es": ("Actualizar ahora", "Más tarde", "Cambios en la versión {version}", "No hay registro de cambios."),
+    "pt": ("Atualizar agora", "Mais tarde", "Alterações da versão {version}", "Sem registo de alterações."),
     "de": ("Jetzt aktualisieren", "Später", "Änderungen für Version {version}",
            "Für diese Version ist kein Changelog verfügbar."),
     "en": ("Update now", "Later", "Changes in version {version}",
@@ -98,7 +100,7 @@ def fetch_release_notes(version, language="en"):
     number = str(version).strip().lower().removeprefix("v")
     if not re.fullmatch(r"\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?", number):
         return ""
-    filenames = [f"CHANGELOG.{suffix}.md"] if suffix in {"de", "it", "el", "pl", "tr"} else []
+    filenames = [f"CHANGELOG.{suffix}.md"] if suffix in {"de", "it", "el", "pl", "tr", "es", "pt"} else []
     filenames.append("CHANGELOG.md")
     refs = ("refs/tags/" + quote("v" + number, safe=""), "refs/heads/master")
     for filename in filenames:
@@ -135,7 +137,7 @@ def confirm_update(parent, version, title, summary):
     dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
     dialog.setSizeGripEnabled(True)
     # Qt uses logical pixels. ScreenDialog centers and bounds the frame on show.
-    dialog.resize(800, 600)
+    dialog.resize(960, 720)
     layout = QVBoxLayout(dialog)
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
@@ -173,3 +175,75 @@ def confirm_update(parent, version, title, summary):
     postpone.setDefault(True)
     postpone.setFocus()
     return dialog.exec() == QDialog.DialogCode.Accepted
+
+
+def progress_colors(theme):
+    """Prefer a theme accent with at least 3:1 contrast against the track."""
+    def rgb(color):
+        return tuple(int(color[i:i+2], 16) for i in (1, 3, 5))
+
+    def luminance(color):
+        channels = (v / 255 for v in rgb(color))
+        linear = (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels)
+        return sum(weight * value for weight, value in zip((.2126, .7152, .0722), linear))
+
+    track = theme["window_bg"]
+    base = luminance(track) + .05
+    fallback = "#0874ce" if base > .25 else "#44caff"
+    for color in (theme["hover"], theme["active"], theme["bg"], theme["fg"], fallback):
+        value = luminance(color) + .05
+        channels = rgb(color)
+        if max(channels) - min(channels) >= 24 and max(value, base) >= 3 * min(value, base):
+            return track, color
+    return track, "#003780" if base > .25 else "#a5ebff"
+
+
+def installation_window(parent, language, version):
+    """Show worker events on the GUI thread without starting a nested event loop."""
+    from PyQt6.QtWidgets import QProgressBar
+    from gui_screen_fit import ScreenDialog
+    from release_text import label
+    title = label(language, "log")
+    dialog = ScreenDialog(parent)
+    dialog.setWindowTitle(f"{title} · {version or 'OSCam'}")
+    dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
+    dialog.setSizeGripEnabled(True)
+    dialog.resize(960, 720)
+    layout = QVBoxLayout(dialog)
+    progress = QProgressBar(dialog)
+    from themes import DIFF_COLORS
+    selector = getattr(parent, "color_box", None)
+
+    def apply_palette(name):
+        track, fill = progress_colors(DIFF_COLORS.get(name, DIFF_COLORS["Classics"]))
+        progress.setStyleSheet(
+            f"QProgressBar {{ background-color: {track}; border: 1px solid {fill};"
+            " border-radius: 5px; padding: 2px; min-height: 18px; }"
+            f"QProgressBar::chunk {{ background-color: {fill}; border-radius: 3px; }}"
+        )
+
+    apply_palette(selector.currentText() if selector is not None else "Classics")
+    if selector is not None:
+        selector.currentTextChanged.connect(apply_palette)
+        dialog.finished.connect(lambda _: selector.currentTextChanged.disconnect(apply_palette))
+    progress.setRange(0, 100)
+    progress.setValue(0)
+    progress.setTextVisible(False)
+    layout.addWidget(progress)
+    percent = QLabel("0 %", dialog)
+    percent.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    layout.addWidget(percent)
+    log = QPlainTextEdit(dialog)
+    log.setReadOnly(True)
+    log.setAccessibleName(title)
+    log.setMaximumBlockCount(3000)
+    layout.addWidget(log, 1)
+
+    def advance(value):
+        progress.setValue(value)
+        percent.setText(f"{value} %")
+
+    dialog.advance = advance
+    dialog.append_event = log.appendPlainText
+    dialog.show()
+    return dialog

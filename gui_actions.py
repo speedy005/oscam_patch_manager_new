@@ -661,6 +661,124 @@ _GUI_ACTION_TEXTS = {'de': {'enabled': 'aktiviert',
         'github_version_error_log': '❌ GitHub sürümü alınırken hata oluştu: {error}'}}
 
 
+_GUI_ACTION_TEXTS["es"] = dict(_GUI_ACTION_TEXTS["en"],
+    admin_title='Se requieren permisos de administrador',
+    admin_question='Se necesita permiso de escritura. ¿Reiniciar como administrador y continuar automáticamente?',
+    admin_yes='Sí',
+    admin_no='No',
+    config_error_title='Error de configuración',
+    config_error_detail='Por seguridad se canceló la actualización. No se pudieron validar las tres carpetas de config.json. {error}',
+    update_completed='Actualización completada.',
+    update_success_title='Actualización correcta',
+    update_restart_question='Se ha actualizado el programa. Se conservaron la configuración local y las carpetas protegidas. ¿Reiniciar ahora?',
+    restart_yes='Sí',
+    restart_no='No',
+    restart_process_exit='El nuevo proceso terminó de inmediato con código {code}.',
+    restart_failed_title='Error al reiniciar',
+    restart_failed_detail='No se pudo reiniciar la aplicación actualizada. {error}',
+    update_failed_log='❌ [{timestamp}] Error de actualización. {error}',
+    rollback_start='↩️ [{timestamp}] Restaurando la versión anterior…',
+    update_failed_detail='Error al actualizar. {error}',
+    rollback_incomplete_detail='\n\nRestauración incompleta. Copia de seguridad en {backup_dir}\n',
+    rollback_incomplete_log='⚠️ [{timestamp}] Restauración incompleta. Compruebe {backup_dir}',
+    rollback_restored='\n\nSe restauraron los archivos modificados.\n',
+    rollback_completed='✅ [{timestamp}] Restauración completada.',
+    update_error_title='Error de actualización',
+    progress_download='Descargando desde GitHub…',
+    progress_zip_check='Descarga completada. Verificando el ZIP…',
+    progress_files_found='Archivos de actualización encontrados: {count}',
+    progress_backup_start='Creando copia de seguridad…',
+    progress_backup_done='Copia de seguridad completada.',
+    progress_replace='Reemplazando archivos del proyecto…',
+    progress_install_file='Instalando archivo {current}/{total}',
+    config_invalid_object='config.json no contiene un objeto JSON válido.',
+    config_missing_value='Falta el valor {config_key}.',
+    config_project_folder='La carpeta {config_key} apunta a todo el proyecto.',
+    config_parent_folder='La carpeta {config_key} contiene el proyecto. {custom_path}',
+    config_overlapping_folders='Las carpetas {custom_path} y {existing_path} se solapan.',
+    config_distinct_folders='Las tres carpetas deben ser diferentes.',
+    backup_validation_failed='Error al verificar la copia de seguridad. {bad_file}',
+    backup_config_missing='Falta config.json en la copia. Se conserva la anterior.',
+    backup_github_config_missing='Falta github_upload_config.json en la copia. Se conserva la anterior.',
+    backup_error_title='Error de copia de seguridad',
+    backup_error_detail='No se pudo crear una copia segura. {backup_error} Se canceló la actualización.',
+    archive_empty='El archivo de GitHub está vacío.',
+    archive_invalid_structure='Estructura de archivo no válida.',
+    archive_unsafe_path='Ruta de actualización insegura. {member}',
+    archive_invalid_path='Ruta de actualización no válida. {member}',
+    archive_outside_project='El archivo está fuera del proyecto. {target}',
+    archive_target_not_file='El destino no es un archivo. {target}',
+    archive_no_project_files='No hay archivos del proyecto para actualizar.',
+    install_file_failed='No se pudo instalar el archivo {target}.',
+    offer_update_title='Actualización disponible',
+    offer_update_question='Actualización {latest_version} disponible. ¿Instalar ahora?',
+    check_updates='Buscando actualizaciones…',
+    check_update_available='Hay una actualización disponible.',
+    check_up_to_date='✅ v{current_str} al día 100%',
+    start_update_log='Iniciando actualización…',
+    github_version_log='Versión disponible en GitHub: v{version}',
+    github_version_error_log='❌ Error al consultar la versión en GitHub. {error}',
+)
+_GUI_ACTION_TEXTS["pt"] = dict(_GUI_ACTION_TEXTS["en"],
+    admin_title='São necessárias permissões de administrador',
+    admin_question='É necessário acesso de escrita. Reiniciar como administrador e continuar automaticamente?',
+    admin_yes='Sim',
+    admin_no='Não',
+    config_error_title='Erro de configuração',
+    config_error_detail='Por segurança, a atualização foi cancelada. Não foi possível validar as três pastas de config.json. {error}',
+    update_completed='Atualização concluída.',
+    update_success_title='Atualização concluída',
+    update_restart_question='O programa foi atualizado. A configuração local e as pastas protegidas foram preservadas. Reiniciar agora?',
+    restart_yes='Sim',
+    restart_no='Não',
+    restart_process_exit='O novo processo terminou de imediato com o código {code}.',
+    restart_failed_title='Falha ao reiniciar',
+    restart_failed_detail='Não foi possível reiniciar a aplicação atualizada. {error}',
+    update_failed_log='❌ [{timestamp}] Falha na atualização. {error}',
+    rollback_start='↩️ [{timestamp}] A restaurar a versão anterior…',
+    update_failed_detail='Falha ao atualizar. {error}',
+    rollback_incomplete_detail='\n\nRestauro incompleto. Cópia de segurança em {backup_dir}\n',
+    rollback_incomplete_log='⚠️ [{timestamp}] Restauro incompleto. Verifique {backup_dir}',
+    rollback_restored='\n\nOs ficheiros alterados foram restaurados.\n',
+    rollback_completed='✅ [{timestamp}] Restauro concluído.',
+    update_error_title='Erro de atualização',
+    progress_download='A transferir do GitHub…',
+    progress_zip_check='Transferência concluída. A verificar o ZIP…',
+    progress_files_found='Ficheiros de atualização encontrados: {count}',
+    progress_backup_start='A criar cópia de segurança…',
+    progress_backup_done='Cópia de segurança concluída.',
+    progress_replace='A substituir ficheiros do projeto…',
+    progress_install_file='A instalar o ficheiro {current}/{total}',
+    config_invalid_object='config.json não contém um objeto JSON válido.',
+    config_missing_value='Falta o valor {config_key}.',
+    config_project_folder='A pasta {config_key} aponta para todo o projeto.',
+    config_parent_folder='A pasta {config_key} contém o projeto. {custom_path}',
+    config_overlapping_folders='As pastas {custom_path} e {existing_path} sobrepõem-se.',
+    config_distinct_folders='As três pastas têm de ser distintas.',
+    backup_validation_failed='Falha ao verificar a cópia de segurança. {bad_file}',
+    backup_config_missing='Falta config.json na cópia. A cópia anterior foi mantida.',
+    backup_github_config_missing='Falta github_upload_config.json na cópia. A cópia anterior foi mantida.',
+    backup_error_title='Erro na cópia de segurança',
+    backup_error_detail='Não foi possível criar uma cópia segura. {backup_error} A atualização foi cancelada.',
+    archive_empty='O arquivo do GitHub está vazio.',
+    archive_invalid_structure='Estrutura de arquivo inválida.',
+    archive_unsafe_path='Caminho de atualização inseguro. {member}',
+    archive_invalid_path='Caminho de atualização inválido. {member}',
+    archive_outside_project='O ficheiro está fora do projeto. {target}',
+    archive_target_not_file='O destino não é um ficheiro. {target}',
+    archive_no_project_files='Não há ficheiros do projeto para atualizar.',
+    install_file_failed='Não foi possível instalar o ficheiro {target}.',
+    offer_update_title='Atualização disponível',
+    offer_update_question='Atualização {latest_version} disponível. Instalar agora?',
+    check_updates='A procurar atualizações…',
+    check_update_available='Existe uma atualização disponível.',
+    check_up_to_date='✅ v{current_str} atualizada 100%',
+    start_update_log='A iniciar a atualização…',
+    github_version_log='Versão disponível no GitHub: v{version}',
+    github_version_error_log='❌ Erro ao obter a versão no GitHub. {error}',
+)
+
+
 def _gui_action_text(owner, key, **kwargs):
     lang = str(owner if isinstance(owner, str) else getattr(owner, "LANG", "de")).strip().lower()[:2]
     if lang == "el":
@@ -1318,7 +1436,10 @@ class PatchManagerActionsMixin:
                     safe_play("success" if ok else "error")
                 if worker.failure_detail is not None:
                     self._update_failure(*worker.failure_detail)
-                completed(worker.result, worker.error)
+                result = worker.result
+                if progress is not None and (worker.failure_detail is not None or worker.isInterruptionRequested()):
+                    result = None
+                completed(result, worker.error)
             finally:
                 worker.action = None
                 worker.deleteLater()
@@ -1330,6 +1451,9 @@ class PatchManagerActionsMixin:
         return True
 
     def _update_log(self, message, level):
+        window = getattr(self, "_installation_window", None)
+        if window is not None:
+            window.append_event(str(message))
         info = getattr(self, "info_text", None)
         if info is not None:
             self.append_info(info, message, level)
@@ -1421,7 +1545,18 @@ class PatchManagerActionsMixin:
 
         language = str(getattr(self, "LANG", "de"))
 
+        from update_changelog import installation_window
+        from release_text import label as release_label
+        window = installation_window(self, language, latest_version)
+        self._installation_window = window
+
+        def finish_window():
+            self._installation_window = None
+            window.close()
+            window.deleteLater()
+
         def present_progress(value, message):
+            window.advance(value)
             if progress_callback:
                 progress_callback(value, message)
             pbar = getattr(self, "progress_bar", None)
@@ -1429,9 +1564,10 @@ class PatchManagerActionsMixin:
                 pbar.setValue(value)
                 pbar.setFormat(message)
             timestamp = QTime.currentTime().toString("HH:mm:ss")
-            self._update_log(f"🔄 [{timestamp}] Update {value}% – {message}", "info")
+            self._update_log(f"🔄 [{timestamp}] {release_label(language, 'update')} {value}% – {message}", "info")
 
         def complete(success, error):
+            finish_window()
             if error is not None:
                 self._update_failure(
                     _gui_action_text(language, "update_error_title"),
@@ -1440,7 +1576,7 @@ class PatchManagerActionsMixin:
             elif success and not closing(self):
                 self._offer_update_restart()
 
-        return self._start_update_task(
+        started = self._start_update_task(
             lambda worker: self._perform_plugin_update(
                 project_dir, latest_version, APP_VERSION, language,
                 protected_dirs, protected_files, custom_keys, worker.progress.emit,
@@ -1448,6 +1584,9 @@ class PatchManagerActionsMixin:
             ),
             complete, progress=present_progress,
         )
+        if not started:
+            finish_window()
+        return started
 
     def _offer_update_restart(self):
         from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -2174,13 +2313,17 @@ class PatchManagerActionsMixin:
                 if "safe_play" in globals():
                     safe_play("dialog-error.oga")
 
-                err_lbl = txt.get("update_error", "Update-Check fehlgeschlagen")
+                from html import escape
+                reason = str(e) or type(e).__name__
+                template = txt.get("update_error")
+                err_lbl = escape(template.format(error=reason) if template else
+                                 _gui_action_text(self, "update_failed_detail", error=reason))
                 if hasattr(self, "append_info"):
                     self.append_info(
                         self.info_text,
                         f'<span style="font-family:{F_FAMILY}; '
                         f'font-size:{SZ_NORM}; color:red;"><b>'
-                        f'➔ {err_lbl}: {e}</b></span>',
+                        f'➔ {err_lbl}</b></span>',
                         "html",
                     )
             finally:
