@@ -2,7 +2,7 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.3.0
+# ⚡ OSCam Emu Patch Manager 3.3.1
 
 Version 3.3.0 includes the features of development build 3.2.10. Turkish labels for the update button and interface scaling have been corrected. The update applies to 3.2.9.
 
@@ -50,7 +50,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.9 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.3.0 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -710,3 +710,9 @@ The CLI does not require Qt/WebEngine and does not create user-data directories 
 ## Optional GitHub Actions
 
 The **GitHub Actions** button opens public mode by default: access published files and public workflow status without a token. Authorized developers can optionally dispatch their own workflows using their own token. Local builds remain unchanged. [Setup and details](GITHUB_ACTIONS.md).
+
+
+## CAM / System · 3.3.1
+
+Save a WebIf profile first. Use trusted standalone CAM services only. SSH requires a known host key and SFTP for file checks. An init.d script must reference the binary and return status 0 or 3. FTP is clear text. Read an existing file before editing. Encrypted receiver/cam-backups require the original OS keyring. No automatic service restart.
+Style Mix cycles designs. Auto Backup copies top-level PY, INI, JSON and TXT files on demand to the private profile under receiver/Backups_delpiero, excluding protected names. Copies are unencrypted. System Cleaner moves TMP, BAK, layout_info.txt and snippet.txt files into quarantine subdirectories after confirmation. Restore manually by copying back.

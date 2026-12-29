@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.1
+
+Perfis de recetor, editor FTP/FTPS/SFTP com cópia encriptada e restauro. Controlo SSH de uma CAM por systemd ou init.d. Ferramentas de sistema com Style Mix, Auto Backup e System Cleaner com quarentena.
+
+---
+
 # OSCam Patch-Manager 3.3.0
 
 Ficheiros EMU separados, verificação do destino e cópia de segurança antes da substituição. oscam-emu-802.patch / oscam-emu-803.patch

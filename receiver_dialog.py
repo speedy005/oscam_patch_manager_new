@@ -92,7 +92,8 @@ class ReceiverDialog(QDialog):
     def __init__(self,owner):
         super().__init__(owner)
         self.LANG=owner.LANG
-        self.t=texts(self)
+        from cam_text import TEXT
+        self.t=TEXT[self.LANG]
         self.store=core.Store(folder(owner))
         self.worker=None
         self.setWindowTitle(self.t['tools'])
@@ -191,7 +192,7 @@ class ReceiverDialog(QDialog):
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
-        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)))
+        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)),('cam',self.manage_cam))
         hint=QLabel(self.t['vault']+' · '+self.t['secure'])
         hint.setWordWrap(True)
         page.addWidget(hint)
@@ -273,6 +274,19 @@ class ReceiverDialog(QDialog):
         self.ip.clear()
         self.clear_login()
         self.select(self.profile.currentIndex())
+
+    def manage_cam(self):
+        from cam_access import load_profile
+        from cam_dialog import CamDialog
+        name=self.profile.currentText().strip()
+        if self.store.rows.get(name)!=self.address():
+            self.result.setText(self.t['profile_hint'])
+            return
+        self.stop_auto()
+        profile=load_profile(self.store.home,name,self.address()[0])
+        dialog=CamDialog(self,profile)
+        dialog.exec()
+        dialog.deleteLater()
 
     def address(self):
         return [self.ip.text().strip(),self.port.value(),self.scheme.currentIndex()==0]

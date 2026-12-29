@@ -1,4 +1,4 @@
-# OSCam Patch Manager — 3.3.0
+# OSCam Patch Manager — 3.3.1
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
@@ -55,7 +55,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.9 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.3.0 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -147,3 +147,9 @@ Benutzereinstellungen liegen getrennt vom Programmcode in den plattformspezifisc
 ## Optionale GitHub Actions
 
 Der Button **GitHub Actions** öffnet standardmäßig den öffentlichen Modus ohne Token: veröffentlichte Dateien abrufen und öffentlichen Workflow-Status prüfen. Autorisierte Entwickler können optional eigene Workflows mit eigenem Token starten. Lokale Builds bleiben unverändert. [Einrichtung und Änderungsübersicht](GITHUB_ACTIONS.de.md).
+
+
+## CAM / System · 3.3.1
+
+Zuerst ein WebIf-Profil speichern. Nur vertrauenswürdige, dedizierte CAM-Dienste nutzen. SSH benötigt einen bekannten Hostschlüssel und SFTP für die Dateiprüfung. Bei init.d muss das Skript den Binärpfad enthalten und status mit 0 oder 3 beantworten. FTP ist unverschlüsselt. Vor Änderungen bestehende Datei lesen. Verschlüsselte Sicherungen in receiver/cam-backups benötigen den ursprünglichen Betriebssystem-Schlüsselbund. Kein automatischer Dienstneustart.
+Style-Mix wechselt zum nächsten Design. Auto Backup kopiert auf Knopfdruck lokale PY-, INI-, JSON- und TXT-Dateien aus dem Programmordner ohne Unterordner in receiver/Backups_delpiero im Benutzerprofil. Die Kopien sind unverschlüsselt. Bestimmte geschützte Namen werden ausgelassen. System Cleaner verschiebt nach Bestätigung TMP-, BAK-, layout_info.txt- und snippet.txt-Dateien in quarantine-Unterordner. Wiederherstellung durch manuelles Zurückkopieren.

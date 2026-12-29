@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.1
+
+Alıcı profilleri, şifreli yedekleme ve geri yükleme ile FTP/FTPS/SFTP düzenleyicisi. SSH ile tek CAM hizmeti denetimi (systemd veya init.d). Sistem araçlarında Style Mix, Auto Backup ve karantinalı System Cleaner.
+
+---
+
 # OSCam Patch-Manager 3.3.0
 
 Ayrı EMU dosyaları, hedef denetimi ve değiştirmeden önce yedekleme. oscam-emu-802.patch / oscam-emu-803.patch

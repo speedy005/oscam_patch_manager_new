@@ -5071,6 +5071,8 @@ class PatchManagerGUI(
         settings_row.addWidget(self.commit_spin)
         from receiver_dialog import attach
         self.btn_receiver = attach(self)
+        import system_tools
+        self.btn_system_tools = system_tools.attach(self)
 
         # Backup-Button direkt hinter der Commit-Anzahl-Auswahl
         #settings_row.addWidget(self.btn_backup_gui)
@@ -5161,6 +5163,7 @@ class PatchManagerGUI(
             getattr(self, "btn_check_commit", None),
             getattr(self, "btn_modifier", None),
             getattr(self, "btn_check_tools", None),
+            self.btn_system_tools,
 
             # Rechte fixen
             getattr(self, "btn_fix_perms", None),

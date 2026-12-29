@@ -378,7 +378,7 @@ class FTPFiles:
             raise StyleError("ftp_write") from error
 
     def write(self, path, temporary, data, exists):
-        is_config = posixpath.basename(path) == "oscam.conf"
+        is_config = posixpath.basename(path).startswith(("oscam.", "ncam.")) and not path.endswith(".css")
         mode = None
         if is_config and exists:
             with suppress(*all_errors):
@@ -429,7 +429,7 @@ class SFTPFiles:
         return data
 
     def write(self, path, temporary, data, exists):
-        is_config = posixpath.basename(path) == "oscam.conf"
+        is_config = posixpath.basename(path).startswith(("oscam.", "ncam.")) and not path.endswith(".css")
         mode = self.client.lstat(path).st_mode & 0o777 if is_config and exists else None
         with self.client.open(temporary, "wx") as handle:
             if is_config:
