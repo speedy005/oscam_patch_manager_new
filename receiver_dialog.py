@@ -2,8 +2,8 @@
 from pathlib import Path
 from datetime import datetime
 import secrets
-from PyQt6.QtCore import Qt, QUrl, QThread, pyqtSignal, QLocale, QDate, QTimer, QSize
-from PyQt6.QtGui import QDesktopServices, QPixmap, QImageReader, QIcon
+from PyQt6.QtCore import QByteArray, QMimeData, Qt, QUrl, QThread, pyqtSignal, QLocale, QDate, QTimer, QSize
+from PyQt6.QtGui import QKeySequence, QDesktopServices, QPixmap, QImageReader, QIcon
 from PyQt6.QtWidgets import (QApplication,QCheckBox,QComboBox,QDialog,QFileDialog,QFormLayout,
     QHBoxLayout,QLabel,QLineEdit,QMessageBox,QPlainTextEdit,QPushButton,QSpinBox,
     QTabWidget,QVBoxLayout,QWidget,QMenu,QScrollArea)
@@ -30,6 +30,8 @@ def ask(owner,title,details=''):
     box.setWindowTitle(title)
     box.setText(title+'\n'+details+'\n'+texts(owner)['confirm'])
     box.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No)
+    for role,key in ((QMessageBox.StandardButton.Yes,'yes'),(QMessageBox.StandardButton.No,'no')):
+        box.button(role).setText(texts(owner)[key])
     box.setDefaultButton(QMessageBox.StandardButton.No)
     return box.exec()==QMessageBox.StandardButton.Yes
 
@@ -57,6 +59,35 @@ class Probe(QThread):
             self.args=()
 
 
+class PrivateLogInput(QPlainTextEdit):
+    """Allow paste and editing without exporting selected log data."""
+
+    def createMimeDataFromSelection(self):
+        # Also covers drag and platform selection clipboards.
+        return QMimeData()
+
+    def keyPressEvent(self,event):
+        if any(event.matches(key) for key in (QKeySequence.StandardKey.Copy,
+                                               QKeySequence.StandardKey.Cut)):
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def createStandardContextMenu(self,*args):
+        menu=super().createStandardContextMenu(*args)
+        for action in menu.actions():
+            if action.objectName() not in ('edit-paste','edit-delete','select-all'):
+                menu.removeAction(action)
+        return menu
+
+    def contextMenuEvent(self,event):
+        menu=self.createStandardContextMenu()
+        try:
+            menu.exec(event.globalPos())
+        finally:
+            menu.deleteLater()
+
+
 class ReceiverDialog(QDialog):
     def __init__(self,owner):
         super().__init__(owner)
@@ -66,7 +97,16 @@ class ReceiverDialog(QDialog):
         self.worker=None
         self.setWindowTitle(self.t['tools'])
         available=owner.screen().availableGeometry()
-        self.resize(min(820,int(available.width()*.92)),min(610,int(available.height()*.9)))
+        self.geometry_path=self.store.home/'window.bin'
+        self.setMinimumSize(min(910,max(1,available.width()-32)),
+                            min(840,max(1,available.height()-64)))
+        self.resize(self.minimumSize())
+        if self.geometry_path.exists():
+            try:
+                self.restoreGeometry(QByteArray(core.bounded(self.geometry_path,4096)))
+            except (OSError,ValueError):
+                pass
+        self.finished.connect(self.save_window)
         layout=QVBoxLayout(self)
         self.tabs=QTabWidget()
         layout.addWidget(self.tabs)
@@ -85,6 +125,21 @@ class ReceiverDialog(QDialog):
         self.reload()
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
+            button.ensurePolished()
+            button.setMinimumWidth(button.sizeHint().width())
+            button.setToolTip(button.text())
+        for field,key in ((self.auto,'auto'),(self.raw,'paste'),(self.preview,'copy'),
+                          (self.output,'private'),(self.localport,'port')):
+            field.setToolTip(self.t[key])
+        self.tabs.tabBar().setExpanding(False)
+        for i in range(self.tabs.count()):
+            self.tabs.setTabToolTip(i,self.tabs.tabText(i))
+
+    def save_window(self,*_):
+        try:
+            core.atomic(self.geometry_path,bytes(self.saveGeometry()))
+        except (OSError,ValueError):
+            QMessageBox.warning(self,self.windowTitle(),self.t['geometry_error'])
 
     def tab(self,key):
         page=QWidget()
@@ -107,6 +162,8 @@ class ReceiverDialog(QDialog):
         self.result.clear()
         try:
             fn()
+        except core.BackupError:
+            self.result.setText(self.t['backup_error'])
         except Exception:
             self.result.setText(self.t['invalid'])
 
@@ -128,7 +185,8 @@ class ReceiverDialog(QDialog):
         form=QFormLayout()
         for label,field in [('name',self.profile),('host',self.ip),('port',self.port),
                             ('WebIf',self.scheme),('user',self.user),('pass',self.password)]:
-            form.addRow(self.t.get(label,label),field)
+            field.setToolTip(self.t.get(label,label))
+            form.addRow(field.toolTip(),field)
         page.addLayout(form)
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
@@ -193,8 +251,6 @@ class ReceiverDialog(QDialog):
         self.stop_auto()
         secure=self.scheme.currentIndex()==0
         self.switch_tls.setVisible(not secure)
-        if hasattr(self,'preview'):
-            self.preview.clear()
         self.user.clear()
         self.password.clear()
         self.state.setText('—' if secure else self.t['http_warn'])
@@ -277,7 +333,6 @@ class ReceiverDialog(QDialog):
         core.require(self.address()==address)
         self.refresh_timer.stop()
         self.copy_result=copy_result
-        self.preview.clear()
         self.worker=Probe(self,(*address,self.user.text(),self.password.text()),
                           None if address[2] else url)
         self.state.setText(self.t['busy'])
@@ -299,13 +354,12 @@ class ReceiverDialog(QDialog):
             self.stop_auto()
             self.result.setText(title)
             return
-        lines=['OSCam · '+title]
-        for name in ('connected','disconnected','error','timeout','rejected','other'):
-            if states.get(name):
-                lines.append(f'{self.t[name]}: {int(states[name])}')
-        self.preview.setPlainText('\n'.join(lines))
         if self.copy_result:
-            self.safe(self.copy)
+            lines=['OSCam · '+title]
+            for name in ('connected','disconnected','error','timeout','rejected','other'):
+                if states.get(name):
+                    lines.append(f'{self.t[name]}: {int(states[name])}')
+            self.safe(lambda:self.write_clipboard('\n'.join(lines)))
 
     def finished_check(self):
         self.tabs.setEnabled(True)
@@ -327,26 +381,55 @@ class ReceiverDialog(QDialog):
 
     def logs(self):
         page=self.tab('logs')
-        self.raw=QPlainTextEdit()
-        self.raw.setPlaceholderText(self.t['paste'])
+        self.raw=PrivateLogInput()
+        self.raw.setPlaceholderText(self.t['logs'])
         self.raw.setUndoRedoEnabled(False)
         self.preview=QPlainTextEdit()
         self.preview.setReadOnly(True)
-        self.raw.textChanged.connect(self.preview.clear)
+        self.raw.textChanged.connect(self.log_edited)
+        self.preview_value=''
+        self.log_pending=False
+        hint=QLabel(self.t['paste'])
+        hint.setWordWrap(True)
+        page.addWidget(hint)
         page.addWidget(self.raw)
         self.actions(page,('preview',self.summarize))
         page.addWidget(self.preview)
         self.actions(page,('copy',self.copy))
 
+    def log_edited(self):
+        self.invalidate_preview()
+        self.log_pending=True
+
+    def invalidate_preview(self):
+        self.set_preview('')
+        self.result.clear()
+
+    def set_preview(self,value):
+        self.log_pending=False
+        self.preview_value=value
+        self.preview.setPlainText(value)
+
     def summarize(self):
+        self.invalidate_preview()
         counts=core.summary(self.raw.toPlainText())
-        self.preview.setPlainText('\n'.join(f'{self.t[k]}: {v}' for k,v in counts.items()))
+        if not counts:
+            self.result.setText(self.t['no_log'])
+            return
+        self.set_preview('\n'.join(f'{self.t[k]}: {v}' for k,v in counts.items()))
 
     def copy(self):
-        value=self.preview.toPlainText()
-        core.require(bool(value))
-        QApplication.clipboard().setText(value)
-        self.result.setText(self.t['done'])
+        if self.log_pending:
+            self.summarize()
+        if not self.preview_value:
+            self.result.setText(self.t['no_log'])
+            return
+        self.write_clipboard(self.preview_value)
+
+    def write_clipboard(self,value):
+        clipboard=QApplication.clipboard()
+        clipboard.setText(value)
+        self.result.setText(self.t['copied'] if clipboard.text()==value else self.t['copy_error'])
 
     def files(self):
         page=self.tab('backup')
@@ -358,7 +441,7 @@ class ReceiverDialog(QDialog):
         page.addStretch()
 
     def backup(self):
-        self.result.setText(str(self.store.backup()))
+        self.result.setText(self.t['backup']+' · '+str(self.store.backup()))
 
     def restore(self):
         path,_=QFileDialog.getOpenFileName(self,self.t['restore'],str(self.store.backups),'ZIP (*.zip)')
@@ -384,6 +467,7 @@ class ReceiverDialog(QDialog):
         self.localport=QSpinBox()
         self.localport.setRange(1024,65535)
         self.localport.setValue(8888)
+        page.addWidget(QLabel(self.t['port']))
         page.addWidget(self.localport)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
@@ -541,6 +625,7 @@ def banner(owner):
              ('reset',lambda:commit(True)),('close',d.reject)]
     for index,(key,callback) in enumerate(actions):
         b=QPushButton(t[key])
+        b.setToolTip(t[key])
         b.clicked.connect(callback)
         b.setAutoDefault(False)
         b.setObjectName('banner_'+key)

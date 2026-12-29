@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+Logvorschau und Live-Status haben getrennte Kopierfunktionen. Die Logzähler bleiben beim Live-Check und beim Tabwechsel erhalten. Rohtext lässt sich weder kopieren noch ausschneiden. Die Receiver-Werkzeuge speichern Fenstergröße und Position. Unter Windows liegen Profilsicherungen in Receiver-Sicherungen in der Projektzentrale auf D:.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Receiver-Werkzeuge steht direkt vor Patch auswählen. Anonymisierten Status abrufen und kopieren übernimmt OSCam-Zähler ohne Namen, Adressen oder Sender. HTTPS unterstützt Digest und auf Anforderung Basic. TLS-Fehler, HTTP 401 und HTTP 403 haben eigene Meldungen. Beim Speichern des Profils bleibt die aktuelle Anmeldung im Arbeitsspeicher. Lokale HTTP-Anmeldung und die Abfrage alle 30 Sekunden erfordern eine ausdrückliche Bestätigung für den gewählten Receiver. HTTPS bevorzugen.

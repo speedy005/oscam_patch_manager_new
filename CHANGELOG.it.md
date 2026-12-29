@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+La copia del registro e quella dello stato in tempo reale sono separate. I conteggi restano invariati dopo un controllo o un cambio di scheda. Non è possibile copiare o tagliare il testo originale. La finestra ricorda dimensioni e posizione. Su Windows i backup dei profili si trovano in Receiver-Sicherungen su D:.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Strumenti ricevitore precede Scegli patch. I contatori OSCam si possono copiare senza nomi, indirizzi o canali. HTTPS supporta Digest e Basic su richiesta del server. Messaggi distinti per TLS, HTTP 401 e HTTP 403. Il salvataggio del profilo mantiene le credenziali in memoria. L’accesso HTTP locale e il controllo ogni 30 secondi richiedono conferma esplicita per il ricevitore scelto. Preferisci HTTPS.

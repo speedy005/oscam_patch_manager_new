@@ -1,6 +1,13 @@
 """Labels for the receiver and banner dialogs."""
 LANGS = ('en','de','it','pl','tr','gr','es','pt')
 ROWS = """tools|Receiver tools|Receiver-Werkzeuge|Strumenti ricevitore|Narzędzia odbiornika|Alıcı araçları|Εργαλεία δέκτη|Herramientas del receptor|Ferramentas do recetor
+yes|Yes|Ja|Sì|Tak|Evet|Ναι|Sí|Sim
+no|No|Nein|No|Nie|Hayır|Όχι|No|Não
+backup_error|Check the receiver backup folder on D: and its permissions.|Receiver-Sicherungen auf D: und Zugriffsrechte prüfen.|Controlla la cartella di backup del ricevitore su D: e i permessi.|Sprawdź folder kopii odbiornika na D: i uprawnienia.|D: sürücüsündeki alıcı yedek klasörünü ve izinleri kontrol edin.|Ελέγξτε τον φάκελο αντιγράφων του δέκτη στο D: και τα δικαιώματα.|Comprueba la carpeta de copias del receptor en D: y los permisos.|Verifique a pasta de cópias do recetor em D: e as permissões.
+geometry_error|Could not save window position and size.|Fensterposition und Größe konnten nicht gespeichert werden.|Impossibile salvare posizione e dimensioni della finestra.|Nie udało się zapisać pozycji i rozmiaru okna.|Pencere konumu ve boyutu kaydedilemedi.|Αποτυχία αποθήκευσης θέσης και μεγέθους παραθύρου.|No se pudieron guardar la posición y el tamaño de la ventana.|Não foi possível guardar a posição e o tamanho da janela.
+no_log|Paste a log first.|Zuerst ein Log einfügen.|Incolla prima un log.|Najpierw wklej dziennik.|Önce bir günlük yapıştırın.|Επικολλήστε πρώτα μια καταγραφή.|Pega primero un registro.|Cole primeiro um registo.
+copied|Anonymous summary copied.|Anonymisierte Übersicht kopiert.|Riepilogo anonimo copiato.|Skopiowano anonimowe podsumowanie.|Anonim özet kopyalandı.|Αντιγράφηκε η ανώνυμη σύνοψη.|Resumen anónimo copiado.|Resumo anónimo copiado.
+copy_error|Could not copy.|Kopieren fehlgeschlagen.|Copia non riuscita.|Kopiowanie nie powiodło się.|Kopyalama başarısız.|Αποτυχία αντιγραφής.|No se pudo copiar.|Não foi possível copiar.
 profiles|Profiles|Profile|Profili|Profile|Profiller|Προφίλ|Perfiles|Perfis
 name|Profile name|Profilname|Nome profilo|Nazwa profilu|Profil adı|Όνομα προφίλ|Nombre del perfil|Nome do perfil
 host|Local IP|Lokale IP|IP locale|Lokalny IP|Yerel IP|Τοπική IP|IP local|IP local
@@ -34,7 +41,7 @@ secure|Prefer HTTPS. HTTP is unencrypted.|HTTPS bevorzugen. HTTP ist unverschlü
 missing|No login or secure keyring available.|Login oder sicherer Schlüsselbund fehlt.|Accesso o portachiavi non disponibile.|Brak loginu lub magazynu haseł.|Giriş veya anahtarlık yok.|Δεν υπάρχουν στοιχεία ή κλειδοθήκη.|Faltan datos o llavero seguro.|Faltam dados ou porta-chaves seguro.
 logs|Log privacy|Log-Datenschutz|Privacy dei log|Prywatność logów|Günlük gizliliği|Απόρρητο καταγραφής|Privacidad del registro|Privacidade do registo
 paste|Paste log here. Preview contains counts only.|Log hier einfügen. Vorschau enthält nur Zähler.|Incolla il log. Anteprima con soli conteggi.|Wklej log. Podgląd zawiera tylko liczby.|Günlüğü yapıştırın. Önizlemede yalnız sayılar var.|Επικολλήστε καταγραφή. Μόνο πλήθη στην προεπισκόπηση.|Pegue el registro. Solo se muestran recuentos.|Cole o registo. A pré-visualização só mostra contagens.
-preview|Preview|Vorschau|Anteprima|Podgląd|Önizleme|Προεπισκόπηση|Vista previa|Pré-visualização
+preview|Anonymize log|Log anonymisieren|Anonimizza log|Anonimizuj dziennik|Günlüğü anonimleştir|Ανωνυμοποίηση καταγραφής|Anonimizar registro|Anonimizar registo
 copy|Copy preview|Vorschau kopieren|Copia anteprima|Kopiuj podgląd|Önizlemeyi kopyala|Αντιγραφή προεπισκόπησης|Copiar vista previa|Copiar pré-visualização
 backup|Profile backup|Profilsicherung|Backup profili|Kopia profili|Profil yedeği|Αντίγραφο προφίλ|Copia de perfiles|Cópia de perfis
 restore|Restore profiles|Profile wiederherstellen|Ripristina profili|Przywróć profile|Profilleri geri yükle|Επαναφορά προφίλ|Restaurar perfiles|Restaurar perfis

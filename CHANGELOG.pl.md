@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+Kopiowanie dziennika i bieżącego stanu działa niezależnie. Sprawdzenie stanu i zmiana karty zachowują liczniki. Nie można kopiować ani wycinać tekstu źródłowego. Okno zapamiętuje rozmiar i położenie. W systemie Windows kopie profili trafiają do folderu Receiver-Sicherungen na dysku D:.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Narzędzia odbiornika znajdują się przed przyciskiem Wybierz poprawkę. Można pobrać i skopiować liczniki OSCam bez nazw, adresów i kanałów. HTTPS obsługuje Digest i Basic na żądanie serwera. Osobne komunikaty dla TLS, HTTP 401 i HTTP 403. Po zapisaniu profilu dane logowania pozostają w pamięci. Logowanie przez lokalne HTTP i odświeżanie co 30 sekund wymagają wyraźnej zgody dla wybranego odbiornika. Zalecane HTTPS.

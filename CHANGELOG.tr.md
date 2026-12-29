@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+Günlük ve canlı durum ayrı ayrı kopyalanır. Durum kontrolü veya sekme değişikliği sayaçları etkilemez. Ham metin kopyalanamaz veya kesilemez. Pencere boyutu ve konumu kaydedilir. Windows profil yedekleri D: sürücüsündeki Receiver-Sicherungen klasörüne kaydedilir.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Alıcı araçları, Yama seçimi düğmesinin önündedir. OSCam sayaçları adlar, adresler ve kanallar olmadan alınır ve kopyalanır. HTTPS, Digest ve sunucu isterse Basic yöntemini destekler. TLS, HTTP 401 ve HTTP 403 ayrı gösterilir. Profil kaydedilince oturum bilgileri bellekte kalır. Yerel HTTP girişi ve 30 saniyede bir sorgulama için seçili alıcıya açık onay gerekir. HTTPS önerilir.

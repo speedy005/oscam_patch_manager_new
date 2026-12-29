@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+A cópia do registo e a do estado em tempo real são independentes. Os contadores mantêm-se ao consultar o estado ou mudar de separador. Não é possível copiar nem cortar o texto original. A janela memoriza o tamanho e a posição. No Windows, as cópias dos perfis ficam em Receiver-Sicherungen em D:.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Ferramentas do recetor surge antes de Escolher patch. Pode obter e copiar contagens do OSCam sem nomes, endereços ou canais. O HTTPS aceita Digest e Basic a pedido do servidor. TLS, HTTP 401 e HTTP 403 têm mensagens distintas. Guardar o perfil mantém as credenciais na memória. O acesso HTTP local e a consulta a cada 30 segundos requerem confirmação explícita para o recetor selecionado. Prefira HTTPS.

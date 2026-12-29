@@ -271,12 +271,31 @@ def read_backup(path):
     return validate(data)
 
 
+class BackupError(OSError):
+    pass
+
+
 class Store:
     def __init__(self, path):
         self.home=private_dir(Path(path))
         self.path=self.home/'profiles.json'
-        self.backups=private_dir(self.home/'backups')
         self.rows=validate(bounded(self.path)) if self.path.exists() else {}
+
+    @property
+    def backups(self):
+        if os.name=='nt':
+            try:
+                # Same project directory as the release manager's D: snapshots.
+                root=Path(os.environ.get('OSCAM_PROJECT_CENTER',
+                                         'D:/18147/Projektzentralen-Sicherungen/OSCam-Release-Manager'))
+                require(root.is_absolute() and root.drive.upper()=='D:' and '..' not in root.parts)
+                for directory in reversed(root.parents):
+                    regular(directory,True)
+                regular(root,True)
+                return private_dir(root/'Receiver-Sicherungen')
+            except (OSError,ValueError) as exc:
+                raise BackupError from exc
+        return private_dir(self.home/'backups')
 
     def backup(self):
         data=packed(self.rows)

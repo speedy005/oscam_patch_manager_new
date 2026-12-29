@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.2.8
+
+Log privacy and live status now have separate copy actions. Switching tabs or checking the receiver preserves the log counts. Raw log selections cannot be copied or cut. Receiver tools remember window geometry. On Windows, profile backups go to Receiver-Sicherungen in the project directory on D:.
+
+---
+
 # OSCam Patch-Manager 3.2.7
 
 Receiver tools now appears immediately before Choose patch. Fetch and copy anonymized status retrieves OSCam counts without copying names, addresses or channels. HTTPS supports Digest and challenged Basic authentication. TLS, HTTP 401 and HTTP 403 have distinct messages. Saving a profile keeps the current login in memory. Local HTTP login and 30-second polling require explicit confirmation for the selected receiver. Prefer HTTPS.
