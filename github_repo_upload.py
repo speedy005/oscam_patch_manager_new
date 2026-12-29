@@ -530,9 +530,11 @@ def github_upload_oscam_emu_folder(
 
         import re
 
-        with open(PATCH_FILE, "rb") as handle:
-            patch_bytes = handle.read()
-            patch_header = patch_bytes.split(b"diff --git ", 1)[0]
+        from patch_names import active
+        from paths import APP_PATHS
+        from portable_patch_files import selected_patch
+        patch_bytes = selected_patch(active(APP_PATHS, gui_instance), gui_instance)
+        patch_header = patch_bytes.split(b"diff --git ", 1)[0]
 
         def required_header_sha(name):
             matches = re.findall(

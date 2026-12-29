@@ -1,4 +1,8 @@
-# OSCam Patch Manager — 3.2.9
+# OSCam Patch Manager — 3.3.0
+
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+Die Funktionen des Entwicklungsstands 3.2.10 sind in 3.3.0 enthalten. Die türkischen Texte der Update-Schaltfläche und der Oberflächenskalierung wurden korrigiert. Das UPDATE gilt für 3.2.9.
 
 ## Patch erstellen und aktualisieren
 
@@ -11,7 +15,9 @@ Klassische Erstellung und GitHub-Vergleich bieten jeweils EMU 802 und 803. Die Z
 | [oscam-emu-803](https://github.com/speedy005/oscam-emu-803) | Ziel für EMU 803 |
 | [oscam-emu-patch](https://github.com/speedy005/oscam-emu-patch) | Quelle fertiger Patches, kein automatischer Upload |
 
-**Klassisch** verwendet die gewählte Quelle, den Branch und die eingestellten Revisionen. Wähle die zum Button passende EMU-Quelle. **GitHub-Vergleich** liest jeweils den master-Branch der Basis und des passenden Ziels. Beide Verfahren speichern lokal. Eine fehlende, mehrdeutige oder abweichende EMU_VERSION im Ziel verhindert den Export. Die gesperrte automatische Speedy-Integration bleibt gesperrt.
+**Patch erneuern** steht am bisherigen Platz von „Patch-Status“. Wähle wie bei „Patch erstellen“ eines der vier Verfahren. Ein abweichender Vorgänger wird vor dem Ersetzen gesichert. „Revisionsstatus“ bleibt im Dialog verfügbar.
+
+**Klassisch** behält die gewählte OSCam-Basis bei. Zwischen oscam-emu-new und oscam-emu-803 entscheidet die EMU-Taste über das Ziel. Der Tooltip zeigt Repository und Branch. Eigene Quellen bleiben erhalten. Bei einem Konflikt mit einer festen Revision oder einem individuellen Branch bitte zuerst die passende Quelle wählen. **GitHub-Vergleich** liest jeweils den master-Branch der Basis und des passenden Ziels. Beide Verfahren speichern lokal. Eine fehlende, mehrdeutige oder abweichende EMU_VERSION im Ziel verhindert den Export. Die gesperrte automatische Speedy-Integration bleibt gesperrt.
 
 Das neue Installationsfenster steht ab dem Start von 3.2.9 zur Verfügung. Beim Wechsel von 3.2.8 läuft noch die bisherige Oberfläche. Schließen des Protokollfensters beendet keine laufende Installation.
 
@@ -35,7 +41,7 @@ Ein Klick aufs Banner öffnet die PNG-Vorschau mit Speichern und Zurücksetzen. 
 
 Herzlichen Dank an **Delpiero** für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!
 
-„Patch zippen“ packt ausschließlich `portable/output/oscam-emu.patch` in `portable/output/oscam-emu.zip` und ersetzt eine vorhandene ZIP ohne Rückfrage. Manuelle Kopien unter eigenen Namen speichern. Die Namen `oscam-emu.patch.auto.<sha256>.bak` sowie das frühere Format `oscam-emu.patch.<sha256>.bak` mit Exportkopf sind für automatische Sicherungen reserviert. Bei unverändertem Patch erfolgt keine Bereinigung. Nach erfolgreicher Prüfung bleibt nur die letzte automatische Patch-Sicherung erhalten. Vor dem Entfernen älterer automatischer Sicherungen prüft das Programm SHA-256 und liest den neuen Patch zurück. Der InfoScreen zeigt Pfade, Bereinigungen und ZIP-Prüfungen.
+Unter portable/output bleiben oscam-emu-802.patch und oscam-emu-803.patch getrennt. Bei mehreren Dateien die Quelle auswählen. Eine alte oscam-emu.patch bleibt auswählbar. „Patch zippen“ archiviert nur die gewählte Datei in oscam-emu.zip. Vor dem Ersetzen werden abweichende Dateien gesichert und geprüft. S3_speedy und S3_gorgone verwenden s3/support/patches, NCamBonecrew s3_ncam_bonecrew/support/patches, S4 data/patches unter der Installation. Fehlende Zielordner werden nicht erzeugt. Bestehende Versionsnamen haben Vorrang, ansonsten gilt der vorhandene Sammelname oscam-emu.patch. Die Bereinigung entfernt nach Bestätigung die drei genannten Patch-Dateien und das ZIP, keine Sicherungen.
 
 Prüfe Signatur und SHA-256 des passenden Installer-ZIPs und entpacke es in einen leeren Ordner. Starte unter Windows `installer.bat` oder unter Linux `sh installer.sh`. Lass `installer-source.zip` neben `installer.py` liegen. Die Quellen sind enthalten. Für die Python-Abhängigkeiten kann Internetzugang erforderlich sein.
 
@@ -49,7 +55,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.2.8 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.2.9 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -80,7 +86,7 @@ Version 2.7.9 dient dem Test des signierten Updates von 2.7.8. Signaturschlüsse
 
 Der automatische Header enthält Basis- und Ziel-Commit. Die Eingabefelder für Patch-Autor, Git-Autor und E-Mail bleiben verfügbar.
 
-**Patch erneuern**, die automatische Integration **Speedy 802** und **Speedy 803** bleiben deaktiviert. Der Standard-Patch bindet keine [Speedy-Zusatzpatches](oscam_patch_addons/README.md) automatisch ein. Die Patch-Erstellung löst keinen Upload aus. Weitere Informationen stehen in den [Release Notes](CHANGELOG.de.md).
+Die automatische Integration der Erweiterungen **Speedy 802** und **Speedy 803** bleibt deaktiviert. Der Standard-Patch bindet keine [Speedy-Zusatzpatches](oscam_patch_addons/README.md) automatisch ein. Die Patch-Erstellung löst keinen Upload aus. Weitere Informationen stehen in den [Release Notes](CHANGELOG.de.md).
 
 Unter Windows Python 3.10–3.15 x64 verwenden und die BAT-Dateien mit CRLF speichern. Der Aufruf `"D:\oscam2\start_windows.bat" --check-only` funktioniert auch aus einem anderen Verzeichnis. Python liest requirements.txt neben first_start.py. Der Installer akzeptiert Zielpfade in Anführungszeichen.
 

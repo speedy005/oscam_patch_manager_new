@@ -38,7 +38,8 @@ class PatchDialogLayoutTests(unittest.TestCase):
             self.assertEqual(create[2], renew[2])
             self.assertEqual(create[6], renew[3])
             self.assertIn("GitHub", renew[1])
-            self.assertIn("oscam-emu.patch", create[7])
+            self.assertIn("oscam-emu-802.patch", create[7])
+            self.assertIn("oscam-emu-803.patch", create[7])
             self.assertIn("speedy005/oscam-emu-new", create[7])
         self.assertEqual(create_dialog_text("el"), create_dialog_text("gr"))
 

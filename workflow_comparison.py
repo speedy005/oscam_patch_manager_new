@@ -169,11 +169,12 @@ def format_export(header, base, target, tree, body, *, emu=802):
     return ("\n".join(lines)+"\n\n").encode("utf-8") + body
 
 
-def publish_active(paths, payload, *, lang="en", log=None):
+def publish_active(paths, payload, *, emu=None, lang="en", log=None):
     target = Path(paths.patch_file)
     if target.name != "oscam-emu.patch":
         raise ValueError("Unexpected application patch filename.")
-    return publish_named(target.parent, payload, lang=lang, log=log)
+    from patch_names import filename
+    return publish_named(target.parent, payload, name=filename(emu), lang=lang, log=log)
 
 
 def create_workflow_comparison(gui, _widget=None, progress_callback=None):
@@ -219,7 +220,7 @@ def create_workflow_comparison(gui, _widget=None, progress_callback=None):
             header = application_header(git, repo, base, target, author, machine_header)
             payload = format_export(header, base, target, tree, body, emu=emu)
             path, _ = publish_active(
-                APP_PATHS, payload, lang=gui.LANG,
+                APP_PATHS, payload, emu=emu, lang=gui.LANG,
                 log=lambda text, level: gui.append_info(None, text, level))
         gui.git_patch_path = str(path)
         log(label(gui.LANG, "saved") + " · " + str(path), "success")

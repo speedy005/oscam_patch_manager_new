@@ -1,12 +1,18 @@
 ![OSCam Emu Patch Manager - BUILD IT. CHECK IT. SHIP IT. - Developed by speedy005](oscam-emu-patch-manager-banner.png)
 
-# ⚡ OSCam Emu Patch Manager 3.2.9
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+# ⚡ OSCam Emu Patch Manager 3.3.0
+
+Version 3.3.0 includes the features of development build 3.2.10. Turkish labels for the update button and interface scaling have been corrected. The update applies to 3.2.9.
 
 ## Patch creation and updates
 
 Classic creation and GitHub comparison each offer EMU 802 and 803. The target version is checked before export. The larger update window displays progress, percentage and a live log. After successful installation you can accept or decline a restart.
 
-Classic mode uses your selected repository, branch and revisions. Select the matching EMU source. GitHub comparison reads master from [oscam-git](https://github.com/speedy005/oscam-git) and [oscam-emu-new](https://github.com/speedy005/oscam-emu-new) for 802 or [oscam-emu-803](https://github.com/speedy005/oscam-emu-803) for 803. [oscam-emu-patch](https://github.com/speedy005/oscam-emu-patch) hosts existing patches. Both methods export locally and reject missing, ambiguous or mismatched EMU_VERSION. Automatic Speedy integration remains blocked.
+**Renew patch** replaces the Patch status caption in the same position. It offers the same four methods as Create patch and backs up a differing previous file before replacement. Revision status remains available.
+
+Classic mode keeps your OSCam base. The EMU button selects the matching target for the paired repositories. The tooltip shows repository and branch. Custom sources are retained. Select a matching source first if a pinned revision or branch conflicts. GitHub comparison reads master from [oscam-git](https://github.com/speedy005/oscam-git) and [oscam-emu-new](https://github.com/speedy005/oscam-emu-new) for 802 or [oscam-emu-803](https://github.com/speedy005/oscam-emu-803) for 803. [oscam-emu-patch](https://github.com/speedy005/oscam-emu-patch) hosts existing patches. Both methods export locally and reject missing, ambiguous or mismatched EMU_VERSION. Automatic Speedy integration remains blocked.
 
 The new update UI is available once 3.2.9 is running. Closing the log window leaves installation running.
 
@@ -30,7 +36,7 @@ Click the banner to preview, save or reset a PNG. The context menu also opens th
 
 Special thanks to **Delpiero** for his ideas and the new features he contributed through his mod!
 
-Zip Patch archives only `portable/output/oscam-emu.patch` as `portable/output/oscam-emu.zip`, replacing any existing ZIP without prompting. Use distinct names for manual copies. The names `oscam-emu.patch.auto.<sha256>.bak` and the earlier `oscam-emu.patch.<sha256>.bak` format with an export header are reserved for automatic backups. An unchanged patch does not trigger cleanup. Only the latest automatic patch backup is retained after verification. The program checks SHA-256 and reads back the new patch before removing older automatic backups. The InfoScreen shows the paths, cleanup results and ZIP checks.
+Keep oscam-emu-802.patch and oscam-emu-803.patch separately in portable/output. Choose the source when several files exist. A legacy oscam-emu.patch remains selectable. Zip Patch stores only the selected file in oscam-emu.zip. Changed files are backed up and verified before replacement. Configured destinations are s3/support/patches for both S3 builds, s3_ncam_bonecrew/support/patches for NCamBonecrew and data/patches below the S4 installation. Missing folders are never created. Existing versioned filenames take priority over a shared oscam-emu.patch. Confirmed cleanup removes the three listed patch files and the ZIP, preserving backups.
 
 Verify the signature and SHA-256 of the matching installer ZIP before extracting it into an empty folder. Run `installer.bat` on Windows or `sh installer.sh` on Linux. Keep `installer-source.zip` beside `installer.py`. The source is included. Installing Python dependencies may require internet access.
 
@@ -44,7 +50,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.2.8 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.2.9 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -58,7 +64,7 @@ Version 2.7.9 is a maintenance release for testing the signed update from 2.7.8.
 
 **Manual key transition 2.7.7 → 2.7.8** — [Update instructions](#signed-desktop-updates) · [Release notes](CHANGELOG.md) · [Deutsch](README.de.md)
 
-Version 2.7.8 supports **Standard** patches. **Renew Patch**, **Speedy 802** and **Speedy 803** remain disabled.
+Version 2.7.8 supports **Standard** patches. At that time renewal and both Speedy integrations were disabled.
 
 🌍 **Available in 8 Languages**
 

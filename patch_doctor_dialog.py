@@ -105,9 +105,10 @@ class PatchDoctorDialog(ModuleViewDialog):
 
     def _choose_patch(self):
         from paths import patch_selection_start
+        from patch_names import EMU_FILTER
         value, _ = QFileDialog.getOpenFileName(
             self, self.t("browse_patch"), patch_selection_start(self.patch.text()),
-            self.t("file_filter"),
+            EMU_FILTER + self.t("file_filter"),
         )
         if value:
             self.patch.setText(value)

@@ -5,6 +5,8 @@ import os
 import re
 import zipfile
 
+from pathlib import Path
+from patch_names import active, check_header, destination as target_path
 from build_service import MAX_PATCH_BYTES
 from patch_gitlinks import source_patch
 from paths import APP_PATHS, checked_patch_path, patch_outputs, patch_target_directory
@@ -24,6 +26,7 @@ def _previous(path):
 
 def selected_patch(source, owner):
     data = _read(source)
+    check_header(Path(source).name, data)
     header = data.split(b"\ndiff --git ", 1)[0].decode("utf-8", "replace")
     for field, attr in (("base", "selected_streamboard_commit"), ("target", "selected_emu_commit")):
         selected = getattr(owner, attr, None)
@@ -35,7 +38,9 @@ def selected_patch(source, owner):
 
 
 def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None):
-    source = profile.patch_file
+    from paths import normalize_target
+    target = normalize_target(target)
+    source = active(profile, owner)
     payload = selected_patch(source, owner)
     if not payload:
         raise ValueError(str(source))
@@ -43,7 +48,8 @@ def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None):
     if target in ("ncam", "s4"):
         payload, skipped = source_patch(payload)
     folder = patch_target_directory(config, target, profile)
-    destination = checked_patch_path(folder / source.name)
+    checked_patch_path(folder / source.name)
+    destination = checked_patch_path(target_path(folder, source.name))
     suffix = ".bak" if target in ("ncam", "s4") else ".alt"
     saved = destination.with_name(destination.name + suffix)
     if destination == source:
@@ -51,7 +57,7 @@ def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None):
     previous = _previous(destination)
     if previous == payload:
         return destination, None, skipped
-    if previous is not None and backup:
+    if previous is not None:
         # Never destroy an older backup to save the next one.
         existing = _previous(saved)
         if existing is not None and existing != previous:
@@ -72,7 +78,7 @@ def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None):
 
 
 def zip_patch_file(profile=APP_PATHS, *, owner=None):
-    source, target = patch_outputs(profile)
+    source, target = active(profile, owner), profile.patch_zip
     data = selected_patch(source, owner)
     if not data:
         raise ValueError(str(source))
@@ -85,7 +91,16 @@ def zip_patch_file(profile=APP_PATHS, *, owner=None):
     if _read(source) != data:
         raise OSError(str(source))
     raw = archive.getvalue()
-    atomic_write_bytes(checked_patch_path(target), raw)
+    previous = _previous(target)
+    if previous is not None and previous != raw:
+        saved = target.with_name(target.name + "." + hashlib.sha256(previous).hexdigest() + ".bak")
+        if _previous(saved) is None:
+            atomic_write_bytes(saved, previous, overwrite=False)
+        if _read(saved) != previous:
+            raise OSError(str(saved))
+    if _previous(target) != previous:
+        raise OSError(str(target))
+    atomic_write_bytes(checked_patch_path(target), raw, overwrite=previous is not None)
     if read_regular_file_nofollow(checked_patch_path(target), max_size=len(raw)) != raw:
         raise OSError(str(target))
     return target

@@ -178,6 +178,9 @@ _GIT_EXTRAS = {
 
 def message(lang, key):
     lang = str(lang).lower()[:2]
+    if key == "cleanup_scope" and lang in ("es", "pt"):
+        from extended_languages import es, pt
+        return (es if lang == "es" else pt)["qa_cleanup_scope"]
     if key in _GIT_EXTRAS.get(lang, {}):
         return _GIT_EXTRAS[lang][key]
     return _MESSAGES[key][_LANGS.index("gr" if lang == "el" else lang) if lang in _LANGS + ("el",) else 1]
@@ -207,12 +210,12 @@ _MESSAGES.update({
         "Temizlenecek dosya veya klasör yok.",
         "Δεν υπάρχουν αρχεία ή φάκελοι για εκκαθάριση."),
     "cleanup_scope": (
-        "Nur oscam-emu.patch und oscam-emu.zip im Ausgabeordner löschen? Repositories und Sicherungen bleiben erhalten.",
-        "Delete only oscam-emu.patch and oscam-emu.zip in the output folder? Repositories and backups are kept.",
-        "Eliminare solo oscam-emu.patch e oscam-emu.zip dalla cartella di output? I repository e i backup saranno conservati.",
-        "Usunąć tylko oscam-emu.patch i oscam-emu.zip z katalogu wyników? Repozytoria i kopie zapasowe zostaną zachowane.",
-        "Çıktı klasöründen yalnızca oscam-emu.patch ve oscam-emu.zip silinsin mi? Depolar ve yedekler korunur.",
-        "Να διαγραφούν μόνο τα oscam-emu.patch και oscam-emu.zip από τον φάκελο εξόδου; Τα αποθετήρια και τα αντίγραφα ασφαλείας διατηρούνται."),
+        "Nur oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch und oscam-emu.zip im Ausgabeordner löschen? Repositories und Sicherungen bleiben erhalten.",
+        "Delete only oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch and oscam-emu.zip in the output folder? Repositories and backups are kept.",
+        "Eliminare solo oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch e oscam-emu.zip dalla cartella di output? I repository e i backup saranno conservati.",
+        "Usunąć tylko oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch i oscam-emu.zip z katalogu wyników? Repozytoria i kopie zapasowe zostaną zachowane.",
+        "Çıktı klasöründen yalnızca oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch ve oscam-emu.zip silinsin mi? Depolar ve yedekler korunur.",
+        "Να διαγραφούν μόνο τα oscam-emu-802.patch / oscam-emu-803.patch / oscam-emu.patch και oscam-emu.zip από τον φάκελο εξόδου; Τα αποθετήρια και τα αντίγραφα ασφαλείας διατηρούνται."),
 })
 
 # Shared by the GUI and CLI. Keep Git's raw diagnostics out of CLI summaries.

@@ -256,11 +256,12 @@ class PatchDiffViewer(ScreenDialog):
 
     def choose_file(self, edit):
         from paths import patch_selection_start
+        from patch_names import EMU_FILTER
         path, _ = QFileDialog.getOpenFileName(
             self,
             self.t("Patch-Datei auswählen", "Select patch file"),
             patch_selection_start(edit.text()),
-            self.t("Patch (*.patch *.diff);;Alle Dateien (*)", "Patch (*.patch *.diff);;All files (*)")
+            EMU_FILTER + self.t("Patch (*.patch *.diff);;Alle Dateien (*)", "Patch (*.patch *.diff);;All files (*)")
         )
         if path:
             edit.setText(path)

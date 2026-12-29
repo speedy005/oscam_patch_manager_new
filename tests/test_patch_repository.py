@@ -12,7 +12,9 @@ class SourcePreferenceTests(unittest.TestCase):
     def test_previous_sources_and_custom_url(self):
         self.assertEqual(PRESETS, ("https://github.com/oscam-mirror/oscam-emu.git",
                                    "https://github.com/speedy005/Oscam-emu.git",
-                                   "https://github.com/speedy005/oscam-emu-new.git"))
+                                   "https://github.com/speedy005/oscam-emu-new.git",
+                                   "https://github.com/speedy005/oscam-emu-803.git"))
+        self.assertEqual(active_source(SimpleNamespace(), {}), PRESETS[0])
         for url in (*PRESETS, "https://example.invalid/custom.git"):
             self.assertEqual(active_source(SimpleNamespace(), {"emu_repo_url":url}), url)
 
@@ -37,8 +39,8 @@ class SourcePreferenceTests(unittest.TestCase):
         self.assertEqual(owner.selected_emu_repo_url, PRESETS[0])
         self.assertEqual(owner.selected_emu_commit, "a"*40)
 
-    def test_six_languages_and_both_dialogs(self):
-        self.assertEqual(len({source_labels(lang) for lang in ("de","en","it","pl","tr","gr")}), 6)
+    def test_eight_languages_and_both_dialogs(self):
+        self.assertEqual(len({source_labels(lang) for lang in ("de","en","it","pl","tr","gr","es","pt")}), 8)
         self.assertEqual(source_labels("el"), source_labels("gr"))
         for file in ("gui_layout.py","renew_status_dialog.py"):
             code = ast.parse((Path(__file__).resolve().parents[1] / file).read_bytes())

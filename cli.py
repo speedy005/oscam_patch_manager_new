@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 3.2.9."""
+"""Qt-free command-line entry point for OSCam Patch Manager 3.3.0."""
 from __future__ import annotations
 
 import argparse
@@ -220,9 +220,9 @@ def _parser(language):
     patch = commands.add_parser("patch", help=m["patch"])
     patch_commands = patch.add_subparsers(dest="patch_command", required=True)
     inspect = patch_commands.add_parser("inspect", help=m["help_patch_inspect"])
-    inspect.add_argument("path", nargs="?", type=Path, default=APP_PATHS.patch_file)
+    inspect.add_argument("path", nargs="?", type=Path, default=None)
     apply_patch = patch_commands.add_parser("apply", help=m["help_patch_apply"])
-    apply_patch.add_argument("path", nargs="?", type=Path, default=APP_PATHS.patch_file)
+    apply_patch.add_argument("path", nargs="?", type=Path, default=None)
     apply_patch.add_argument("--target", required=True, type=Path)
     apply_patch.add_argument("--confirm-token")
     backup = commands.add_parser("backup", help=m["backup"])
@@ -378,6 +378,9 @@ def _run(args, language):
             raise
         return {"path": str(path), "is_git": True, "head": head,
                 "dirty": bool(status), "status_porcelain_v1": status.decode("utf-8", "replace")}, EXIT_OK
+    if args.command == "patch" and args.path is None:
+        from patch_names import active
+        args.path = active(APP_PATHS, None)
     if args.command == "patch" and args.patch_command == "inspect":
         return services.patches.inspect(args.path), EXIT_OK
     if args.command == "patch" and args.patch_command == "apply":

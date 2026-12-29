@@ -4,6 +4,7 @@ PRESETS = (
     "https://github.com/oscam-mirror/oscam-emu.git",
     "https://github.com/speedy005/Oscam-emu.git",
     "https://github.com/speedy005/oscam-emu-new.git",
+    "https://github.com/speedy005/oscam-emu-803.git",
 )
 
 _LABELS = {
@@ -58,8 +59,7 @@ def add_source_selector(owner, dialog, layout):
     label = QLabel(caption, dialog)
     combo = QComboBox(dialog)
     label.setBuddy(combo)
-    from workflow_comparison import TARGETS
-    combo.addItems(list(dict.fromkeys((*PRESETS, TARGETS[803] + ".git", current))))
+    combo.addItems(list(dict.fromkeys((*PRESETS, current))))
     combo.setCurrentText(current)
     combo.setToolTip(current)
 
@@ -80,3 +80,24 @@ def add_source_selector(owner, dialog, layout):
     layout.addWidget(label)
     layout.addWidget(combo)
     return combo
+
+
+def classic_target(url, branch, version, pinned, language):
+    """Select the paired repository for this job only. Never transfer revision pins."""
+    from workflow_comparison import TARGETS
+    from patch_choices_text import choice_text
+    if version is None:
+        return url, branch
+    if version not in TARGETS:
+        raise ValueError("EMU_VERSION")
+    def canonical(value):
+        return value.rstrip("/").removesuffix(".git").casefold()
+    known = {canonical(item) for item in (*PRESETS, *TARGETS.values())}
+    current = canonical(url)
+    if current not in known or current == canonical(TARGETS[version]):
+        return url, branch
+    if version == 802 and current != canonical(TARGETS[803]):
+        return url, branch
+    if pinned or branch != "master":
+        raise ValueError(choice_text(language, "conflict"))
+    return TARGETS[version] + ".git", "master"

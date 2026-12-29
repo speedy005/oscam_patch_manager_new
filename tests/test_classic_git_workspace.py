@@ -45,7 +45,7 @@ class ClassicWorkspaceTests(unittest.TestCase):
                                       "git_patch_empty", "git_patch_conflict")}
         mocks = {"git_manager": SimpleNamespace(find_git_executable=lambda: GIT),
                  "translations": SimpleNamespace(TEXTS={"en": labels}),
-                 "patch_format": SimpleNamespace(machine_header=lambda *args: "test header\n")}
+                 "patch_format": SimpleNamespace(machine_header=lambda version, *args: f"patch version: {version}\n")}
         spec = importlib.util.spec_from_file_location("classic_fixture", Path(__file__).resolve().parents[1] / "git_patch.py")
         self.worker = importlib.util.module_from_spec(spec)
         self.modules = mocks
@@ -144,25 +144,25 @@ class ClassicWorkspaceTests(unittest.TestCase):
 
     def test_both_methods_share_output_and_backup_exact_bytes(self):
         from workflow_comparison import publish_active
-        previous = b"existing patch\x00\xff"
-        target, _ = publish_active(self.worker.APP_PATHS, previous)
+        previous = b"patch version: 1.2.3-12345-802\nexisting patch\x00\xff"
+        target, _ = publish_active(self.worker.APP_PATHS, previous, emu=802)
         self.assertTrue(self.create(), self.logs)
         self.assertEqual(Path(self.gui.git_patch_path), target)
-        self.assertEqual(target, self.data / "oscam-emu.patch")
+        self.assertEqual(target, self.data / "oscam-emu-802.patch")
         self.assertFalse(list(self.root.glob("oscam-r*.patch")))
-        backups = list(self.data.glob("oscam-emu.patch.*.bak"))
+        backups = list(self.data.glob("oscam-emu-802.patch.*.bak"))
         self.assertEqual([p.read_bytes() for p in backups], [previous])
         classic = target.read_bytes()
         self.assertIn(b"patch base commit: " + self.base.encode(), classic)
         self.assertIn(b"patch target commit: " + self.tip.encode(), classic)
         self.assertTrue(self.create(), self.logs)
         self.assertEqual(list(self.data.glob("*.bak")), backups)
-        same_path, backup = publish_active(self.worker.APP_PATHS, b"next export")
+        same_path, backup = publish_active(self.worker.APP_PATHS, b"patch version: 1.2.3-12345-802\nnext export", emu=802)
         self.assertEqual(same_path, target)
         self.assertEqual(backup.read_bytes(), classic)
 
     def test_classic_backup_failure_does_not_replace_patch(self):
-        target = self.worker.APP_PATHS.patch_file
+        target = self.data / "oscam-emu-802.patch"
         target.write_bytes(b"keep")
         with patch("platform_services.atomic_write_bytes", side_effect=OSError("backup failed")):
             self.assertFalse(self.create())

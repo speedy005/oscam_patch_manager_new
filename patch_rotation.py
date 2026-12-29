@@ -84,9 +84,11 @@ def _prune(backup, digest, report):
             report("removed", old, "success")
 
 
-def publish_named(directory, payload, *, lang="en", log=None, guard=None):
+def publish_named(directory, payload, *, lang="en", log=None, guard=None, name="oscam-emu.patch"):
     from platform_services import atomic_write_bytes
-    target = Path(directory).absolute() / "oscam-emu.patch"
+    from patch_names import check_header
+    check_header(name, payload)
+    target = Path(directory).absolute() / name
 
     def report(key, path, level="info", detail=None):
         if log:
@@ -106,7 +108,7 @@ def publish_named(directory, payload, *, lang="en", log=None, guard=None):
                 report("same", target)
                 return target, None
             backup = None
-            if previous:
+            if previous is not None:
                 digest = _digest(previous)
                 backup = target.with_name(f"{target.name}.auto.{digest}.bak")
                 report("backup", backup)
@@ -126,7 +128,7 @@ def publish_named(directory, payload, *, lang="en", log=None, guard=None):
             if _read(target) != payload:
                 raise OSError(str(target))
             report("saved", target, "success")
-            if backup:
+            if backup and name == "oscam-emu.patch":
                 _prune(backup, digest, report)
             return target, backup
     except _ERRORS as exc:

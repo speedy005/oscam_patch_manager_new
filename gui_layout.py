@@ -363,12 +363,12 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
                  'gr': 'Εφαρμόζει μόνιμα το patch στον πηγαίο κώδικα OSCam',
                  'pl': 'Stosuje patch na stałe do kodu źródłowego OSCam',
                  'tr': 'Patchi OSCam kaynak koduna kalıcı olarak uygular'},
- 'patch_zip': {'de': 'Packt nur oscam-emu.patch in oscam-emu.zip und ersetzt eine vorhandene ZIP',
-               'en': 'Packs only oscam-emu.patch into oscam-emu.zip, replacing the existing ZIP',
-               'it': 'Comprimi solo oscam-emu.patch in oscam-emu.zip e sostituisci lo ZIP esistente',
-               'gr': 'Συμπιέζει μόνο το oscam-emu.patch στο oscam-emu.zip και αντικαθιστά το υπάρχον ZIP',
-               'pl': 'Pakuje tylko oscam-emu.patch do oscam-emu.zip i zastępuje istniejące ZIP',
-               'tr': 'Yalnızca oscam-emu.patch dosyasını oscam-emu.zip içine ekler ve mevcut ZIP dosyasını değiştirir'},
+ 'patch_zip': {'de': 'Packt nur oscam-emu-802.patch / oscam-emu-803.patch in oscam-emu.zip und ersetzt eine vorhandene ZIP',
+               'en': 'Packs only oscam-emu-802.patch / oscam-emu-803.patch into oscam-emu.zip, replacing the existing ZIP',
+               'it': 'Comprimi solo oscam-emu-802.patch / oscam-emu-803.patch in oscam-emu.zip e sostituisci lo ZIP esistente',
+               'gr': 'Συμπιέζει μόνο το oscam-emu-802.patch / oscam-emu-803.patch στο oscam-emu.zip και αντικαθιστά το υπάρχον ZIP',
+               'pl': 'Pakuje tylko oscam-emu-802.patch / oscam-emu-803.patch do oscam-emu.zip i zastępuje istniejące ZIP',
+               'tr': 'Yalnızca oscam-emu-802.patch / oscam-emu-803.patch dosyasını oscam-emu.zip içine ekler ve mevcut ZIP dosyasını değiştirir'},
  'clean_folder': {'de': 'Löscht temporäre Dateien im Patch-Verzeichnis',
                   'en': 'Deletes temporary files in patch directory',
                   'it': 'Elimina i file temporanei nella directory delle patch',
@@ -391,8 +391,8 @@ _LAYOUT_ACTION_TOOLTIPS = {'git_status': {'de': '🔍 <b>Git Status:</b> Zeigt d
 
 def _layout_action_tooltip(owner, key, de_text, en_text):
     if key == "patch_renew":
-        from renew_status_dialog import renew_dialog_text
-        return renew_dialog_text(getattr(owner, "LANG", "de"))[4]
+        from patch_choices_text import choice_text
+        return choice_text(getattr(owner, "LANG", "de"), "tooltip")
     if key in ("oscam_emu_git_clear", "clean_folder"):
         from patch_automation_text import message
         return message(owner.LANG, "cleanup_scope")
@@ -410,6 +410,9 @@ def _layout_action_tooltip(owner, key, de_text, en_text):
 
         language = getattr(owner, "LANG", "en")
         return TEXT.get("el" if language == "gr" else language, TEXT["en"])[1]
+    if key == "patch_zip":
+        from patch_names import CHOICE
+        return CHOICE.get(owner.LANG, CHOICE["en"]) + " · oscam-emu-802.patch / oscam-emu-803.patch → oscam-emu.zip"
     if key == "backup_old":
         return owner.get_t("backup_old_tooltip")
     if key == "source_upload":
@@ -1384,6 +1387,8 @@ class PatchManagerLayoutMixin:
                 def wrapper():
                     pbar = getattr(self, "progress_bar", None)
                     try:
+                        if k in ("github_upload_patch", "oscam_emu_git_patch") and self._published_patch_path() is None:
+                            return False
                         if hasattr(c, "__self__") or k == "online_patch_dl":
                             return c()
                         callback_func = pbar.setValue if pbar is not None else None
@@ -1645,7 +1650,7 @@ class PatchManagerLayoutMixin:
         self.update_emu_version_button()
         return True
 
-    def _choose_patch_create_mode(self):
+    def _choose_patch_create_mode(self, *, renewal=False):
         from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy
         from PyQt6.QtCore import Qt
         from revision_overview import revision_overview, refresh_labels
@@ -1659,6 +1664,12 @@ class PatchManagerLayoutMixin:
         lang = getattr(self, "LANG", "de")
         (title, heading_text, classic_label, workflow_label, refresh_label,
          local_label, cancel_label, description) = create_dialog_text(lang)
+        from patch_choices_text import choice_text
+        if renewal:
+            title = choice_text(lang, "renew")
+            heading_text = title
+            description = choice_text(lang, "tooltip")
+        description += "\n" + choice_text(lang, "routing")
         pending = (getattr(self, "_oscam_revision_worker", None) is not None
                    or getattr(self, "_oscam_revision_refresh_pending", False))
         overview = revision_overview(getattr(self, "_oscam_revision_result", None),
@@ -1679,7 +1690,7 @@ class PatchManagerLayoutMixin:
         details.setWordWrap(True)
         layout.addWidget(details)
         from patch_repository import add_source_selector
-        add_source_selector(self, box, layout)
+        source_box = add_source_selector(self, box, layout)
         from patch_status import add_overview
         add_overview(self, box, layout)
         layout.addSpacing(8)
@@ -1703,9 +1714,26 @@ class PatchManagerLayoutMixin:
         classic803 = add_choice(classic_label + " · EMU 803")
         workflow = add_choice(workflow_label + " · EMU 802")
         github803 = add_choice(workflow_label + " · EMU 803")
+        def show_targets(*_):
+            from patch_repository import classic_target
+            from workflow_comparison import TARGETS
+            from git_patch import target_source, _project_label
+            url, branch = target_source(self)
+            pin = getattr(self, "selected_emu_commit", None)
+            for version, button, online in ((802, standard, workflow), (803, classic803, github803)):
+                online.setToolTip(f"{TARGETS[version]} · master")
+                try:
+                    repo, ref = classic_target(url, branch, version, pin, lang)
+                    button.setToolTip(f"{_project_label(repo, lang)} · {ref}")
+                except ValueError as exc:
+                    button.setToolTip(str(exc))
+
+        source_box.activated.connect(show_targets)
+        show_targets()
         refresh = add_choice(refresh_label)
         refresh.setEnabled(not pending)
         diagnostics = add_choice(local_label)
+        status = add_choice(choice_text(lang, "status")) if renewal else None
         cancel = QPushButton(cancel_label, box)
         fit_dialog_button(cancel)
         # Handle these activations once, including keyboard activation and Escape.
@@ -1722,6 +1750,11 @@ class PatchManagerLayoutMixin:
             return
         if clicked in (standard, classic803, workflow, github803):
             safe_play("click")
+            if renewal:
+                self.append_info(self.info_text, choice_text(lang, "running"), "info")
+        if clicked is status:
+            from renew_status_dialog import show_renew_status_dialog
+            return show_renew_status_dialog(self)
         if clicked is refresh:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
                 self.start_oscam_update_check()
@@ -1827,7 +1860,9 @@ class PatchManagerLayoutMixin:
             bar.setFormat("%p%")
             from paths import PATCH_FILE
             from portable_patch_files import show_output_details
-            path = worker.bridge.git_patch_path if git_patch else PATCH_FILE
+            path = getattr(worker.bridge, "git_patch_path", None) or PATCH_FILE
+            from pathlib import Path
+            self.active_patch_name = Path(path).name
             if git_patch or verified:
                 bar.setToolTip(path if git_patch else "")
                 bar.setAccessibleDescription(path if git_patch else "")
@@ -1966,8 +2001,7 @@ class PatchManagerLayoutMixin:
                 return self._choose_patch_create_mode()
 
             def callback_patch_renew():
-                from renew_status_dialog import show_renew_status_dialog
-                return show_renew_status_dialog(self)
+                return self._choose_patch_create_mode(renewal=True)
 
             def callback_patch_check():
 
@@ -2204,6 +2238,8 @@ class PatchManagerLayoutMixin:
                     flush=True
                 )
 
+                if self._published_patch_path() is None:
+                    return
                 return backup_old_patch(
                     self,
                     make_backup=True,

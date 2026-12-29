@@ -20,7 +20,7 @@ from platform_services import AppPaths
 # APP CONFIG
 # ============================================================
 
-APP_VERSION = "3.2.9"
+APP_VERSION = "3.3.0"
 
 # ============================================================
 # PLUGIN / WORKING DIRECTORY
@@ -72,32 +72,53 @@ def project_backup_dir(project):
     return Path(project) / "backup"
 
 
+def normalize_target(target):
+    key = target.lower()
+    return {"s3_speedy": "s3-speedy", "s3_speedy005": "s3-speedy",
+            "s3_ncam_bonecrew": "ncam", "s3_ncambonecrew": "ncam",
+            "ncambone": "ncam"}.get(key, key)
+
+
 def patch_target_directory(config, target, profile=APP_PATHS):
-    """An explicit selection takes precedence over obsolete GUI attributes."""
-    if target == "s3" and "speedy" in str(config.get("s3_repository_name", "")).lower():
-        target = "s3-speedy"
-    keys = {
-        "s3": ("s3_patch_path", "old_patch_dir"),
-        "s3-speedy": ("s3_speedy_patch_path", "s3_patch_path", "old_patch_dir"),
-        "ncam": ("ncam_patch_path",),
-        "s4": ("s4_patch_path",),
+    """Use the configured installation or an explicit legacy patch directory."""
+    target = normalize_target(target)
+    if target == "s3":
+        repo = str(config.get("s3_repository_name", "")).lower()
+        target = "s3-speedy" if "speedy" in repo or "speeddy" in repo else "s3_gorgone"
+    keys, folder, suffix, direct = {
+        "s3-speedy": (("s3_speedy_custom_path", "s3_custom_path"), "s3",
+                      "support/patches", ("s3_speedy_patch_path", "s3_patch_path", "old_patch_dir")),
+        "s3_gorgone": (("s3_gorgone_custom_path", "s3_custom_path"), "s3",
+                       "support/patches", ("s3_gorgone_patch_path", "s3_patch_path", "old_patch_dir")),
+        "ncam": (("ncam_custom_path",), "s3_ncam_bonecrew", "support/patches", ("ncam_patch_path",)),
+        "s4": (("s4_custom_path",), "simplebuild4", "data/patches", ("s4_patch_path",)),
     }[target]
-    raw = next((config[k] for k in keys if config.get(k)), None)
-    if raw is None:
-        return profile.backup_dir
+    root = next((config[k] for k in keys if config.get(k)), None)
+    raw = root if root is not None else next((config[k] for k in direct if config.get(k)), None)
     if not isinstance(raw, str) or not raw.strip():
-        raise ValueError(f"{target}: {raw!r}")
+        raise ValueError(f"{target}: {keys[-1]}")
     value = os.path.expanduser(os.path.expandvars(raw))
     if (os.name != "nt" and re.match(r"^(?:[A-Za-z]:|\\\\)", value)
             or os.name == "nt" and (value.startswith("/mnt/") or
                 (os.path.splitdrive(value)[0] and not os.path.isabs(value)))):
         raise ValueError(f"{target}: {raw}")
-    directory = Path(os.path.normpath(profile.install_dir / value))
-    if directory == profile.data_dir / "backups":
-        return profile.backup_dir
-    if directory.is_relative_to(profile.data_dir / "workspaces"):
-        raise ValueError(f"{target}: {directory}")
-    return directory
+    if ".." in Path(value).parts:
+        raise ValueError(value)
+    base = Path(os.path.normpath(profile.install_dir / value))
+    if base in (profile.backup_dir, profile.data_dir / "backups") or base.is_relative_to(profile.data_dir / "workspaces"):
+        raise ValueError(str(base))
+    if root is None:
+        return base
+    options = [base / suffix]
+    if base.name.lower() != folder:
+        options.append(base / folder / suffix)
+    existing = [p for p in options if os.path.lexists(p)]
+    if not existing:
+        raise FileNotFoundError(" | ".join(map(str, options)))
+    if len(existing) != 1:
+        raise ValueError(" | ".join(map(str, existing)))
+    checked_patch_path(existing[0] / "oscam-emu.patch")
+    return existing[0]
 
 
 def patch_selection_start(value="", profile=APP_PATHS):
@@ -130,7 +151,8 @@ def checked_patch_path(path):
 
 
 def patch_outputs(profile=APP_PATHS):
-    return profile.patch_file, profile.patch_zip
+    from patch_names import NAMES
+    return (profile.patch_file, profile.patch_zip, *(profile.output_dir / name for name in NAMES.values()))
 
 
 def get_initial_patch_dir():

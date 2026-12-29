@@ -2,6 +2,12 @@
 from revision_overview import revision_overview
 
 _TEXT = {
+    "es": ("Renovar parche", "GitHub – mostrar el estado de la revisión", "Creación clásica", "Cancelar",
+           "Esta vista solo muestra el estado. Vuelva al diálogo anterior para renovar el parche.",
+           "Último estado de la revisión sin una nueva consulta en línea."),
+    "pt": ("Renovar patch", "GitHub – mostrar o estado da revisão", "Criação clássica", "Cancelar",
+           "Esta vista mostra apenas o estado. Volte à janela anterior para renovar o patch.",
+           "Último estado da revisão sem nova consulta online."),
     "de": ("Patch erneuern", "GitHub-Vergleich – Revisionsstatus anzeigen",
            "Klassische Patch-Erstellung", "Abbrechen",
            "Hier können Sie die EMU-Quelle auswählen und den letzten Revisionsstatus anzeigen. "
@@ -39,32 +45,32 @@ _CREATE = {
            "Online-Revision prüfen", "Lokalen Git-Stand prüfen",
            "Die klassische Methode verwendet die gewählte EMU-Quelle und die ausgewählten Revisionen. "
            "Der GitHub-Vergleich nutzt die master-Branches von speedy005/oscam-git und speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). "
-           "Beide Methoden speichern oscam-emu.patch lokal und sichern eine abweichende Vorgängerversion. Kein Upload."),
+           "Beide Methoden speichern oscam-emu-802.patch / oscam-emu-803.patch lokal und sichern eine abweichende Vorgängerversion. Kein Upload."),
     "en": ("Create patch", "Choose a creation method", "Create patch – GitHub comparison",
            "Check online revision", "Check local Git status",
            "Classic creation uses the selected EMU source and revisions. The GitHub comparison uses the master branches "
-           "of speedy005/oscam-git and speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Both methods save oscam-emu.patch locally and back up "
+           "of speedy005/oscam-git and speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Both methods save oscam-emu-802.patch / oscam-emu-803.patch locally and back up "
            "a different previous version. Nothing is uploaded."),
     "it": ("Crea patch", "Scegli il metodo di creazione", "Crea patch – confronto GitHub",
            "Verifica la revisione online", "Verifica lo stato Git locale",
            "Il metodo classico usa la sorgente EMU e le revisioni scelte. Il confronto GitHub usa i rami master di "
-           "speedy005/oscam-git e speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Entrambi salvano oscam-emu.patch in locale e creano una copia "
+           "speedy005/oscam-git e speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Entrambi salvano oscam-emu-802.patch / oscam-emu-803.patch in locale e creano una copia "
            "di sicurezza se la versione precedente è diversa. Nessun caricamento."),
     "pl": ("Utwórz łatkę", "Wybierz metodę tworzenia", "Utwórz łatkę – porównanie GitHub",
            "Sprawdź rewizję online", "Sprawdź lokalny stan Git",
            "Metoda klasyczna używa wybranego źródła EMU i wybranych rewizji. Porównanie GitHub obejmuje gałęzie master "
-           "repozytoriów speedy005/oscam-git i speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Obie metody zapisują oscam-emu.patch lokalnie "
+           "repozytoriów speedy005/oscam-git i speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Obie metody zapisują oscam-emu-802.patch / oscam-emu-803.patch lokalnie "
            "i tworzą kopię poprzedniej wersji, jeśli różni się od nowej. Plik nie jest wysyłany."),
     "tr": ("Yama oluştur", "Oluşturma yöntemini seçin", "Yama oluştur – GitHub karşılaştırması",
            "Çevrimiçi revizyonu kontrol et", "Yerel Git durumunu kontrol et",
            "Klasik yöntem seçilen EMU kaynağını ve revizyonları kullanır. GitHub karşılaştırması speedy005/oscam-git "
-           "ve speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803) depolarının master dallarını kullanır. Her iki yöntem de oscam-emu.patch dosyasını "
+           "ve speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803) depolarının master dallarını kullanır. Her iki yöntem de oscam-emu-802.patch / oscam-emu-803.patch dosyasını "
            "yerel olarak kaydeder ve farklıysa önceki sürümü yedekler. Dosya yüklenmez."),
     "gr": ("Δημιουργία patch", "Επιλέξτε μέθοδο δημιουργίας", "Δημιουργία patch – σύγκριση GitHub",
            "Έλεγχος online αναθεώρησης", "Έλεγχος τοπικής κατάστασης Git",
            "Η κλασική μέθοδος χρησιμοποιεί την επιλεγμένη πηγή EMU και τις επιλεγμένες αναθεωρήσεις. Η σύγκριση GitHub "
            "χρησιμοποιεί τους κλάδους master των speedy005/oscam-git και speedy005/oscam-emu-new (802) / speedy005/oscam-emu-803 (803). Και οι δύο μέθοδοι "
-           "αποθηκεύουν το oscam-emu.patch τοπικά και κρατούν αντίγραφο της προηγούμενης έκδοσης αν διαφέρει. Δεν γίνεται μεταφόρτωση."),
+           "αποθηκεύουν το oscam-emu-802.patch / oscam-emu-803.patch τοπικά και κρατούν αντίγραφο της προηγούμενης έκδοσης αν διαφέρει. Δεν γίνεται μεταφόρτωση."),
 }
 
 
@@ -85,13 +91,13 @@ def create_dialog_text(lang):
                 "Comprobar revisión en línea", "Comprobar Git local", "Cancelar",
                 "El método clásico usa la fuente y las revisiones seleccionadas. GitHub compara master de "
                 "speedy005/oscam-git con speedy005/oscam-emu-new (802) o speedy005/oscam-emu-803 (803). "
-                "Se guarda oscam-emu.patch localmente con copia de la versión anterior si cambia. Sin subida.")
+                "Se guarda oscam-emu-802.patch / oscam-emu-803.patch localmente con copia de la versión anterior si cambia. Sin subida.")
     if code == "pt":
         return ("Criar patch", "Escolher método", "Criação clássica", "Comparação no GitHub",
                 "Verificar revisão online", "Verificar Git local", "Cancelar",
                 "O método clássico usa a origem e as revisões selecionadas. O GitHub compara master de "
                 "speedy005/oscam-git com speedy005/oscam-emu-new (802) ou speedy005/oscam-emu-803 (803). "
-                "Guarda oscam-emu.patch localmente e faz uma cópia da versão anterior se mudar. Sem envio.")
+                "Guarda oscam-emu-802.patch / oscam-emu-803.patch localmente e faz uma cópia da versão anterior se mudar. Sem envio.")
     title, heading, workflow, online, local, description = _CREATE[_language(lang)]
     _, _, classic, cancel, _, _ = renew_dialog_text(lang)
     return title, heading, classic, workflow, online, local, cancel, description

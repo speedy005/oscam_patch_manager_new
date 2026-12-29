@@ -1728,6 +1728,7 @@ class PatchManagerCoreMixin:
             "OSCam-EMU Mirror": "https://github.com/oscam-mirror/oscam-emu.git",
             "speedy005 OSCam-EMU": "https://github.com/speedy005/Oscam-emu.git",
             "speedy005/oscam-emu-new": PRESETS[2],
+            "speedy005/oscam-emu-803": PRESETS[3],
         }
 
         

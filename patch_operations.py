@@ -1321,6 +1321,16 @@ def _patch_operation_text(language, text_key):
     if lang == "el":
         lang = "gr"
 
+    if lang in ("es", "pt"):
+        copy_texts = {
+            "error": ("Error", "Erro"), "preparing": ("Preparando…", "A preparar…"),
+            "checking_patch": ("Comprobando el parche…", "A verificar o patch…"),
+            "backup_old_patch": ("Guardando una copia…", "A guardar uma cópia…"),
+            "patch_installed": ("Parche instalado", "Patch instalado"),
+            "patch_done": ("Parche listo", "Patch pronto"),
+        }
+        if text_key in copy_texts:
+            return copy_texts[text_key][lang == "pt"]
     if lang not in _PATCH_OPERATION_TEXTS:
         lang = "en"
 
@@ -2629,9 +2639,8 @@ def create_patch(
 
         emu_dir = os.path.abspath(EMU_SOURCE_DIR)
 
-        patch_file = os.path.abspath(
-            PATCH_FILE
-        )
+        from patch_names import filename
+        patch_file = os.path.join(os.path.dirname(os.path.abspath(PATCH_FILE)), filename(selected_version))
 
         previous_patch = snapshot(patch_file)
         previous_alt = snapshot(patch_file + ".alt")
@@ -3844,6 +3853,7 @@ def create_patch(
         from oscam_patch_qa import replace_candidate
         replace_candidate(published_patch_file, final_patch_tmp, final_patch_data,
                           previous_patch, previous_alt, current_lang, log=log)
+        gui_instance.git_patch_path = str(published_patch_file)
 
         log(ui("target") + " · " + validated_patch_tree)
 
@@ -4227,9 +4237,11 @@ def backup_old_patch(
         self.ALT_PATCH_FILE = str(saved or old_patch.with_suffix(".patch.alt"))
         if saved:
             log("backup_done", "success", path=str(saved))
+        from patch_rotation import notice
+        self.append_info(info_widget, notice(lang, "target", old_patch), "success")
         set_progress(90, _patch_operation_text(lang, "patch_installed"))
     except Exception as exc:
-        return fail(f"{APP_PATHS.patch_file} → {target_dir}\n{exc}")
+        return fail(f"{getattr(self, 'active_patch_name', APP_PATHS.patch_file)} → {target_dir}\n{exc}")
 
     # VERSION AUS HEADER LESEN
     # ---------------------------------------------------------
@@ -5041,9 +5053,9 @@ def patch_oscam_emu_git(
 
         stream_url = get_selected_stream_repo_url()
 
-        patch_file = globals().get(
-            "PATCH_FILE"
-        )
+        from patch_names import active
+        from paths import APP_PATHS
+        patch_file = str(active(APP_PATHS, gui_instance))
 
         if not patch_dir:
 

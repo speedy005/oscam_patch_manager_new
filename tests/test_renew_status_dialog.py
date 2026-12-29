@@ -10,12 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RenewStatusTests(unittest.TestCase):
-    def test_only_status_callback(self):
+    def test_renew_opens_verified_chooser(self):
         tree = ast.parse((ROOT / "gui_layout.py").read_text(encoding="utf-8-sig"))
         callback = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
                         and n.name == "callback_patch_renew")
         calls = {ast.unparse(n.func) for n in ast.walk(callback) if isinstance(n, ast.Call)}
-        self.assertEqual(calls, {"show_renew_status_dialog"})
+        self.assertEqual(calls, {"self._choose_patch_create_mode"})
+        self.assertIn("renewal=True", ast.unparse(callback))
 
     def test_status_uses_cached_result_only(self):
         sha = "a" * 40

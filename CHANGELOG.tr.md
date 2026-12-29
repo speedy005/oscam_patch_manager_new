@@ -1,3 +1,19 @@
+# OSCam Patch-Manager 3.3.0
+
+Ayrı EMU dosyaları, hedef denetimi ve değiştirmeden önce yedekleme. oscam-emu-802.patch / oscam-emu-803.patch
+
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+3.3.0 sürümü, 3.2.10 geliştirme sürümündeki özellikleri içerir. Güncelleme düğmesi ve arayüz ölçekleme metinleri düzeltildi. Güncelleme paketi 3.2.9 sürümü içindir.
+
+---
+
+# OSCam Patch-Manager 3.2.10
+
+Yamayı yenile, EMU 802 ve 803 için dört yerel yöntem sunar. Klasik 803 seçeneği, 802 ön ayarı etkinken doğru depoyu seçer. Sabitlenmiş revizyonlar ve özel dallar başka kaynağa aktarılmaz. Sürüm denetimi etkin kalır.
+
+---
+
 # OSCam Patch-Manager 3.2.9
 
 EMU 802 ve 803 için sürüm denetimli klasik oluşturma ve GitHub karşılaştırması. Daha büyük pencerede ilerleme çubuğu, yüzde ve canlı günlük. Başarılı kurulumdan sonra isteğe bağlı yeniden başlatma.

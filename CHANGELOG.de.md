@@ -1,3 +1,19 @@
+# OSCam Patch-Manager 3.3.0
+
+Getrennte EMU-Dateien mit Zielprüfung und Sicherung vor dem Ersetzen. oscam-emu-802.patch / oscam-emu-803.patch
+
+EMU 803 · https://github.com/speedy005/oscam-emu-803.git
+
+Die Funktionen des Entwicklungsstands 3.2.10 sind in 3.3.0 enthalten. Die türkischen Texte der Update-Schaltfläche und der Oberflächenskalierung wurden korrigiert. Das UPDATE gilt für 3.2.9.
+
+---
+
+# OSCam Patch-Manager 3.2.10
+
+„Patch erneuern“ bietet wieder die vier lokalen Verfahren für EMU 802 und 803. Die klassische 803-Auswahl verwendet bei voreingestelltem 802-Repository das passende 803-Ziel. Festgelegte Revisionen und individuelle Branches werden nicht auf andere Quellen übertragen. Die Versionsprüfung bleibt aktiv.
+
+---
+
 # OSCam Patch-Manager 3.2.9
 
 Klassische Erstellung und GitHub-Vergleich bieten jeweils EMU 802 und 803. Die Zielversion wird vor dem Export geprüft. Größeres Updatefenster mit Balken, Prozentwert und Live-Protokoll. Nach erfolgreicher Installation kann der Neustart bestätigt oder abgelehnt werden.

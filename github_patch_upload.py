@@ -654,10 +654,9 @@ sys.stdout.write(value)
         # ========================================================
         # Patch prüfen
         # ========================================================
-        patch_file = (
-            getattr(gui_instance, "PATCH_FILE", None)
-            or PATCH_FILE
-        )
+        from patch_names import active
+        from paths import APP_PATHS
+        patch_file = str(active(APP_PATHS, gui_instance))
 
         if not patch_file:
 
@@ -690,8 +689,8 @@ sys.stdout.write(value)
             play_sound(False)
             return False
 
-        with open(patch_file, "rb") as source:
-            patch_data = source.read()
+        from portable_patch_files import selected_patch
+        patch_data = selected_patch(patch_file, gui_instance)
         _, emu_version = published_patch_version(patch_data)
         if emu_version is None:
             raise RuntimeError(TEXTS.get(lang, TEXTS["en"])["patch_variant_invalid"])

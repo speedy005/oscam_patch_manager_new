@@ -43,9 +43,9 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'S4-Pfad',
         'select_s3_ncam_path': 'S3-NCam-Bonecrew-Pfad wählen',
         'select_s4_path': 'S4-Pfad wählen',
-        'copy_s3_ncam_patch_tip': 'Kopiert oscam-emu.patch in den konfigurierten '
+        'copy_s3_ncam_patch_tip': 'Kopiert oscam-emu-802.patch / oscam-emu-803.patch in den konfigurierten '
                                   'S3-NCam-Bonecrew-Patch-Ordner.',
-        'copy_s4_patch_tip': 'Kopiert oscam-emu.patch in den konfigurierten S4-Patch-Ordner.',
+        'copy_s4_patch_tip': 'Kopiert oscam-emu-802.patch / oscam-emu-803.patch in den konfigurierten S4-Patch-Ordner.',
         'save_log_tip': 'Speichert den aktuellen Log-/Protokollinhalt in einer Datei.',
         'build_log_history': 'BUILD-LOG-VERLAUF',
         'build_log_history_tip': 'Alle Build-Logs nach Status, Zeit und Fehlerhinweisen vergleichen'},
@@ -82,8 +82,8 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'S4 path',
         'select_s3_ncam_path': 'Select the S3-NCam-Bonecrew path',
         'select_s4_path': 'Select the S4 path',
-        'copy_s3_ncam_patch_tip': 'Copies oscam-emu.patch to the configured S3-NCam-Bonecrew patch folder.',
-        'copy_s4_patch_tip': 'Copies oscam-emu.patch to the configured S4 patch folder.',
+        'copy_s3_ncam_patch_tip': 'Copies oscam-emu-802.patch / oscam-emu-803.patch to the configured S3-NCam-Bonecrew patch folder.',
+        'copy_s4_patch_tip': 'Copies oscam-emu-802.patch / oscam-emu-803.patch to the configured S4 patch folder.',
         'save_log_tip': 'Saves the current log output to a file.',
         'build_log_history': 'BUILD LOG HISTORY',
         'build_log_history_tip': 'Compare all build logs by status, time and error indicators'},
@@ -122,9 +122,9 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'Percorso S4',
         'select_s3_ncam_path': 'Seleziona il percorso S3-NCam-Bonecrew',
         'select_s4_path': 'Seleziona il percorso S4',
-        'copy_s3_ncam_patch_tip': 'Copia oscam-emu.patch nella cartella delle patch S3-NCam-Bonecrew '
+        'copy_s3_ncam_patch_tip': 'Copia oscam-emu-802.patch / oscam-emu-803.patch nella cartella delle patch S3-NCam-Bonecrew '
                                   'configurata.',
-        'copy_s4_patch_tip': 'Copia oscam-emu.patch nella cartella delle patch S4 configurata.',
+        'copy_s4_patch_tip': 'Copia oscam-emu-802.patch / oscam-emu-803.patch nella cartella delle patch S4 configurata.',
         'save_log_tip': 'Salva il contenuto attuale del log in un file.',
         'build_log_history': 'CRONOLOGIA LOG DI COMPILAZIONE',
         'build_log_history_tip': 'Confronta tutti i log di compilazione per stato, ora e indicatori di '
@@ -165,9 +165,9 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'Διαδρομή S4',
         'select_s3_ncam_path': 'Επιλογή διαδρομής S3-NCam-Bonecrew',
         'select_s4_path': 'Επιλογή διαδρομής S4',
-        'copy_s3_ncam_patch_tip': 'Αντιγράφει το oscam-emu.patch στον ρυθμισμένο φάκελο patches του '
+        'copy_s3_ncam_patch_tip': 'Αντιγράφει το oscam-emu-802.patch / oscam-emu-803.patch στον ρυθμισμένο φάκελο patches του '
                                   'S3-NCam-Bonecrew.',
-        'copy_s4_patch_tip': 'Αντιγράφει το oscam-emu.patch στον ρυθμισμένο φάκελο patches του S4.',
+        'copy_s4_patch_tip': 'Αντιγράφει το oscam-emu-802.patch / oscam-emu-803.patch στον ρυθμισμένο φάκελο patches του S4.',
         'save_log_tip': 'Αποθηκεύει το τρέχον περιεχόμενο της καταγραφής σε αρχείο.',
         'build_log_history': 'ΙΣΤΟΡΙΚΟ ΚΑΤΑΓΡΑΦΩΝ ΜΕΤΑΓΛΩΤΤΙΣΗΣ',
         'build_log_history_tip': 'Σύγκριση όλων των καταγραφών μεταγλώττισης βάσει κατάστασης, χρόνου και '
@@ -206,9 +206,9 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'Ścieżka S4',
         'select_s3_ncam_path': 'Wybierz ścieżkę S3-NCam-Bonecrew',
         'select_s4_path': 'Wybierz ścieżkę S4',
-        'copy_s3_ncam_patch_tip': 'Kopiuje oscam-emu.patch do skonfigurowanego folderu patchy '
+        'copy_s3_ncam_patch_tip': 'Kopiuje oscam-emu-802.patch / oscam-emu-803.patch do skonfigurowanego folderu patchy '
                                   'S3-NCam-Bonecrew.',
-        'copy_s4_patch_tip': 'Kopiuje oscam-emu.patch do skonfigurowanego folderu patchy S4.',
+        'copy_s4_patch_tip': 'Kopiuje oscam-emu-802.patch / oscam-emu-803.patch do skonfigurowanego folderu patchy S4.',
         'save_log_tip': 'Zapisuje bieżącą zawartość logu do pliku.',
         'build_log_history': 'HISTORIA LOGÓW KOMPILACJI',
         'build_log_history_tip': 'Porównaj wszystkie logi kompilacji według stanu, czasu i oznak błędów'},
@@ -246,9 +246,9 @@ _SETTINGS_REST_TEXTS = {'de': {'commit_count': 'Anzahl Commits:',
         's4_path': 'S4 yolu',
         'select_s3_ncam_path': 'S3-NCam-Bonecrew yolunu seç',
         'select_s4_path': 'S4 yolunu seç',
-        'copy_s3_ncam_patch_tip': 'oscam-emu.patch dosyasını yapılandırılmış S3-NCam-Bonecrew yama klasörüne '
+        'copy_s3_ncam_patch_tip': 'oscam-emu-802.patch / oscam-emu-803.patch dosyasını yapılandırılmış S3-NCam-Bonecrew yama klasörüne '
                                   'kopyalar.',
-        'copy_s4_patch_tip': 'oscam-emu.patch dosyasını yapılandırılmış S4 yama klasörüne kopyalar.',
+        'copy_s4_patch_tip': 'oscam-emu-802.patch / oscam-emu-803.patch dosyasını yapılandırılmış S4 yama klasörüne kopyalar.',
         'save_log_tip': 'Mevcut günlük içeriğini bir dosyaya kaydeder.',
         'build_log_history': 'DERLEME GÜNLÜĞÜ GEÇMİŞİ',
         'build_log_history_tip': 'Tüm derleme günlüklerini durum, zaman ve hata belirtilerine göre '
@@ -2141,12 +2141,12 @@ class PatchManagerSettingsMixin:
         safe_ui(
             "header_btn_patch_ncam",
             "setToolTip",
-            _settings_rest_text(lang, "copy_s3_ncam_patch_tip"),
+            get_t("patch_copy_s3_ncam_tooltip", _settings_rest_text(lang, "copy_s3_ncam_patch_tip")),
         )
         safe_ui(
             "header_btn_patch_s4",
             "setToolTip",
-            _settings_rest_text(lang, "copy_s4_patch_tip"),
+            get_t("patch_copy_s4_tooltip", _settings_rest_text(lang, "copy_s4_patch_tip")),
         )
         safe_ui(
             "log_button",

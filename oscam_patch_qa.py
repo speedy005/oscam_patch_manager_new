@@ -285,9 +285,9 @@ def replace_candidate(target, staged, data, previous, previous_alt, language, *,
     alt = target.with_name(target.name + ".alt")
 
     def unchanged():
-        if (target.name != "oscam-emu.patch" or snapshot(target) != previous or
+        if (target.name not in ("oscam-emu.patch", "oscam-emu-802.patch", "oscam-emu-803.patch") or snapshot(target) != previous or
                 snapshot(alt) != previous_alt or staged.is_symlink() or staged.read_bytes() != data):
             raise RuntimeError(message(language, "changed"))
 
     unchanged()
-    return publish_named(target.parent, data, lang=language, log=log, guard=unchanged)
+    return publish_named(target.parent, data, lang=language, log=log, guard=unchanged, name=target.name)

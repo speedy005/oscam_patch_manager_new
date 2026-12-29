@@ -260,6 +260,24 @@ from patch_gitlinks import import_source_patch, indexed_gitlinks, source_patch, 
 from patch_format import published_patch_version
 
 
+_COPY_LABELS = {
+    "es": dict(message_3372_16="Falta el parche", message_3383_16="Falta la ruta",
+        message_3393_16="Falta la carpeta", message_3422_16="Parche copiado",
+        message_3435_16="Error", message_1413_22="Comprimiendo el parche",
+        source_missing="No se encuentra el archivo · {source}", select_destination="Seleccione la carpeta de {label}",
+        destination_missing="No existe la carpeta · {destination_dir}", copy_success="{message}",
+        copy_error="Error al copiar el parche · {exc}", copy_log_error="Error al copiar · {exc}",
+        copy_log_success="Parche copiado a {label} · {destination}"),
+    "pt": dict(message_3372_16="Patch em falta", message_3383_16="Caminho em falta",
+        message_3393_16="Pasta em falta", message_3422_16="Patch copiado",
+        message_3435_16="Erro", message_1413_22="A comprimir o patch",
+        source_missing="Ficheiro não encontrado · {source}", select_destination="Selecione a pasta de {label}",
+        destination_missing="A pasta não existe · {destination_dir}", copy_success="{message}",
+        copy_error="Erro ao copiar o patch · {exc}", copy_log_error="Erro ao copiar · {exc}",
+        copy_log_success="Patch copiado para {label} · {destination}"),
+}
+
+
 def _patch_rest_text(owner, text_key):
     language = str(
         getattr(owner, "LANG", "de")
@@ -268,6 +286,8 @@ def _patch_rest_text(owner, text_key):
     if language == "el":
         language = "gr"
 
+    if text_key in _COPY_LABELS.get(language, {}):
+        return _COPY_LABELS[language][text_key]
     if language not in _PATCH_REST_TEXTS:
         language = "en"
 
@@ -320,6 +340,8 @@ def _patch_dynamic_text(owner, text_key, **kwargs):
     if language == "el":
         language = "gr"
 
+    if text_key in _COPY_LABELS.get(language, {}):
+        return _COPY_LABELS[language][text_key].format(**kwargs)
     if language not in _PATCH_DYNAMIC_TEXTS:
         language = "en"
 
@@ -962,6 +984,8 @@ _PATCH_APPLY_TEXTS = {'de': {'patch_not_configured': '❌ PATCH_FILE ist nicht k
 def _patch_apply_text(owner, text_key, **kwargs):
     language = str(getattr(owner, "LANG", "de") or "de").strip().lower()[:2]
     language = "gr" if language == "el" else language
+    if text_key in _COPY_LABELS.get(language, {}):
+        return _COPY_LABELS[language][text_key].format(**kwargs)
     texts = _PATCH_APPLY_TEXTS.get(language, _PATCH_APPLY_TEXTS["en"])
     return texts[text_key].format(**kwargs)
 
@@ -1360,7 +1384,7 @@ class PatchManagerPatchMixin:
             progress = 10 + int((index / total_patches) * 25)
 
             set_status(
-                f"🔍 Prüfe {name}... {progress}%",
+                f"{T_CHECKING} {name} · {progress}%",
                 progress
             )
 
@@ -1382,7 +1406,7 @@ class PatchManagerPatchMixin:
                 version = match.group(1) if match else "unknown"
 
                 display_items[
-                    f"{name} [{version}]"
+                    f"{name} [{version}] · {url.rsplit('/', 1)[-1]}"
                 ] = (
                     url,
                     version,
@@ -1420,7 +1444,7 @@ class PatchManagerPatchMixin:
             play_sound("dialog-error.oga")
 
             set_status(
-                "❌ Keine Patches gefunden",
+                "❌ " + _("patch_dl_none", T_ERROR),
                 0,
                 "#FF3333"
             )
@@ -1503,7 +1527,7 @@ class PatchManagerPatchMixin:
             play_sound("dialog-error.oga")
 
             set_status(
-                "❌ Ungültige Patch-Auswahl",
+                "❌ " + _("patch_variant_invalid", T_ERROR),
                 0,
                 "#FF3333"
             )
@@ -1642,9 +1666,9 @@ class PatchManagerPatchMixin:
                 encoding = response.headers.get("Content-Encoding", "identity").lower()
                 if total_size and encoding == "identity" and downloaded != total_size:
                     raise ValueError("Incomplete download")
+                with open(downloaded_patch, "rb") as file:
+                    actual_version, emu_version = published_patch_version(file.readline(512))
                 if variant:
-                    with open(downloaded_patch, "rb") as file:
-                        actual_version, emu_version = published_patch_version(file.readline(512))
                     if emu_version != int(variant[1]) or (
                         version != "unknown" and actual_version != version
                     ):
@@ -1653,12 +1677,24 @@ class PatchManagerPatchMixin:
             except (ValueError, RuntimeError) as exc:
                 raise ValueError(_("patch_download_integrity_error", "Patch integrity check failed.")) from exc
 
-            skipped = import_source_patch(downloaded_patch, file_name, backup=True)
+            from patch_names import filename
+            if emu_version is not None:
+                from patch_rotation import publish_named
+                from build_service import MAX_PATCH_BYTES
+                from platform_services import read_regular_file_nofollow
+                raw = read_regular_file_nofollow(downloaded_patch, max_size=MAX_PATCH_BYTES)
+                payload, skipped = source_patch(raw)
+                path, _saved = publish_named(APP_PATHS.output_dir, payload, name=filename(emu_version),
+                    lang=lang, log=lambda text, level: self.append_info(self.info_text, text, level))
+                file_name = str(path)
+                self.active_patch_name = path.name
+            else:
+                skipped = import_source_patch(downloaded_patch, file_name, backup=True)
             file_size = os.path.getsize(file_name)
             from portable_patch_files import show_output_details
             show_output_details(self, self.info_text, file_name)
             if skipped:
-                self.log(f"Git submodule changes skipped: {skipped}", "info")
+                self.log(_("choice_skipped", "Git · {count}").format(count=skipped), "info")
 
             # -----------------------------------------------------
             # Erfolg
@@ -1757,7 +1793,7 @@ class PatchManagerPatchMixin:
             )
 
             set_status(
-                "❌ Netzwerkfehler",
+                "❌ " + _("patch_dl_network_error", T_ERROR),
                 0,
                 "#FF3333"
             )
@@ -1787,7 +1823,7 @@ class PatchManagerPatchMixin:
             )
 
             set_status(
-                "❌ Fehler beim Patch-Download",
+                T_ERROR,
                 0,
                 "#FF3333"
             )
@@ -1851,7 +1887,7 @@ class PatchManagerPatchMixin:
                 patch_data.encode("utf-8"), gitlinks=indexed_gitlinks(target_dir, find_git_executable())
             )
             if skipped:
-                self.log(f"Git submodule changes skipped: {skipped}", "info")
+                self.log(_("choice_skipped", "Git · {count}").format(count=skipped), "info")
             process = subprocess.Popen(
                 cmd,
                 cwd=target_dir,
@@ -2110,11 +2146,14 @@ class PatchManagerPatchMixin:
             from gui_layout import _layout_rest_text
             self.append_info(getattr(self, "info_text", None), _layout_rest_text(self, "patch_running"), "warning")
             return None
-        from paths import APP_PATHS, checked_patch_path
+        from paths import APP_PATHS
+        from platform_services import PlatformServiceError
         try:
-            return str(checked_patch_path(APP_PATHS.patch_file))
-        except (OSError, ValueError) as exc:
-            self.append_info(getattr(self, "info_text", None), f"{APP_PATHS.patch_file}: {exc}", "error")
+            from patch_names import choose
+            selected = choose(self, APP_PATHS)
+            return str(selected) if selected else None
+        except (OSError, ValueError, PlatformServiceError) as exc:
+            self.append_info(getattr(self, "info_text", None), f"{APP_PATHS.output_dir}: {exc}", "error")
             return None
 
     def zip_patch(self, info_widget=None, progress_callback=None):
@@ -2407,7 +2446,11 @@ class PatchManagerPatchMixin:
                             read_regular_file_nofollow(p_file, max_size=MAX_PATCH_BYTES) != original):
                         editor_error(message(lang, "changed"))
                         return
-                    atomic_write_bytes(p_file, data)
+                    from patch_rotation import publish_named
+                    def unchanged():
+                        if read_regular_file_nofollow(p_file, max_size=MAX_PATCH_BYTES) != original:
+                            raise OSError(p_file)
+                    publish_named(os.path.dirname(p_file), data, name=os.path.basename(p_file), lang=lang, guard=unchanged)
                 if "safe_play" in globals():
                     safe_play("complete.oga")
                 if pbar:
@@ -4014,7 +4057,7 @@ class PatchManagerPatchMixin:
         )
 
     def copy_patch_to_target(self, target):
-        """Kopiert oscam-emu.patch in den gewählten S3-NCam- oder S4-Ordner."""
+        """Kopiert die ausgewählte EMU-Datei in den gewählten S3-NCam- oder S4-Ordner."""
         import os
         from PyQt6.QtWidgets import QMessageBox
 
@@ -4064,7 +4107,10 @@ class PatchManagerPatchMixin:
             return
 
         try:
-            destination, _, skipped = copy_patch(cfg, target, owner=self)
+            destination, saved, skipped = copy_patch(cfg, target, owner=self)
+            if saved:
+                from patch_rotation import notice
+                self.append_info(self.info_text, notice(self.LANG, "backup", saved), "success")
             if skipped:
                 from translations import TEXTS
                 self.append_info(

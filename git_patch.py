@@ -69,8 +69,10 @@ def create_git_patch(gui, _widget=None, progress_callback=None):
         target_url, branch = gui.git_target
         if branch.casefold() in {"emu-802", "emu-803", "speedy-802", "speedy-803"}:
             raise RuntimeError(labels["choice_invalid"])
-        project = _project_label(target_url, lang)
+        from patch_repository import classic_target
         pinned = gui.selected_emu_commit or None
+        target_url, branch = classic_target(target_url, branch, getattr(gui, "requested_emu", None), pinned, lang)
+        project = _project_label(target_url, lang)
         if pinned and (gui.selected_emu_commit_repo_url != target_url
                        or gui.selected_emu_commit_branch != branch
                        or not re.fullmatch(r"[a-f0-9]{40}", pinned)):
@@ -204,8 +206,13 @@ def _build(local, folder, url, selected, lang, log, progress, *,
                            language=lang, expected=expected, commit=pinned)
     target = pinned or tip
     if requested_emu is not None:
+        from patch_choices_text import choice_text
         from workflow_comparison import verify_emu
-        verify_emu(run("show", f"{target}:module-emulator-osemu.h"), requested_emu, lang)
+        log(f"{choice_text(lang, 'target')} · {project} · {branch} · {target}")
+        try:
+            verify_emu(run("show", f"{target}:module-emulator-osemu.h"), requested_emu, lang)
+        except ValueError as exc:
+            raise ValueError(f"{exc} · {project} · {branch} · {target}") from exc
     target_tree = text("rev-parse", "--verify", target + "^{tree}")
     if target_tree == text("rev-parse", "--verify", base + "^{tree}"):
         if snapshot() != local_head:
@@ -246,7 +253,7 @@ def _build(local, folder, url, selected, lang, log, progress, *,
         raise RuntimeError(message(lang, "changed"))
     log("Git · " + message(lang, "source_hash") + " " + target + " · tree " + target_tree)
     from workflow_comparison import publish_active
-    path, _ = publish_active(APP_PATHS, payload, lang=lang, log=log)
+    path, _ = publish_active(APP_PATHS, payload, emu=requested_emu or 802, lang=lang, log=log)
     return path
 
 

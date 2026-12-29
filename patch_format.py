@@ -39,14 +39,7 @@ def machine_header(version, commit, date, modifier, modified):
             f"patch modified by {modifier} ({modified})\n")
 
 
-def published_patch_version(data):
-    """Return the release and EMU versions from the official patch header."""
-    header = data.split(b"\n", 1)[0].removeprefix(b"\xef\xbb\xbf").rstrip(b"\r")
-    match = re.fullmatch(
-        rb"patch version:[ \t]+([0-9]+\.[0-9]+\.[0-9]+-[0-9]+-(802|803))"
-        rb"(?:[ \t]+\([0-9a-f]{7,40}\))?[ \t]*", header, re.IGNORECASE
-    )
-    return (match[1].decode("ascii"), int(match[2])) if match else (None, None)
+from patch_names import published_patch_version
 
 
 def get_streamboard_version(*args, **kwargs):
