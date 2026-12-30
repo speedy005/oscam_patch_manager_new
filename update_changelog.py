@@ -128,16 +128,29 @@ class _FetchNotes(QRunnable):
         self.result.ready.emit(notes or self.unavailable)
 
 
+from gui_screen_fit import ScreenDialog, usable_size
+
+
+class UpdateDialog(ScreenDialog):
+    def fit_screen(self, center=False):
+        if self.screen() and not (self.isMaximized() or self.isFullScreen() or self.isMinimized()):
+            area = self.screen().availableGeometry()
+            if area != getattr(self, "_last_area", None):
+                self._last_area = area
+                size = QSize(round(area.width() * .75), round(area.height() * .84))
+                self.resize(size.boundedTo(usable_size(area)))
+                center = True
+        super().fit_screen(center)
+
+
 def confirm_update(parent, version, title, summary):
     lang = str(getattr(parent, "LANG", "de")).strip().lower()[:2]
     now, later, heading, unavailable = TEXT.get("gr" if lang == "el" else lang, TEXT["en"])
-    from gui_screen_fit import ScreenDialog
-    dialog = ScreenDialog(parent)
+    dialog = UpdateDialog(parent)
     dialog.setWindowTitle(title)
     dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
     dialog.setSizeGripEnabled(True)
     # Qt uses logical pixels. ScreenDialog centers and bounds the frame on show.
-    dialog.resize(960, 720)
     layout = QVBoxLayout(dialog)
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
@@ -201,14 +214,12 @@ def progress_colors(theme):
 def installation_window(parent, language, version):
     """Show worker events on the GUI thread without starting a nested event loop."""
     from PyQt6.QtWidgets import QProgressBar
-    from gui_screen_fit import ScreenDialog
     from release_text import label
     title = label(language, "log")
-    dialog = ScreenDialog(parent)
+    dialog = UpdateDialog(parent)
     dialog.setWindowTitle(f"{title} · {version or 'OSCam'}")
     dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
     dialog.setSizeGripEnabled(True)
-    dialog.resize(960, 720)
     layout = QVBoxLayout(dialog)
     progress = QProgressBar(dialog)
     from themes import DIFF_COLORS

@@ -252,6 +252,8 @@ def ssh_session(profile,password):
     with paramiko.SSHClient() as client:
         try:
             keys.configure(client,profile.host,profile.ssh_port,paramiko)
+        except paramiko.BadHostKeyException:
+            raise CamError('key_changed') from None
         except (OSError,ValueError,paramiko.SSHException):
             raise CamError('key_file') from None
         user=profile.ssh_user or profile.username

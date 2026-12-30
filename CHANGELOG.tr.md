@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.3.4
+
+- Pencere boyutlarıyla ilgili geri bildirimi için Kurtaran’a teşekkürler. Güncelleme onayı ve kurulum günlüğü açılışta ve monitör değiştiğinde ekrana uyarlanır. Boyutları elle değiştirilebilir.
+- Sistem Araçları → Custom Build Tools altında bağımsız olarak geliştirilen çok mimarili derleyiciye erişebilirsiniz. İlham verdiği için Delpiero’ya teşekkürler. Adı katkıda bulunanlar bölümüne eklendi.
+- Derleyici çalışma, kaynak ve araç zinciri klasörlerini hatırlar, derleyicileri denetler ve seçilen kaynaklardaki OSCam ile EMU sürümlerini algılar. EMU deposu kısayolu korunur. Yamalar otomatik uygulanmaz.
+- ARM, Mipsel ve SH4 için statik ve dinamik derlemeler tek tek veya altısı birlikte yapılabilir. GigaBlue için ayrı bir dinamik profil bulunur. Linux ve WSL kullanan Windows sistemlerinde canlı günlük, ilerleme, iptal, ikili dosya denetimi ve ZIP dışa aktarımı desteklenir.
+- SDK paketleri onaydan sonra ayrı indirilir ve SHA-256 ile doğrulanır. Eski OpenSSL sürümleri için uyarı gösterilir. Yalnızca güvenilir kaynak ve araçlar kullanın.
+- Arayüz sekiz dili ve 85 temayı destekler. Derleyici düğmeleri, araç ipuçları ve mesajları çevrildi. Harici araçların özgün çıktıları korunur.
+- Oturum için onaylanan sunucu anahtarı kayıtlı anahtarla çelişirse SSH ve SFTP oturum açmadan önce durur.
+
+---
+
 # OSCam Patch-Manager 3.3.3
 
 Derleme araçlarında çalışma dizini, dosya kopyalama ve canlı günlükle onaylı betik çalıştırma. Üç CAM sekmesi, büyük düzenleyici ve bağlantı tanılama. SSH parmak izini oturum için onaylamadan önce doğrulayın. Kurulum iletileri güncelleme penceresinde. Tema veya dil değiştirilirken yama düğmelerinin üst üste gelmesi düzeltildi.

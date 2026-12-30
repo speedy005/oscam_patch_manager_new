@@ -457,6 +457,8 @@ def receiver_files(profile, password):
             import receiver_host_keys
             try:
                 receiver_host_keys.configure(ssh,profile.host,profile.port,paramiko)
+            except paramiko.BadHostKeyException:
+                raise StyleError('key_changed') from None
             except (OSError,ValueError,paramiko.SSHException) as error:
                 raise StyleError("key_file") from error
             try:

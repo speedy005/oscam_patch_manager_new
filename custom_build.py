@@ -98,7 +98,8 @@ def show(owner,parent):
     from receiver_dialog import ask
     from cam_text import TEXT
     t=TEXT[owner.LANG]
-    class BuildDialog(QDialog):
+    from gui_screen_fit import AdaptiveDialog
+    class BuildDialog(AdaptiveDialog):
         def reject(self):
             if not busy():
                 super().reject()
@@ -107,13 +108,15 @@ def show(owner,parent):
                 event.ignore()
             else:
                 super().closeEvent(event)
-    d=BuildDialog(parent)
+    d=BuildDialog(owner)
+    d.setParent(parent,d.windowFlags())
     d.LANG=owner.LANG
     d.setWindowTitle(t['custom_build'])
     style_tools(owner,d)
     d.resize(min(880,owner.screen().availableGeometry().width()-32),
              min(700,owner.screen().availableGeometry().height()-60))
-    layout=QVBoxLayout(d)
+    layout=d.make_content()
+    d.body.setObjectName("camPage")
     proc=QProcess(d)
     proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
     root=None
@@ -132,7 +135,7 @@ def show(owner,parent):
     def refresh(*_):
         for key,b in buttons.items():
             b.setEnabled(busy() if key=='halt_job' else
-                         not busy() and (root is not None or key in ('workspace','close')))
+                         not busy() and (root is not None or key in ('workspace','close','multi')))
     def drain(final=False):
         if decoder is None:return
         text=decoder.decode(bytes(proc.readAllStandardOutput()),final)
@@ -162,6 +165,12 @@ def show(owner,parent):
             if busy():return
             if key=='close':
                 d.reject()
+                return
+            if key=='multi':
+                from multi_dialog import Builder
+                dialog=Builder(owner,d)
+                dialog.exec()
+                dialog.deleteLater()
                 return
             install=owner.app_paths.install_dir
             if root is not None and browse_folder(root) is None:
@@ -202,6 +211,15 @@ def show(owner,parent):
         b.setToolTip(t[key])
         b.clicked.connect(lambda _,k=key:act(k))
         layout.addWidget(b)
+    from multi_text import TEXT as BUILDER
+    button=buttons['multi']=QPushButton(BUILDER[owner.LANG]['title'])
+    button.setObjectName('multi')
+    button.setToolTip(button.text())
+    button.clicked.connect(lambda:act('multi'))
+    layout.addWidget(button)
+    d.fit_content(880,700)
+    for button in buttons.values():
+        button.setMinimumSize(button.sizeHint())
     refresh()
     d.exec()
     d.deleteLater()

@@ -1073,6 +1073,11 @@ class PatchManagerCoreMixin:
         credits_layout.addRow(author_label, author_val)
         credits_layout.addRow(emu_label, emu_val)
         credits_layout.addRow(license_label, lic_val)
+        from multi_text import TEXT as builder_labels
+        credit = QLabel(builder_labels.get(self.LANG, builder_labels["en"])["credit"] + " · Delpiero")
+        credit.setWordWrap(True)
+        credit.setStyleSheet(f"color: {text_color};")
+        credits_layout.addRow(credit)
 
         layout.addWidget(credits_group)
 

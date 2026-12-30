@@ -1,3 +1,15 @@
+# OSCam Patch-Manager 3.3.4
+
+- Gracias a Kurtaran por señalar los problemas con el tamaño de las ventanas. La confirmación de actualización y el registro de instalación se adaptan al abrirse y al cambiar de monitor. Se pueden redimensionar manualmente.
+- En Herramientas del sistema → Custom Build Tools se encuentra el nuevo compilador multiarquitectura de desarrollo propio. Gracias a Delpiero por la inspiración, reconocida también en los créditos.
+- El compilador recuerda las carpetas de trabajo, fuentes y herramientas, comprueba los compiladores y detecta las versiones de OSCam y EMU en las fuentes seleccionadas. Se conserva el acceso directo al repositorio EMU. Los parches no se aplican automáticamente.
+- Compilación estática y dinámica para ARM, Mipsel y SH4, por separado o en un lote de seis variantes. GigaBlue cuenta con un perfil dinámico independiente. Linux y Windows con WSL permiten ver el registro y el progreso en directo, cancelar, verificar binarios y exportar a ZIP.
+- Los SDK se descargan por separado tras la confirmación y se verifican con SHA-256. Se avisa de las versiones obsoletas de OpenSSL. Usa solo fuentes y herramientas de confianza.
+- La interfaz admite ocho idiomas y 85 temas. Se han traducido los botones, las ayudas emergentes y los mensajes del compilador. Las herramientas externas mantienen su salida original.
+- SSH y SFTP se detienen antes del inicio de sesión si la clave del servidor confirmada para la sesión difiere de la guardada.
+
+---
+
 # OSCam Patch-Manager 3.3.3
 
 Herramientas de compilación con carpeta de trabajo, copia y ejecución confirmada de scripts con registro en directo. Tres pestañas CAM, editor ampliado y diagnóstico. Comprueba la huella SSH antes de aceptarla para la sesión. Mensajes de instalación en la ventana de actualización. Se corrigió la superposición de botones de parches al cambiar el tema o el idioma.

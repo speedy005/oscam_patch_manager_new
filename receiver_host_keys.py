@@ -30,11 +30,16 @@ def configure(client,host,port,paramiko):
         client.load_system_host_keys()
     else:
         # Explicit path makes unreadable files fatal instead of treating them as empty.
-        client.load_system_host_keys(str(known))
+        client.load_host_keys(str(known))
     with _lock:
         pinned=_pins.get(endpoint)
     if pinned is not None:
-        client.get_host_keys().add(endpoint,pinned.get_name(),pinned)
+        keys = client.get_host_keys()
+        saved = keys.lookup(endpoint)
+        # Paramiko otherwise gives newly loaded disk keys priority over session pins.
+        if saved is not None and (len(saved) != 1 or saved.get(pinned.get_name()) != pinned):
+            raise paramiko.BadHostKeyException(endpoint, next(iter(saved.values())), pinned)
+        keys.add(endpoint,pinned.get_name(),pinned)
 
     class RequireConfirmation(paramiko.RejectPolicy):
         def missing_host_key(self,client,hostname,key):

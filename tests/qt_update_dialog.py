@@ -48,7 +48,7 @@ def check(width, height, dpi):
         assert area.adjusted(-1, -1, 1, 1).contains(frame), (lang, frame, area)
         assert (frame.center() - area.center()).manhattanLength() <= 3, (lang, frame, area)
         if area.width() >= 992 and area.height() >= 792:
-            assert dialog.size() == QSize(960, 720), dialog.size()
+            assert dialog.size() == QSize(round(area.width() * .75), round(area.height() * .84)), dialog.size()
         box = dialog.findChild(QDialogButtonBox)
         editor = dialog.findChild(QPlainTextEdit)
         assert editor.isReadOnly() and editor.toPlainText() == notes
