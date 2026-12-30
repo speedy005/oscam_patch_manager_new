@@ -49,7 +49,7 @@ def check(width, height, dpi):
         assert (frame.center() - area.center()).manhattanLength() <= 3, (lang, frame, area)
         if area.width() >= 992 and area.height() >= 792:
             # Fractional display scaling can round a logical pixel on the trip through native geometry.
-            expected = QSize(round(area.width() * .75), round(area.height() * .84))
+            expected = QSize(min(880, round(area.width() * .66)), min(650, round(area.height() * .76)))
             assert abs(dialog.width()-expected.width()) <= 1 and abs(dialog.height()-expected.height()) <= 1, (dialog.size(),expected)
         box = dialog.findChild(QDialogButtonBox)
         editor = dialog.findChild(QPlainTextEdit)

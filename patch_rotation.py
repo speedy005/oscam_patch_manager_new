@@ -1,5 +1,6 @@
 """One verified predecessor for the local patch, shared by all exporters."""
 import hashlib
+import os
 from pathlib import Path
 import re
 
@@ -54,6 +55,16 @@ def _legacy(data):
         rb"\r?\ndiff --git ", data[:8192])
 
 
+def _stable_metadata(info):
+    # Reading an NTFS backup may itself update its last access time.
+    if os.name != "nt":
+        return info
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+            info.st_uid, info.st_gid, info.st_size, info.st_mtime_ns,
+            info.st_ctime_ns, getattr(info, "st_birthtime_ns", None),
+            info.st_file_attributes, info.st_reparse_tag)
+
+
 def _prune(backup, digest, report):
     try:
         entries = list(backup.parent.iterdir())
@@ -65,7 +76,7 @@ def _prune(backup, digest, report):
         if not match or old == backup:
             continue
         try:
-            before = old.lstat()
+            before = _stable_metadata(old.lstat())
             data = _read(old)
             if (not data or _digest(data) != match[2] or
                     (not match[1] and not _legacy(data))):
@@ -74,7 +85,9 @@ def _prune(backup, digest, report):
             if _digest(_read(backup)) != digest:
                 report("error", backup, "error")
                 return
-            if checked_patch_path(old).lstat() != before or _read(old) != data:
+            if (_stable_metadata(checked_patch_path(old).lstat()) != before
+                    or _read(old) != data
+                    or _stable_metadata(checked_patch_path(old).lstat()) != before):
                 report("kept", old, "warning")
                 continue
             old.unlink()

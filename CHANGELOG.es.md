@@ -1,3 +1,23 @@
+# OSCam Patch-Manager 3.3.6
+
+- Ventanas de actualización más compactas con tamaño inicial limitado y título destacado.
+- El compilador recuerda el tamaño de la ventana. Antes de instalar o compilar puede crear la carpeta de trabajo tras confirmación. Si el campo está vacío propone OSCam-Builder en la carpeta personal.
+- La ventana CAM muestra las huellas SSH esperada y recibida en un área desplazable. La discrepancia bloquea la conexión.
+- Se comprueba de nuevo la salida de audio al iniciar. Al cerrar la ventana y reiniciar tras actualizar se deja tiempo para el sonido de salida.
+- Gracias a la sugerencia de Kurtaran, el compilador multiarquitectura aparece ahora en primer lugar en las herramientas de compilación personalizadas.
+- El centro del receptor admite perfiles multiboot independientes con ajustes WebIf y CAM, puertos, servicios y rutas por imagen. SSH y SFTP requieren verificar la huella SHA256 en el receptor para cada imagen y puerto. Guarda, carga o elimina los accesos en el llavero del sistema. FTP no cifra los datos.
+- Selecciona manualmente la imagen activa. Las claves del servidor y los accesos guardados requieren el llavero del sistema desbloqueado. Linux admite Secret Service. Al cambiar de conexión se vacían los campos de contraseña.
+- El perfil base permite comparar huellas SSH y SFTP modificadas en un diálogo sin aceptación automática.
+- Se ha ocultado el botón de subida de EMU 802/803. Las funciones internas y las interfaces siguen disponibles.
+- La búsqueda CAM detecta systemd, init.d y procesos OSCam y NCam con rutas dinámicas. Se mantienen las carpetas personalizadas y la selección manual. La búsqueda SFTP gestiona los tiempos de espera. El estado usa la ruta real del programa.
+- La ventana CAM es más compacta. La prueba de audio en Windows de 3.3.5 a 3.3.6 confirmó los clics y efectos tras el reinicio automático y el sonido de cierre al salir.
+- Para servicios nativos reconocidos se comprueban procesos y archivos PID, se avisa sobre killall y se verifica el reinicio. Otros procesos con el mismo nombre pueden verse afectados. Si cambia el propietario del directorio, se puede autorizar una vez o por perfil y servicio con opción de revocar. El propietario podría sustituir el programa tras la verificación.
+- La gestión de CAM muestra los programas detectados y su estado. Las rutas de scripts, ejecutables y configuración se eligen por SFTP y se guardan por imagen. Si hay varias configuraciones, se debe elegir una. No se ejecutan scripts inseguros.
+- Al salir y al reiniciar tras una actualización, el reproductor guarda la posición y libera el archivo musical y la salida de audio. Se conserva el volumen.
+- Gracias a los comentarios de Kurtaran, el compilador multiarquitectura avisa de parches CFG/EMU duplicados y opciones incompatibles de bibliotecas estáticas. No aplica cambios automáticos. En Windows, un cambio solo en la hora de acceso ya no impide limpiar copias antiguas de los parches.
+
+---
+
 # OSCam Patch-Manager 3.3.5
 
 - Ventanas de actualización con versiones, progreso y registro de instalación más claros.

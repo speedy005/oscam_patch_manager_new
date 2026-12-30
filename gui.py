@@ -3249,6 +3249,21 @@ class PatchManagerGUI(
         if not self._shutdown.allow_close():
             event.ignore()
             return
+        manager = getattr(self, "sound_manager", None)
+        if manager and not getattr(self, "is_closing", False) and not getattr(self, "_update_restarting", False):
+            if getattr(self, "_closing_cue", False):
+                event.ignore()
+                return
+            if manager.enabled and manager.volume and not getattr(self, "_cue_done", False):
+                self._closing_cue = True
+                event.ignore()
+                self.setEnabled(False)
+                def complete_close():
+                    self._closing_cue = False
+                    self._cue_done = True
+                    QTimer.singleShot(0, self.close)
+                manager.finish_with_exit(complete_close)
+                return
         controller = getattr(self, "oscam_git_sync", None)
         if controller is not None:
             controller.close()
@@ -4026,7 +4041,7 @@ class PatchManagerGUI(
 
         app = QApplication.instance()
         if app is not None:
-            app.aboutToQuit.connect(self._save_background_music_state)
+            app.aboutToQuit.connect(self._shutdown_background_music)
 
         if self._background_music_restore_pending:
             QTimer.singleShot(700, self._retry_background_music_restore)

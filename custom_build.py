@@ -124,6 +124,13 @@ def show(owner,parent):
     root=None
     decoder=None
     buttons={}
+    from multi_text import TEXT as BUILDER
+    button=buttons['multi']=QPushButton(BUILDER[owner.LANG]['title'])
+    button.setObjectName('multi')
+    button.setToolTip(button.text())
+    button.clicked.connect(lambda:act('multi'))
+    button.setAutoDefault(False)
+    layout.addWidget(button)
     path_label=QLabel()
     path_label.setTextFormat(Qt.TextFormat.PlainText)
     path_label.setWordWrap(True)
@@ -213,12 +220,6 @@ def show(owner,parent):
         b.setToolTip(t[key])
         b.clicked.connect(lambda _,k=key:act(k))
         layout.addWidget(b)
-    from multi_text import TEXT as BUILDER
-    button=buttons['multi']=QPushButton(BUILDER[owner.LANG]['title'])
-    button.setObjectName('multi')
-    button.setToolTip(button.text())
-    button.clicked.connect(lambda:act('multi'))
-    layout.addWidget(button)
     d.fit_content(880,700)
     for button in buttons.values():
         button.setMinimumSize(button.sizeHint())

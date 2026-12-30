@@ -1,7 +1,7 @@
 """One modal session per saved WebIf profile. No passwords in profile data."""
 from gui_screen_fit import ScreenDialog, ControlScrollArea, usable_size
 from center_layout import ActionGrid, configure_window
-from PyQt6.QtCore import QThread, Qt
+from PyQt6.QtCore import QThread, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtWidgets import (QMessageBox,QComboBox,QTabWidget, QDialog, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 import cam_access as cam
@@ -9,25 +9,145 @@ from cam_text import TEXT
 from receiver_dialog import ask
 
 
+def fingerprint_dialog(parent, detail, fingerprints):
+    """Compare only. A changed host key never grants trust or retries a login."""
+    from gui_screen_fit import AdaptiveDialog
+    from system_tools import style_tools
+    t=parent.t
+    dialog=AdaptiveDialog(parent)
+    dialog.factor=style_tools(parent,dialog)
+    dialog.setWindowTitle(t['compare_key'])
+    layout=dialog.make_content()
+    details=QPlainTextEdit(dialog)
+    details.setReadOnly(True)
+    details.setPlainText(detail)
+    details.setAccessibleName(t['compare_key'])
+    layout.addWidget(details,1)
+    if len(fingerprints)==2:
+        prompt=QLabel(t['image_hint'])
+        prompt.setWordWrap(True)
+        layout.addWidget(prompt)
+        field=QLineEdit()
+        field.setAccessibleName(t['image_hint'])
+        field.setToolTip(t['image_hint'])
+        field.setPlaceholderText('SHA256:…')
+        prompt.setBuddy(field)
+        layout.addWidget(field)
+        feedback=QLabel()
+        feedback.setWordWrap(True)
+        layout.addWidget(feedback)
+        expected=fingerprints[1].split()[-1]
+        def compare(value):
+            value=value.strip()
+            feedback.setText(t['key_match' if value==expected else 'key_diff'] if value else '')
+        field.textChanged.connect(compare)
+    close=QPushButton(t['close'])
+    close.setAutoDefault(False)
+    close.clicked.connect(dialog.reject)
+    layout.addWidget(close)
+    dialog.fit_content(620,420)
+    return dialog
+
+
+def trust_dialog(parent,title,details,owners):
+    from gui_screen_fit import AdaptiveDialog
+    from system_tools import style_tools
+    t=parent.t
+    dialog=AdaptiveDialog(parent)
+    dialog.factor=style_tools(parent,dialog)
+    dialog.setWindowTitle(title)
+    layout=dialog.make_content()
+    dialog.choice=None
+    paths=[f'{path} · UID {uid} · GID {gid} · {mode:04o}' for path,uid,gid,mode in owners]
+    text=QPlainTextEdit(dialog)
+    text.setReadOnly(True)
+    text.setPlainText(title+'\n'+t['owner_risk']+'\n'+'\n'.join(paths)+'\n\n'+details)
+    text.setAccessibleName(t['owner_risk'])
+    layout.addWidget(text,1)
+    def choose(value):
+        dialog.choice=value
+        dialog.accept()
+    for key,value in [('cancel_close',None),('trust_once','once'),('trust_save','save')]:
+        button=QPushButton(t[key])
+        button.setObjectName(key)
+        button.setAutoDefault(False)
+        button.setToolTip(t[key])
+        if value is None:
+            button.clicked.connect(dialog.reject)
+            button.setDefault(True)
+            button.setFocus()
+        else:
+            button.clicked.connect(lambda _,v=value:choose(v))
+        layout.addWidget(ActionGrid([button]))
+    dialog.fit_content(620,520)
+    return dialog
+
+
 class Job(QThread):
+    review=pyqtSignal(object,object)
+
+    def confirm(self,spec,snapshot,owners=None):
+        self.approved=False
+        self.review.emit(spec,(snapshot,owners))
+        return self.approved
+
+    @pyqtSlot(object,object)
+    def show_review(self,spec,payload):
+        snapshot,owners=payload
+        # The QThread object lives in the GUI thread. The worker waits here
+        # without sending any action or persisting an approval.
+        owner=self.parent()
+        p,key=self.args[1:3]
+        t=owner.t
+        details=[f'{p.name} · SSH {p.host}:{p.ssh_port}',cam.script_path(p.service),p.binary]
+        if spec:
+            if spec.config:details.append(spec.config)
+            if snapshot[1]:details.append('PID · '+', '.join(r[0] for r in snapshot[1]))
+            if key in ('stop','restart') and spec.by_name:
+                details.append(t['native_name'].format(name=p.binary.rsplit('/',1)[1]))
+            if spec.cleanup:details.append(t['native_file']+'\n'+spec.cleanup)
+        if key=='restart':
+            details.append(t['restart_hint'])
+        if owners:
+            dialog=trust_dialog(owner,t[key],'\n'.join(details),owners)
+            if dialog.exec():
+                self.approved=dialog.choice
+            dialog.deleteLater()
+            return
+        self.approved=ask(owner,t[key],'\n'.join(details))
+
+
     def __init__(self,parent,args,options):
         super().__init__(parent)
         self.args=args
+        if args[2] in ('start','stop','restart') and args[1].manager=='init.d':
+            self.review.connect(self.show_review,Qt.ConnectionType.BlockingQueuedConnection)
+            options['confirm']=self.confirm
         self.options=options
+        self.fingerprints=()
         self.error=self.challenge=None
         self.fallback={'write':'save_error','list_configs':'list_error'}.get(args[2],'remote_error')
         self.value=None
 
     def run(self):
         try:
+            if self.args[2] in ('browse','discover'):
+                self.options['cancelled']=self.isInterruptionRequested
             self.value=cam.operate(*self.args,**self.options)
+        except cam.keys.ImageKeyRequired:
+            self.error='image_hint'
+        except cam.keys.ImageKeyMismatch as exc:
+            self.error='key_changed'
+            self.fingerprints=exc.args
         except cam.keys.UnknownHost as exc:
             self.challenge=cam.keys.UnknownHost(exc.endpoint,exc.key)
             self.error='key_unknown'
         except cam.CamError as exc:
             self.error=str(exc)
+            self.fingerprints=getattr(exc,"fingerprints",())
         except cam.transfer.StyleError as exc:
             key=str(exc)
+            self.fingerprints=cam.transfer_fingerprints(exc)
             self.error={'key_file':'key_file','host_key':'host_key','key_changed':'key_changed'}.get(key)
             if not self.error:
                 reason=cam.connection_error(exc)
@@ -54,12 +174,14 @@ class CamDialog(ScreenDialog):
         scale=style_tools(parent.parentWidget() or parent,self)
         configure_window(self,"receiver_center")
         limit=usable_size(size)
-        self.resize(min(max(640,round(1080*scale)),limit.width()),
-                    min(max(480,round(920*scale)),limit.height()))
+        self.resize(min(max(640,round(960*scale)),limit.width()),
+                    min(max(480,round(760*scale)),limit.height()))
         outer=QVBoxLayout(self)
         self.page=QTabWidget()
         self.page.setUsesScrollButtons(True)
         self.page.tabBar().setExpanding(False)
+        self.page.setElideMode(Qt.TextElideMode.ElideNone)
+        self.page.setDocumentMode(True)
         outer.addWidget(self.page)
         def tab(key):
             scroll=ControlScrollArea()
@@ -101,22 +223,41 @@ class CamDialog(ScreenDialog):
         self.secret=field('pass',password=True)
         self.directory=field('directory',profile.directory)
         self.binary=field('binary',profile.binary)
+        self.binary.setPlaceholderText('/usr/bin/oscam')
+        self.directory.setPlaceholderText('/etc/tuxbox/config/oscam')
         body=tab('service')
         form=QFormLayout()
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         body.addLayout(form)
         self.manager=field('manager',profile.manager,['systemd','init.d'])
+        self.search_dir=field('search_dir',profile.search_dir)
         self.detected=QComboBox()
         self.detected.addItem(self.t['choose_cam'])
         self.detected.setEnabled(False)
         self.detected.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.detected.setMinimumContentsLength(18)
-        form.addRow(self.t['discover'],self.detected)
+        form.addRow(self.t['installed'],self.detected)
+        self.detected.setToolTip(self.t['inventory_hint'])
+        self.detected.setMaxVisibleItems(12)
+        self.filter=QLineEdit()
+        self.filter.setPlaceholderText(self.t['filter_cam'])
+        self.filter.setToolTip(self.t['filter_cam'])
+        form.addRow(self.t['filter_cam'],self.filter)
+        self.filter.textChanged.connect(self.filter_results)
         self.service=field('service',profile.service)
         def hint(*_):
             text=self.t['script_path' if self.manager.currentText()=='init.d' else 'service']
             self.service.setPlaceholderText(text)
             self.service.setToolTip(text)
+        self.browse_actions=[]
+        for kind in ('binary','directory','service','search_dir'):
+            field_edit=getattr(self,kind)
+            from PyQt6.QtWidgets import QStyle
+            action=field_edit.addAction(self.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon),
+                                        QLineEdit.ActionPosition.TrailingPosition)
+            action.setToolTip(self.t['browse']+' · '+self.t[kind])
+            action.triggered.connect(lambda _,k=kind:self.browse(k,'/'))
+            self.browse_actions.append(action)
         self.manager.currentTextChanged.connect(hint)
         hint()
         self.ssh_port=field('SSH · '+self.t['port'],profile.ssh_port)
@@ -137,6 +278,29 @@ class CamDialog(ScreenDialog):
                 line.append(b)
                 self.buttons[key]=b
             layout.addWidget(ActionGrid(line,4))
+        # Clear typed and loaded secrets before another endpoint can use them.
+        for signal in (self.protocol.currentTextChanged,self.port.valueChanged,self.user.textChanged):
+            signal.connect(lambda *_: self.secret.clear())
+        for signal in (self.ssh_port.valueChanged,self.ssh_user.textChanged,self.user.textChanged):
+            signal.connect(lambda *_: self.ssh_secret.clear())
+        for page, channel in ((connection,'files'),(body,'ssh')):
+            actions=[]
+            for operation in ('load','store','forget'):
+                button=QPushButton(self.t[operation])
+                button.setObjectName('cam_'+channel+'_'+operation)
+                button.setToolTip(self.t[operation]+' · '+self.t['vault'])
+                button.clicked.connect(lambda _,c=channel,a=operation:self.login(c,a))
+                actions.append(button)
+            page.addWidget(ActionGrid(actions,3))
+            if cam.core.IMAGE_SEPARATOR in profile.name:
+                pin=QPushButton(self.t['image_key'])
+                pin.setObjectName('pin_'+channel)
+                pin.setToolTip(self.t['image_hint'])
+                pin.clicked.connect(lambda _,c=channel:self.confirm_image_key(c))
+                if channel=='files':
+                    pin.setVisible(self.protocol.currentText()=='SFTP')
+                    self.protocol.currentTextChanged.connect(lambda value,b=pin:b.setVisible(value=='SFTP'))
+                page.addWidget(ActionGrid([pin]))
         row(connection,'test_files')
         row(body,'test_ssh')
         def update_protocol(*_):
@@ -148,7 +312,15 @@ class CamDialog(ScreenDialog):
         update_protocol()
         row(body,'discover')
         self.detected.activated.connect(self.select_service)
-        row(body,'save_cam','status','start','stop')
+        row(body,'save_cam','status')
+        row(body,'start','stop','restart')
+        self.revoke_trust=QPushButton(self.t['trust_revoke'])
+        self.revoke_trust.setToolTip(self.t['trust_revoke'])
+        self.revoke_trust.clicked.connect(self.revoke_native_trust)
+        self.trust_row=ActionGrid([self.revoke_trust])
+        body.addWidget(self.trust_row)
+        self.refresh_trust()
+        self.buttons['restart'].setToolTip(self.t['restart_hint'])
         body=tab('editor')
         self.filename=QComboBox()
         self.listed=None
@@ -176,7 +348,19 @@ class CamDialog(ScreenDialog):
         self.result=QLabel()
         self.result.setTextFormat(Qt.TextFormat.PlainText)
         self.result.setWordWrap(True)
-        outer.addWidget(self.result)
+        self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
+        status=ControlScrollArea()
+        status.setWidgetResizable(True)
+        status.setWidget(self.result)
+        status.setMaximumHeight(max(70, self.result.fontMetrics().height()*5))
+        status.setMinimumHeight(self.result.fontMetrics().height()*2+8)
+        outer.addWidget(status)
+        self.cancel_scan=QPushButton(self.t['cancel_close'])
+        self.cancel_scan.setAutoDefault(False)
+        self.cancel_scan.setToolTip(self.t['cancel_close'])
+        self.cancel_scan.clicked.connect(self.cancel_search)
+        self.cancel_scan.hide()
+        outer.addWidget(self.cancel_scan)
         row(outer,'close')
         for widget in (self.filename,self.protocol,self.manager):
             widget.currentTextChanged.connect(self.changed)
@@ -191,24 +375,99 @@ class CamDialog(ScreenDialog):
         # Keep the loaded destination stable while an edit is pending.
         for w in (self.filename,self.protocol,self.manager,self.service,self.user,self.ssh_user,
                   self.binary,self.directory,self.port,self.ssh_port,self.buttons['list_configs'],
-                  self.buttons['discover']):
+                  self.buttons['discover'],self.search_dir):
             w.setEnabled(not modified)
         self.detected.setEnabled(not modified and self.detected.count()>1)
+
+    def cancel_search(self):
+        if self.job and self.job.args and self.job.args[2] in ('browse','discover'):
+            self.job.requestInterruption()
+
+    def filter_results(self,text):
+        for row in range(1,self.detected.count()):
+            self.detected.view().setRowHidden(row,text.casefold() not in self.detected.itemText(row).casefold())
+
+    def browse(self,kind,folder,offset=0):
+        if self.job is not None or self.editor.document().isModified():
+            return
+        self.browse_offset=offset
+        self.browse_target=(kind,folder)
+        self.act('browse')
+
+    def choose_path(self,entries,more=False):
+        from PyQt6.QtWidgets import QInputDialog
+        from pathlib import PurePosixPath
+        kind,folder=self.browse_target
+        choices={}
+        if folder!='/':
+            choices['..']=('folder',str(PurePosixPath(folder).parent))
+            if kind in ('directory','search_dir'):
+                choices[self.t['use_dir']]=('select',folder)
+        for tag,path in entries:
+            choices[path+('/' if tag=='folder' else '')]=(tag,path)
+        if self.browse_offset:choices['◀  '+str(self.browse_offset)]=('page',self.browse_offset-200)
+        if more:choices['▶  '+str(self.browse_offset+201)]=('page',self.browse_offset+200)
+        if not choices:
+            self.result.setText(self.t['none_config'])
+            return
+        chosen,ok=QInputDialog.getItem(self,self.t['browse'],self.t[kind]+' · '+folder,list(choices),0,False)
+        if not ok or chosen not in choices:return
+        tag,path=choices[chosen]
+        if tag=='page':
+            self.browse(kind,folder,path)
+            return
+        if tag=='folder':
+            self.browse(kind,path)
+            return
+        if kind=='service':self.manager.setCurrentText('init.d')
+        getattr(self,kind).setText(path)
+        self.result.setText(path)
 
     def select_service(self,index):
         data=self.detected.itemData(index)
         if not data:
             return
-        manager,service,binary=data
+        manager,service,binary,*extras=data
+        if extras:
+            from PyQt6.QtWidgets import QInputDialog
+            choices,state,verified=extras
+            previous=self.directory.text()
+            if previous and previous not in choices:
+                choices=(*choices,previous)
+            directory=choices[0] if len(choices)==1 else ''
+            if len(choices)>1:
+                directory,ok=QInputDialog.getItem(self,self.t['config_pick'],binary,list(choices),0,False)
+                if not ok:return
+            if directory:
+                self.directory.setText(directory)
         self.manager.setCurrentText(manager)
         self.service.setText(service)
         self.binary.setText(binary)
-        self.result.setText(manager+' · '+service+' · '+binary)
+        summary=(manager+' · '+service if service else self.t['observe'])+' · '+binary
+        if extras:
+            summary=self.t[state]+' · '+summary
+            if service and not verified:summary+=' · '+self.t['observe']
+            summary+='\n'+(self.directory.text() or self.t['config_pick'])
+        self.result.setText(summary)
+
+    def refresh_trust(self):
+        import cam_trust
+        self.trust_row.setVisible(cam_trust.record(self.home,self.initial).is_file())
+
+    def revoke_native_trust(self):
+        import cam_trust
+        if self.job is None and ask(self,self.t['trust_revoke'],self.initial.name):
+            try:
+                cam_trust.revoke(self.home,self.initial)
+                self.result.setText(self.t['done'])
+            except (OSError,TimeoutError):
+                self.result.setText(self.t['save_error'])
+            self.refresh_trust()
 
     def profile(self):
         return cam.Profile(self.initial.name,self.initial.host,self.user.text(),self.protocol.currentText(),
             self.port.value(),self.directory.text(),self.binary.text(),self.service.text(),
-            self.manager.currentText(),self.ssh_port.value(),self.ssh_user.text())
+            self.manager.currentText(),self.ssh_port.value(),self.ssh_user.text(),self.search_dir.text().strip())
 
     def changed(self,*_):
         self.versions.clear()
@@ -293,6 +552,65 @@ class CamDialog(ScreenDialog):
         else:
             event.accept()
 
+    def confirm_image_key(self,channel):
+        from PyQt6.QtWidgets import QInputDialog
+        if self.job is not None or cam.core.IMAGE_SEPARATOR not in self.initial.name:
+            return
+        if channel=='files' and self.protocol.currentText()!='SFTP':
+            return
+        port=(self.ssh_port if channel=='ssh' else self.port).value()
+        host=self.initial.host
+        target=f'{self.initial.name} · {host}:{port}'
+        title=self.t['image_key']
+        text,ok=QInputDialog.getText(self,title,target+'\n'+self.t['image_hint'])
+        if not ok:
+            return
+        try:
+            fingerprint=cam.keys.verified_fingerprint(text.strip())
+            account=cam.keys.image_id(self.initial.name,host,port)
+            vault=cam.transfer.Vault()
+            prior=vault.get(account)
+            if prior:
+                prior=cam.keys.verified_fingerprint(prior)
+                target+='\n'+self.t['trusted_key']+' · '+prior
+            if ask(self,title,target+'\n'+self.t['image_hint']+'\n'+fingerprint):
+                if vault.get(account)!=prior:
+                    self.result.setText(self.t['conflict'])
+                    return
+                vault.put(account,fingerprint)
+                self.result.setText(self.t['done'])
+        except ValueError:
+            self.result.setText(self.t['image_hint'])
+        except Exception:
+            self.result.setText(self.t['keyring'])
+
+    def login(self,channel,operation):
+        if self.job is not None:
+            return
+        ssh=channel=='ssh'
+        field=self.ssh_secret if ssh else self.secret
+        protocol='SSH' if ssh else self.protocol.currentText()
+        port=(self.ssh_port if ssh else self.port).value()
+        user=(self.ssh_user.text() or self.user.text()) if ssh else self.user.text()
+        try:
+            identifier=cam.credential_id(self.initial.name,self.initial.host,protocol,port,user)
+            target=f'{self.initial.name} · {protocol} · {self.initial.host}:{port} · {user}'
+            if operation!='load' and not ask(self,self.t[operation],target):
+                return
+            if operation=='load':
+                field.clear()
+                field.setText(cam.credential(operation,identifier))
+            elif operation=='store':
+                cam.credential(operation,identifier,field.text())
+            elif operation=='forget':
+                cam.credential(operation,identifier)
+                field.clear()
+            self.result.setText(self.t['done'])
+        except cam.CamError as exc:
+            self.result.setText(self.t.get(str(exc),self.t['invalid']))
+        except Exception:
+            self.result.setText(self.t['keyring'])
+
     def act(self,key,close_after=False):
         if self.job is not None:
             return
@@ -301,7 +619,7 @@ class CamDialog(ScreenDialog):
             return
         try:
             self.result.clear()
-            if key in ('test_ssh','discover'):
+            if key in ('test_ssh','browse','discover'):
                 p=cam.SSHLogin(self.initial.name,self.initial.host,self.ssh_port.value(),
                                self.ssh_user.text() or self.user.text())
             else:
@@ -311,18 +629,21 @@ class CamDialog(ScreenDialog):
                 cam.save_profile(self.home,p)
                 self.result.setText(self.t['done'])
                 return
-            service=key in ('start','stop','status','test_ssh','discover')
+            service=key in ('start','stop','restart','status','test_ssh','browse','discover')
             password=self.ssh_secret.text() if service else self.secret.text()
             if key=='test_files':
                 details=f'{p.name} · {p.protocol} {p.host}:{p.port}'
                 if p.protocol=='FTP' and not ask(self,self.t['plain'],details):
                     return
-            elif key in ('test_ssh','discover'):
+            elif key in ('test_ssh','browse','discover'):
                 details=''
             elif service:
-                cam.check(p.service,'choose_cam')
+                cam.check(p.service or (key=='status' and p.manager=='init.d'),'choose_cam')
                 details=f'{p.name} · SSH {p.host}:{p.ssh_port}\n{p.manager} · {p.service}\n{p.binary}'
+                if key=='restart':
+                    details+='\n'+self.t['restart_hint']
             elif key=='list_configs':
+                cam.check(p.directory,'config_pick')
                 details=f'{p.name} · {p.protocol} {p.host}:{p.port}\n{p.directory}'
                 if p.protocol=='FTP' and not ask(self,self.t['plain'],details):
                     return
@@ -338,11 +659,18 @@ class CamDialog(ScreenDialog):
                     details+='\n'+self.versions.currentText()
                 if p.protocol=='FTP' and not ask(self,self.t['plain'],details):
                     return
-            if key in ('start','stop','write','rollback') and not close_after and not ask(self,self.t[key],details):
+            # init.d displays its one confirmation after the read-only risk assessment.
+            if (key in ('write','rollback') or (key in ('start','stop','restart') and p.manager!='init.d')) and not close_after and not ask(self,self.t[key],details):
                 return
             options=dict(previous=self.previous,content=self.editor.toPlainText() if key=='write' else None,
                          version=self.versions.currentData())
+            if key=='discover':
+                options.update(search_dir=self.search_dir.text().strip(),inventory=True,
+                               binary_hint=self.binary.text(),config_hint=self.directory.text(),service_hint=self.service.text())
+            if key=='browse':
+                options.update(kind=self.browse_target[0],folder=self.browse_target[1],offset=self.browse_offset)
             self.job=Job(self,(self.home,p,key,password,name),options)
+            self.cancel_scan.setVisible(key in ('browse','discover'))
             self.job.finished.connect(lambda:self.complete(key,p,name,close_after))
             self.page.setEnabled(False)
             self.buttons['close'].setEnabled(False)
@@ -354,13 +682,15 @@ class CamDialog(ScreenDialog):
             self.result.setText(self.t['invalid'])
 
     def complete(self,key,p,name,close_after):
+        self.cancel_scan.hide()
         job=self.job
         self.job=None
         self.page.setEnabled(True)
+        self.refresh_trust()
         self.buttons['close'].setEnabled(True)
         job.deleteLater()
         prefix=''
-        if key in ('test_ssh','discover','start','stop','status'):
+        if key in ('test_ssh','browse','discover','start','stop','restart','status'):
             import sys
             backend=getattr(sys.modules.get('paramiko'),'__version__','')
             prefix=f'SSH · {p.host}:{p.ssh_port} · Paramiko {backend} · '
@@ -380,12 +710,24 @@ class CamDialog(ScreenDialog):
                 self.result.setText(detail+'\n'+identity)
                 return
             detail=self.t.get(job.error,self.t['remote_error'])
-            if job.error in ('key_file','key_changed','key_unknown','host_key'):
+            if job.error in ('key_file','key_changed','key_unknown','host_key') and cam.core.IMAGE_SEPARATOR not in p.name:
                 from pathlib import Path
                 detail+='\n'+str(Path.home()/'.ssh'/'known_hosts')
+            if job.error=='key_changed' and getattr(job,'fingerprints',()):
+                for label, fingerprint in zip(('trusted_key','received_key'),job.fingerprints):
+                    detail+='\n'+self.t[label]+' · '+fingerprint
+                detail+='\n'+self.t['verify_local']
             self.result.setText(prefix+detail)
+            if job.error=='key_changed' and cam.core.IMAGE_SEPARATOR not in p.name:
+                dialog=fingerprint_dialog(self,prefix+detail,getattr(job,'fingerprints',()))
+                dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+                dialog.open()
             return
         value,saved=job.value
+        if key=='browse':
+            if isinstance(value,tuple):self.choose_path(*value)
+            else:self.choose_path(value)
+            return
         if key=='list_configs':
             self.listed=p
             self.filename.blockSignals(True)
@@ -400,20 +742,28 @@ class CamDialog(ScreenDialog):
             return
         if key=='discover':
             manager,entries=value
-            for service,binary in entries:
-                kind='init.d' if service.startswith('/') else 'systemd'
-                self.detected.addItem(kind+' · '+service+' · '+binary,(kind,service,binary))
+            for service,binary,*metadata in entries:
+                kind='init.d' if not service or service.startswith('/') else 'systemd'
+                label=kind+' · '+service if service else self.t['observe']
+                data=(kind,service,binary)
+                if metadata:
+                    state,choices,verified=metadata
+                    if service and not verified:label=self.t['observe']+' · '+service
+                    label=self.t[state]+' · '+label
+                    data+=(choices,state,verified)
+                self.detected.addItem(label+' · '+binary,data)
+                self.detected.setItemData(self.detected.count()-1,label+' · '+binary,Qt.ItemDataRole.ToolTipRole)
+            self.filter_results(self.filter.text())
             self.detected.setEnabled(bool(entries))
-            if not self.service.text():
-                self.manager.setCurrentText(manager)
-            self.result.setText(manager+' · '+(self.t['choose_cam']+' ('+str(len(entries))+')'
-                                             if entries else self.t['no_services']))
+            self.result.setText((self.t['installed']+' · '+str(len(entries))+'\n'+self.t['inventory_hint'])
+                                if entries else self.t['no_services'])
             return
         if key in ('test_files','test_ssh'):
             self.result.setText(prefix+self.t[value])
             return
-        if key in ('start','stop','status'):
-            self.result.setText(p.service+' · '+self.t[value])
+        if key in ('start','stop','restart','status'):
+            target=p.binary if key=='status' and p.manager=='init.d' else p.service
+            self.result.setText(target+' · '+self.t[value])
             return
         if key!='snapshot':
             self.loaded=(p,name)

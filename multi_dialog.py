@@ -8,7 +8,7 @@ from PyQt6.QtCore import QProcess, QUrl, Qt
 from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (QFileDialog, QGridLayout, QLabel, QLineEdit, QPlainTextEdit,
                              QProgressBar, QPushButton)
-from gui_screen_fit import AdaptiveDialog
+from gui_screen_fit import AdaptiveDialog, usable_size
 from system_tools import style_tools
 from cam_text import TEXT
 from multi_text import TEXT as LABELS
@@ -61,6 +61,8 @@ class Builder(AdaptiveDialog):
         self.warning.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.warning)
         self.grid = QGridLayout()
+        self.grid.setHorizontalSpacing(10)
+        self.grid.setVerticalSpacing(6)
         layout.addLayout(self.grid)
         self.paths = {}
         self.buttons = {}
@@ -72,7 +74,7 @@ class Builder(AdaptiveDialog):
             edit = self.paths[key] = QLineEdit()
             edit.setAccessibleName(self.t[key])
             edit.setMinimumWidth(120)
-            edit.setReadOnly(key != "tools")
+            edit.setReadOnly(key == "source")
             edit.textChanged.connect(edit.setToolTip)
             self.rows.append([self.button(key), edit])
         self.rows.append([self.button("check"), self.button("install")])
@@ -97,7 +99,7 @@ class Builder(AdaptiveDialog):
             button.setMinimumSize(button.sizeHint())
         self.columns = 0
         self.arrange()
-        self.fit_content(930, 720)
+        self.fit_content(870, 680)
         for button in self.buttons.values():
             button.setMinimumSize(button.sizeHint())
         self.arrange()
@@ -109,7 +111,46 @@ class Builder(AdaptiveDialog):
             for key, field in self.paths.items():
                 field.setText(self.prefs.value(key, "", type=str))
                 field.textChanged.connect(lambda text, name=key: self.prefs.setValue(name, text))
+            from PyQt6.QtCore import QSize
+            size = self.prefs.value("windowSize")
+            if isinstance(size, QSize) and not size.isEmpty():
+                self.resize(size.boundedTo(usable_size(self.screen().availableGeometry())))
+                self.arrange()
+        self.paths["workspace"].textChanged.connect(self.workspace_changed)
         self.refresh()
+
+    def workspace_changed(self):
+        self.output = None
+        self.refresh()
+
+    def hideEvent(self, event):
+        if self.prefs is not None:
+            size = self.normalGeometry().size() if self.isMaximized() else self.size()
+            if not size.isEmpty():
+                self.prefs.setValue("windowSize", size)
+                self.prefs.sync()
+        super().hideEvent(event)
+
+    def workspace_path(self, value):
+        from custom_build import directory
+        from receiver_dialog import ask
+        path = Path(value) if value else Path.home() / "OSCam-Builder"
+        if not path.is_absolute() or ".." in path.parts:
+            raise ValueError(self.t["workspace"])
+        if not path.exists():
+            parent = directory(path.parent, self.program)
+            target = parent / path.name
+            if target.is_symlink() or target.is_relative_to(self.program):
+                raise ValueError(self.t["workspace"])
+            if not ask(self, self.t["create_workspace"], str(target)):
+                return None
+            if directory(path.parent, self.program) != parent:
+                raise ValueError(self.t["workspace"])
+            target.mkdir(mode=0o700)
+            path = target
+        result = directory(path, self.program)
+        self.paths["workspace"].setText(str(result))
+        return result
 
     def show_help(self):
         dialog = AdaptiveDialog(self)
@@ -118,7 +159,7 @@ class Builder(AdaptiveDialog):
         content = dialog.make_content()
         text = QPlainTextEdit()
         text.setReadOnly(True)
-        text.setPlainText("\n\n".join(f"{i}. {self.t['step'+str(i)]}" for i in range(1, 4)))
+        text.setPlainText("\n\n".join(f"{i}. {self.t['step'+str(i)]}" for i in range(1, 4))+"\n\n"+self.t["feedback"])
         content.addWidget(text, 1)
         close = icon_button("close", self.t["close"])
         close.clicked.connect(dialog.accept)
@@ -138,7 +179,7 @@ class Builder(AdaptiveDialog):
 
     def arrange(self):
         widest = max(w.minimumWidth() for row in self.rows if len(row)>1 for w in row)
-        cols = 2 if self.width() >= 2 * widest + 96 else 1
+        cols = 2 if self.width() >= 2 * widest + 64 else 1
         if self.columns == cols:
             return
         self.columns = cols
@@ -245,8 +286,20 @@ class Builder(AdaptiveDialog):
                     self.log.appendPlainText(path)
                 return
             paths = [edit.text() for edit in self.paths.values()]
+            if paths[1] and key in ("check","all",multi_build.GIGA_VARIANT,*multi_build.VARIANTS):
+                from multi_conflicts import warnings
+                alerts=warnings(paths[1],self.t)
+                if alerts:
+                    self.log.appendPlainText(self.t["conflicts"]+"\n"+"\n".join(alerts))
+                    if key!="check" and not ask(self,self.t["conflicts"],
+                            "\n".join(alerts[:4])+"\n\n"+self.t["unchanged"]):
+                        return
             if key != "check":
-                self.workspace = directory(paths[0], self.program)
+                workspace = self.workspace_path(paths[0])
+                if workspace is None:
+                    return
+                self.workspace = workspace
+                paths[0] = str(workspace)
                 if key in ("install", "install_giga"):
                     paths[2] = ""
                     from multi_setup import ARCHIVES

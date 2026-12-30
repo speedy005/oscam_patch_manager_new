@@ -1,3 +1,23 @@
+# OSCam Patch-Manager 3.3.6
+
+- Kompaktere Updatefenster mit begrenzter Startgröße und hervorgehobener Überschrift.
+- Der Builder speichert die Fenstergröße. Bei Installation oder Build kann er einen fehlenden Arbeitsordner nach Bestätigung anlegen. Ohne Pfadangabe schlägt er OSCam-Builder im persönlichen Ordner vor.
+- Die CAM-Verwaltung zeigt SSH-Schlüsselkonflikte mit erwartetem und empfangenem Fingerabdruck im scrollbaren Statusbereich. Die Verbindung bleibt gesperrt.
+- Nach dem Start wird der Audioausgang erneut geprüft. Beim Schließen über das Fenster und beim Update-Neustart erhält der Schlusston Zeit zum Abspielen.
+- Auf Kurtarans Hinweis steht der Multi-Architektur-Builder in den Custom Build Tools jetzt ganz oben. Vielen Dank für das Feedback!
+- Die Receiver-Zentrale unterstützt getrennte Multiboot-Profile. Über „Multiboot-Image hinzufügen“ erhält jedes Image eigene WebIf- und CAM-Einstellungen, Ports, Dienste und Pfade. SSH und SFTP erfordern je Image und Port den direkt am Receiver geprüften SHA256-Fingerabdruck. Logins können separat im Systemschlüsselbund gespeichert, geladen und gelöscht werden. FTP überträgt unverschlüsselt.
+- Das aktive Image wird manuell ausgewählt. Für Image-Schlüssel und gespeicherte Logins ist ein entsperrter Systemschlüsselbund erforderlich. Unter Linux wird unter anderem Secret Service unterstützt. Beim Wechsel der Verbindung werden die Passwortfelder geleert.
+- Im Basisprofil lassen sich geänderte SSH- und SFTP-Fingerabdrücke in einem Dialog vergleichen. Es erfolgt keine automatische Übernahme.
+- Die Schaltfläche „EMU 802/803 hochladen“ ist ausgeblendet. Interne Funktionen und Schnittstellen bleiben erhalten.
+- Die CAM-Suche erkennt systemd, init.d und laufende OSCam- und NCam-Prozesse auch bei dynamischen Pfaden. Eigene Skriptordner und manuelle Auswahl bleiben möglich. Die SFTP-Suche behandelt Zeitüberschreitungen. Die Statusprüfung liest den tatsächlichen Programmpfad.
+- Das CAM-Fenster ist kompakter. Im Windows-Hörtest von 3.3.5 auf 3.3.6 waren Klicks und Soundeffekte nach dem automatischen Neustart sowie der Abschlusston beim Beenden hörbar.
+- Bei erkannten nativen Diensten prüft die CAM-Steuerung Prozesszuordnung und PID-Datei, warnt vor killall und kontrolliert den Wiederanlauf. Gleichnamige Prozesse können betroffen sein. Bei abweichendem Verzeichniseigentümer ist einmaliges oder widerrufbares Vertrauen je Profil und Dienst möglich. Der Eigentümer könnte das Programm trotz Prüfung austauschen.
+- Die CAM-Verwaltung zeigt erkannte Programme mit ihrem Prozessstatus an. Skript-, Programm- und Konfigurationspfade lassen sich per SFTP auswählen und je Image speichern. Mehrdeutige Konfigurationen erfordern eine Auswahl. Unsichere Skripte bleiben von der Steuerung ausgeschlossen.
+- Beim Beenden und beim Update-Neustart speichert der Player die Position und gibt Musikdatei und Audioausgabe frei. Die Lautstärke bleibt erhalten.
+- Auf Kurtarans Hinweis warnt der Multi-Architektur-Builder vor doppelten CFG-/EMU-Patches und widersprüchlichen Parametern für statische Bibliotheken. Er ändert nichts automatisch. Unter Windows verhindert eine reine Änderung der Zugriffszeit nicht mehr das Aufräumen alter Patch-Sicherungen.
+
+---
+
 # OSCam Patch-Manager 3.3.5
 
 - Updatefenster mit übersichtlicher Versionsanzeige, Fortschritt und Installationsprotokoll.

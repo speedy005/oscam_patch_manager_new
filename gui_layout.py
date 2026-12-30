@@ -1485,16 +1485,13 @@ class PatchManagerLayoutMixin:
             # -----------------------------------------------------
             # GRID
             # -----------------------------------------------------
-            row, col = divmod(
-                idx,
-                cols_per_row,
-            )
-
-            options_grid.addWidget(
-                btn,
-                row,
-                col,
-            )
+            if key == "github_upload_emu":
+                # Keep the connected action available to callers, outside the visible grid.
+                self.github_upload_emu_button = btn
+                btn.hide()
+            else:
+                row, col = divmod(options_grid.count(), cols_per_row)
+                options_grid.addWidget(btn, row, col)
 
             # Button speichern
             self.option_buttons[key] = (

@@ -456,7 +456,11 @@ def receiver_files(profile, password):
         with paramiko.SSHClient() as ssh:
             import receiver_host_keys
             try:
-                receiver_host_keys.configure(ssh,profile.host,profile.port,paramiko)
+                image=getattr(profile,'image_scope',None)
+                if image:
+                    receiver_host_keys.configure_image(ssh,profile.host,profile.port,paramiko,image)
+                else:
+                    receiver_host_keys.configure(ssh,profile.host,profile.port,paramiko)
             except paramiko.BadHostKeyException:
                 raise StyleError('key_changed') from None
             except (OSError,ValueError,paramiko.SSHException) as error:

@@ -41,10 +41,22 @@ def account(url):
     return hashlib.sha256(url.encode()).hexdigest()
 
 
-def vault(url, action, user='', password=''):
+IMAGE_SEPARATOR = ' · '
+
+
+def image_name(receiver, image):
+    base = receiver.split(IMAGE_SEPARATOR, 1)[0]
+    require(re.fullmatch(r'[\w .-]{1,48}', base) and base.strip()==base)
+    require(re.fullmatch(r'[\w .\u2013-]{1,48}', image) and image.strip()==image)
+    return base+IMAGE_SEPARATOR+image
+
+
+def vault(url, action, user='', password='', *, profile=''):
     """Explicit native backends only. Never fall back to plaintext keyrings."""
     from webif_style_transfer import Vault
     identity = ('receiver-https:' if url.startswith('https://') else 'receiver-http:') + account(url)
+    if IMAGE_SEPARATOR in profile:
+        identity += ':' + digest(profile.encode())
     key = Vault()
     if action == 'forget':
         key.delete(identity)
@@ -248,7 +260,10 @@ def validate(data):
     obj = json.loads(data)
     require(isinstance(obj,dict) and len(obj)<=100)
     for name,row in obj.items():
-        require(re.fullmatch(r'[\w .-]{1,48}',name) and name.strip()==name)
+        if IMAGE_SEPARATOR in name:
+            require(image_name(*name.split(IMAGE_SEPARATOR, 1)) == name)
+        else:
+            require(re.fullmatch(r'[\w .-]{1,48}',name) and name.strip()==name)
         require(isinstance(row,list) and len(row)==3)
         endpoint(*row)
     return obj

@@ -1,6 +1,11 @@
 """Labels for the receiver and banner dialogs."""
 LANGS = ('en','de','it','pl','tr','gr','es','pt')
-ROWS = """tools|Receiver Center|Receiver-Zentrale|Centro del ricevitore|Centrum odbiornika|Alıcı Merkezi|Κέντρο δέκτη|Centro del receptor|Central do recetor
+ROWS = """add_image|Add multiboot image|Multiboot-Image hinzufügen|Aggiungi immagine multiboot|Dodaj obraz multiboot|Multiboot imajı ekle|Προσθήκη εικόνας multiboot|Añadir imagen multiboot|Adicionar imagem multiboot
+image_name|Image name or slot|Image-Name oder Steckplatz|Nome immagine o slot|Nazwa obrazu lub slot|İmaj adı veya yuva|Όνομα εικόνας ή θέση|Nombre de imagen o ranura|Nome da imagem ou posição
+image_key|Confirm image host key|Image-Hostschlüssel bestätigen|Conferma chiave host immagine|Potwierdź klucz hosta obrazu|İmaj sunucu anahtarını doğrula|Επιβεβαίωση κλειδιού εικόνας|Confirmar clave del servidor de la imagen|Confirmar chave do servidor da imagem
+image_hint|Enter the SHA256 fingerprint verified directly on the active receiver image.|Direkt am aktiven Receiver-Image geprüften SHA256-Fingerabdruck eingeben.|Inserisci l’impronta SHA256 verificata direttamente sull’immagine attiva del ricevitore.|Wprowadź odcisk SHA256 sprawdzony bezpośrednio w aktywnym obrazie odbiornika.|Etkin alıcı imajında doğrudan doğruladığınız SHA256 parmak izini girin.|Εισαγάγετε το αποτύπωμα SHA256 που ελέγξατε απευθείας στην ενεργή εικόνα του δέκτη.|Introduce la huella SHA256 verificada directamente en la imagen activa del receptor.|Introduza a impressão SHA256 verificada diretamente na imagem ativa do recetor.
+image_exists|Image profile already exists.|Image-Profil existiert bereits.|Profilo immagine già presente.|Profil obrazu już istnieje.|İmaj profili zaten var.|Το προφίλ εικόνας υπάρχει ήδη.|El perfil de imagen ya existe.|O perfil da imagem já existe.
+tools|Receiver Center|Receiver-Zentrale|Centro del ricevitore|Centrum odbiornika|Alıcı Merkezi|Κέντρο δέκτη|Centro del receptor|Central do recetor
 yes|Yes|Ja|Sì|Tak|Evet|Ναι|Sí|Sim
 no|No|Nein|No|Nie|Hayır|Όχι|No|Não
 backup_error|Check the receiver backup folder on D: and its permissions.|Receiver-Sicherungen auf D: und Zugriffsrechte prüfen.|Controlla la cartella di backup del ricevitore su D: e i permessi.|Sprawdź folder kopii odbiornika na D: i uprawnienia.|D: sürücüsündeki alıcı yedek klasörünü ve izinleri kontrol edin.|Ελέγξτε τον φάκελο αντιγράφων του δέκτη στο D: και τα δικαιώματα.|Comprueba la carpeta de copias del receptor en D: y los permisos.|Verifique a pasta de cópias do recetor em D: e as permissões.

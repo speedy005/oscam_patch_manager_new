@@ -1,3 +1,23 @@
+# OSCam Patch-Manager 3.3.6
+
+- Mniejsze okna aktualizacji z ograniczonym rozmiarem początkowym i wyróżnionym tytułem.
+- Kompilator zapamiętuje rozmiar okna. Przed instalacją lub kompilacją może po potwierdzeniu utworzyć katalog roboczy. Puste pole sugeruje OSCam-Builder w katalogu domowym.
+- Okno CAM pokazuje oczekiwany i odebrany odcisk SSH w przewijanym polu stanu. Niezgodność nadal blokuje połączenie.
+- Ponowne sprawdzenie wyjścia audio po starcie. Zamykanie okna i restart po aktualizacji pozwalają odtworzyć dźwięk końcowy.
+- Dzięki uwadze Kurtarana przycisk kompilatora dla wielu architektur znajduje się teraz na górze narzędzi kompilacji niestandardowej.
+- Centrum odbiornika obsługuje oddzielne profile multiboot z własnymi ustawieniami WebIf i CAM, portami, usługami i ścieżkami. SSH i SFTP wymagają odcisku SHA256 sprawdzonego na odbiorniku dla każdego obrazu i portu. Dane logowania można zapisać, wczytać lub usunąć w magazynie systemowym. FTP nie szyfruje danych.
+- Wybierz aktywny obraz ręcznie. Klucze hosta obrazu i zapisane dane logowania wymagają odblokowanego magazynu systemowego. Linux obsługuje Secret Service. Zmiana połączenia czyści pola haseł.
+- W profilu podstawowym można porównać zmienione odciski SSH i SFTP w oknie bez automatycznej akceptacji.
+- Przycisk przesyłania EMU 802/803 jest ukryty. Funkcje wewnętrzne i interfejsy pozostają dostępne.
+- Wyszukiwanie CAM wykrywa systemd, init.d oraz procesy OSCam i NCam także przy dynamicznych ścieżkach. Nadal można wybrać własne katalogi skryptów i usługi ręcznie. Skanowanie SFTP obsługuje przekroczenia czasu. Status sprawdza rzeczywistą ścieżkę programu.
+- Okno CAM jest mniejsze. Test odsłuchowy w systemie Windows przy przejściu z 3.3.5 na 3.3.6 potwierdził dźwięki kliknięć i efekty po automatycznym restarcie oraz dźwięk zamykania.
+- Dla rozpoznanych usług natywnych panel CAM sprawdza procesy i pliki PID, ostrzega przed killall i weryfikuje ponowne uruchomienie. Może to objąć inne procesy o tej samej nazwie. Przy innym właścicielu katalogu można wyrazić zgodę jednorazową lub odwoływalną dla profilu i usługi. Właściciel może podmienić program po weryfikacji.
+- Panel CAM wyświetla wykryte programy i stan procesów. Ścieżki skryptów, programów i konfiguracji można wybierać przez SFTP i zapisywać dla każdego obrazu. Niejednoznaczne konfiguracje wymagają wyboru. Niebezpieczne skrypty nie sterują usługami.
+- Przy zamykaniu i ponownym uruchomieniu po aktualizacji odtwarzacz zapisuje pozycję i zwalnia plik muzyczny oraz wyjście audio. Głośność zostaje zachowana.
+- Dzięki uwagom Kurtarana narzędzie do kompilacji dla wielu architektur ostrzega o powielonych łatkach CFG/EMU i sprzecznych opcjach bibliotek statycznych. Nie wprowadza zmian automatycznie. W systemie Windows sama zmiana czasu dostępu nie blokuje już usuwania starych kopii zapasowych łatek.
+
+---
+
 # OSCam Patch-Manager 3.3.5
 
 - Czytelniejszy widok wersji, postępu i dziennika instalacji w oknach aktualizacji.

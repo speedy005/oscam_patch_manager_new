@@ -285,6 +285,31 @@ class MusicPlayerMixin:
         ):
             self._play_random_background_track()
 
+    def _shutdown_background_music(self):
+        """Common aboutToQuit cleanup after the exit cue, including update restarts."""
+        from PyQt6.QtCore import QUrl
+
+        timer = getattr(self, "_background_music_save_timer", None)
+        if timer is not None:
+            timer.stop()
+        self._background_music_restore_pending = False
+        # stop() resets the position. Capture the live state first, without
+        # changing the music button or the persisted volume.
+        self._save_background_music_state()
+        player = getattr(self, "_background_music_player", None)
+        output = getattr(self, "_background_music_output", None)
+        if player is not None:
+            player.stop()
+            player.setSource(QUrl())
+            player.setAudioOutput(None)
+            if hasattr(player, "setAudioBufferOutput"):
+                player.setAudioBufferOutput(None)
+            player.deleteLater()
+            self._background_music_player = None
+        if output is not None:
+            output.deleteLater()
+            self._background_music_output = None
+
     def _save_background_music_state(self):
         """Speichert Titel und Position des zentralen Musikplayers."""
         from PyQt6.QtMultimedia import QMediaPlayer

@@ -142,6 +142,9 @@ class WebIFStyleManager(ScreenDialog):
         self.port.setRange(1, 65535)
         self.port.setValue(22)
         self.protocol.currentTextChanged.connect(lambda value: self.port.setValue(TRANSPORTS[value]))
+        for signal in (self.host.textChanged, self.username.textChanged,
+                       self.protocol.currentTextChanged, self.port.valueChanged):
+            signal.connect(lambda *_: self.password.clear())
         self.webif_port = QSpinBox()
         self.webif_port.setRange(0, 65535)
         self.webif_tls = QCheckBox("HTTPS")

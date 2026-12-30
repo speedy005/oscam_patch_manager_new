@@ -48,6 +48,7 @@ class SystemSoundManager(QObject):
         self.enabled = True
         self.volume = self._clamp_volume(volume)
         self._closed = False
+        self._exit_pending = False
         self._temp_dir = tempfile.mkdtemp(prefix="oscam_sounds_")
         self._effects = {}
         self._pending = {}
@@ -107,6 +108,10 @@ class SystemSoundManager(QObject):
             setattr(self, name + "_sound", _SoundHandle(self, name))
         # Enumeration can finish after the splash or the previous process exits.
         self._schedule_output()
+        # A Windows audio endpoint may settle after the initial enumeration
+        # without sending another audioOutputsChanged notification.
+        QTimer.singleShot(750, self._sync_output)
+        QTimer.singleShot(2000, self._sync_output)
         self.revision_timer = QTimer(self)
         self.revision_timer.setInterval(1200)
         self.revision_timer.timeout.connect(self.play_revision)
@@ -410,6 +415,31 @@ class SystemSoundManager(QObject):
     def play_legacy_name(self, filename): return self.play(legacy_sound_name(filename))
     def start_revision_blink_sound(self): self.revision_timer.stop()
     def stop_revision_blink_sound(self): self.revision_timer.stop()
+
+    def finish_with_exit(self, callback):
+        """Keep Qt alive for the exit cue, including a bounded device retry."""
+        if self._exit_pending:
+            return
+        if not self.play("exit"):
+            callback()
+            return
+        self._exit_pending = True
+        elapsed = 0
+
+        def finish():
+            nonlocal elapsed
+            elapsed += 40
+            effect = self._effects.get("exit")
+            active = ("exit" in self._waiting or "exit" in self._pending
+                      or "exit" in self._processes or self._windows_fallback == "exit"
+                      or (effect is not None and effect.isPlaying()))
+            if not self._closed and self.enabled and self.volume and elapsed < 1250 and (active or elapsed < 400):
+                QTimer.singleShot(40, finish)
+                return
+            self._exit_pending = False
+            callback()
+
+        QTimer.singleShot(40, finish)
 
     def shutdown(self):
         if self._closed:

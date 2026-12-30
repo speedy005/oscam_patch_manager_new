@@ -1630,8 +1630,14 @@ class PatchManagerActionsMixin:
                     return False
 
                 self._update_restarting = True
-                self.close()  # closeEvent stops the controller and syncs QSettings
-                QApplication.quit()
+                def finish_restart():
+                    self.close()  # closeEvent stops the controller and syncs QSettings
+                    QApplication.quit()
+                manager = getattr(self, "sound_manager", None)
+                if manager is not None:
+                    manager.finish_with_exit(finish_restart)
+                else:
+                    finish_restart()
 
             return when_idle(self, launch)
 

@@ -1,3 +1,23 @@
+# OSCam Patch-Manager 3.3.6
+
+- Güncelleme pencereleri daha küçük açılır ve başlık vurgulanır.
+- Derleyici pencere boyutunu hatırlar. Kurulum veya derleme öncesi onayla çalışma klasörü oluşturabilir. Boş alanda ev klasöründeki OSCam-Builder önerilir.
+- CAM penceresi beklenen ve alınan SSH parmak izlerini kaydırılabilir durum alanında gösterir. Uyuşmazlık bağlantıyı engeller.
+- Başlangıçtan sonra ses çıkışı yeniden denetlenir. Pencere kapanırken ve güncelleme sonrası yeniden başlatılırken çıkış sesi için süre tanınır.
+- Kurtaran’ın önerisiyle çoklu mimari derleyicisi artık özel derleme araçlarının en üstünde.
+- Alıcı Merkezi her multiboot imajı için ayrı WebIf ve CAM ayarları, bağlantı noktaları, hizmetler ve yollar sunar. SSH ve SFTP için her imaj ve bağlantı noktasının SHA256 parmak izini alıcıda doğrulayın. Girişleri sistem anahtarlığında kaydedebilir, yükleyebilir veya silebilirsiniz. FTP şifresizdir.
+- Etkin imajı elle seçin. İmaj sunucu anahtarları ve kayıtlı girişler için sistem anahtarlığının kilidi açık olmalıdır. Linux, Secret Service hizmetini destekler. Bağlantı değiştiğinde parola alanları temizlenir.
+- Temel profilde değişen SSH ve SFTP parmak izleri iletişim kutusunda karşılaştırılır. Otomatik kabul yapılmaz.
+- EMU 802/803 yükleme düğmesi gizlendi. Dahili işlevler ve arayüzler korunuyor.
+- CAM araması systemd, init.d ve çalışan OSCam ile NCam süreçlerini dinamik yollarda da algılar. Özel betik klasörleri ve elle seçim korunur. SFTP taraması zaman aşımlarını yönetir. Durum denetimi gerçek program yolunu okur.
+- CAM penceresi küçültüldü. Windows’ta 3.3.5 sürümünden 3.3.6 sürümüne geçişte otomatik yeniden başlatmanın ardından tıklama sesleri ve ses efektleri, çıkışta ise kapanış sesi duyuldu.
+- Tanınan yerel hizmetlerde CAM yönetimi süreçleri ve PID dosyalarını denetler, killall için uyarır ve yeniden başlatmayı doğrular. Aynı adlı diğer süreçler etkilenebilir. Dizin sahibi farklıysa bir kez veya profil ve hizmet için geri alınabilir onay verilebilir. Sahip denetimden sonra programı değiştirebilir.
+- CAM yönetimi bulunan programları ve işlem durumlarını gösterir. Betik, program ve yapılandırma yolları SFTP üzerinden seçilip her imaj için kaydedilebilir. Belirsiz yapılandırmalarda seçim gerekir. Güvenli olmayan betikler çalıştırılmaz.
+- Çıkışta ve güncelleme sonrası yeniden başlatmada oynatıcı konumu kaydeder, müzik dosyasını ve ses çıkışını serbest bırakır. Ses düzeyi korunur.
+- Kurtaran’ın geri bildirimi üzerine çoklu mimari derleyicisi yinelenen CFG/EMU yamaları ve çelişen statik kitaplık seçenekleri için uyarı veriyor. Otomatik değişiklik yapmıyor. Windows’ta yalnızca erişim zamanının değişmesi artık eski yama yedeklerinin temizlenmesini engellemiyor.
+
+---
+
 # OSCam Patch-Manager 3.3.5
 
 - Güncelleme pencerelerinde sürümler, ilerleme ve kurulum günlüğü daha net gösteriliyor.

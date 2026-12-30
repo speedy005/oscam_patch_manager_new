@@ -1,3 +1,23 @@
+# OSCam Patch-Manager 3.3.6
+
+- More compact update windows with a capped initial size and highlighted heading.
+- The builder remembers its window size. Before installation or a build it can create a missing workspace after confirmation. An empty field suggests OSCam-Builder in your home folder.
+- The CAM window shows expected and received SSH fingerprints in a scrollable status area. A mismatch still blocks the connection.
+- Audio output is checked again after startup. Window close and update restart allow time for the exit sound.
+- Thanks to Kurtaran’s feedback, the multi-architecture builder is now the first button in Custom Build Tools.
+- Receiver Center supports separate multiboot profiles. Add a multiboot image for independent WebIf and CAM settings, ports, services and paths. SSH and SFTP require the SHA256 fingerprint verified on the receiver for each image and port. Save, load or delete each login in the system keyring. FTP is unencrypted.
+- Select the active image manually. Image host keys and saved logins require an unlocked system keyring. Linux supports Secret Service. Switching connections clears password fields.
+- The base profile now offers a comparison dialog for changed SSH and SFTP fingerprints. No key is accepted automatically.
+- The EMU 802/803 upload button is hidden. Internal functions and interfaces remain available.
+- CAM discovery detects systemd, init.d and running OSCam and NCam processes even with dynamic paths. Custom script folders and manual selection remain available. SFTP scans handle timeouts. Status checks read the actual executable path.
+- The CAM window is more compact. A Windows listening test from 3.3.5 to 3.3.6 confirmed clicks and sound effects after automatic restart and the exit sound on closing.
+- For recognized native services, CAM control checks process identity and PID files, warns about killall and verifies recovery. Other processes with the same name may be affected. A different directory owner can be trusted once or by revocable consent per profile and service. The owner could replace the program after verification.
+- CAM management lists detected programs and their process status. Select script, executable and configuration paths via SFTP and save them per image. Ambiguous configurations require a choice. Unsafe scripts cannot control services.
+- On exit and update restart the player saves its position and releases the music file and audio output. Volume is preserved.
+- Following Kurtaran’s feedback, the multi-architecture builder warns about duplicate CFG/EMU patches and conflicting static library options. It makes no automatic changes. On Windows, access time changes alone no longer prevent cleanup of old patch backups.
+
+---
+
 # OSCam Patch-Manager 3.3.5
 
 - Updated version display, progress and installation log in the update windows.

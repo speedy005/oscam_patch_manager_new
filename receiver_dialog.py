@@ -184,6 +184,7 @@ class ReceiverDialog(ScreenDialog):
         self.profile.setEditable(True)
         self.profile.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.profile.activated.connect(self.select)
+        self.profile.editTextChanged.connect(lambda *_: self.clear_login())
         self.ip=QLineEdit()
         self.port=QSpinBox()
         self.port.setRange(1,65535)
@@ -203,6 +204,7 @@ class ReceiverDialog(ScreenDialog):
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
+        self.actions(page,('add_image',self.add_image))
         self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)),('cam',self.manage_cam))
         hint=QLabel(self.t['vault']+' · '+self.t['secure'])
         hint.setWordWrap(True)
@@ -286,6 +288,22 @@ class ReceiverDialog(ScreenDialog):
         self.clear_login()
         self.select(self.profile.currentIndex())
 
+    def add_image(self):
+        from PyQt6.QtWidgets import QInputDialog
+        current=self.profile.currentText().strip()
+        core.require(self.store.rows.get(current)==self.address())
+        image,ok=QInputDialog.getText(self,self.t['add_image'],self.t['image_name'])
+        if not ok:
+            return
+        name=core.image_name(current,image.strip())
+        if name in self.store.rows:
+            self.result.setText(self.t['image_exists'])
+            return
+        if ask(self,self.t['add_image'],name+' · '+core.endpoint(*self.address())):
+            self.store.replace({**self.store.rows,name:self.address()})
+            self.reload(name)
+            self.result.setText(self.t['done'])
+
     def manage_cam(self):
         from cam_access import load_profile
         from cam_dialog import CamDialog
@@ -332,10 +350,13 @@ class ReceiverDialog(ScreenDialog):
     def login(self,action):
         url=core.endpoint(*self.address())
         core.account(url)
-        if action!='load' and not ask(self,self.t[action],url):
+        profile=self.profile.currentText().strip()
+        if core.IMAGE_SEPARATOR in profile:
+            core.require(self.store.rows.get(profile)==self.address())
+        if action!='load' and not ask(self,self.t[action],profile+' · '+url):
             return
         try:
-            data=core.vault(url,'save' if action=='store' else action,self.user.text(),self.password.text())
+            data=core.vault(url,'save' if action=='store' else action,self.user.text(),self.password.text(),profile=profile)
             if data:
                 self.user.setText(data[0])
                 self.password.setText(data[1])

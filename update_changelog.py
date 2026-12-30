@@ -150,11 +150,11 @@ class UpdateDialog(ScreenDialog):
             small = self.screen().availableGeometry().height() < 480
             factor = getattr(getattr(parent, "interface_scale", None), "percent", 100)/100
             size = max(8, min(10 if small else 16, round(10*factor)))
-            pad = 3 if small else 7
+            pad = 3 if small else 6
             self.setStyleSheet(f"""
                 QDialog#releasePanel {{ background: {bg.name()}; }}
                 QLabel {{ color:{ink}; font-size:{size}pt; }}
-                QLabel#releaseTitle {{ font-weight:700; font-size:{size+1}pt; }}
+                QLabel#releaseTitle {{ font-weight:700; font-size:{size+1}pt; border-left:4px solid {accent}; padding-left:8px; }}
                 QPlainTextEdit {{ background:{panel.name()}; color:{ink}; border:1px solid #8091a6;
                     border-radius:8px; padding:{pad}px; font-size:{size}pt; selection-background-color:{accent};
                     selection-color:{action_text}; }}
@@ -174,7 +174,7 @@ class UpdateDialog(ScreenDialog):
             area = self.screen().availableGeometry()
             if area != getattr(self, "_last_area", None):
                 self._last_area = area
-                size = QSize(round(area.width() * .75), round(area.height() * .84))
+                size = QSize(min(880, round(area.width() * .66)), min(650, round(area.height() * .76)))
                 self.resize(size.boundedTo(usable_size(area)))
                 center = True
         super().fit_screen(center)
@@ -189,6 +189,7 @@ def confirm_update(parent, version, title, summary):
     dialog.setSizeGripEnabled(True)
     # Qt uses logical pixels. ScreenDialog centers and bounds the frame on show.
     layout = QVBoxLayout(dialog)
+    layout.setSpacing(6)
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)

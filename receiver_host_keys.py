@@ -20,6 +20,53 @@ class UnknownHost(Exception):
             return existing==self.key
 
 
+def verified_fingerprint(value):
+    import re
+    if not isinstance(value,str) or not re.fullmatch(r'SHA256:[A-Za-z0-9+/]{43}', value):
+        raise ValueError('image_key')
+    if base64.b64encode(base64.b64decode(value[7:]+'=',validate=True)).decode().rstrip('=')!=value[7:]:
+        raise ValueError('image_key')
+    return value
+
+
+def image_id(profile,host,port):
+    import json
+    return 'receiver-image-host-v1:'+hashlib.sha256(json.dumps([profile,host,port]).encode()).hexdigest()
+
+
+def configure_image(client,host,port,paramiko,profile):
+    """A distinct host identity for each explicitly selected boot image.
+    Never inherit endpoint-only session trust, auto-accept, or retry on mismatch.
+    """
+    import hmac
+    from webif_style_transfer import Vault
+    endpoint=host if port==22 else f'[{host}]:{port}'
+    try:
+        fingerprint=verified_fingerprint(Vault().get(image_id(profile,host,port)))
+    except Exception:
+        raise ImageKeyRequired() from None
+
+    class PinnedImage(paramiko.RejectPolicy):
+        def missing_host_key(self,client,hostname,key):
+            offered=UnknownHost(endpoint,key).fingerprint
+            if hostname!=endpoint or not hmac.compare_digest(offered,fingerprint):
+                raise ImageKeyMismatch(fingerprint,offered)
+
+    # All callers create a new SSHClient. A client with loaded host keys
+    # could skip the policy callback, so never allow it here.
+    if len(client.get_host_keys()) or client._system_host_keys:
+        raise ImageKeyRequired()
+    client.set_missing_host_key_policy(PinnedImage())
+
+
+class ImageKeyRequired(Exception):
+    pass
+
+
+class ImageKeyMismatch(Exception):
+    pass
+
+
 def configure(client,host,port,paramiko):
     endpoint=host if port==22 else f'[{host}]:{port}'
     from pathlib import Path
