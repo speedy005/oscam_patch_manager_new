@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.3
+
+Custom Build Tools: select a working directory, copy files and confirm trusted scripts with live output. Three CAM tabs, larger editor, file selection and connection diagnostics. Compare unknown SSH fingerprints independently before accepting for this session. Installation messages stay in the update window. Prevent overlapping patch buttons when switching themes or languages.
+
+---
+
 # OSCam Patch-Manager 3.3.2
 
 Larger resizable system tools and config editor, themed CAM controls and login tests for FTP, FTPS, SFTP and SSH. Auto Backup now uses timestamped folders under Auto-Backup in the application directory, without recursion. Open the folder directly. Fixed visible console markup. Independent SSH password test with strict host key checks. Discover systemd units and init.d scripts, save a selected service or an absolute script path in the profile and verify the actual process state. Select existing config files. Closing offers Save, Discard or Cancel. Automatic backup and write verification without restarting the CAM. System tools → Open Emu patch folder (portable/output/). Updated the wording of add-on integration and folder upload restrictions.

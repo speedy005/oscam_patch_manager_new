@@ -1,4 +1,4 @@
-# OSCam Patch Manager — 3.3.2
+# OSCam Patch Manager — 3.3.3
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
@@ -55,7 +55,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.3.1 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für das Update von 3.3.2 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 
@@ -158,3 +158,8 @@ Style-Mix wechselt zum nächsten Design. Auto Backup kopiert auf Knopfdruck loka
 Die SSH-Anmeldung benötigt ein eigenes Passwort und einen geprüften Eintrag in known_hosts. CAM-Dienste erkennen liest Metadaten über SSH und SFTP. Nur dedizierte, vertrauenswürdige Skripte mit eindeutigem absolutem CAM-Binärpfad verwenden. Für eigene Pfade init.d wählen und den absoluten Skriptpfad eingeben. Auswahl mit den CAM-Einstellungen speichern. Die Prozessprüfung benötigt Zugriff auf /proc. Bei unklarem Status keine automatische Wiederholung. Die Unterstützung einzelner Images muss praktisch geprüft werden.
 
 Größere, skalierbare System-Werkzeuge und größerer Config-Editor. CAM-Verwaltung im aktiven Design. Anmeldetests für FTP, FTPS, SFTP und SSH. Auto Backup speichert ohne Unterordner in Auto-Backup im Programmverzeichnis, mit Zeitstempel und direktem Ordnerzugriff. Sichtbare HTML-Formatierung in der Konsole korrigiert. Separater SSH-Passworttest mit strenger Hostschlüsselprüfung. systemd-Dienste und init.d-Skripte erkennen, Auswahl oder eigenen Skriptpfad im Profil speichern und den tatsächlichen Prozessstatus prüfen. Vorhandene Konfigurationen auswählen. Beim Schließen speichern, verwerfen oder abbrechen. Automatische Sicherung und Schreibprüfung ohne CAM-Neustart. System-Werkzeuge → Emu Patch-Ordner öffnen (portable/output/). Hinweise zu den Freigaben für Addon-Integration und Ordner-Upload aktualisiert.
+
+
+## 3.3.3
+
+Custom Build Tools ermöglichen die Wahl des Arbeitsordners, das Kopieren von Dateien und bestätigte Skriptstarts mit Live-Protokoll. Drei CAM-Tabs, größerer Editor, Dateiauswahl und Verbindungsdiagnose. Unbekannte SSH-Fingerabdrücke vor der Sitzungsfreigabe unabhängig prüfen. Installationsmeldungen erscheinen im Updatefenster. Die Patch-Schaltflächen überlappen beim Design- und Sprachwechsel nicht mehr.

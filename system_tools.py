@@ -13,6 +13,8 @@ def backup_root(root):
 
 
 def style_tools(owner,dialog):
+    while not hasattr(owner,'color_box') and hasattr(owner,'parentWidget') and owner.parentWidget():
+        owner=owner.parentWidget()
     from dialog_theme import apply_dialog_theme
     from themes import DIFF_COLORS, current_diff_colors
     from PyQt6.QtGui import QColor
@@ -27,7 +29,9 @@ def style_tools(owner,dialog):
     if abs(QColor(bg).lightness()-QColor(fg).lightness())<70:
         fg='#101827' if QColor(bg).lightness()>145 else '#ffffff'
     dialog.setStyleSheet(dialog.styleSheet()+f"""
-        QWidget#camPage {{background:{surface};}}
+        QWidget#camPage, QTabWidget::pane {{background:{surface};}}
+        QTabBar::tab, QListWidget {{background:{bg};color:{fg};padding:6px;}}
+        QTabBar::tab:selected, QListWidget::item:selected {{background:{fg};color:{bg};}}
         QPlainTextEdit, QLineEdit, QComboBox, QSpinBox, QComboBox QAbstractItemView {{
             background:{bg}; color:{fg}; border:1px solid #8195AB;
             border-radius:4px; padding:4px; font-size:{max(8,10*scale):g}pt;
@@ -113,6 +117,10 @@ def show(owner):
     result.setReadOnly(True)
     def run(key):
         try:
+            if key=='custom_build':
+                from custom_build import show as build_dialog
+                build_dialog(owner,dialog)
+                return
             if key=='mix':
                 box=owner.color_box
                 if box.count():
@@ -146,7 +154,7 @@ def show(owner):
             result.setPlainText(t['done']+' · '+str(len(preview))+'\n'+str(dest))
         except Exception:
             result.setPlainText(t['emu_error' if key=='open_emu' else 'folder_error' if key in ('open_backup','autoback') else 'archive_error'])
-    for key in ('mix','autoback','open_backup','open_emu','cleaner'):
+    for key in ('mix','autoback','open_backup','open_emu','cleaner','custom_build'):
         button=QPushButton(t[key])
         button.setObjectName(key)
         button.setToolTip(t['emu_tip' if key=='open_emu' else key])

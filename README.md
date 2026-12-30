@@ -2,7 +2,7 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.3.2
+# ⚡ OSCam Emu Patch Manager 3.3.3
 
 Version 3.3.0 includes the features of development build 3.2.10. Turkish labels for the update button and interface scaling have been corrected. The update applies to 3.2.9.
 
@@ -50,7 +50,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.3.1 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.3.2 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 
@@ -721,3 +721,8 @@ Style Mix cycles designs. Auto Backup copies top-level PY, INI, JSON and TXT fil
 SSH needs its own password and a verified known_hosts entry. Discovery uses SSH and SFTP. Only select trusted dedicated scripts with one explicit absolute CAM executable. For custom paths select init.d and enter an absolute script path, then save the CAM settings. Process checks require access to /proc. Check uncertain states manually. Receiver images require individual testing.
 
 Larger resizable system tools and config editor, themed CAM controls and login tests for FTP, FTPS, SFTP and SSH. Auto Backup now uses timestamped folders under Auto-Backup in the application directory, without recursion. Open the folder directly. Fixed visible console markup. Independent SSH password test with strict host key checks. Discover systemd units and init.d scripts, save a selected service or an absolute script path in the profile and verify the actual process state. Select existing config files. Closing offers Save, Discard or Cancel. Automatic backup and write verification without restarting the CAM. System tools → Open Emu patch folder (portable/output/). Updated the wording of add-on integration and folder upload restrictions.
+
+
+## 3.3.3
+
+Custom Build Tools: select a working directory, copy files and confirm trusted scripts with live output. Three CAM tabs, larger editor, file selection and connection diagnostics. Compare unknown SSH fingerprints independently before accepting for this session. Installation messages stay in the update window. Prevent overlapping patch buttons when switching themes or languages.

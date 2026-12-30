@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.3
+
+Strumenti di compilazione con cartella di lavoro, copia e avvio confermato degli script con registro in tempo reale. Tre schede CAM, editor più grande e diagnostica. Verifica le impronte SSH prima di autorizzarle per la sessione. Messaggi di installazione nella finestra di aggiornamento. Corretta la sovrapposizione dei pulsanti delle patch al cambio di tema o lingua.
+
+---
+
 # OSCam Patch-Manager 3.3.2
 
 Strumenti di sistema ridimensionabili ed editor più grande. Gestione CAM a tema e test di accesso FTP, FTPS, SFTP e SSH. Backup non ricorsivi con data e ora in Auto-Backup nella cartella del programma, apribile direttamente. Corretta la visualizzazione HTML nella console. Test SSH separato con verifica della chiave host. Rilevamento di unità systemd e script init.d, salvataggio del servizio o percorso personalizzato nel profilo e verifica dello stato del processo. Selezione dei file esistenti. Alla chiusura si può salvare, scartare o annullare. Backup automatico e verifica senza riavviare la CAM. Strumenti di sistema → Apri cartella patch Emu (portable/output/). Aggiornati i messaggi sulle autorizzazioni per i componenti aggiuntivi e il caricamento delle cartelle.

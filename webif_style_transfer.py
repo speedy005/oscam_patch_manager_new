@@ -454,14 +454,17 @@ def receiver_files(profile, password):
         except ImportError as error:
             raise StyleError("sftp_dependency") from error
         with paramiko.SSHClient() as ssh:
-            ssh.load_system_host_keys()
-            ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
+            import receiver_host_keys
+            try:
+                receiver_host_keys.configure(ssh,profile.host,profile.port,paramiko)
+            except (OSError,ValueError,paramiko.SSHException) as error:
+                raise StyleError("key_file") from error
             try:
                 ssh.connect(profile.host, port=profile.port, username=profile.username,
                             password=password, allow_agent=False, look_for_keys=False,
                             timeout=8, banner_timeout=8, auth_timeout=8)
             except paramiko.BadHostKeyException as error:
-                raise StyleError("host_key") from error
+                raise StyleError("key_changed") from error
             except paramiko.SSHException as error:
                 if "known_hosts" in str(error):
                     raise StyleError("host_key") from error

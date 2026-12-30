@@ -80,11 +80,11 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(len(texts),4)
             self.assertTrue(all(v.strip() for v in texts))
             self.assertEqual(fields(texts[2]),["version"])
-            ns["fetch_release_notes"]("3.3.2",lang)
+            ns["fetch_release_notes"]("3.3.3",lang)
             filename = ns["_fetch_release_notes"].call_args.args[1]
             suffix = {"en":"", "gr":".el"}.get(lang, "." + lang)
             self.assertEqual(filename, "CHANGELOG" + suffix + ".md")
-            self.assertEqual("# OSCam Patch-Manager 3.3.2", (ROOT / filename).read_text().splitlines()[0])
+            self.assertEqual("# OSCam Patch-Manager 3.3.3", (ROOT / filename).read_text().splitlines()[0])
 
 
 class UpdatePresentationTests(unittest.TestCase):

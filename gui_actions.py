@@ -1454,12 +1454,15 @@ class PatchManagerActionsMixin:
         window = getattr(self, "_installation_window", None)
         if window is not None:
             window.append_event(str(message))
-        info = getattr(self, "info_text", None)
-        if info is not None:
-            self.append_info(info, message, level)
 
     def _update_failure(self, title, detail):
-        QMessageBox.critical(self, title, detail)
+        window=getattr(self,"_installation_window",None)
+        if window is None:
+            QMessageBox.critical(self, title, detail)
+            return
+        window.append_event(str(title)+"\n"+str(detail))
+        window.show()
+        window.raise_()
 
     def plugin_update_action(self, latest_version=None, progress_callback=None):
         """Start the existing signed update transaction off the GUI thread."""
@@ -1557,23 +1560,22 @@ class PatchManagerActionsMixin:
 
         def present_progress(value, message):
             window.advance(value)
-            if progress_callback:
-                progress_callback(value, message)
-            pbar = getattr(self, "progress_bar", None)
-            if pbar is not None:
-                pbar.setValue(value)
-                pbar.setFormat(message)
             timestamp = QTime.currentTime().toString("HH:mm:ss")
             self._update_log(f"🔄 [{timestamp}] {release_label(language, 'update')} {value}% – {message}", "info")
 
         def complete(success, error):
-            finish_window()
             if error is not None:
                 self._update_failure(
                     _gui_action_text(language, "update_error_title"),
                     _gui_action_text(language, "update_failed_detail", error=error),
                 )
-            elif success and not closing(self):
+            if not success or error is not None:
+                self._installation_window = None
+                window.finished.connect(window.deleteLater)
+                window.show()
+                return
+            finish_window()
+            if not closing(self):
                 self._offer_update_restart()
 
         started = self._start_update_task(

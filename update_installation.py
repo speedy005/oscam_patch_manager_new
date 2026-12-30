@@ -689,10 +689,8 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                         except PermissionError as exc:
                             replace_error = exc
 
-                            print(
-                                f"[UPDATE DEBUG] Versuch {attempt + 1}/4: "
-                                f"{exc!r}; Ziel={target}"
-                            )
+                            if report_log is not None:
+                                report_log(f"{attempt + 1}/4 · {os.path.basename(target)} · {type(exc).__name__}", "warning")
 
                             if attempt < 3:
                                 time.sleep(0.5 * (attempt + 1))
@@ -745,10 +743,11 @@ def install_verified_release(project_dir, latest_version, current_version, langu
     except Exception as error:
         if update_committed:
             shutil.rmtree(backup_dir, ignore_errors=True)
-            print(
-                "[UPDATE] Post-commit notification error:",
-                repr(error),
-            )
+            if report_log is not None:
+                try:
+                    report_log(type(error).__name__, "warning")
+                except Exception:
+                    pass  # The transaction is already committed.
             return True
 
         # --------------------------------------------------

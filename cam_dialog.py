@@ -1,6 +1,6 @@
 """One modal session per saved WebIf profile. No passwords in profile data."""
 from PyQt6.QtCore import QThread, Qt
-from PyQt6.QtWidgets import (QMessageBox,QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
+from PyQt6.QtWidgets import (QMessageBox,QComboBox,QTabWidget, QDialog, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 import cam_access as cam
 from cam_text import TEXT
@@ -12,18 +12,26 @@ class Job(QThread):
         super().__init__(parent)
         self.args=args
         self.options=options
-        self.error=None
+        self.error=self.challenge=None
         self.fallback={'write':'save_error','list_configs':'list_error'}.get(args[2],'remote_error')
         self.value=None
 
     def run(self):
         try:
             self.value=cam.operate(*self.args,**self.options)
+        except cam.keys.UnknownHost as exc:
+            self.challenge=cam.keys.UnknownHost(exc.endpoint,exc.key)
+            self.error='key_unknown'
         except cam.CamError as exc:
             self.error=str(exc)
         except cam.transfer.StyleError as exc:
-            self.error=cam.connection_error(exc) if str(exc) in (
-                'host_key','sftp_dependency','ftp_login','ftp_tls','ftp_connect') else self.fallback
+            key=str(exc)
+            self.error={'key_file':'key_file','host_key':'host_key','key_changed':'key_changed'}.get(key)
+            if not self.error:
+                reason=cam.connection_error(exc)
+                self.error=self.fallback if reason=='unreachable' and key!='ftp_connect' else reason
+        except OSError as exc:
+            self.error=cam.connection_error(exc)
         except Exception:
             self.error=self.fallback
         finally:
@@ -45,13 +53,17 @@ class CamDialog(QDialog):
         self.setSizeGripEnabled(True)
         self.resize(min(round(1080*scale),size.width()-28),min(round(980*scale),size.height()-60))
         outer=QVBoxLayout(self)
-        scroll=QScrollArea()
-        scroll.setWidgetResizable(True)
-        self.page=QWidget()
-        self.page.setObjectName('camPage')
-        scroll.setWidget(self.page)
-        outer.addWidget(scroll)
-        body=QVBoxLayout(self.page)
+        self.page=QTabWidget()
+        outer.addWidget(self.page)
+        def tab(key):
+            scroll=QScrollArea()
+            scroll.setWidgetResizable(True)
+            panel=QWidget()
+            panel.setObjectName('camPage')
+            scroll.setWidget(panel)
+            self.page.addTab(scroll,self.t[key])
+            return QVBoxLayout(panel)
+        connection=body=tab('connections')
         form=QFormLayout()
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         body.addLayout(form)
@@ -82,6 +94,10 @@ class CamDialog(QDialog):
         self.secret=field('pass',password=True)
         self.directory=field('directory',profile.directory)
         self.binary=field('binary',profile.binary)
+        body=tab('service')
+        form=QFormLayout()
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        body.addLayout(form)
         self.manager=field('manager',profile.manager,['systemd','init.d'])
         self.detected=QComboBox()
         self.detected.addItem(self.t['choose_cam'])
@@ -114,7 +130,8 @@ class CamDialog(QDialog):
                 line.addWidget(b)
                 self.buttons[key]=b
             layout.addLayout(line)
-        row(body,'test_files','test_ssh')
+        row(connection,'test_files')
+        row(body,'test_ssh')
         def update_protocol(*_):
             button=self.buttons['test_files']
             title=self.protocol.currentText()+' · '+self.t['test_files']
@@ -125,6 +142,7 @@ class CamDialog(QDialog):
         row(body,'discover')
         self.detected.activated.connect(self.select_service)
         row(body,'save_cam','status','start','stop')
+        body=tab('editor')
         self.filename=QComboBox()
         self.listed=None
         self.filename.setPlaceholderText(self.t['choose_file'])
@@ -133,10 +151,13 @@ class CamDialog(QDialog):
         self.editor=QPlainTextEdit()
         self.editor.setObjectName('cam_editor')
         self.editor.setReadOnly(True)
-        self.editor.setMinimumHeight(round(340*scale))
+        self.editor.setMinimumHeight(round(480*scale))
         self.editor.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.editor.setPlaceholderText(self.t['read'])
-        body.addWidget(QLabel(self.t['editor']))
+        self.location=QLabel()
+        self.location.setTextFormat(Qt.TextFormat.PlainText)
+        self.location.setWordWrap(True)
+        body.addWidget(self.location)
         row(body,'list_configs')
         body.addWidget(self.filename)
         body.addWidget(self.editor,1)
@@ -184,6 +205,7 @@ class CamDialog(QDialog):
 
     def changed(self,*_):
         self.versions.clear()
+        self.location.setText(self.directory.text().rstrip('/')+'/'+self.filename.currentText())
         self.buttons['read'].setEnabled(False)
         self.buttons['snapshot'].setEnabled(False)
         self.buttons['write'].setEnabled(False)
@@ -227,6 +249,8 @@ class CamDialog(QDialog):
 
     def close_choice(self):
         box=QMessageBox(self)
+        from system_tools import style_tools
+        style_tools(self,box)
         box.setWindowTitle(self.t['editor'])
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(self.t['save_close'])
@@ -333,13 +357,21 @@ class CamDialog(QDialog):
             import sys
             backend=getattr(sys.modules.get('paramiko'),'__version__','')
             prefix=f'SSH · {p.host}:{p.ssh_port} · Paramiko {backend} · '
-        elif key=='test_files':
+        elif key in ('test_files','list_configs','read','write','snapshot','rollback'):
             prefix=f'{p.protocol} · {p.host}:{p.port} · '
         if key=='discover':
             self.detected.clear()
             self.detected.addItem(self.t['choose_cam'])
             self.detected.setEnabled(False)
         if job.error:
+            if job.challenge is not None:
+                challenge=job.challenge
+                identity=f'{challenge.endpoint} · {challenge.key.get_name()}\n{challenge.fingerprint}'
+                detail=self.t['key_unknown']
+                if ask(self,self.t['verify_host'],identity):
+                    detail=self.t['retry_host' if challenge.confirm() else 'key_changed']
+                self.result.setText(detail+'\n'+identity)
+                return
             detail=self.t.get(job.error,self.t['remote_error'])
             if job.error in ('key_file','key_changed','key_unknown','host_key'):
                 from pathlib import Path
@@ -352,8 +384,9 @@ class CamDialog(QDialog):
             self.filename.blockSignals(True)
             self.filename.clear()
             self.filename.addItems(value)
-            if name in value:
-                self.filename.setCurrentText(name)
+            if value:
+                self.filename.setCurrentText(name if name in value else value[0])
+            self.filename.setMaxVisibleItems(12)
             self.filename.blockSignals(False)
             self.changed()
             self.result.setText((self.t['done']+' · '+str(len(value)) if value else self.t['none_config'])+' · '+p.directory)

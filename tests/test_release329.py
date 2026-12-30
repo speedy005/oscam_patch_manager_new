@@ -73,6 +73,10 @@ class UpdateCallbacks(unittest.TestCase):
                 self.assertTrue(ns["plugin_update_action"](owner, "3.2.9"))
             window.advance.assert_called_once_with(35)
             self.assertIn("Backup", window.append_event.call_args.args[0])
-            window.close.assert_called_once()
+            if success:
+                window.close.assert_called_once()
+            else:
+                window.close.assert_not_called()
+                window.show.assert_called_once()
             self.assertEqual(owner._offer_update_restart.called, bool(success))
             self.assertEqual(owner._update_failure.called, error is not None)

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.3
+
+Herramientas de compilación con carpeta de trabajo, copia y ejecución confirmada de scripts con registro en directo. Tres pestañas CAM, editor ampliado y diagnóstico. Comprueba la huella SSH antes de aceptarla para la sesión. Mensajes de instalación en la ventana de actualización. Se corrigió la superposición de botones de parches al cambiar el tema o el idioma.
+
+---
+
 # OSCam Patch-Manager 3.3.2
 
 Herramientas de sistema redimensionables y editor más grande. Tema activo para CAM y pruebas de acceso FTP, FTPS, SFTP y SSH. Copias sin subcarpetas con fecha y hora en Auto-Backup dentro del programa y acceso directo a la carpeta. Corregida la visualización HTML en la consola. Prueba SSH con verificación de la clave del servidor. Detección de servicios systemd y scripts init.d, selección o ruta personalizada en el perfil y comprobación del proceso. Selección de archivos existentes. Al cerrar se puede guardar, descartar o cancelar. Copia automática y verificación sin reiniciar la CAM. Herramientas del sistema → Abrir carpeta de parches Emu (portable/output/). Se actualizaron los avisos sobre permisos para integrar complementos y subir carpetas.

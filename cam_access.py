@@ -7,6 +7,7 @@ from cryptography.fernet import Fernet
 import json
 import re
 import secrets
+import receiver_host_keys as keys
 import stat
 import ssl
 
@@ -181,8 +182,9 @@ def list_configs(files,profile):
         check_parents(files,profile.path(config_names(profile)[0]))
         listing=files.entries(profile.directory)
         return tuple(n for n in config_names(profile) if listing.get(n)=='file')
-    except (OSError,transfer.StyleError,CamError):
-        raise CamError('list_error') from None
+    except (OSError,transfer.StyleError,CamError) as exc:
+        reason=connection_error(exc)
+        raise CamError('list_error' if reason=='unreachable' else reason) from None
 
 
 def config_names(profile):
@@ -249,10 +251,9 @@ def ssh_session(profile,password):
         raise CamError('ssh_missing') from None
     with paramiko.SSHClient() as client:
         try:
-            client.load_system_host_keys()
+            keys.configure(client,profile.host,profile.ssh_port,paramiko)
         except (OSError,ValueError,paramiko.SSHException):
             raise CamError('key_file') from None
-        client.set_missing_host_key_policy(paramiko.RejectPolicy())
         user=profile.ssh_user or profile.username
         try:
             client.connect(profile.host,port=profile.ssh_port,username=user,password=password,
@@ -509,10 +510,19 @@ def control(client,profile,action):
 def connection_error(exc):
     # Return only fixed translation keys. Never show server responses or credentials.
     key=str(exc) if isinstance(exc,transfer.StyleError) else ''
+    if key in ('key_changed','key_file'):
+        return key
     if key in ('host_key','sftp_dependency','ftp_tls'):
         return {'host_key':'host_key','sftp_dependency':'ssh_missing','ftp_tls':'tls_failed'}[key]
     cause=exc
     while cause is not None:
+        if isinstance(cause,PermissionError) or type(cause).__name__=='error_perm' and str(cause).startswith('550'):
+            return 'access_denied'
+        if type(cause).__name__=='NoValidConnectionsError':
+            errors=list(cause.errors.values())
+            return 'refused' if errors and all(isinstance(e,ConnectionRefusedError) for e in errors) else 'unreachable'
+        if type(cause).__name__=='BadHostKeyException':
+            return 'key_changed'
         if isinstance(cause,ConnectionRefusedError):
             return 'refused'
         if isinstance(cause,TimeoutError):
@@ -540,7 +550,7 @@ def probe(profile,action,password):
             # Opening the existing session authenticates and negotiates TLS/SFTP.
             with transfer.receiver_files(profile.receiver(),password):
                 pass
-    except CamError:
+    except (CamError,keys.UnknownHost):
         raise
     except Exception as exc:
         raise CamError(connection_error(exc)) from None

@@ -26,6 +26,8 @@ def folder(owner):
 
 def ask(owner,title,details=''):
     box=QMessageBox(owner)
+    from system_tools import style_tools
+    style_tools(owner.window() if hasattr(owner,'color_box') else owner.parentWidget() or owner,box)
     box.setTextFormat(Qt.TextFormat.PlainText)
     box.setWindowTitle(title)
     box.setText(title+'\n'+details+'\n'+texts(owner)['confirm'])
@@ -91,6 +93,8 @@ class PrivateLogInput(QPlainTextEdit):
 class ReceiverDialog(QDialog):
     def __init__(self,owner):
         super().__init__(owner)
+        from system_tools import style_tools
+        style_tools(owner,self)
         self.LANG=owner.LANG
         from cam_text import TEXT
         self.t=TEXT[self.LANG]
@@ -531,6 +535,8 @@ def banner(owner):
 
     t=texts(owner)
     d=AdaptiveDialog(owner)
+    from system_tools import style_tools
+    style_tools(owner,d)
     d.setWindowTitle(t['banner'])
     layout=d.make_content()
     image=QLabel()
@@ -548,7 +554,7 @@ def banner(owner):
                               62+gallery.fontMetrics().height()))
     gallery.setMinimumHeight(124)
     gallery.setVerticalScrollMode(QListView.ScrollMode.ScrollPerPixel)
-    gallery.setStyleSheet("QListWidget::item:selected { background: #185793; color: white; border-radius: 5px; }")
+
     layout.addWidget(gallery, 1)
     def show(value):
         d.selected=value

@@ -827,8 +827,18 @@ class PatchManagerGUI(
         def log_error(stage, exc):
             print(f"[change_language] {stage}: {exc}")
 
+        # A progress repaint can arrive before Qt has laid out the new captions.
+        # Keep the last complete patch panel visible through the language overlay.
+        panel = getattr(self, "grid_container", None)
+        resume_panel = panel is not None and panel.updatesEnabled()
+        if resume_panel:
+            panel.setUpdatesEnabled(False)
+
         def release_lock():
             self._block_language_change = False
+            if resume_panel:
+                panel.layout().activate()
+                panel.setUpdatesEnabled(True)
 
         def update_pbar(value, text):
             if pbar is not None:
@@ -5119,6 +5129,11 @@ class PatchManagerGUI(
             }
         """)
         self.layout_grid_buttons = QGridLayout(self.grid_container)
+        # Keep scaled rows apart while a theme change recalculates the column count.
+        if hasattr(self.layout_grid_buttons, "setVerticalSizeConstraint"):
+            self.layout_grid_buttons.setVerticalSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        else:
+            self.layout_grid_buttons.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         # Kompakte, gleichmäßige Abstände; das Grid passt die Spaltenzahl
         # anhand der tatsächlich verfügbaren Breite dynamisch an.
         self.layout_grid_buttons.setHorizontalSpacing(6)

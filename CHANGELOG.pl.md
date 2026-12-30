@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.3
+
+Narzędzia kompilacji z wyborem katalogu, kopiowaniem i potwierdzaniem skryptów z dziennikiem na żywo. Trzy karty CAM, większy edytor i diagnostyka. Sprawdź odcisk SSH przed zatwierdzeniem na sesję. Komunikaty instalacji w oknie aktualizacji. Usunięto nakładanie się przycisków łatek podczas zmiany motywu lub języka.
+
+---
+
 # OSCam Patch-Manager 3.3.2
 
 Większe okno narzędzi systemowych i edytor. Aktywny motyw CAM i testy logowania FTP, FTPS, SFTP i SSH. Kopie bez podkatalogów z datą i godziną w Auto-Backup w katalogu programu z przyciskiem otwierania. Poprawiono wyświetlanie HTML w konsoli. Osobny test SSH z weryfikacją klucza hosta. Wykrywanie usług systemd i skryptów init.d, zapis wyboru lub ścieżki w profilu i sprawdzanie stanu procesu. Wybór istniejących plików. Przy zamykaniu można zapisać, odrzucić zmiany lub anulować. Automatyczna kopia i kontrola zapisu bez restartu CAM. Narzędzia systemowe → Otwórz folder łatek Emu (portable/output/). Zaktualizowano komunikaty o uprawnieniach do integracji dodatków i przesyłania folderów.
