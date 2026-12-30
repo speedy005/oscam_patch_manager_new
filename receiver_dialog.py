@@ -1,4 +1,6 @@
 """OSCam receiver tools. Operation results cross threads only as counts or fixed keys."""
+from gui_screen_fit import ScreenDialog, ControlScrollArea, usable_size
+from center_layout import ActionGrid, configure_window
 from pathlib import Path
 from datetime import datetime
 import secrets
@@ -90,11 +92,13 @@ class PrivateLogInput(QPlainTextEdit):
             menu.deleteLater()
 
 
-class ReceiverDialog(QDialog):
+class ReceiverDialog(ScreenDialog):
     def __init__(self,owner):
         super().__init__(owner)
         from system_tools import style_tools
-        style_tools(owner,self)
+        scale=style_tools(owner,self)
+        configure_window(self,"receiver_center")
+        self.center_on_show=False
         self.LANG=owner.LANG
         from cam_text import TEXT
         self.t=TEXT[self.LANG]
@@ -103,9 +107,9 @@ class ReceiverDialog(QDialog):
         self.setWindowTitle(self.t['tools'])
         available=owner.screen().availableGeometry()
         self.geometry_path=self.store.home/'window.bin'
-        self.setMinimumSize(min(910,max(1,available.width()-32)),
-                            min(840,max(1,available.height()-64)))
-        self.resize(self.minimumSize())
+        limit=usable_size(available)
+        self.resize(min(limit.width(),max(620,round(960*scale))),
+                    min(limit.height(),max(480,round(820*scale))))
         if self.geometry_path.exists():
             try:
                 self.restoreGeometry(QByteArray(core.bounded(self.geometry_path,4096)))
@@ -136,6 +140,7 @@ class ReceiverDialog(QDialog):
         for field,key in ((self.auto,'auto'),(self.raw,'paste'),(self.preview,'copy'),
                           (self.output,'private'),(self.localport,'port')):
             field.setToolTip(self.t[key])
+        self.tabs.setUsesScrollButtons(True)
         self.tabs.tabBar().setExpanding(False)
         for i in range(self.tabs.count()):
             self.tabs.setTabToolTip(i,self.tabs.tabText(i))
@@ -148,20 +153,21 @@ class ReceiverDialog(QDialog):
 
     def tab(self,key):
         page=QWidget()
-        scroll=QScrollArea()
+        page.setObjectName("camPage")
+        scroll=ControlScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(page)
         self.tabs.addTab(scroll,self.t.get(key,key))
         return QVBoxLayout(page)
 
     def actions(self,layout,*entries):
-        row=QHBoxLayout()
+        buttons=[]
         for key,callback in entries:
             b=QPushButton(self.t[key])
             b.setObjectName('rx_'+key)
             b.clicked.connect(lambda _,fn=callback:self.safe(fn))
-            row.addWidget(b)
-        layout.addLayout(row)
+            buttons.append(b)
+        layout.addWidget(ActionGrid(buttons,4))
 
     def safe(self,fn):
         self.result.clear()
@@ -188,6 +194,7 @@ class ReceiverDialog(QDialog):
         self.password=QLineEdit()
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         form=QFormLayout()
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         for label,field in [('name',self.profile),('host',self.ip),('port',self.port),
                             ('WebIf',self.scheme),('user',self.user),('pass',self.password)]:
             field.setToolTip(self.t.get(label,label))
@@ -537,6 +544,7 @@ def banner(owner):
     d=AdaptiveDialog(owner)
     from system_tools import style_tools
     style_tools(owner,d)
+    configure_window(d,"receiver_center")
     d.setWindowTitle(t['banner'])
     layout=d.make_content()
     image=QLabel()
@@ -638,7 +646,7 @@ def banner(owner):
             d.accept()
         except Exception:
             QMessageBox.warning(d,t['banner'],t['invalid'])
-    row=QGridLayout()
+    row=[]
     def save():
         commit(original_row>=0 and gallery.currentRow()==original_row)
     actions=[('custom_png',choose),('save',save),
@@ -649,8 +657,8 @@ def banner(owner):
         b.clicked.connect(callback)
         b.setAutoDefault(False)
         b.setObjectName('banner_'+key)
-        row.addWidget(b,index//2,index%2)
-    layout.addLayout(row)
+        row.append(b)
+    layout.addWidget(ActionGrid(row))
     d.fit_content(690,550)
     if match<0:
         d.findChild(QPushButton, "banner_save").setFocus()
@@ -680,7 +688,7 @@ def attach(owner):
     owner.logo_label.setCursor(Qt.CursorShape.PointingHandCursor)
     owner.logo_label.mousePressEvent=lambda e: choose() if e.button()==Qt.MouseButton.LeftButton else None
     from button_icons import icon_button
-    btn=icon_button('settings',t['tools'])
+    btn=icon_button('receiver_center',t['tools'])
     btn.setObjectName('rx_tools')
     btn.clicked.connect(show)
     btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

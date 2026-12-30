@@ -109,6 +109,8 @@ def show(owner,parent):
             else:
                 super().closeEvent(event)
     d=BuildDialog(owner)
+    from center_layout import configure_window
+    configure_window(d,"system_center")
     d.setParent(parent,d.windowFlags())
     d.LANG=owner.LANG
     d.setWindowTitle(t['custom_build'])

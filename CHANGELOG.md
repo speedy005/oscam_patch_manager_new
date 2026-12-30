@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.3.5
+
+- Updated version display, progress and installation log in the update windows.
+- System Center and Receiver Center have new icons, flexible dialogs and names in eight languages.
+- Builder columns adapt to the window. Open the guide with the help button or F1.
+- Clicks and other effects recheck the audio output at startup and on device changes to handle short delays after updates.
+- The splash screen uses chord.wav as a fallback for automatic Impact selection.
+
+---
+
 # OSCam Patch-Manager 3.3.4
 
 - Thanks to Kurtaran for reporting window sizing issues. Update confirmation and installation logs now adapt to the available screen space when opened or moved between monitors. Both windows remain resizable.

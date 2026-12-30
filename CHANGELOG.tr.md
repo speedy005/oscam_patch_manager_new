@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.3.5
+
+- Güncelleme pencerelerinde sürümler, ilerleme ve kurulum günlüğü daha net gösteriliyor.
+- Sistem Merkezi ve Alıcı Merkezi için yeni simgeler, uyarlanabilir pencereler ve sekiz dilde adlar.
+- Derleyici sütunları pencereye uyum sağlar. Kılavuzu yardım düğmesi veya F1 ile açın.
+- Güncelleme sonrası kısa gecikmeler için tıklamalar ve diğer efektler başlangıçta ve aygıt değiştiğinde ses çıkışını yeniden denetler.
+- Açılış ekranı otomatik Impact seçimi için yedek olarak chord.wav kullanır.
+
+---
+
 # OSCam Patch-Manager 3.3.4
 
 - Pencere boyutlarıyla ilgili geri bildirimi için Kurtaran’a teşekkürler. Güncelleme onayı ve kurulum günlüğü açılışta ve monitör değiştiğinde ekrana uyarlanır. Boyutları elle değiştirilebilir.

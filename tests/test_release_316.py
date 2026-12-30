@@ -73,8 +73,9 @@ class Release316Tests(unittest.TestCase):
         exec(compile(ast.Module(methods, []), "ui_sound.py", "exec"), ns)
         manager = SimpleNamespace(_generation=0, _effects={"click": Mock()},
                                   _processes={}, _windows_fallback=False,
-                                  _pending={"click": 7}, _play_on_gui=Mock(), _fallback=Mock())
+                                  _waiting={"login": 8}, _pending={"click": 7}, _play_on_gui=Mock(), _fallback=Mock())
         ns["_stop_all"](manager)
+        self.assertEqual(manager._waiting, {})
         ns["_loading_timeout"](manager, "click", 7)
         ns["_deliver"](manager, "click", 0)
         manager._fallback.assert_not_called()

@@ -2,7 +2,7 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.3.4
+# ⚡ OSCam Emu Patch Manager 3.3.5
 
 Version 3.3.0 includes the features of development build 3.2.10. Turkish labels for the update button and interface scaling have been corrected. The update applies to 3.2.9.
 
@@ -50,7 +50,7 @@ The InfoScreen also shows progress, warnings and dialog results. Checks preserve
 
 Most windows can shrink to 320 × 180 logical pixels. Drag a window edge or use the Windows maximize button. The app fits the available desktop at startup and keeps your manual interface scale.
 
-Use the signed update from 3.3.3 or the full release for a fresh installation. Back up your installation before updating.
+Use the signed update from 3.3.4 or the full release for a fresh installation. Back up your installation before updating.
 
 Run `tests\windows_320.bat` from the program folder to test both resolutions at 100–200% in 25% steps using a local OPM Python runtime with PyQt6. The test simulates display sizes. Check native rendering separately.
 

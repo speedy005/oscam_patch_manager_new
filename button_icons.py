@@ -11,6 +11,12 @@ from PyQt6.QtWidgets import (QApplication, QDialogButtonBox, QFileDialog, QListV
 
 # Polylines on a 24 x 24 canvas, shared by every interface theme.
 GLYPHS = {
+    "system_center": tuple(((x,y),(x+5,y),(x+5,y+5),(x,y+5),(x,y))
+                           for x in (5,14) for y in (5,14)),
+    "receiver_center": (((5,14),(19,14),(19,19),(5,19),(5,14)),
+                        ((8,16.5),(8.2,16.5)), ((6,7),(9,5),(15,5),(18,7)),
+                        ((9,10),(11,9),(13,9),(15,10))),
+
     "seasonal": (((12, 3), (14, 9), (21, 9), (16, 13), (18, 20),
                   (12, 16), (6, 20), (8, 13), (3, 9), (10, 9), (12, 3)),),
     "open": (((5, 18), (5, 7), (10, 7), (12, 9), (19, 9), (19, 11)),

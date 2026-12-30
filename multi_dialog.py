@@ -12,6 +12,8 @@ from gui_screen_fit import AdaptiveDialog
 from system_tools import style_tools
 from cam_text import TEXT
 from multi_text import TEXT as LABELS
+from button_icons import icon_button
+from center_layout import configure_window
 import multi_build
 
 
@@ -32,6 +34,7 @@ class Builder(AdaptiveDialog):
     def __init__(self, owner, parent):
         super().__init__(owner)
         self.setParent(parent, self.windowFlags())
+        self.interface_scale = getattr(owner, "interface_scale", None)
         self.LANG = owner.LANG
         self.t = {**TEXT[self.LANG], **LABELS[self.LANG]}
         self.setWindowTitle("OSCam · "+self.t["title"])
@@ -47,6 +50,12 @@ class Builder(AdaptiveDialog):
         self.proc.stateChanged.connect(self.refresh)
         layout = self.make_content()
         self.body.setObjectName("camPage")
+        self.guide = icon_button("help", self.t["help"])
+        self.guide.setAutoDefault(False)
+        self.guide.setToolTip(self.t["help"]+" (F1)")
+        self.guide.setShortcut("F1")
+        self.guide.clicked.connect(self.show_help)
+        layout.addWidget(self.guide)
         self.warning = QLabel("⚠ "+self.t["warning"]+" · OpenSSL\nMipsel 1.0.0k · SH4 0.9.8 · GigaBlue 3.2.6")
         self.warning.setWordWrap(True)
         self.warning.setTextFormat(Qt.TextFormat.PlainText)
@@ -102,6 +111,23 @@ class Builder(AdaptiveDialog):
                 field.textChanged.connect(lambda text, name=key: self.prefs.setValue(name, text))
         self.refresh()
 
+    def show_help(self):
+        dialog = AdaptiveDialog(self)
+        configure_window(dialog, "help")
+        dialog.setWindowTitle(self.t["help"])
+        content = dialog.make_content()
+        text = QPlainTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText("\n\n".join(f"{i}. {self.t['step'+str(i)]}" for i in range(1, 4)))
+        content.addWidget(text, 1)
+        close = icon_button("close", self.t["close"])
+        close.clicked.connect(dialog.accept)
+        content.addWidget(close)
+        style_tools(self, dialog)
+        dialog.fit_content(620, 420)
+        dialog.exec()
+        dialog.deleteLater()
+
     def button(self, key):
         btn = self.buttons[key] = QPushButton(self.t[key])
         btn.setToolTip(btn.text())
@@ -111,7 +137,7 @@ class Builder(AdaptiveDialog):
         return btn
 
     def arrange(self):
-        widest = max(w.minimumWidth() for row in self.rows for w in row)
+        widest = max(w.minimumWidth() for row in self.rows if len(row)>1 for w in row)
         cols = 2 if self.width() >= 2 * widest + 96 else 1
         if self.columns == cols:
             return

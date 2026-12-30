@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.3.5
+
+- Updatefenster mit übersichtlicher Versionsanzeige, Fortschritt und Installationsprotokoll.
+- Systemzentrale und Receiver-Zentrale mit neuen Symbolen, anpassbaren Dialogen und übersetzten Namen in acht Sprachen.
+- Der Builder passt die Spalten an die Fensterbreite an. Die Anleitung öffnet sich per Schaltfläche oder F1.
+- Klicks und weitere Effekte prüfen nach dem Start und beim Gerätewechsel den Audioausgang erneut. Kurze Verzögerungen nach dem Update werden abgefangen.
+- Bei automatischer Auswahl nutzt der Startbildschirm für „Impact“ ersatzweise chord.wav.
+
+---
+
 # OSCam Patch-Manager 3.3.4
 
 - Danke an Kurtaran für das Feedback zur Fenstergröße. Updatebestätigung und Installationsprotokoll nutzen beim Öffnen und Monitorwechsel bis zu 75 % der verfügbaren Breite und 84 % der Höhe. Beide Fenster bleiben anpassbar.

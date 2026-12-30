@@ -60,6 +60,13 @@ class SystemSoundManager(QObject):
         if self._system == "Linux" and (ffplay := shutil.which("ffplay")):
             self._linux_players.append(ffplay)
         self._generation = 0
+        self._devices = QMediaDevices(self)
+        self._output = QMediaDevices.defaultAudioOutput()
+        self._waiting = {}
+        self._rebind = QTimer(self)
+        self._rebind.setSingleShot(True)
+        self._rebind.timeout.connect(self._sync_output)
+        self._devices.audioOutputsChanged.connect(self._schedule_output)
         self._request.connect(self._deliver, Qt.ConnectionType.QueuedConnection)
         patterns = {
             "start": [(523.25, 95), (659.25, 95)],
@@ -91,14 +98,48 @@ class SystemSoundManager(QObject):
                 self._write_tone(path, pattern)
             effect = QSoundEffect(self)
             self._effects[name] = effect
+            if not self._output.isNull():
+                effect.setAudioDevice(self._output)
             effect.setVolume(effect_volume(self.volume, name))
             effect.statusChanged.connect(lambda n=name: self._effect_changed(n))
             effect.setSource(QUrl.fromLocalFile(path))
         for name in ("start", "success", "revision", "exit", "click"):
             setattr(self, name + "_sound", _SoundHandle(self, name))
+        # Enumeration can finish after the splash or the previous process exits.
+        self._schedule_output()
         self.revision_timer = QTimer(self)
         self.revision_timer.setInterval(1200)
         self.revision_timer.timeout.connect(self.play_revision)
+
+    def _schedule_output(self):
+        if not self._closed:
+            self._rebind.start(100)
+
+    def _sync_output(self):
+        if self._closed:
+            return
+        output = QMediaDevices.defaultAudioOutput()
+        self._output = output
+        if output.isNull():
+            return
+        for effect in self._effects.values():
+            if effect.audioDevice().id() != output.id():
+                effect.setAudioDevice(output)
+            if effect.status() in (QSoundEffect.Status.Error, QSoundEffect.Status.Null):
+                source = effect.source()
+                if not source.isEmpty():
+                    effect.setSource(QUrl())
+                    effect.setSource(source)
+        waiting, self._waiting = self._waiting, {}
+        for name in waiting:
+            self._play_on_gui(name)
+
+    def _retry_output(self, name, token):
+        if self._closed or self._waiting.get(name) != token:
+            return
+        self._sync_output()
+        if self._waiting.pop(name, None) == token:
+            self._fallback(name)
 
     @staticmethod
     def _clamp_volume(volume):
@@ -170,13 +211,28 @@ class SystemSoundManager(QObject):
         if name in self._processes:
             return True  # coalesce repeated fallback effects
         try:
-            if not QMediaDevices.audioOutputs():
-                return self._fallback(name)
+            output = QMediaDevices.defaultAudioOutput()
+            if output.isNull():
+                # Allow a short device transition. Never replay a stale click.
+                self._pending.pop(name, None)
+                self._output = output
+                self._sequence += 1
+                token = self._sequence
+                self._waiting[name] = token
+                QTimer.singleShot(100 if name == "click" else 350,
+                                  lambda: self._retry_output(name, token))
+                return True
+            self._waiting.pop(name, None)
+            if self._output.isNull() or self._output.id() != output.id():
+                self._sync_output()
             status = effect.status()
             if status == QSoundEffect.Status.Ready:
                 self._pending.pop(name, None)
                 effect.stop()
                 effect.play()
+                if not effect.isPlaying():
+                    self._schedule_output()
+                    return self._fallback(name)
                 self._report(name, "Qt Multimedia")
                 return True
             if status == QSoundEffect.Status.Loading:
@@ -187,6 +243,7 @@ class SystemSoundManager(QObject):
                 return True
         except RuntimeError:
             pass
+        self._schedule_output()
         self._pending.pop(name, None)
         return self._fallback(name)
 
@@ -295,6 +352,7 @@ class SystemSoundManager(QObject):
             if name == keep:
                 continue
             self._pending.pop(name, None)
+            self._waiting.pop(name, None)
             self._effects[name].stop()
             proc = self._processes.pop(name, None)
             if proc is not None:
@@ -327,6 +385,7 @@ class SystemSoundManager(QObject):
     def _stop_all(self):
         self._generation += 1
         self._pending.clear()
+        self._waiting.clear()
         for effect in self._effects.values():
             effect.stop()
         processes, self._processes = self._processes, {}
@@ -356,8 +415,11 @@ class SystemSoundManager(QObject):
         if self._closed:
             return
         self._closed = True
+        self._rebind.stop()
         self.revision_timer.stop()
         self._stop_all()
+        for effect in self._effects.values():
+            effect.setSource(QUrl())
         if get_active_sound_manager() is self:
             set_active_sound_manager(None)
         shutil.rmtree(self._temp_dir, ignore_errors=True)

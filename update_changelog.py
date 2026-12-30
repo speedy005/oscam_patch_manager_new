@@ -132,6 +132,43 @@ from gui_screen_fit import ScreenDialog, usable_size
 
 
 class UpdateDialog(ScreenDialog):
+    def __init__(self, parent):
+        super().__init__(parent)
+        from button_icons import button_icon
+        from themes import DIFF_COLORS
+        from PyQt6.QtGui import QColor
+        self.setWindowIcon(button_icon("download"))
+        self.setObjectName("releasePanel")
+        selector = getattr(parent, "color_box", None)
+        def apply_style(name):
+            palette = DIFF_COLORS.get(name, DIFF_COLORS["Classics"])
+            bg = QColor(palette["window_bg"])
+            ink = "#101827" if bg.lightness() > 148 else "#f5f8ff"
+            panel = bg.darker(108) if bg.lightness() > 148 else bg.lighter(126)
+            track, accent = progress_colors(palette)
+            action_text = "#101827" if QColor(accent).lightness() > 148 else "#ffffff"
+            small = self.screen().availableGeometry().height() < 480
+            factor = getattr(getattr(parent, "interface_scale", None), "percent", 100)/100
+            size = max(8, min(10 if small else 16, round(10*factor)))
+            pad = 3 if small else 7
+            self.setStyleSheet(f"""
+                QDialog#releasePanel {{ background: {bg.name()}; }}
+                QLabel {{ color:{ink}; font-size:{size}pt; }}
+                QLabel#releaseTitle {{ font-weight:700; font-size:{size+1}pt; }}
+                QPlainTextEdit {{ background:{panel.name()}; color:{ink}; border:1px solid #8091a6;
+                    border-radius:8px; padding:{pad}px; font-size:{size}pt; selection-background-color:{accent};
+                    selection-color:{action_text}; }}
+                QPushButton {{ color:{ink}; background:{panel.name()}; font-weight:600;
+                    border:1px solid #8091a6; border-radius:6px; padding:{pad}px {pad+4}px; }}
+                QPushButton#installUpdate {{ background:{accent}; color:{action_text}; }}
+                QPushButton:hover, QPushButton:focus {{ border:2px solid {ink}; padding:{pad-1}px {pad+3}px; }}
+            """)
+        apply_style(selector.currentText() if selector is not None else "Classics")
+        if selector is not None:
+            selector.currentTextChanged.connect(apply_style)
+            self.finished.connect(lambda _: selector.currentTextChanged.disconnect(apply_style))
+
+
     def fit_screen(self, center=False):
         if self.screen() and not (self.isMaximized() or self.isFullScreen() or self.isMinimized()):
             area = self.screen().availableGeometry()
@@ -155,11 +192,12 @@ def confirm_update(parent, version, title, summary):
     label = QLabel(summary, dialog)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
-    layout.addWidget(label)
     caption = QLabel(heading.format(version=version), dialog)
     caption.setTextFormat(Qt.TextFormat.PlainText)
     caption.setWordWrap(True)
+    caption.setObjectName("releaseTitle")
     layout.addWidget(caption)
+    layout.addWidget(label)
     details = QPlainTextEdit(dialog)
     details.setReadOnly(True)
     details.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
@@ -174,6 +212,7 @@ def confirm_update(parent, version, title, summary):
     buttons = QDialogButtonBox(dialog)
     install = buttons.addButton(now, QDialogButtonBox.ButtonRole.AcceptRole)
     postpone = buttons.addButton(later, QDialogButtonBox.ButtonRole.RejectRole)
+    install.setObjectName("installUpdate")
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     # The action row stays outside the scrolling changelog.
@@ -240,10 +279,19 @@ def installation_window(parent, language, version):
     progress.setRange(0, 100)
     progress.setValue(0)
     progress.setTextVisible(False)
-    layout.addWidget(progress)
+    from PyQt6.QtWidgets import QHBoxLayout
+    row = QHBoxLayout()
+    caption = QLabel(dialog.windowTitle(),dialog)
+    caption.setObjectName("releaseTitle")
+    caption.setTextFormat(Qt.TextFormat.PlainText)
+    caption.setWordWrap(True)
+    row.addWidget(caption,1)
     percent = QLabel("0 %", dialog)
-    percent.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    layout.addWidget(percent)
+    percent.setObjectName("releaseTitle")
+    row.addWidget(percent)
+    layout.addLayout(row)
+    progress.setAccessibleName(title)
+    layout.addWidget(progress)
     log = QPlainTextEdit(dialog)
     log.setReadOnly(True)
     log.setAccessibleName(title)

@@ -87,7 +87,7 @@ def collect(root,home,clean,preview):
 def attach(owner):
     from PyQt6.QtCore import QTimer
     from button_icons import icon_button
-    button=icon_button('settings',TEXT[owner.LANG]['system'])
+    button=icon_button('system_center',TEXT[owner.LANG]['system'])
     def refresh():
         title=TEXT[owner.LANG]['system']
         button.setText(title)
@@ -105,14 +105,18 @@ def show(owner):
     from PyQt6.QtWidgets import QDialog,QVBoxLayout,QPushButton,QPlainTextEdit
     from receiver_dialog import ask,folder
     t=TEXT[owner.LANG]
-    dialog=QDialog(owner)
+    from gui_screen_fit import AdaptiveDialog
+    from center_layout import ActionGrid, configure_window
+    from button_icons import set_button_icon
+    dialog=AdaptiveDialog(owner)
+    configure_window(dialog,'system_center')
     dialog.setWindowTitle(t['system'])
-    scale=style_tools(owner,dialog)
-    screen=owner.screen().availableGeometry()
-    dialog.setSizeGripEnabled(True)
-    dialog.resize(min(round(760*scale),max(320,screen.width()-48)),
-                  min(round(580*scale),max(280,screen.height()-80)))
-    layout=QVBoxLayout(dialog)
+    style_tools(owner,dialog)
+    layout=dialog.make_content()
+    dialog.body.setObjectName("camPage")
+    actions=[]
+    icons=dict(mix='theme',autoback='archive',open_backup='open',
+               open_emu='branch',cleaner='trash',custom_build='terminal')
     result=QPlainTextEdit()
     result.setReadOnly(True)
     def run(key):
@@ -159,10 +163,15 @@ def show(owner):
         button.setObjectName(key)
         button.setToolTip(t['emu_tip' if key=='open_emu' else key])
         button.clicked.connect(lambda _,k=key:run(k))
-        layout.addWidget(button)
-    layout.addWidget(result)
+        set_button_icon(button,icons[key])
+        actions.append(button)
+    layout.addWidget(ActionGrid(actions))
+    result.setMinimumHeight(96)
+    result.setAccessibleName(t['system'])
+    layout.addWidget(result,1)
     close=QPushButton(t['close'])
     close.clicked.connect(dialog.accept)
     layout.addWidget(close)
+    dialog.fit_content(780,510)
     dialog.exec()
     dialog.deleteLater()

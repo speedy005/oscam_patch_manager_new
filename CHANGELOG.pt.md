@@ -1,3 +1,13 @@
+# OSCam Patch-Manager 3.3.5
+
+- Janelas de atualização com versões, progresso e registo de instalação mais claros.
+- Central do sistema e Central do recetor com novos ícones, janelas adaptáveis e nomes em oito idiomas.
+- As colunas do compilador adaptam-se à janela. Abra o guia com o botão de ajuda ou F1.
+- Os cliques e outros efeitos verificam novamente a saída de áudio ao iniciar e ao mudar de dispositivo para lidar com breves atrasos após a atualização.
+- O ecrã inicial usa chord.wav como alternativa na seleção automática de Impact.
+
+---
+
 # OSCam Patch-Manager 3.3.4
 
 - Obrigado a Kurtaran pelos comentários sobre o tamanho das janelas. A confirmação de atualização e o registo de instalação adaptam-se ao abrir e ao mudar de monitor. O tamanho continua a poder ser ajustado manualmente.

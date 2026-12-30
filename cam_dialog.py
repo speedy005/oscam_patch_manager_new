@@ -1,4 +1,6 @@
 """One modal session per saved WebIf profile. No passwords in profile data."""
+from gui_screen_fit import ScreenDialog, ControlScrollArea, usable_size
+from center_layout import ActionGrid, configure_window
 from PyQt6.QtCore import QThread, Qt
 from PyQt6.QtWidgets import (QMessageBox,QComboBox,QTabWidget, QDialog, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
@@ -38,7 +40,7 @@ class Job(QThread):
             self.args=self.options=None
 
 
-class CamDialog(QDialog):
+class CamDialog(ScreenDialog):
     def __init__(self,parent,profile):
         super().__init__(parent)
         self.home=parent.store.home
@@ -50,18 +52,23 @@ class CamDialog(QDialog):
         size=parent.screen().availableGeometry()
         from system_tools import style_tools
         scale=style_tools(parent.parentWidget() or parent,self)
-        self.setSizeGripEnabled(True)
-        self.resize(min(round(1080*scale),size.width()-28),min(round(980*scale),size.height()-60))
+        configure_window(self,"receiver_center")
+        limit=usable_size(size)
+        self.resize(min(max(640,round(1080*scale)),limit.width()),
+                    min(max(480,round(920*scale)),limit.height()))
         outer=QVBoxLayout(self)
         self.page=QTabWidget()
+        self.page.setUsesScrollButtons(True)
+        self.page.tabBar().setExpanding(False)
         outer.addWidget(self.page)
         def tab(key):
-            scroll=QScrollArea()
+            scroll=ControlScrollArea()
             scroll.setWidgetResizable(True)
             panel=QWidget()
             panel.setObjectName('camPage')
             scroll.setWidget(panel)
-            self.page.addTab(scroll,self.t[key])
+            idx=self.page.addTab(scroll,self.t[key])
+            self.page.setTabToolTip(idx,self.t[key])
             return QVBoxLayout(panel)
         connection=body=tab('connections')
         form=QFormLayout()
@@ -120,16 +127,16 @@ class CamDialog(QDialog):
         self.protocol.currentTextChanged.connect(lambda protocol:self.port.setValue(cam.transfer.TRANSPORTS[protocol]))
         self.buttons={}
         def row(layout,*keys):
-            line=QHBoxLayout()
+            line=[]
             for key in keys:
                 b=QPushButton(self.t[key])
                 b.setAutoDefault(False)
                 b.setObjectName('cam_'+key)
                 b.setToolTip(b.text())
                 b.clicked.connect(lambda _,k=key:self.act(k))
-                line.addWidget(b)
+                line.append(b)
                 self.buttons[key]=b
-            layout.addLayout(line)
+            layout.addWidget(ActionGrid(line,4))
         row(connection,'test_files')
         row(body,'test_ssh')
         def update_protocol(*_):
@@ -151,7 +158,7 @@ class CamDialog(QDialog):
         self.editor=QPlainTextEdit()
         self.editor.setObjectName('cam_editor')
         self.editor.setReadOnly(True)
-        self.editor.setMinimumHeight(round(480*scale))
+        self.editor.setMinimumHeight(max(110,min(round(360*scale),limit.height()//3)))
         self.editor.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.editor.setPlaceholderText(self.t['read'])
         self.location=QLabel()

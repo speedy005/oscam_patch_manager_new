@@ -756,7 +756,9 @@ class SplashSoundManager:
             if any(word in stem for word in keywords):
                 return path
 
-        # Nur für den Startsound wird eine Fallback-Datei verwendet.
+        # Only automatic profiles may use the bundled short cue.
+        if event == "impact":
+            return by_name.get("chord.wav")
         if event == "startup" and self.files:
             return self.files[0]
 
