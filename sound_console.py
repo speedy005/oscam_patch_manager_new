@@ -1,4 +1,4 @@
-"""Placement of the two ordinary Qt audio status lines in the live console."""
+"""Placement of the two ordinary audio status lines in the live console."""
 
 FOOTER_MARKER = 'id="opm-system-check-complete"'
 PALETTE = {
@@ -16,6 +16,7 @@ class SoundConsoleStatus:
         self.waiting = True
         self.pending = set()
         self.reported = set()
+        self.backends = {}
         self.anchor = None
         self.placed = {}
 
@@ -41,9 +42,10 @@ class SoundConsoleStatus:
         self._flush()
 
     def receive(self, name, backend):
-        if name not in PALETTE or backend != "Qt Multimedia":
+        if name not in PALETTE or backend not in ("Qt Multimedia", "Windows WAV"):
             return False
         if name not in self.reported:
+            self.backends[name] = backend
             self.reported.add(name)
             self.pending.add(name)
             if not self.waiting:
@@ -100,7 +102,7 @@ class SoundConsoleStatus:
             cursor.insertBlock(block_format, fmt)
         cursor.insertText(f"[SOUND] {name}: ", fmt)
         fmt.setForeground(QColor(backend_color))
-        cursor.insertText("Qt Multimedia", fmt)
+        cursor.insertText(self.backends[name], fmt)
         block = cursor.block()
         # At the document end leave a neutral paragraph for subsequent
         # logging, so the smaller centered sound format cannot leak into it.

@@ -19,6 +19,10 @@ def style_tools(owner,dialog):
     from themes import DIFF_COLORS, current_diff_colors
     from PyQt6.QtGui import QColor
     scale=getattr(getattr(owner,'interface_scale',None),'percent',100)/100
+    if dialog.property('receiverLayout'):
+        # Qt already applies monitor DPI. Fit additional user zoom to logical space.
+        area=dialog.screen().availableGeometry()
+        scale=min(scale,max(1.0,min(area.height()/700,area.width()/930)))
     box=getattr(owner,'color_box',None)
     palette=DIFF_COLORS.get(box.currentText() if box else '',
                             getattr(owner,'current_diff_colors',current_diff_colors))
@@ -37,6 +41,12 @@ def style_tools(owner,dialog):
             border-radius:4px; padding:4px; font-size:{max(8,10*scale):g}pt;
         }}
     """)
+    if dialog.property('receiverLayout') and dialog.screen().availableGeometry().height()<620:
+        dialog.setStyleSheet(dialog.styleSheet()+'''
+            QWidget#camPage QPushButton {padding: 3px 6px;}
+            QWidget#camPage QComboBox, QWidget#camPage QLineEdit,
+            QWidget#camPage QSpinBox {padding-top: 2px; padding-bottom: 2px;}
+        ''')
     return scale
 
 

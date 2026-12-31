@@ -132,8 +132,11 @@ from gui_screen_fit import ScreenDialog, usable_size
 
 
 class UpdateDialog(ScreenDialog):
-    def __init__(self, parent):
+    def __init__(self, parent, *, log=False):
         super().__init__(parent)
+        self._settings = getattr(parent, "_window_settings", None)
+        self._size_key = "window/install_log_size" if log else "window/update_prompt_size"
+        self.finished.connect(self._save_size)
         from button_icons import button_icon
         from themes import DIFF_COLORS
         from PyQt6.QtGui import QColor
@@ -165,16 +168,27 @@ class UpdateDialog(ScreenDialog):
             """)
         apply_style(selector.currentText() if selector is not None else "Classics")
         if selector is not None:
-            selector.currentTextChanged.connect(apply_style)
-            self.finished.connect(lambda _: selector.currentTextChanged.disconnect(apply_style))
+            connection = selector.currentTextChanged.connect(apply_style)
+            self.destroyed.connect(lambda *_: QObject.disconnect(connection))
 
+
+    def _save_size(self, *_):
+        if self._settings is not None:
+            size = self.normalGeometry().size() if self.isMaximized() else self.size()
+            if size.isValid():
+                self._settings.setValue(self._size_key, size)
+                self._settings.sync()
 
     def fit_screen(self, center=False):
         if self.screen() and not (self.isMaximized() or self.isFullScreen() or self.isMinimized()):
             area = self.screen().availableGeometry()
             if area != getattr(self, "_last_area", None):
                 self._last_area = area
-                size = QSize(min(880, round(area.width() * .66)), min(650, round(area.height() * .76)))
+                size = QSize(min(650, round(area.width() * .58)), min(450, round(area.height() * .62)))
+                if self._settings is not None:
+                    saved = self._settings.value(self._size_key)
+                    if isinstance(saved, QSize) and saved.width()>=320 and saved.height()>=180:
+                        size = saved
                 self.resize(size.boundedTo(usable_size(area)))
                 center = True
         super().fit_screen(center)
@@ -256,7 +270,7 @@ def installation_window(parent, language, version):
     from PyQt6.QtWidgets import QProgressBar
     from release_text import label
     title = label(language, "log")
-    dialog = UpdateDialog(parent)
+    dialog = UpdateDialog(parent, log=True)
     dialog.setWindowTitle(f"{title} · {version or 'OSCam'}")
     dialog.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
     dialog.setSizeGripEnabled(True)
@@ -275,8 +289,8 @@ def installation_window(parent, language, version):
 
     apply_palette(selector.currentText() if selector is not None else "Classics")
     if selector is not None:
-        selector.currentTextChanged.connect(apply_palette)
-        dialog.finished.connect(lambda _: selector.currentTextChanged.disconnect(apply_palette))
+        connection = selector.currentTextChanged.connect(apply_palette)
+        dialog.destroyed.connect(lambda *_: QObject.disconnect(connection))
     progress.setRange(0, 100)
     progress.setValue(0)
     progress.setTextVisible(False)

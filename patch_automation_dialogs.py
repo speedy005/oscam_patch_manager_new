@@ -14,6 +14,8 @@ from themes import current_diff_colors
 CAPTIONS = {
     "de": ("OK", "Abbrechen", "Ja", "Nein"),
     "en": ("OK", "Cancel", "Yes", "No"),
+    "es": ("Aceptar", "Cancelar", "Sí", "No"),
+    "pt": ("OK", "Cancelar", "Sim", "Não"),
     "it": ("OK", "Annulla", "Sì", "No"),
     "pl": ("OK", "Anuluj", "Tak", "Nie"),
     "tr": ("Tamam", "İptal", "Evet", "Hayır"),

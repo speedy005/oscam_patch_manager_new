@@ -69,6 +69,7 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(len({row[k] for row in table.values()}),8)
 
     def test_changelog_and_prompt(self):
+        version = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
         ns = {"re": __import__("re"), "quote": quote, "_fetch_release_notes": Mock(return_value="OK")}
         tree = ast.parse((ROOT / "update_changelog.py").read_bytes())
         nodes = selected_nodes("update_changelog.py","TEXT")
@@ -80,11 +81,12 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(len(texts),4)
             self.assertTrue(all(v.strip() for v in texts))
             self.assertEqual(fields(texts[2]),["version"])
-            ns["fetch_release_notes"]("3.3.6",lang)
+            ns["fetch_release_notes"](version, lang)
             filename = ns["_fetch_release_notes"].call_args.args[1]
             suffix = {"en":"", "gr":".el"}.get(lang, "." + lang)
             self.assertEqual(filename, "CHANGELOG" + suffix + ".md")
-            self.assertEqual("# OSCam Patch-Manager 3.3.6", (ROOT / filename).read_text().splitlines()[0])
+            self.assertEqual(f"# OSCam Patch-Manager {version}",
+                             (ROOT / filename).read_text(encoding="utf-8").splitlines()[0])
 
 
 class UpdatePresentationTests(unittest.TestCase):

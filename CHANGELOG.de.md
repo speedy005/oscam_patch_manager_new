@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- „Abbrechen“ im Startbildschirm beendet den Start, ohne das Hauptfenster zu öffnen.
+- CAM-Rollout mit Dateivergleich, Sicherung und Wiederherstellung. Git-Sync zeigt den bestätigten Spiegelstand und die EMU-Folgestatus an. Die Soundwiedergabe und die Update-Fenster wurden überarbeitet.
+- Danke an Delpiero für den CAM-Rollout-Prototyp und die Ideen für nummerierte Schritte, einen lokalen Arbeitsbereich und einen integrierten Startskript-Editor.
+
 # OSCam Patch-Manager 3.3.6
 
 - Kompaktere Updatefenster mit begrenzter Startgröße und hervorgehobener Überschrift.

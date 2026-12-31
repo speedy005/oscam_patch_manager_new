@@ -4,6 +4,7 @@ from center_layout import ActionGrid, configure_window
 from pathlib import Path
 from datetime import datetime
 import secrets
+import json
 from PyQt6.QtCore import QByteArray, QMimeData, Qt, QUrl, QThread, pyqtSignal, QLocale, QDate, QTimer, QSize
 from PyQt6.QtGui import QKeySequence, QDesktopServices, QPixmap, QImageReader, QIcon
 from PyQt6.QtWidgets import (QApplication,QCheckBox,QComboBox,QDialog,QFileDialog,QFormLayout,
@@ -24,6 +25,81 @@ def texts(owner):
 def folder(owner):
     owner.app_paths.ensure_config_dir()
     return core.private_dir(owner.app_paths.config_dir/'receiver')
+
+
+def read_state(path):
+    try:
+        state=json.loads(core.bounded(path,16384))
+        return state if isinstance(state,dict) else {}
+    except (OSError,ValueError,TypeError):
+        return {}
+
+
+def write_state(path,**values):
+    core.atomic(path,json.dumps(values,ensure_ascii=True).encode())
+
+
+def restore_window(dialog,path):
+    if path.is_file():
+        try:
+            dialog.restoreGeometry(QByteArray(core.bounded(path,4096)))
+            dialog.fit_screen()
+        except (OSError,ValueError):
+            pass
+
+
+def bind_profile_window(dialog,owner,kind):
+    """Only store geometry. Never serialize the dialog or its input widgets."""
+    profile=getattr(owner,'initial',None)
+    if profile is not None:
+        token=profile.id
+        home=owner.home
+    else:
+        name=getattr(owner,'active_name',None)
+        if not name or name not in owner.store.rows:
+            return
+        from cam_access import identity
+        token=identity(name,owner.store.rows[name][0])
+        home=owner.store.home
+    path=home/(kind+'-'+token+'.bin')
+    dialog.center_on_show=not path.is_file()
+    restore_window(dialog,path)
+    def save(*_):
+        try:
+            core.atomic(path,bytes(dialog.saveGeometry()))
+        except (OSError,ValueError):
+            QMessageBox.warning(owner,dialog.windowTitle(),owner.t['geometry_error'])
+    dialog.finished.connect(save)
+
+
+def profile_input(owner,title,prompt):
+    from gui_screen_fit import AdaptiveDialog
+    from system_tools import style_tools
+    d=AdaptiveDialog(owner)
+    d.setProperty('receiverLayout',True)
+    d.factor=style_tools(owner,d)
+    d.setWindowTitle(title)
+    layout=d.make_content()
+    label=QLabel(prompt)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    label.setWordWrap(True)
+    field=QLineEdit()
+    label.setBuddy(field)
+    field.setAccessibleName(prompt)
+    layout.addWidget(label)
+    layout.addWidget(field)
+    yes=QPushButton(title)
+    no=QPushButton(owner.t['cancel_close'])
+    yes.clicked.connect(d.accept)
+    no.clicked.connect(d.reject)
+    layout.addWidget(ActionGrid([yes,no]))
+    d.fit_content(620,210)
+    bind_profile_window(d,owner,"ssh-key" if hasattr(owner,"initial") else "multiboot")
+    field.setFocus()
+    ok=d.exec()==QDialog.DialogCode.Accepted
+    value=field.text()
+    d.deleteLater()
+    return value,ok
 
 
 def ask(owner,title,details=''):
@@ -63,7 +139,56 @@ class Probe(QThread):
             self.args=()
 
 
-class PrivateLogInput(QPlainTextEdit):
+def short_caption(text,width):
+    """Wrap a long translated command at the word nearest its middle."""
+    limit=22 if width<620 else 32
+    words=text.split()
+    if width>=810 or len(text)<=limit or len(words)<2:
+        return text
+    split=min(range(1,len(words)),key=lambda i:abs(len(' '.join(words[:i]))-len(text)/2))
+    return ' '.join(words[:split])+'\n'+' '.join(words[split:])
+
+
+class ShortEditor(QPlainTextEdit):
+    def sizeHint(self):
+        hint=super().sizeHint()
+        hint.setHeight(min(hint.height(),max(88,self.fontMetrics().height()*5)))
+        return hint
+
+
+class FormPair(QWidget):
+    """Use two columns on wide, short viewports. Stack on narrow screens."""
+    def __init__(self,parent):
+        super().__init__(parent)
+        from PyQt6.QtWidgets import QBoxLayout
+        self.box=QBoxLayout(QBoxLayout.Direction.TopToBottom,self)
+        self.box.setContentsMargins(0,0,0,0)
+        self.left,self.right=QFormLayout(),QFormLayout()
+        for form in (self.left,self.right):
+            form.setVerticalSpacing(3)
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            self.box.addLayout(form,1)
+
+    def eventFilter(self,viewport,event):
+        from PyQt6.QtCore import QEvent
+        if event.type() in (QEvent.Type.Resize,QEvent.Type.Show):
+            self.arrange(viewport)
+        return super().eventFilter(viewport,event)
+
+    def arrange(self,viewport):
+        direction=self.box.Direction
+        threshold=max(730,self.left.minimumSize().width()+self.right.minimumSize().width()+60)
+        wide=viewport.width()>=threshold and viewport.height()<540
+        self.box.setDirection(direction.LeftToRight if wide else direction.TopToBottom)
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        viewport=self.parentWidget().parentWidget()
+        viewport.installEventFilter(self)
+        self.arrange(viewport)
+
+
+class PrivateLogInput(ShortEditor):
     """Allow paste and editing without exporting selected log data."""
 
     def createMimeDataFromSelection(self):
@@ -96,6 +221,7 @@ class ReceiverDialog(ScreenDialog):
     def __init__(self,owner):
         super().__init__(owner)
         from system_tools import style_tools
+        self.setProperty('receiverLayout',True)
         scale=style_tools(owner,self)
         configure_window(self,"receiver_center")
         self.center_on_show=False
@@ -108,8 +234,8 @@ class ReceiverDialog(ScreenDialog):
         available=owner.screen().availableGeometry()
         self.geometry_path=self.store.home/'window.bin'
         limit=usable_size(available)
-        self.resize(min(limit.width(),max(620,round(960*scale))),
-                    min(limit.height(),max(480,round(820*scale))))
+        self.resize(min(limit.width(),max(860,round(1080*scale))),
+                    min(limit.height(),max(690,round(860*scale))))
         if self.geometry_path.exists():
             try:
                 self.restoreGeometry(QByteArray(core.bounded(self.geometry_path,4096)))
@@ -123,7 +249,11 @@ class ReceiverDialog(ScreenDialog):
         self.result.setTextFormat(Qt.TextFormat.PlainText)
         self.result.setWordWrap(True)
         self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        layout.addWidget(self.result)
+        self.result_panel=ControlScrollArea()
+        self.result_panel.setWidgetResizable(True)
+        self.result_panel.setWidget(self.result)
+        layout.addWidget(self.result_panel)
+        self.result_panel.setFixedHeight(self.result.fontMetrics().height()*2+8)
         self.close_btn=QPushButton(self.t['close'])
         self.close_btn.clicked.connect(self.reject)
         layout.addWidget(self.close_btn)
@@ -131,7 +261,16 @@ class ReceiverDialog(ScreenDialog):
         self.logs()
         self.files()
         self.generator()
-        self.reload()
+        self.active_path=self.store.home/'active-receiver.json'
+        self.active_name=None
+        self.active_address=None
+        self.default_size=self.size()
+        self.reload(read_state(self.active_path).get('name'))
+        if self.active_name:
+            index=read_state(self.port_path).get("tab")
+            if type(index) is int and 0<=index<self.tabs.count():
+                self.tabs.setCurrentIndex(index)
+        self.tabs.setElideMode(Qt.TextElideMode.ElideNone)
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
             button.ensurePolished()
@@ -147,7 +286,12 @@ class ReceiverDialog(ScreenDialog):
 
     def save_window(self,*_):
         try:
-            core.atomic(self.geometry_path,bytes(self.saveGeometry()))
+            if self.active_name in self.store.rows:
+                core.atomic(self.geometry_path,bytes(self.saveGeometry()))
+                write_state(self.port_path,port=self.localport.value(),tab=self.tabs.currentIndex())
+                write_state(self.active_path,name=self.active_name)
+            elif not self.store.rows:
+                core.atomic(self.store.home/'window.bin',bytes(self.saveGeometry()))
         except (OSError,ValueError):
             QMessageBox.warning(self,self.windowTitle(),self.t['geometry_error'])
 
@@ -158,13 +302,18 @@ class ReceiverDialog(ScreenDialog):
         scroll.setWidgetResizable(True)
         scroll.setWidget(page)
         self.tabs.addTab(scroll,self.t.get(key,key))
-        return QVBoxLayout(page)
+        layout=QVBoxLayout(page)
+        layout.setContentsMargins(6,5,6,5)
+        layout.setSpacing(4)
+        return layout
 
     def actions(self,layout,*entries):
         buttons=[]
         for key,callback in entries:
             b=QPushButton(self.t[key])
             b.setObjectName('rx_'+key)
+            b.setText(short_caption(self.t[key],self.screen().availableGeometry().width()))
+            b.setAccessibleName(self.t[key])
             b.clicked.connect(lambda _,fn=callback:self.safe(fn))
             buttons.append(b)
         layout.addWidget(ActionGrid(buttons,4))
@@ -182,6 +331,8 @@ class ReceiverDialog(ScreenDialog):
         page=self.tab('profiles')
         self.profile=QComboBox()
         self.profile.setEditable(True)
+        self.profile.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.profile.setMinimumContentsLength(12)
         self.profile.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.profile.activated.connect(self.select)
         self.profile.editTextChanged.connect(lambda *_: self.clear_login())
@@ -194,18 +345,18 @@ class ReceiverDialog(ScreenDialog):
         self.user=QLineEdit()
         self.password=QLineEdit()
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
-        form=QFormLayout()
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        fields=FormPair(page.parentWidget())
         for label,field in [('name',self.profile),('host',self.ip),('port',self.port),
                             ('WebIf',self.scheme),('user',self.user),('pass',self.password)]:
             field.setToolTip(self.t.get(label,label))
+            form=fields.left if label in ('name','host','port') else fields.right
             form.addRow(field.toolTip(),field)
-        page.addLayout(form)
+        page.addWidget(fields)
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
-        self.actions(page,('add_image',self.add_image))
-        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)),('cam',self.manage_cam))
+        self.actions(page,('add_image',self.add_image),('cam',self.manage_cam))
+        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)))
         hint=QLabel(self.t['vault']+' · '+self.t['secure'])
         hint.setWordWrap(True)
         page.addWidget(hint)
@@ -213,7 +364,7 @@ class ReceiverDialog(ScreenDialog):
         self.switch_tls=QPushButton(self.t['switch_tls'])
         self.switch_tls.clicked.connect(self.use_https)
         page.addWidget(self.switch_tls)
-        self.auto=QCheckBox(self.t['auto'])
+        self.auto=QCheckBox(short_caption(self.t['auto'],self.screen().availableGeometry().width()))
         page.addWidget(self.auto)
         self.refresh_timer=QTimer(self)
         self.refresh_timer.setSingleShot(True)
@@ -272,16 +423,46 @@ class ReceiverDialog(ScreenDialog):
     def select(self,index):
         if index<0:
             return
-        host,port,secure=self.store.rows[self.profile.itemText(index)]
+        name=self.profile.itemText(index)
+        host,port,secure=self.store.rows[name]
+        if (self.active_name,self.active_address)!=(name,[host,port,secure]):
+            if self.active_name in self.store.rows:
+                self.save_window()
+            self.active_name=name
+            self.active_address=[host,port,secure]
+            from cam_access import identity
+            token=identity(name,host)
+            self.geometry_path=self.store.home/('receiver-'+token+'.bin')
+            self.port_path=self.store.home/('generator-'+token+'.json')
+            self.output.clear()
+            value=read_state(self.port_path).get('port',8888)
+            self.localport.setValue(value if type(value) is int and 1024<=value<=65535 else 8888)
+            if self.geometry_path.is_file():
+                restore_window(self,self.geometry_path)
+            elif not self.isMaximized():
+                self.resize(self.default_size)
+                self.fit_screen()
         self.ip.setText(host)
         self.port.setValue(port)
         self.scheme.setCurrentIndex(0 if secure else 1)
         self.clear_login()
+        if self.profile.currentText()==name:
+            try:
+                pair=core.vault(core.endpoint(host,port,secure),'load',profile=name)
+                self.user.setText(pair[0])
+                self.password.setText(pair[1])
+            except Exception:
+                # A locked, missing or unavailable vault never implies a plaintext fallback.
+                pass
 
     def reload(self,name=None):
+        if not self.store.rows:
+            self.active_name=self.active_address=None
+            self.localport.setValue(8888)
+            self.output.clear()
         self.profile.clear()
         self.profile.addItems(sorted(self.store.rows))
-        if name in self.store.rows:
+        if isinstance(name,str) and name in self.store.rows:
             self.profile.setCurrentText(name)
             self.profile.setCurrentIndex(self.profile.findText(name))
         self.ip.clear()
@@ -289,10 +470,9 @@ class ReceiverDialog(ScreenDialog):
         self.select(self.profile.currentIndex())
 
     def add_image(self):
-        from PyQt6.QtWidgets import QInputDialog
         current=self.profile.currentText().strip()
         core.require(self.store.rows.get(current)==self.address())
-        image,ok=QInputDialog.getText(self,self.t['add_image'],self.t['image_name'])
+        image,ok=profile_input(self,self.t['add_image'],current+' · '+self.t['image_name'])
         if not ok:
             return
         name=core.image_name(current,image.strip())
@@ -329,7 +509,7 @@ class ReceiverDialog(ScreenDialog):
         saved_address=self.address()
         login=self.user.text(),self.password.text()
         self.reload(name)
-        if saved_address==self.address():
+        if saved_address==self.address() and any(login):
             self.user.setText(login[0])
             self.password.setText(login[1])
         self.result.setText(self.t['done'])
@@ -351,7 +531,7 @@ class ReceiverDialog(ScreenDialog):
         url=core.endpoint(*self.address())
         core.account(url)
         profile=self.profile.currentText().strip()
-        if core.IMAGE_SEPARATOR in profile:
+        if profile in self.store.rows or core.IMAGE_SEPARATOR in profile:
             core.require(self.store.rows.get(profile)==self.address())
         if action!='load' and not ask(self,self.t[action],profile+' · '+url):
             return
@@ -364,6 +544,16 @@ class ReceiverDialog(ScreenDialog):
                 self.clear_login()
             self.result.setText(self.t['done'])
         except Exception:
+            # Old base accounts were scoped only to the URL. Never auto-assign them.
+            if action=='load' and profile and core.IMAGE_SEPARATOR not in profile:
+                try:
+                    pair=core.vault(url,'load')
+                    if pair and ask(self,self.t['load'],url+' → '+profile+' · '+pair[0]):
+                        self.user.setText(pair[0])
+                        self.password.setText(pair[1])
+                        return
+                except Exception:
+                    pass
             self.result.setText(self.t['missing'])
 
     def check(self,copy_result=False,automatic=False):
@@ -416,8 +606,28 @@ class ReceiverDialog(ScreenDialog):
             self.refresh_timer.start()
 
     def reject(self):
-        if self.worker is None:
-            super().reject()
+        if self.worker is not None:
+            return
+        name=self.profile.currentText().strip()
+        if name and self.store.rows.get(name)!=self.address():
+            box=QMessageBox(self)
+            box.setTextFormat(Qt.TextFormat.PlainText)
+            box.setWindowTitle(self.windowTitle())
+            box.setText(self.t['save']+' · '+name+' · '+self.ip.text()+'?')
+            roles=QMessageBox.StandardButton
+            box.setStandardButtons(roles.Yes|roles.No|roles.Cancel)
+            for role,key in ((roles.Yes,'yes'),(roles.No,'no'),(roles.Cancel,'cancel_close')):
+                box.button(role).setText(self.t[key])
+            box.setDefaultButton(roles.Cancel)
+            choice=box.exec()
+            if choice==roles.Yes:
+                self.safe(self.save)
+                if self.store.rows.get(name)!=self.address():
+                    return
+            elif choice!=roles.No:
+                return
+        self.password.clear()
+        super().reject()
 
     def closeEvent(self,event):
         if self.worker is not None:
@@ -430,7 +640,7 @@ class ReceiverDialog(ScreenDialog):
         self.raw=PrivateLogInput()
         self.raw.setPlaceholderText(self.t['logs'])
         self.raw.setUndoRedoEnabled(False)
-        self.preview=QPlainTextEdit()
+        self.preview=ShortEditor()
         self.preview.setReadOnly(True)
         self.raw.textChanged.connect(self.log_edited)
         self.preview_value=''
@@ -438,10 +648,10 @@ class ReceiverDialog(ScreenDialog):
         hint=QLabel(self.t['paste'])
         hint.setWordWrap(True)
         page.addWidget(hint)
-        page.addWidget(self.raw)
-        self.actions(page,('preview',self.summarize))
-        page.addWidget(self.preview)
-        self.actions(page,('copy',self.copy))
+        for editor in (self.raw,self.preview):
+            editor.setMinimumHeight(editor.fontMetrics().height()*3+10)
+            page.addWidget(editor,1)
+        self.actions(page,('preview',self.summarize),('copy',self.copy))
 
     def log_edited(self):
         self.invalidate_preview()
@@ -515,7 +725,7 @@ class ReceiverDialog(ScreenDialog):
         self.localport.setValue(8888)
         page.addWidget(QLabel(self.t['port']))
         page.addWidget(self.localport)
-        self.output=QPlainTextEdit()
+        self.output=ShortEditor()
         self.output.setReadOnly(True)
         self.localport.valueChanged.connect(self.output.clear)
         self.actions(page,('generate',self.generate))

@@ -77,20 +77,20 @@ class PatchAudioTests(unittest.TestCase):
         with patch("sys.platform", "linux"), patch("shutil.which", return_value=None):
             self.assertFalse(audio.standalone("start"))
 
-    def test_check_result_cancels_pending_start(self):
+    def test_check_result_preserves_pending_start(self):
         import ast
         tree = ast.parse((Path(audio.__file__).parent / "ui_sound.py").read_text(encoding="utf-8"))
         methods = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
-                   and n.name in ("check_sound", "_stop_group")]
+                   and n.name == "check_sound"]
         ns = {}
         exec(compile(ast.Module(methods, []), "ui_sound.py", "exec"), ns)
         manager = Mock(_effects={n: Mock() for n in ("login", "start", "success", "error")},
                        _pending={"login": 1, "start": 2}, _processes={"start": Mock()},
                        _windows_fallback=False)
-        manager._stop_group = ns["_stop_group"].__get__(manager)
+        process = manager._processes["start"]
         ns["check_sound"](manager, "success")
-        self.assertEqual(manager._pending, {})
-        self.assertEqual(manager._processes, {})
-        manager._effects["login"].stop.assert_called_once()
-        manager._stop_process.assert_called_once()
+        self.assertEqual(manager._pending, {"login": 1, "start": 2})
+        self.assertIs(manager._processes["start"], process)
+        manager._effects["login"].stop.assert_not_called()
+        manager._stop_process.assert_not_called()
         manager.play.assert_called_once_with("success")

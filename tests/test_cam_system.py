@@ -54,6 +54,39 @@ class Service(unittest.TestCase):
         with self.assertRaises(Exception):
             self.p.path('../oscam.conf')
 
+    def test_paired_config(self):
+        before=self.f.data
+        old=self.a.save(before)
+        after,name=c.transaction(self.f,self.a,'write',before,'[webif]\n')
+        edited=name[:-4]+'.edited.enc'
+        self.assertEqual(self.a.load(old),before)
+        self.assertEqual(self.a.load(name),before)
+        self.assertEqual(self.a.load(edited),after)
+        self.assertNotIn(after,(self.a.home/edited).read_bytes())
+        self.assertLess(self.a.versions().index(name),self.a.versions().index(edited))
+        other=c.Archive(self.home,self.p,'oscam.user',self.v)
+        self.assertFalse(other.versions())
+        restored,second=c.transaction(self.f,self.a,'rollback',after,version=name)
+        self.assertEqual(restored,before)
+        self.assertEqual(self.a.load(second),after)
+        self.assertEqual(self.a.load(second[:-4]+'.edited.enc'),before)
+        (self.a.home/edited).write_bytes((self.a.home/name).read_bytes())
+        with self.assertRaisesRegex(c.CamError,'archive_error'):
+            self.a.load(edited)
+
+    def test_pair_failure_before_transfer(self):
+        before=self.f.data
+        store=self.a._store
+        def fail_second(name,data):
+            if name.endswith('.edited.enc'):
+                raise OSError('disk full')
+            return store(name,data)
+        with patch.object(self.a,'_store',fail_second), patch.object(self.f,'write') as write:
+            with self.assertRaises(OSError):
+                c.transaction(self.f,self.a,'write',before,'[webif]\n')
+            write.assert_not_called()
+        self.assertEqual(self.a.load(self.a.versions()[0]),before)
+
     def test_restore(self):
         before=self.f.data
         after,name=c.transaction(self.f,self.a,'write',before,'[webif]\n')

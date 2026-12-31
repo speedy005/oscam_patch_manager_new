@@ -388,6 +388,7 @@ class StartupSettingsDialog(ModuleViewDialog):
                 language=self.language,
             )
             self._preview_window.finished.connect(self._preview_finished)
+            self._preview_window.cancelled.connect(self._preview_finished)
             self._preview_window.show()
         except Exception as exc:
             self._preview_window = None

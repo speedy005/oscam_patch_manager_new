@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- Anulowanie na ekranie startowym przerywa uruchamianie bez otwierania okna głównego.
+- Wdrażanie CAM obejmuje porównywanie plików, kopie zapasowe i przywracanie. Git Sync pokazuje zweryfikowaną rewizję kopii lustrzanej i stan procesów EMU. Zmieniono odtwarzanie dźwięku i okna aktualizacji.
+- Dziękujemy Delpiero za prototyp wdrażania CAM oraz pomysły na numerowane kroki, lokalny obszar roboczy i wbudowany edytor skryptów startowych.
+
 # OSCam Patch-Manager 3.3.6
 
 - Mniejsze okna aktualizacji z ograniczonym rozmiarem początkowym i wyróżnionym tytułem.

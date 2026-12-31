@@ -94,15 +94,24 @@ class SoundConsoleTests(unittest.TestCase):
         exec(compile(ast.Module(body=[method], type_ignores=[]),
                      "<sound-report>", "exec"), namespace)
         calls = []
-        owner = SimpleNamespace(_reported=set(), console_status_callback=lambda *args: calls.append(args) or True)
+        reports = []
+        owner = SimpleNamespace(playback_report=SimpleNamespace(emit=lambda *args: reports.append(args)),
+                                _reported=set(), console_status_callback=lambda *args: calls.append(args) or True)
         with redirect_stdout(io.StringIO()) as output:
             for name in ("info", "login", "start", "success", "revision", "click"):
                 namespace["_report"](owner, name, "Qt Multimedia")
             namespace["_report"](owner, "click", "Qt Multimedia")
             namespace["_report"](owner, "revision", "no local audio backend available")
+        self.assertEqual(reports.count(("click", "Qt Multimedia")), 2)
         self.assertEqual(calls, [("revision", "Qt Multimedia"), ("click", "Qt Multimedia")])
         self.assertEqual(output.getvalue().splitlines(),
                          ["[SOUND] revision: no local audio backend available"])
+
+    def test_windows_backend_label(self):
+        console = FakeConsole()
+        self.assertTrue(console.receive("click", "Windows WAV"))
+        self.assertEqual(console.backends["click"], "Windows WAV")
+        self.assertFalse(console.receive("click", "Windows WAV failed, retrying via Qt"))
 
     def test_marker_and_gui_connections(self):
         source = (ROOT / "system_check.py").read_text(encoding="utf-8")

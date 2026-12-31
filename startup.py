@@ -767,7 +767,7 @@ def main():
             app.exit(1)
 
     def launch_main_gui():
-        QTimer.singleShot(200, actually_start)
+        QTimer.singleShot(0, actually_start)
 
     # Splash-Einstellungen aus der zentralen config.json laden.
     splash_config = {}
@@ -824,6 +824,7 @@ def main():
                 sound_profile=selected_sound_profile,
             )
             splash.finished.connect(launch_main_gui)
+            splash.cancelled.connect(app.quit, Qt.ConnectionType.QueuedConnection)
             splash.show()
         except Exception as exc:
             print(_startup_text("splash_skipped", error=exc))

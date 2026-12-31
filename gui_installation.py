@@ -753,51 +753,28 @@ class PatchManagerInstallationMixin:
             self.info_text.append(start_msg)
         QApplication.processEvents()
 
-        # 1. Dateien zählen (mit Ausschluss von .git für Speed & Stabilität)
-        all_items = []
-        exclude_dirs = {".git", "__pycache__", ".github"}
-        
-        try:
-            for root, dirs, files in os.walk(base_path):
-                # Verzeichnisse im Set ausschließen
-                dirs[:] = [d for d in dirs if d not in exclude_dirs]
-                
-                for name in dirs + files:
-                    all_items.append(os.path.join(root, name))
-                
-                QApplication.processEvents() # Verhindert "Keine Rückmeldung"
-        except Exception as e:
+        from platform_services import repair_owner_permissions
+        errors = []
+
+        def progress(scanned):
+            if scanned % 32 == 0:
+                if pbar:
+                    pbar.setFormat(t["permission_fix_progress"])
+                QApplication.processEvents()
+
+        count = repair_owner_permissions(base_path, errors.append, progress)
+        if errors:
+            from html import escape
+            if pbar:
+                pbar.set_error_caption(t["permission_fix_error"])
             if hasattr(self, "info_text"):
-                self.info_text.append(f"<span style='color:red'>{t['permission_fix_error']} {e}</span>")
-
-        total = len(all_items)
-        if total == 0:
-            if pbar: pbar.hide()
-            return
-
-        # 2. Rechte setzen
-        count = 0
-        for path in all_items:
-            try:
-                # 0o777 für Ordner, 0o666 für Dateien
-                os.chmod(path, 0o777 if os.path.isdir(path) else 0o666)
-                count += 1
-                
-                # Progress Update
-                if pbar and count % 2 == 0:
-                    val = int((count / total) * 100)
-                    pbar.setValue(val)
-                    msg = t["permission_fix_progress"]
-                    pbar.setFormat(f"🔐 {msg} {val}%")
-                    QApplication.processEvents() 
-            except:
-                continue
-
-        # 3. ABSCHLUSS
+                for error in errors:
+                    self.info_text.append(escape(f"{t['permission_fix_error']} {error}"))
+            return False
         if pbar:
             pbar.setValue(100)
             pbar.setFormat(t["permission_fix_completed"])
-        
+
         if "safe_play" in globals():
             safe_play("complete.oga")
 

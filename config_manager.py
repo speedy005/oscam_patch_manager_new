@@ -115,6 +115,22 @@ def _config_manager_text(owner, text_key, **kwargs):
     return _CONFIG_MANAGER_TEXTS[language][text_key].format(**kwargs)
 
 
+def initialize_language(profile):
+    """Persist the initial selection even if the combo is already on DE."""
+    if "language" in profile:
+        return
+    from application_services import ConfigStore, ServiceError
+    store = ConfigStore(CONFIG_FILE)
+    try:
+        stored = store.read(default=default_build_paths())
+        if "language" not in stored:
+            stored = store.update_if_fingerprint({"language": "de"}, store.fingerprint_of(stored))
+        profile["language"] = stored["language"]
+    except (ServiceError, OSError, TimeoutError) as exc:
+        # Never overwrite a simultaneous edit or an invalid profile.
+        print(f"[CONFIG] language: {exc}", file=sys.__stderr__)
+
+
 def _update_preferences(path, changes, *, default=None):
     """Merge explicit fields with the latest profile under its existing file lock."""
     from application_services import ConfigStore

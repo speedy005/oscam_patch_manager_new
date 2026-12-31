@@ -55,7 +55,7 @@ def vault(url, action, user='', password='', *, profile=''):
     """Explicit native backends only. Never fall back to plaintext keyrings."""
     from webif_style_transfer import Vault
     identity = ('receiver-https:' if url.startswith('https://') else 'receiver-http:') + account(url)
-    if IMAGE_SEPARATOR in profile:
+    if profile:
         identity += ':' + digest(profile.encode())
     key = Vault()
     if action == 'forget':

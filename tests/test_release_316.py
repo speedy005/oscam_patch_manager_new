@@ -68,12 +68,13 @@ class Release316Tests(unittest.TestCase):
     def test_muting_invalidates_queued_and_pending_audio(self):
         tree = source("ui_sound.py")
         methods = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
-                   and n.name in ("_deliver", "_stop_all", "_loading_timeout")]
+                   and n.name in ("_deliver", "_submit", "_stop_all", "_loading_timeout")]
         ns = {}
         exec(compile(ast.Module(methods, []), "ui_sound.py", "exec"), ns)
         manager = SimpleNamespace(_generation=0, _effects={"click": Mock()},
                                   _processes={}, _windows_fallback=False,
                                   _waiting={"login": 8}, _pending={"click": 7}, _play_on_gui=Mock(), _fallback=Mock())
+        manager._submit = lambda name: ns["_submit"](manager, name)
         ns["_stop_all"](manager)
         self.assertEqual(manager._waiting, {})
         ns["_loading_timeout"](manager, "click", 7)

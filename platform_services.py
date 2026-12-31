@@ -837,3 +837,83 @@ def recover_legacy_migration(paths: AppPaths, *, action, max_file_size=16 * 1024
             journal["state"] = "active"
             _write_migration_journal(_migration_journal_path(paths), journal)
         return _resume_legacy_journal(paths, journal, max_file_size=max_file_size)
+
+
+def repair_owner_permissions(root, on_error, progress):
+    """Restore owner write access without widening group/other access or following links."""
+    excluded = {".git", ".github", "__pycache__", ".opm337", "backup", "auto-backup",
+                "sicherung", "backups"}
+    changed = scanned = 0
+
+    def safe(info):
+        return not (stat.S_ISLNK(info.st_mode) or
+                    getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+    def visit(directory):
+        nonlocal changed, scanned
+        try:
+            with os.scandir(directory) as entries:
+                names = [entry.name for entry in entries]
+        except OSError as exc:
+            on_error(exc)
+            return
+        for name in names:
+            scanned += 1
+            progress(scanned)
+            if name.casefold() in excluded:
+                continue
+            try:
+                if os.name == "nt":
+                    path = directory / name
+                    info = path.lstat()
+                else:
+                    info = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                if not safe(info):
+                    continue
+                folder = stat.S_ISDIR(info.st_mode)
+                if not folder and (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1):
+                    continue
+                if os.name == "nt":
+                    if folder:
+                        visit(path)
+                    elif not info.st_mode & stat.S_IWRITE:
+                        os.chmod(path, stat.S_IWRITE)
+                        changed += 1
+                    continue
+                if info.st_uid != os.getuid() or info.st_mode & (stat.S_ISUID | stat.S_ISGID):
+                    continue
+                needed = stat.S_IWUSR | (stat.S_IXUSR if folder else 0)
+                if not folder and info.st_mode & needed == needed:
+                    continue
+                flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+                fd = os.open(name, flags | (os.O_DIRECTORY if folder else 0), dir_fd=directory)
+                try:
+                    current = os.fstat(fd)
+                    if (not os.path.samestat(info, current) or current.st_uid != info.st_uid
+                            or current.st_mode != info.st_mode or current.st_nlink != info.st_nlink):
+                        raise PermissionError(name)
+                    if current.st_mode & needed != needed:
+                        os.fchmod(fd, stat.S_IMODE(current.st_mode) | needed)
+                        changed += 1
+                    if folder:
+                        visit(fd)
+                finally:
+                    os.close(fd)
+            except OSError as exc:
+                on_error(exc)
+
+    root = Path(root)
+    try:
+        if not safe(root.lstat()):
+            raise PermissionError(str(root))
+        if os.name == "nt":
+            visit(root)
+        else:
+            fd = os.open(root, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                visit(fd)
+            finally:
+                os.close(fd)
+    except OSError as exc:
+        on_error(exc)
+    return changed

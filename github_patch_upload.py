@@ -70,7 +70,7 @@ def github_upload_patch_file(
 ):
     """
     Lädt PATCH_FILE unter dem Dateinamen der geprüften EMU-Version hoch.
-    EMU 803 aktualisiert zusätzlich den bisherigen Standardpatch.
+    Der geprüfte Header bestimmt genau ein Ziel im Repository.
 
     Sicherheit:
     - GitHub-Token wird NICHT in die Repository-URL geschrieben.
@@ -695,8 +695,7 @@ sys.stdout.write(value)
         if emu_version is None:
             raise RuntimeError(TEXTS.get(lang, TEXTS["en"])["patch_variant_invalid"])
         patch_version = patch_data.split(b"\n", 1)[0].decode("utf-8-sig").strip()
-        variant_name = f"oscam-emu-{emu_version}.patch"
-        patch_names = (variant_name, "oscam-emu.patch") if emu_version == 803 else (variant_name,)
+        variant_name = {802: "oscam-emu.patch", 803: "oscam-emu-803.patch"}[emu_version]
 
         # ========================================================
         # Temporären Parent erzeugen
@@ -889,11 +888,10 @@ sys.stdout.write(value)
             text=progress_text["prepare"]
         )
 
-        for name in patch_names:
-            git_command(
-                ["update-index", "--add", "--cacheinfo", f"100644,{blob},{name}"],
-                cwd=temp_repo, env=git_env
-            )
+        git_command(
+            ["update-index", "--add", "--cacheinfo", f"100644,{blob},{variant_name}"],
+            cwd=temp_repo, env=git_env
+        )
 
         # ========================================================
         # Commit
@@ -925,7 +923,7 @@ sys.stdout.write(value)
         log(
             "github_upload_status",
             "warning",
-            files=", ".join(patch_names)
+            files=variant_name
         )
 
         # --------------------------------------------------------
@@ -979,7 +977,7 @@ sys.stdout.write(value)
         log(
             "github_file_label",
             "success",
-            files=", ".join(patch_names)
+            files=variant_name
         )
         log(
             "github_version_label",

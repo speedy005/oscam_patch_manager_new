@@ -1,4 +1,4 @@
-"""Read-only compatibility scanner for unified Git patches."""
+"""Read-only compatibility scanner for Git and GNU unified patches."""
 
 from button_icons import icon_button
 
@@ -58,6 +58,41 @@ _SCANNER_DYNAMIC_TEXTS = {'de': {'findings': '{count} Auffälligkeit(en) gefunde
                    'Not: Orijinal dosyalar değiştirilmedi.'}}
 
 
+_SCANNER_DYNAMIC_TEXTS.update({
+    "es": {"findings": "Resultados encontrados: {count}\n\n",
+           "summary": "\n\nParches analizados: {files}\nPares de bloques comparados: {compared}\n\nLos originales se conservaron intactos."},
+    "pt": {"findings": "Ocorrências encontradas: {count}\n\n",
+           "summary": "\n\nPatches analisados: {files}\nPares de blocos comparados: {compared}\n\nOs originais foram preservados."},
+})
+
+_EXTRA_TEXT = {
+    "Patch-Kompatibilitätsprüfung": ("Compatibilidad de parches", "Compatibilidade de patches"),
+    "Mehrere Unified-Diff-Patches gemeinsam auf Konflikte prüfen.": (
+        "Buscar conflictos entre parches en formato diff unificado.",
+        "Verificar conflitos entre patches no formato diff unificado."),
+    "Patch-Dateien hinzufügen": ("Añadir parches", "Adicionar patches"),
+    "Auswahl entfernen": ("Quitar selección", "Remover seleção"),
+    "Kompatibilität prüfen": ("Comprobar compatibilidad", "Verificar compatibilidade"),
+    "Prüfergebnisse erscheinen hier.": ("Aquí se mostrarán los resultados.", "Os resultados serão apresentados aqui."),
+    "Schließen": ("Cerrar", "Fechar"),
+    "Patch-Dateien auswählen": ("Seleccionar parches", "Selecionar patches"),
+    "Hinweis": ("Aviso", "Aviso"),
+    "Bitte mindestens zwei Patch-Dateien auswählen.": ("Selecciona al menos dos parches.", "Selecione pelo menos dois patches."),
+    "Lesefehler:\n": ("Error de lectura:\n", "Erro de leitura:\n"),
+    "DOPPELTE ÄNDERUNG": ("CAMBIO DUPLICADO", "ALTERAÇÃO DUPLICADA"),
+    "Ausgangszeile: ": ("Línea original: ", "Linha original: "),
+    "MÖGLICHER KONFLIKT": ("POSIBLE CONFLICTO", "POSSÍVEL CONFLITO"),
+    "bis ": ("a ", "a "),
+    "Keine überlappenden oder doppelten Änderungen erkannt.\nDas ist keine Garantie für vollständige Kompatibilität.": (
+        "No se detectaron cambios superpuestos ni duplicados.\nEsto no garantiza la compatibilidad total.",
+        "Não foram detetadas alterações sobrepostas ou duplicadas.\nIsto não garante compatibilidade total."),
+    "Dateien (*.patch *.diff);;Alle Dateien (*)": (
+        "Archivos (*.patch *.diff);;Todos los archivos (*)", "Ficheiros (*.patch *.diff);;Todos os ficheiros (*)"),
+}
+_EXTRA_TEXT["PATCH-KOMPATIBILITÄTSPRÜFUNG"] = tuple(
+    title.upper() for title in _EXTRA_TEXT["Patch-Kompatibilitätsprüfung"])
+
+
 def _scanner_dynamic_text(language, text_key, **kwargs):
     language = str(language).strip().lower()[:2]
     if language == "el":
@@ -68,58 +103,87 @@ def _scanner_dynamic_text(language, text_key, **kwargs):
     return table[text_key].format(**kwargs)
 
 
+def _unified_name(header):
+    # GNU diff separates the filename and timestamp with a tab.
+    name = header[4:].split("\t", 1)[0]
+    if name.startswith('"'):
+        name, = shlex.split(name)
+    if not name or name == "/dev/null":
+        raise ValueError(header[:120])
+    return name.removeprefix("./")
+
+
 def _parse_patch(path):
-    """Parse changed file sections and unified-diff hunks."""
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    """Read Git and GNU unified diffs, without applying or opening target paths."""
+    lines = Path(path).read_text(encoding="utf-8-sig", errors="replace").split("\n")
     files = []
     current = None
-    hunk = None
-
-    for line in text.splitlines():
-        if line.startswith("diff --git "):
-            if current is not None:
-                files.append(current)
-
-            try:
+    pending_git = None
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if line.startswith("diff "):
+            current = None
+            pending_git = None
+            if line.startswith("diff --git "):
                 parts = shlex.split(line)
-                old_path = parts[2]
-                new_path = parts[3]
-            except (ValueError, IndexError):
-                old_path = new_path = line
-
-            current = {
-                "path": new_path.removeprefix("b/"),
-                "hunks": [],
-            }
-            hunk = None
+                if len(parts) == 4:
+                    pending_git = parts[3].removeprefix("b/")
             continue
-
-        if current is None:
+        if line.startswith("--- ") and i < len(lines) and lines[i].startswith("+++ "):
+            old = line[4:].split("\t", 1)[0]
+            new = lines[i][4:].split("\t", 1)[0]
+            deletion = new == "/dev/null"
+            name = _unified_name(line if deletion else lines[i])
+            if (old.startswith("a/") or old == "/dev/null") and (new.startswith("b/") or deletion):
+                name = name.removeprefix("a/" if deletion else "b/")
+            current = {"path": pending_git or name, "hunks": []}
+            files.append(current)
+            pending_git = None
+            i += 1
             continue
-
-        match = re.match(
-            r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@",
-            line
-        )
-        if match:
-            hunk = {
-                "old_start": int(match.group(1)),
-                "old_count": int(match.group(2) or 1),
-                "new_start": int(match.group(3)),
-                "new_count": int(match.group(4) or 1),
-                "changes": [],
-            }
-            current["hunks"].append(hunk)
+        if line.startswith(("Binary files ", "GIT binary patch")):
+            raise ValueError(line[:120])
+        if not line.startswith("@@"):
             continue
+        match = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+        if current is None and pending_git:
+            current = {"path": pending_git, "hunks": []}
+            files.append(current)
+            pending_git = None
+        if not match or current is None:
+            raise ValueError(f"@@ ({i})")
+        old_left = int(match[2] or 1)
+        new_left = int(match[4] or 1)
+        changes = []
+        current["hunks"].append(dict(old_start=int(match[1]), old_count=old_left,
+                                     new_start=int(match[3]), new_count=new_left, changes=changes))
+        # Consume the declared ranges. A removed line beginning with '-- '
+        # followed by an added line beginning with '++ ' is ordinary content.
+        while old_left or new_left:
+            if i >= len(lines):
+                raise ValueError(f"@@ ({i})")
+            body = lines[i]
+            i += 1
+            if body.startswith("\\ "):
+                continue
+            if not body or body[0] not in " +-":
+                raise ValueError(f"@@ ({i})")
+            old_left -= body[0] != "+"
+            new_left -= body[0] != "-"
+            if min(old_left, new_left) < 0:
+                raise ValueError(f"@@ ({i})")
+            if body[0] != " ":
+                changes.append(body)
 
-        if hunk is not None and line.startswith(("+", "-")):
-            if not line.startswith(("+++", "---")):
-                hunk["changes"].append(line)
-
-    if current is not None:
-        files.append(current)
-
+    if not files or any(not item["hunks"] for item in files):
+        raise ValueError("Unified diff (--- / +++ / @@)")
     return files
+
+
+def _last_line(hunk):
+    return hunk["old_start"] + max(0, hunk["old_count"] - 1)
 
 
 def _overlap(a, b):
@@ -130,9 +194,9 @@ def _overlap(a, b):
     if a_count == 0 and b_count == 0:
         return a_start == b_start
     if a_count == 0:
-        return b_start <= a_start <= b_start + b_count
+        return b_start <= a_start <= _last_line(b)
     if b_count == 0:
-        return a_start <= b_start <= a_start + a_count
+        return a_start <= b_start <= _last_line(a)
 
     return max(a_start, b_start) < min(
         a_start + a_count, b_start + b_count
@@ -150,7 +214,7 @@ class PatchCompatibilityDialog(ModuleViewDialog):
         normalized_language = str(language).strip().lower()[:2]
         if normalized_language == "el":
             normalized_language = "gr"
-        self.language = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        self.language = normalized_language if normalized_language in _SCANNER_DYNAMIC_TEXTS else "en"
         self.colors = colors if isinstance(colors, dict) else {}
         self.patch_paths = []
 
@@ -271,6 +335,8 @@ class PatchCompatibilityDialog(ModuleViewDialog):
         if self.language == "en":
             return en
 
+        if self.language in ("es", "pt"):
+            return _EXTRA_TEXT.get(de,(en,en))[int(self.language=="pt")]
         values = translations.get(de)
         if values:
             return values[{"it": 0, "gr": 1, "pl": 2, "tr": 3}[self.language]]
@@ -344,7 +410,7 @@ class PatchCompatibilityDialog(ModuleViewDialog):
                         changes_a = hunk_a["changes"]
                         changes_b = hunk_b["changes"]
 
-                        if changes_a and changes_a == changes_b:
+                        if changes_a and changes_a == changes_b and _overlap(hunk_a, hunk_b):
                             findings.append(
                                 self._tr(
                                     "DOPPELTE ÄNDERUNG",
@@ -367,11 +433,11 @@ class PatchCompatibilityDialog(ModuleViewDialog):
                                 + f"{Path(path_a).name}: "
                                 + f"{hunk_a['old_start']} "
                                 + self._tr("bis ", "to ")
-                                + f"{hunk_a['old_start'] + hunk_a['old_count']}\n"
+                                + f"{_last_line(hunk_a)}\n"
                                 + f"{Path(path_b).name}: "
                                 + f"{hunk_b['old_start']} "
                                 + self._tr("bis ", "to ")
-                                + f"{hunk_b['old_start'] + hunk_b['old_count']}"
+                                + f"{_last_line(hunk_b)}"
                             )
 
         if findings:

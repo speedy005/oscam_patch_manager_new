@@ -1536,7 +1536,8 @@ class PatchManagerPatchMixin:
             return
 
         url, version, original_name = display_items[item]
-        variant = re.search(r"/oscam-emu-(802|803)\.patch$", url)
+        from patch_names import online_version
+        variant = online_version(url)
 
         # ---------------------------------------------------------
         # Download vorbereiten
@@ -1669,7 +1670,7 @@ class PatchManagerPatchMixin:
                 with open(downloaded_patch, "rb") as file:
                     actual_version, emu_version = published_patch_version(file.readline(512))
                 if variant:
-                    if emu_version != int(variant[1]) or (
+                    if emu_version != variant or (
                         version != "unknown" and actual_version != version
                     ):
                         raise ValueError("Unexpected patch version")

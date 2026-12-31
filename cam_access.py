@@ -197,15 +197,23 @@ class Archive:
 
     def versions(self):
         return sorted((p.name for p in self.home.glob(self.prefix+'*.enc')
-                       if re.fullmatch(self.prefix+r'\d{8}-\d{6}-[a-f0-9]{16}\.enc',p.name)),reverse=True)
+                       if re.fullmatch(self.prefix+r'\d{8}-\d{6}-[a-f0-9]{16}(?:\.edited)?\.enc',p.name)),
+                      key=lambda name:(name.split('.')[0],not name.endswith('.edited.enc')),reverse=True)
+
+    def _header(self,name):
+        # Preserve old originals. Bind the edited copy to this exact backup pair.
+        if name.endswith('.edited.enc'):
+            return self.binding+b' edited '+name.encode('ascii')+b'\n'
+        return self.binding+b'\n'
 
     def load(self,name):
         check(name in self.versions(),'archive_error')
         cipher=self.cipher(False)
         try:
             raw=cipher.decrypt(core.bounded(self.home/name,2*LIMIT))
-            check(raw.startswith(self.binding+b'\n'),'archive_error')
-            data=raw[len(self.binding)+1:]
+            header=self._header(name)
+            check(raw.startswith(header),'archive_error')
+            data=raw[len(header):]
             text(data)
             return data
         except Exception:
@@ -214,7 +222,16 @@ class Archive:
     def save(self,data):
         text(data)
         name=self.prefix+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-')+secrets.token_hex(8)+'.enc'
-        token=self.cipher(True).encrypt(self.binding+b'\n'+data)
+        return self._store(name,data)
+
+    def save_pair(self,current,new):
+        original=self.save(current)
+        self._store(original[:-4]+'.edited.enc',new)
+        return original
+
+    def _store(self,name,data):
+        text(data)
+        token=self.cipher(True).encrypt(self._header(name)+data)
         from platform_services import atomic_write_bytes
         atomic_write_bytes(self.home/name,token,overwrite=False)
         check(self.load(name)==data,'archive_error')
@@ -265,7 +282,7 @@ def transaction(files,archive,action,previous=None,content=None,version=None):
     new=archive.load(version) if action=='rollback' else edited(current,content)
     if current==new:
         return current,None
-    saved=archive.save(current)
+    saved=archive.save_pair(current,new)
     check(read_config(files,path)==current,'conflict')
     try:
         transfer._replace(files,path,current,new)
@@ -843,6 +860,9 @@ def _operate(home,profile,action,password,filename,**options):
         if action in ('browse','discover','status','start','stop','restart'):
             with ssh_session(profile,password) as client:
                 try:
+                    if action=='stop' and 'roll_guard' in options:
+                        from cam_rollout import before_stop
+                        before_stop(home,profile,client,**options['roll_guard'])
                     if action=='browse':
                         from cam_inventory import browse
                         return browse(client,options['folder'],options['kind'],options.get('offset')),None

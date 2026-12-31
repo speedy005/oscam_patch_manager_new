@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- Annulla nella schermata di avvio interrompe l’avvio senza aprire la finestra principale.
+- La distribuzione CAM include confronto dei file, backup e ripristino. Git Sync mostra la revisione verificata del mirror e lo stato dei flussi EMU. Sono stati rivisti la riproduzione audio e i dialoghi di aggiornamento.
+- Grazie a Delpiero per il prototipo di distribuzione delle CAM e le idee per i passaggi numerati, lo spazio di lavoro locale e l’editor integrato degli script di avvio.
+
 # OSCam Patch-Manager 3.3.6
 
 - Finestre di aggiornamento più compatte con dimensioni iniziali limitate e titolo evidenziato.

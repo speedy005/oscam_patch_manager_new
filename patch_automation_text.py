@@ -1,6 +1,18 @@
 """Desktop strings for automatic conflict resolution and developer settings."""
 
 TEXTS = {
+    "es": ("Automatización de parches", "Configurar la resolución de conflictos y el modo de desarrollador",
+           "Usar Live Auto-Fix al crear parches", "Activar el modo de desarrollador para OSCam Git Sync",
+           "Ajustes guardados", "No se pudieron guardar los ajustes", "Resolución de conflictos verificada y aplicada",
+           "Conflicto de Git desconocido. Se detuvo la creación del parche.",
+           "No se pudo verificar o aplicar la regla de conflicto firmada.",
+           "Conflicto de Git detectado. Live Auto-Fix está desactivado."),
+    "pt": ("Automatização de patches", "Configurar a resolução de conflitos e o modo de programador",
+           "Usar Live Auto-Fix ao criar patches", "Ativar o modo de programador para OSCam Git Sync",
+           "Definições guardadas", "Não foi possível guardar as definições", "Resolução de conflitos verificada e aplicada",
+           "Conflito de Git desconhecido. A criação do patch foi interrompida.",
+           "Não foi possível verificar ou aplicar a regra de conflito assinada.",
+           "Conflito de Git detetado. Live Auto-Fix está desativado."),
     "de": ("Patch-Automatik", "Konfliktauflösung und Entwicklermodus einstellen",
            "Live Auto-Fix bei der Patch-Erstellung verwenden",
            "Entwicklermodus für OSCam Git Sync aktivieren",

@@ -634,7 +634,17 @@ class PatchManagerLayoutMixin:
         if getattr(self, "_button_fit_pending", False) or getattr(self, "_fitting_buttons", False):
             return
         self._button_fit_pending = True
-        QTimer.singleShot(0, self._fit_all_button_texts)
+        QTimer.singleShot(0, self._flush_button_fit)
+
+    def _flush_button_fit(self):
+        # A synchronous DPI fit may already have consumed this request.
+        if getattr(self, "_button_fit_pending", False):
+            self._fit_all_button_texts()
+
+    def _schedule_header_fit(self):
+        if not getattr(self, "_header_fit_pending", False):
+            self._header_fit_pending = True
+            QTimer.singleShot(0, self._fit_header_controls)
 
     def _fit_all_button_texts(self):
         self._button_fit_pending = False
@@ -897,6 +907,7 @@ class PatchManagerLayoutMixin:
 
     def _fit_header_controls(self):
         """Passt die Kopfzeilen-Buttons an die verfügbare Fensterbreite an."""
+        self._header_fit_pending = False
         if not hasattr(self, "header_widget"):
             return
 
@@ -940,7 +951,7 @@ class PatchManagerLayoutMixin:
             if button is not None:
                 button.setFixedSize(280, 50)
 
-        self._fit_all_button_texts()
+        self._schedule_button_fit()
 
     def _fit_header_logo(self):
         """Skaliert das Banner proportional bis zur maximalen Größe."""
@@ -1375,11 +1386,6 @@ class PatchManagerLayoutMixin:
 
                 raw_text = automation_text(self.LANG)[0]
 
-            btn = icon_button(action_icon(key), raw_text)
-
-            if key == "fix_perms":
-                self.btn_fix_perms = btn
-
             # -----------------------------------------------------
             # CALLBACK
             # -----------------------------------------------------
@@ -1424,6 +1430,8 @@ class PatchManagerLayoutMixin:
                 radius=getattr(self, "BUTTON_RADIUS", 10),
             )
 
+            if key == "fix_perms":
+                self.btn_fix_perms = btn
             if key in ("source_upload", "github_upload_emu"):
                 btn.clicked.connect(callback)
             if key == "seasonal":
@@ -2788,10 +2796,7 @@ class PatchManagerLayoutMixin:
             # TEXT ANPASSEN
             # =========================================================
 
-            QTimer.singleShot(
-                100,
-                self._fit_all_button_texts
-            )
+            self._schedule_button_fit()
 
             # =========================================================
             # ABSCHLUSS

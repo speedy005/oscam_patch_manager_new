@@ -1043,6 +1043,19 @@ def clean_patch_folder(
     from portable_patch_files import remove_output
     targets = [path for path in patch_outputs() if os.path.lexists(path)]
 
+    # Startsound
+    try:
+        sound_manager = getattr(
+            gui_instance,
+            "sound_manager",
+            None
+        )
+
+        if sound_manager and sound_manager.enabled:
+            sound_manager.play_start()
+    except Exception as exc:
+        print(f"[WARN] clean_patch Startsound fehlgeschlagen: {exc}")
+
     if not targets:
         from patch_automation_text import message
         text = message(lang, "cleanup_empty")
@@ -1060,18 +1073,6 @@ def clean_patch_folder(
 
     update_progress(5, start_text)
     log(start_text, "info")
-    # Startsound
-    try:
-        sound_manager = getattr(
-            gui_instance,
-            "sound_manager",
-            None
-        )
-
-        if sound_manager and sound_manager.enabled:
-            sound_manager.play_start()
-    except Exception as exc:
-        print(f"[WARN] clean_patch Startsound fehlgeschlagen: {exc}")
     # ---------------------------------------------------------
     # ZU LÖSCHENDE DATEIEN UND ORDNER
     # ---------------------------------------------------------

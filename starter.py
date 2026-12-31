@@ -330,6 +330,7 @@ def main():
         splash = CinematicMatrixSplash(duration=5000, sound_enabled=enabled,
                                        sound_volume=int(settings.get("splash_volume", 65)) if enabled else 0)
         splash.finished.connect(launch_main_gui)
+        splash.cancelled.connect(app.quit, Qt.ConnectionType.QueuedConnection)
         splash.show()
     except Exception as exc:
         print(_starter_text("splash_skipped", error=exc), file=sys.stderr)

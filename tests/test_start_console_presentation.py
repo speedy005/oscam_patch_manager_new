@@ -17,7 +17,9 @@ class StartConsolePresentationTests(unittest.TestCase):
         namespace = {}
         exec(compile(ast.Module(body=[method], type_ignores=[]),
                      "<sound-report>", "exec"), namespace)
-        owner = SimpleNamespace(_reported=set())
+        signals = []
+        owner = SimpleNamespace(_reported=set(), playback_report=SimpleNamespace(
+            emit=lambda *args: signals.append(args)))
         report = namespace["_report"]
         with redirect_stdout(io.StringIO()) as output:
             for name in ("info", "login", "start", "success"):
@@ -25,6 +27,8 @@ class StartConsolePresentationTests(unittest.TestCase):
             report(owner, "revision", "Qt Multimedia")
             report(owner, "revision", "Qt Multimedia")
             report(owner, "success", "Windows audio unavailable")
+        self.assertEqual(len(signals), 7)
+        self.assertEqual(signals[-1], ("success", "Windows audio unavailable"))
         self.assertEqual(output.getvalue().splitlines(), [
             "[SOUND] revision: Qt Multimedia",
             "[SOUND] success: Windows audio unavailable",

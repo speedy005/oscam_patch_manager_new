@@ -657,8 +657,10 @@ class SplashSoundManager:
         self.players = {}
         self.last_play = {}
 
+        self.draining = False
         self.music_player = None
         self.music_audio = None
+        QApplication.instance().aboutToQuit.connect(self.stop)
 
         self.refresh()
 
@@ -765,7 +767,7 @@ class SplashSoundManager:
         return None
 
     def _loop_music(self, status):
-        if not self.enabled or self.music_player is None:
+        if self.draining or not self.enabled or self.music_player is None:
             return
 
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
@@ -869,14 +871,32 @@ class SplashSoundManager:
             except Exception:
                 pass
 
-    def stop(self):
-        self.stop_music()
+    def finish(self):
+        self.draining = True
+        self._release(False)
 
-        for player, _audio in self.players.values():
-            try:
-                player.stop()
-            except Exception:
-                pass
+    def stop(self):
+        self.draining = True
+        self._release(True)
+
+    def _release(self, force):
+        entries = dict(self.players)
+        if self.music_player is not None:
+            entries["music"] = self.music_player, self.music_audio
+        for key, (player, audio) in entries.items():
+            if not force and player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+                continue
+            if key == "music":
+                self.music_player = self.music_audio = None
+            else:
+                self.players.pop(key, None)
+            player.stop()
+            player.setSource(QUrl())
+            player.setAudioOutput(None)
+            player.deleteLater()
+            audio.deleteLater()
+        if self.players or self.music_player is not None:
+            QTimer.singleShot(100, self.finish)
 
 
 # ============================================================
@@ -920,13 +940,27 @@ class SplashBootstrapWorker(QThread):
     def cancel(self):
         self.cancel_requested = True
 
-        process = self._process
-
-        if process is not None and process.poll() is None:
+    @staticmethod
+    def _stop_command(process):
+        # Only the worker owns the child. Keep the parent alive until the
+        # whole installer tree has been addressed, including pip helpers.
+        if process.poll() is None:
             try:
-                process.terminate()
-            except OSError:
+                if os.name == "nt":
+                    subprocess.run(
+                        [os.path.join(os.environ["SystemRoot"], "System32", "taskkill.exe"),
+                         "/F", "/T", "/PID", str(process.pid)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        creationflags=subprocess.CREATE_NO_WINDOW, timeout=5,
+                    )
+                else:
+                    import signal
+                    os.killpg(process.pid, signal.SIGKILL)
+            except (OSError, subprocess.TimeoutExpired):
                 pass
+            if process.poll() is None:
+                process.kill()
+        process.wait()
 
     def _run_command(self, command, timeout=600):
         process = None
@@ -954,26 +988,22 @@ class SplashBootstrapWorker(QThread):
                         "CREATE_NO_WINDOW",
                         0,
                     )
+                else:
+                    kwargs["start_new_session"] = True
 
+                if self.cancel_requested:
+                    return -1, "", "Abgebrochen"
                 process = subprocess.Popen(command, **kwargs)
                 self._process = process
                 started = time.monotonic()
 
                 while process.poll() is None:
                     if self.cancel_requested:
-                        process.terminate()
-
-                        try:
-                            process.wait(timeout=2)
-                        except subprocess.TimeoutExpired:
-                            process.kill()
-                            process.wait()
-
+                        self._stop_command(process)
                         return -1, "", "Abgebrochen"
 
                     if time.monotonic() - started > timeout:
-                        process.kill()
-                        process.wait()
+                        self._stop_command(process)
 
                         return -1, "", _splash_rest_text(self.language, "timeout")
 
@@ -993,8 +1023,7 @@ class SplashBootstrapWorker(QThread):
         except Exception as exc:
             if process is not None and process.poll() is None:
                 try:
-                    process.kill()
-                    process.wait()
+                    self._stop_command(process)
                 except OSError:
                     pass
 
@@ -1275,6 +1304,7 @@ class CinematicMatrixSplash(QWidget):
     """Animierter Matrix-Splashscreen mit mindestens 15 Sekunden Laufzeit."""
 
     finished = pyqtSignal()
+    cancelled = pyqtSignal()
 
     MIN_DURATION_MS = 2000
     VERSION_TITLE = f"OSCAM EMU PATCH MANAGER v{APP_VERSION}"
@@ -1370,6 +1400,8 @@ class CinematicMatrixSplash(QWidget):
         self.started_at = time.monotonic()
 
         self.is_closing = False
+        self._cancelled = False
+        self._closed = False
         self._worker = None
         self._close_retry_scheduled = False
         self._bootstrap_done = False
@@ -1425,7 +1457,6 @@ class CinematicMatrixSplash(QWidget):
         self._apply_variant()
 
         self.center_on_screen()
-        self.show()
 
         QTimer.singleShot(0, self.center_on_screen)
         QTimer.singleShot(0, self._fit_logo_font)
@@ -2103,7 +2134,7 @@ class CinematicMatrixSplash(QWidget):
                 color:#366B43;
             }
         """)
-        self.close_button.clicked.connect(self.finish)
+        self.close_button.clicked.connect(self.cancel_start)
         footer.addWidget(self.close_button)
         layout.addLayout(footer)
 
@@ -2583,7 +2614,7 @@ class CinematicMatrixSplash(QWidget):
 
         if not success:
             if result == "Abgebrochen":
-                self.finish()
+                self.cancel_start()
                 return
 
             self._bootstrap_success = False
@@ -3509,6 +3540,11 @@ class CinematicMatrixSplash(QWidget):
     # SCHLIESSEN UND THREAD-AUFRÄUMEN
     # --------------------------------------------------------
 
+    def cancel_start(self):
+        if not self.is_closing:
+            self._cancelled = True
+            self.finish()
+
     def finish(self):
         if self.is_closing:
             return
@@ -3532,7 +3568,10 @@ class CinematicMatrixSplash(QWidget):
             animation.stop()
 
         self.close_button.setEnabled(False)
-        self.sounds.stop()
+        if self._cancelled:
+            self.sounds.stop()
+        else:
+            self.sounds.finish()
 
         worker = self._worker
 
@@ -3541,7 +3580,16 @@ class CinematicMatrixSplash(QWidget):
             self._schedule_close_when_worker_stops()
             return
 
-        self.finished.emit()
+        self._complete_close()
+
+    def _complete_close(self):
+        if self._closed:
+            return
+        self._closed = True
+        if self._cancelled:
+            self.cancelled.emit()
+        else:
+            self.finished.emit()
         self.close()
 
     def _schedule_close_when_worker_stops(self):
@@ -3565,19 +3613,16 @@ class CinematicMatrixSplash(QWidget):
             return
 
         if self.is_closing:
-            self.finished.emit()
-            self.close()
+            self._complete_close()
 
     def closeEvent(self, event):
-        worker = self._worker
-
-        if worker is not None and worker.isRunning():
-            self.is_closing = True
-            worker.cancel()
-
+        if not self._closed:
             event.ignore()
-            self._schedule_close_when_worker_stops()
+            self.cancel_start()
+            if self._closed:
+                event.accept()
             return
 
-        self.sounds.stop()
+        if not self.sounds.draining:
+            self.sounds.stop()
         event.accept()

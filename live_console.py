@@ -7,6 +7,8 @@ from PyQt6.QtWidgets import QApplication, QMessageBox, QTextEdit
 from console_privacy import scrub, MASK, console_text
 
 LABELS = {
+    "es": ("Progreso", "Falló la comprobación del sistema", "Selección de S3", "Seleccionar carpeta de parches de S3"),
+    "pt": ("Progresso", "A verificação do sistema falhou", "Seleção de S3", "Selecionar pasta de patches de S3"),
     "de": ("Fortschritt", "Systemcheck fehlgeschlagen", "S3-Auswahl", "S3-Patchordner auswählen"),
     "en": ("Progress", "System check failed", "S3 selection", "Select S3 patch folder"),
     "it": ("Avanzamento", "Verifica del sistema non riuscita", "Selezione S3", "Seleziona cartella patch S3"),

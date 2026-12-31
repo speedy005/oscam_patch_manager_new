@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 from patch_automation_text import _LANGS, _MESSAGES, message
 
 # The two status readers use the same fixed public endpoints as the GUI.
+SYNC_UPSTREAMS = ("https://git.streamboard.info/common/oscam.git", SPEEDY_OSCAM_URL.removesuffix(".git") + ".git")
 UPSTREAMS = (STREAMBOARD_OSCAM_URL, SPEEDY_OSCAM_URL.removesuffix(".git") + ".git")
 
 
@@ -211,9 +212,14 @@ def revision_at(run, commit, *, sync=False):
     raise ValueError("globals.h")
 
 
-def _git(git, path, *args, check=True):
+def _git(git, path, *args, check=True, anonymous=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1", LC_ALL="C")
+    if anonymous:
+        env.pop("SSH_ASKPASS", None)
+        env.update(HOME=str(path), USERPROFILE=str(path), XDG_CONFIG_HOME=str(path),
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                   GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="credential.helper", GIT_CONFIG_VALUE_0="")
     return subprocess.run([git, "-C", str(path), *args], env=env, capture_output=True,
                           text=True, errors="replace", timeout=60 if args[0]=="fetch" else 30,
                           stdin=subprocess.DEVNULL, check=check)
@@ -238,11 +244,11 @@ def local_revision(repo, git, selected=None):
     return revision_at(run, selected or head)
 
 
-def _heads(run, require_master=False):
+def _heads(run, require_master=False, *, sync=False):
     """The manual commit dialog also promises to inspect master explicitly."""
     wanted = ("HEAD", "refs/heads/master") if require_master else ("HEAD",)
     result = []
-    for url in UPSTREAMS:
+    for url in (SYNC_UPSTREAMS if sync else UPSTREAMS):
         reply = run("ls-remote", "--exit-code", url, *wanted)
         refs = {}
         for line in reply.splitlines():
@@ -266,7 +272,7 @@ def _ancestor(git, repo, older, newer):
 
 def _remote(git, tmp, run, heads, sync, require_master):
     # Status never selects a winner from a pair of different tips.
-    for url, sha in zip(UPSTREAMS, heads, strict=True):
+    for url, sha in zip(SYNC_UPSTREAMS if sync else UPSTREAMS, heads, strict=True):
         if _git(git, tmp, "cat-file", "-e", sha + "^{commit}", check=False).returncode:
             run("fetch", "--no-tags", "--no-recurse-submodules", url, sha)
         if run("rev-parse", "--verify", sha + "^{commit}").strip() != sha:
@@ -283,7 +289,7 @@ def _remote(git, tmp, run, heads, sync, require_master):
         # The sync workflow still rejects any initial disagreement.
         if sync:
             raise _StatusError("sync_pending")
-        observed = _heads(run, require_master)
+        observed = _heads(run, require_master, sync=sync)
         if observed == heads:
             raise _StatusError("sync_pending")
         if observed != (newer, newer):
@@ -298,7 +304,7 @@ def _remote(git, tmp, run, heads, sync, require_master):
         if obj.returncode or obj.stdout.strip() != "blob":
             raise ValueError(filename)
     revision = revision_at(run, left, sync=sync)
-    if _heads(run, require_master) != heads:
+    if _heads(run, require_master, sync=sync) != heads:
         raise _StatusError("changed")
     return left, revision, heads
 
@@ -312,6 +318,8 @@ def inspect_revision(repo, git, *, sync=False, require_master=False):
     try:
         with tempfile.TemporaryDirectory(prefix="oscam-revision-") as tmp:
             def run(*args):
+                if sync and args[0] in ("ls-remote", "fetch"):
+                    return _git(git, tmp, *args, anonymous=True).stdout
                 return _git(git, tmp, *args).stdout
 
             run("init", "--bare", "--quiet", "--template=", "--object-format=sha1")
@@ -322,7 +330,7 @@ def inspect_revision(repo, git, *, sync=False, require_master=False):
                     raise ValueError("objects")
                 Path(tmp, "objects/info/alternates").write_bytes((Path(obj).as_posix()+"\n").encode())
                 local_rev = revision_at(run, local)
-            heads = _heads(run, require_master)
+            heads = _heads(run, require_master, sync=sync)
             remote, remote_rev, heads = _remote(git, tmp, run, heads, sync, require_master)
             if not local:
                 state = "local"

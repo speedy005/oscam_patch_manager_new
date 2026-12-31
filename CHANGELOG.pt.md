@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- Cancelar no ecrã inicial interrompe o arranque sem abrir a janela principal.
+- A implementação de CAM inclui comparação de ficheiros, cópias de segurança e restauro. O Git Sync mostra a revisão verificada do espelho e o estado dos fluxos EMU. A reprodução de áudio e as janelas de atualização foram revistas.
+- Agradecemos a Delpiero pelo protótipo de distribuição de CAM e pelas ideias para os passos numerados, o espaço de trabalho local e o editor integrado de scripts de arranque.
+
 # OSCam Patch-Manager 3.3.6
 
 - Janelas de atualização mais compactas com tamanho inicial limitado e título destacado.

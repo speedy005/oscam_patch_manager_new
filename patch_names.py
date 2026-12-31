@@ -22,6 +22,14 @@ CHOICE = {
 }
 
 
+def online_version(url):
+    """The production default is EMU 802. Other mirrors keep their own convention."""
+    if url == "https://raw.githubusercontent.com/speedy005/oscam-emu-patch/refs/heads/master/oscam-emu.patch":
+        return 802
+    match = re.search(r"/oscam-emu-(802|803)\.patch$", url)
+    return int(match[1]) if match else None
+
+
 def filename(version):
     if version is None:
         return LEGACY

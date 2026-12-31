@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- Cancel on the splash screen stops startup without opening the main window.
+- CAM rollout now includes file comparison, backup and restore. Git Sync reports the verified mirror revision and EMU workflow status. Audio playback and update windows have been revised.
+- Thanks to Delpiero for the CAM rollout prototype and the ideas for numbered steps, a local workspace and an integrated startup script editor.
+
 # OSCam Patch-Manager 3.3.6
 
 - More compact update windows with a capped initial size and highlighted heading.

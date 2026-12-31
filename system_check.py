@@ -565,13 +565,22 @@ class SystemCheckWorker(QObject):
                                 "--version",
                             ]
 
-                        info_raw = subprocess.check_output(
-                            command,
-                            stderr=subprocess.STDOUT,
-                            timeout=self.TOOL_TIMEOUT,
-                            text=True,
-                            errors="replace",
-                        ).strip()
+                        # Reuse the version only for the same verified executable.
+                        # select_git rechecks file identity before consulting its cache.
+                        verified = None
+                        if tool_name == "git":
+                            from git_compat import select_git
+                            verified, _ = select_git()
+                        if verified and os.path.normcase(verified.path) == os.path.normcase(path):
+                            info_raw = verified.version
+                        else:
+                            info_raw = subprocess.check_output(
+                                command,
+                                stderr=subprocess.STDOUT,
+                                timeout=self.TOOL_TIMEOUT,
+                                text=True,
+                                errors="replace",
+                            ).strip()
 
                         match = re.search(
                             r"\d+(?:\.\d+)+|\d+",

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.3.7
+
+- Açılış ekranındaki İptal düğmesi, ana pencereyi açmadan başlatmayı durdurur.
+- CAM dağıtımına dosya karşılaştırma, yedekleme ve geri yükleme eklendi. Git Sync, doğrulanan yansı sürümünü ve EMU iş akışlarının durumunu gösterir. Ses çalma ve güncelleme pencereleri düzenlendi.
+- CAM dağıtım prototipi ve numaralı adımlar, yerel çalışma alanı ve tümleşik başlangıç betiği düzenleyicisi fikirleri için Delpiero’ya teşekkürler.
+
 # OSCam Patch-Manager 3.3.6
 
 - Güncelleme pencereleri daha küçük açılır ve başlık vurgulanır.

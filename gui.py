@@ -673,6 +673,8 @@ class PatchManagerGUI(
         )
         self.NCAM_PATH = os.path.normpath(stored_ncam)
 
+        from config_manager import initialize_language
+        initialize_language(self.current_config)
         stored_lang = str(self.current_config.get("language", "de")).lower()
         self.LANG = stored_lang if stored_lang in ("de", "en", "it", "pl", "tr", "gr", "es", "pt") else "de"
 
@@ -2075,11 +2077,19 @@ class PatchManagerGUI(
         from PyQt6.QtCore import QPropertyAnimation, QRect, QEasingCurve, QTimer
         from PyQt6.QtGui import QFont, QColor
 
-        # 1. Cleanup
-        if hasattr(self, "text_label") and self.text_label:
-            self.text_label.deleteLater()
-        if hasattr(self, "flag_label") and self.flag_label:
-            self.flag_label.deleteLater()
+        from PyQt6 import sip
+        # A previous language overlay may still have queued transitions.
+        for attr in ("text_fade_in", "flag_fade_in", "flag_slide", "out_anim", "f_out"):
+            animation = getattr(self, attr, None)
+            if animation is not None and not sip.isdeleted(animation):
+                animation.stop()
+                animation.deleteLater()
+            setattr(self, attr, None)
+        for attr in ("text_label", "flag_label"):
+            previous = getattr(self, attr, None)
+            if previous is not None and not sip.isdeleted(previous):
+                previous.hide()
+                previous.deleteLater()
         if hasattr(self, "final_label") and self.final_label:
             self.final_label.hide()
 
@@ -2183,11 +2193,20 @@ class PatchManagerGUI(
         self._language_animation_finishing = False
         self._language_animation_callback_done = False
 
+        label = self.text_label
+        pulse = QTimer(label)
+        pulse.setSingleShot(True)
+
+        def current():
+            return not sip.isdeleted(label) and self.text_label is label
+
         def finish_animation():
-            if self._language_animation_callback_done:
+            if not current() or self._language_animation_callback_done:
                 return
 
             self._language_animation_callback_done = True
+            pulse.stop()
+            self.shadow = None
 
             for attr in ("text_label", "flag_label"):
                 widget = getattr(self, attr, None)
@@ -2205,7 +2224,7 @@ class PatchManagerGUI(
 
 
         def fade_out():
-            if self._language_animation_finishing:
+            if not current() or self._language_animation_finishing:
                 return
 
             self._language_animation_finishing = True
@@ -2221,7 +2240,7 @@ class PatchManagerGUI(
                         f"color: {c.name(QColor.NameFormat.HexArgb)}; "
                         "background: transparent;"
                     )
-                    if getattr(self, "text_label", None) else None
+                    if current() else None
                 )
             )
 
@@ -2237,27 +2256,23 @@ class PatchManagerGUI(
             self.f_out.start()
 
 
-        def start_glow_pulse(times=6):
-            state = {"i": 0}
+        steps = 0
 
-            def toggle():
-                if self._language_animation_finishing:
-                    return
+        def toggle():
+            nonlocal steps
+            if not current() or self._language_animation_finishing:
+                return
+            # Qt owns the effect. Replacing it destroys its C++ object.
+            shadow = label.graphicsEffect()
+            if isinstance(shadow, QGraphicsDropShadowEffect):
+                shadow.setBlurRadius(5 + (steps % 2) * 25)
+            steps += 1
+            if steps < 12:
+                pulse.start(180)
+            else:
+                fade_out()
 
-                shadow = getattr(self, "shadow", None)
-                if shadow is not None:
-                    shadow.setBlurRadius(
-                        5 + (state["i"] % 2) * 25
-                    )
-
-                state["i"] += 1
-
-                if state["i"] < times * 2:
-                    QTimer.singleShot(180, toggle)
-                else:
-                    fade_out()
-
-            toggle()
+        pulse.timeout.connect(toggle)
 
         # Text-Fade-In
         self.text_fade_in = QVariantAnimation(self)
@@ -2270,7 +2285,7 @@ class PatchManagerGUI(
                     f"color: {c.name(QColor.NameFormat.HexArgb)}; "
                     "background: transparent;"
                 )
-                if getattr(self, "text_label", None) else None
+                if current() else None
             )
         )
 
@@ -2293,7 +2308,7 @@ class PatchManagerGUI(
 
         # Erst nach dem Einblenden mit dem Glow beginnen
         self.flag_fade_in.finished.connect(
-            lambda: QTimer.singleShot(100, start_glow_pulse)
+            lambda: pulse.start(100) if current() else None
         )
 
         self.text_fade_in.start()
@@ -2789,23 +2804,12 @@ class PatchManagerGUI(
 
             if hasattr(self, "_fit_all_button_texts"):
 
-                # Nach dem ersten Theme-Repaint
-                QTimer.singleShot(
-                    100,
-                    self._fit_all_button_texts
-                )
-
-                # Nach Sprach-/Layout-Updates
-                QTimer.singleShot(
-                    500,
-                    self._fit_all_button_texts
-                )
-
-                # Nach vollständiger GUI-Initialisierung
-                QTimer.singleShot(
-                    1000,
-                    self._fit_all_button_texts
-                )
+                self._schedule_button_fit()
+                # During startup showEvent measures the polished layout.
+                # Preserve late repaint checks for subsequent theme changes.
+                if self.isVisible():
+                    for delay in (100, 500, 1000):
+                        QTimer.singleShot(delay, self._schedule_button_fit)
 
         except Exception as e:
             print(f"[change_colors] Button-Text-Anpassung fehlgeschlagen: {e}")
@@ -2937,7 +2941,7 @@ class PatchManagerGUI(
 
         # 1. Header-Steuerelemente responsiv anpassen
         if hasattr(self, "header_widget"):
-            QTimer.singleShot(0, self._fit_header_controls)
+            self._schedule_header_fit()
 
         # 2. Dynamische Schriftgrößen berechnen
         dynamic_size = max(10, min(14, int(self.width() / 140)))
@@ -4196,7 +4200,7 @@ class PatchManagerGUI(
         main_layout.addWidget(header_widget)
         from seasonal import install_strip
         install_strip(self, main_layout)
-        QTimer.singleShot(0, self._fit_header_controls)
+        self._schedule_header_fit()
         # Theme-Farben und Tooltips werden zentral anhand der aktuellen Sprache
         # und des ausgewählten Farbschemas gesetzt.
         self.apply_global_button_style()

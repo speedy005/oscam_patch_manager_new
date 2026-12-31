@@ -446,8 +446,9 @@ class PatchManagerSettingsMixin:
                         layout = self.layout()
                         if layout is not None:
                             layout.activate()
-                        QTimer.singleShot(0, self._fit_all_button_texts)
-                        QTimer.singleShot(250, self._fit_all_button_texts)
+                        self._schedule_button_fit()
+                        if self.isVisible():
+                            QTimer.singleShot(250, self._schedule_button_fit)
                 except Exception as exc:
                     log_error("Button-Text-Anpassung fehlgeschlagen", exc)
 
@@ -697,8 +698,9 @@ class PatchManagerSettingsMixin:
                     layout = self.layout()
                     if layout is not None:
                         layout.activate()
-                    QTimer.singleShot(0, self._fit_all_button_texts)
-                    QTimer.singleShot(250, self._fit_all_button_texts)
+                    self._schedule_button_fit()
+                    if self.isVisible():
+                        QTimer.singleShot(250, self._schedule_button_fit)
             except Exception as exc:
                 log_error("Button-Text-Anpassung fehlgeschlagen", exc)
 

@@ -35,6 +35,29 @@ def read(root,name,limit=1048576):
         return ''
 
 
+# Only normalize GNU timestamps on a file header pair before a hunk.
+# Header-like removed/added lines inside a hunk must stay byte-distinct.
+_STAMP = re.compile(r'\t\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?(?: [+-]\d{4})?$')
+
+
+def _patch_payload(data):
+    git = re.search(r'(?m)^diff --git ', data)
+    if git:
+        return data[git.start():]
+    lines = data.split('\n')
+    in_file = False
+    for i, line in enumerate(lines):
+        if line.startswith('diff '):
+            in_file = False
+        elif line.startswith('@@ '):
+            in_file = True
+        elif (not in_file and line.startswith('--- ') and i+2 < len(lines)
+              and lines[i+1].startswith('+++ ') and lines[i+2].startswith('@@ ')):
+            for j in (i, i+1):
+                lines[j] = _STAMP.sub('', lines[j])
+    return '\n'.join(lines)
+
+
 def check(folder):
     """Return only fixed message keys and non-secret diagnostic tokens."""
     root=Path(folder)
@@ -53,12 +76,22 @@ def check(folder):
             category=KIND.search(name)
             if not category:continue
             category=category[1].upper()
-            relative=str(Path(origin).parent/name)
-            if relative not in digests and len(digests)<64:
-                data=read(root,relative,524288)
-                payload=data[data.index('diff --git '):] if 'diff --git ' in data else data
-                digests[relative]=hashlib.sha256(payload.encode()).digest() if payload.strip() else None
-            ident=digests.get(relative) or os.path.normcase(os.path.normpath(name))
+            # Quilt records paths relative to its patch directory, not .pc.
+            parent=Path('patches') if origin=='.pc/applied-patches' else Path(origin).parent
+            relative=str(parent/name)
+            # A missing patches/series entry may already be cached. Keep
+            # the older local layout independent of that negative lookup.
+            candidates=[relative]
+            if origin=='.pc/applied-patches':
+                candidates.append(str(Path(origin).parent/name))
+            ident=None
+            for candidate in candidates:
+                if candidate not in digests and len(digests)<64:
+                    payload=_patch_payload(read(root,candidate,524288))
+                    digests[candidate]=hashlib.sha256(payload.encode()).digest() if payload.strip() else None
+                ident=digests.get(candidate)
+                if ident:break
+            ident=ident or os.path.normcase(os.path.normpath(name))
             if ident in seen:warn('dup_patch',category+' · '+origin)
             seen.add(ident)
     for series in ('series','patches/series','.pc/applied-patches'):
