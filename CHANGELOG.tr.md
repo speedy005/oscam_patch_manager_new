@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- Yeniden başlatma sırasında başlatma bağımsız değişkenleri korunur. Profil değiştirildiğinde sekme ve bağlantı noktası geri yüklenir. Anahtarlık kilitliyken eski kimlik bilgileri aranmaz. CAM geri yükleme işlemi, yedeklemeden önce ve sonra hizmet durumunu denetler.
+- Pencere konumu DPI değişikliklerine uyum sağlar. CFG karşılaştırması ek dosya başlıklarını tanır. Yükleme onayında hedef ve commit doğrulanır.
+- OSCam ve yama sürümleri EMU 802 ve 803 için ayrı gösterilir. Sürümler farklıysa yayımlanan yamanın doğrulanmış tabanını onaylayabilirsiniz.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - Açılış ekranındaki İptal düğmesi, ana pencereyi açmadan başlatmayı durdurur.

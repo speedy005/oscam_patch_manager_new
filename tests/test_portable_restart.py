@@ -73,6 +73,25 @@ class PortablePaths(unittest.TestCase):
 
 
 class RestartTests(unittest.TestCase):
+    def test_update_restart_arguments(self):
+        for frozen in (True, False):
+            with patch.object(sys, "frozen", frozen, create=True), patch.object(
+                    sys, "argv", ["starter.py", "--perform-update", "two words", "--perform-update"]):
+                expected = [sys.executable]
+                if not frozen:
+                    expected.append(str(first_start.ROOT / "starter.py"))
+                expected.append("two words")
+                self.assertEqual(first_start.restart_command(perform_update=True),
+                                 expected + ["--perform-update"])
+                with patch.object(subprocess, "Popen", side_effect=OSError) as launch:
+                    with self.assertRaises(OSError):
+                        first_start.restart_gui()
+                    self.assertEqual(launch.call_count, 1)
+                    self.assertEqual(launch.call_args.args[0], expected)
+                    self.assertEqual(launch.call_args.kwargs["env"]["OSCAM_UPDATE_PARENT_PID"],
+                                     str(os.getpid()))
+
+
     def test_restart_keeps_launcher_and_initial_qt_environment(self):
         for name in ("main.py", "starter.py", "startup.py"):
             with patch.object(sys, "argv", [name, "--perform-update", "arg"]), \

@@ -326,7 +326,7 @@ def before_stop(home,p,client,version,source,text,approval,restore):
         validate(p,old,old)
     else:
         new = {'cam':core.bounded(Path(source),LIMITS['cam']), 'script':text.encode('utf-8')}
-        check(meta == record['files'] and approval == expected(meta,new), 'conflict')
+        check(meta == record['files'] and approval == (expected(meta,new),record), 'conflict')
         validate(p,old,new)
 
 
@@ -334,9 +334,9 @@ def execute(home,p,action,password,version,*,source=None,text=None,approval=None
     from pathlib import Path
     with cam.FileLock(home/'cam.lock',timeout=0):
         root = workspace(home,p)
-        versions = sorted((d.name for d in (root/'backups').iterdir()
-                           if VERSION.fullmatch(d.name)),reverse=True)
         if action == 'roll_folder':
+            versions = sorted((d.name for d in (root/'backups').iterdir()
+                               if VERSION.fullmatch(d.name)),reverse=True)
             return (root,versions),None
         if action == 'roll_fetch':
             with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:
@@ -353,7 +353,7 @@ def execute(home,p,action,password,version,*,source=None,text=None,approval=None
             validate(p,original,new)
             report = preview(record['files'],original,new, language=kwargs.get('language','en'),
                              source=source, backup=version)
-            return (report,expected(record['files'],new)),None
+            return (report,(expected(record['files'],new),record)),None
         with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:
             host = client.get_transport().get_remote_server_key().fingerprint
             check(record['host_key'] == host, 'key_changed')
@@ -362,7 +362,7 @@ def execute(home,p,action,password,version,*,source=None,text=None,approval=None
             if action == 'roll_transfer':
                 check(meta == record['files'], 'conflict')
                 new = {'cam':core.bounded(Path(source),LIMITS['cam']), 'script':text.encode('utf-8')}
-                check(expected(meta,new) == approval, 'conflict')
+                check((expected(meta,new),record) == approval, 'conflict')
                 validate(p,old,new)
                 core.atomic(root/'work'/version,new['script'])
             else:
@@ -375,6 +375,8 @@ def execute(home,p,action,password,version,*,source=None,text=None,approval=None
                                      backup=version, restore=True)
                     return (report,(meta,record)),None
                 check((meta,record) == approval, 'conflict')
+                # Avoid creating a recovery archive for a running or unknown service.
+                check(cam.binary_status(fs,meta['cam']['target']) == 'stopped', 'state_unknown')
                 recovery = archive(root,p,host,meta,old)
             check(cam.binary_status(fs,meta['cam']['target']) == 'stopped', 'state_unknown')
             try:

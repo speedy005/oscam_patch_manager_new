@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- O reinício preserva os argumentos de arranque. A mudança de perfil restaura o separador e a porta. Se o porta-chaves estiver bloqueado, não são procuradas credenciais antigas. O restauro da CAM verifica o serviço antes e depois da cópia de segurança.
+- A posição da janela adapta-se às alterações de DPI. A comparação CFG reconhece cabeçalhos de ficheiros adicionais. A confirmação do envio verifica o destino e o commit.
+- As revisões do OSCam e do patch são apresentadas separadamente para EMU 802 e 803. Se forem diferentes, pode confirmar a base verificada do patch publicado.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - Cancelar no ecrã inicial interrompe o arranque sem abrir a janela principal.

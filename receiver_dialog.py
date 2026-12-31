@@ -266,10 +266,6 @@ class ReceiverDialog(ScreenDialog):
         self.active_address=None
         self.default_size=self.size()
         self.reload(read_state(self.active_path).get('name'))
-        if self.active_name:
-            index=read_state(self.port_path).get("tab")
-            if type(index) is int and 0<=index<self.tabs.count():
-                self.tabs.setCurrentIndex(index)
         self.tabs.setElideMode(Qt.TextElideMode.ElideNone)
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
@@ -435,7 +431,10 @@ class ReceiverDialog(ScreenDialog):
             self.geometry_path=self.store.home/('receiver-'+token+'.bin')
             self.port_path=self.store.home/('generator-'+token+'.json')
             self.output.clear()
-            value=read_state(self.port_path).get('port',8888)
+            state=read_state(self.port_path)
+            value=state.get('port',8888)
+            index=state.get('tab')
+            self.tabs.setCurrentIndex(index if type(index) is int and 0<=index<self.tabs.count() else 0)
             self.localport.setValue(value if type(value) is int and 1024<=value<=65535 else 8888)
             if self.geometry_path.is_file():
                 restore_window(self,self.geometry_path)
@@ -535,6 +534,8 @@ class ReceiverDialog(ScreenDialog):
             core.require(self.store.rows.get(profile)==self.address())
         if action!='load' and not ask(self,self.t[action],profile+' · '+url):
             return
+        if action=='load':
+            self.clear_login()
         try:
             data=core.vault(url,'save' if action=='store' else action,self.user.text(),self.password.text(),profile=profile)
             if data:
@@ -543,7 +544,7 @@ class ReceiverDialog(ScreenDialog):
             elif action=='forget':
                 self.clear_login()
             self.result.setText(self.t['done'])
-        except Exception:
+        except core.MissingLogin:
             # Old base accounts were scoped only to the URL. Never auto-assign them.
             if action=='load' and profile and core.IMAGE_SEPARATOR not in profile:
                 try:
@@ -555,6 +556,8 @@ class ReceiverDialog(ScreenDialog):
                 except Exception:
                     pass
             self.result.setText(self.t['missing'])
+        except Exception:
+            self.result.setText(self.t['keyring'])
 
     def check(self,copy_result=False,automatic=False):
         if self.worker is not None:

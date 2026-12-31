@@ -2927,28 +2927,8 @@ class PatchManagerInstallationMixin:
 
                 # --- PLATTFORMÜBERGREIFENDER NEUSTART ---
                 try:
-                    python_exe = sys.executable
-                    # FIX: Variable einheitlich auf 'script' benannt
-                    script = os.path.realpath(sys.argv[0])
-                    cmd_args = sys.argv[1:]
-
-                    # Starte neuen Prozess
-                    if os.name == "nt":
-                        # FIX: 'script_path' zu 'script' korrigiert
-                        subprocess.Popen(
-                            [python_exe, script] + cmd_args,
-                            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
-                            close_fds=True,
-                            shell=False,
-                        )
-                    else:
-                        # FIX: 'script_path' zu 'script' korrigiert
-                        subprocess.Popen(
-                            [python_exe, script] + cmd_args,
-                            cwd=os.path.dirname(script),
-                            start_new_session=True,
-                            close_fds=True
-                        )
+                    from first_start import restart_gui
+                    restart_gui()
 
                     # Beende aktuelle Instanz sauber
                     QApplication.processEvents()
@@ -2970,7 +2950,6 @@ class PatchManagerInstallationMixin:
         """Startet das Tool mit erhöhten Rechten neu."""
         import os
         import sys
-        import shutil
         import platform
         import subprocess
 
@@ -2982,11 +2961,11 @@ class PatchManagerInstallationMixin:
 
         perform_update = bool(kwargs.get("perform_update", False))
 
-        extra_args = (
-            ["--perform-update"]
-            if perform_update and "--perform-update" not in sys.argv
-            else []
-        )
+        # first_start rejects root before opening the GUI. Keep the current session alive.
+        if platform.system() == "Linux" and os.geteuid() != 0:
+            from first_start import t
+            QMessageBox.warning(self, _build_menu_text(self, 'admin_unavailable'), t("root"))
+            return False
 
         # Prüfen, ob der aktuelle Prozess bereits erhöhte Rechte besitzt.
         already_elevated = False
@@ -3053,17 +3032,10 @@ class PatchManagerInstallationMixin:
                 if os.name == "nt":
                     import ctypes
 
-                    # Windows: Neustart über UAC.
-                    if getattr(sys, "frozen", False):
-                        executable = sys.executable
-                        params = subprocess.list2cmdline(
-                            sys.argv[1:] + extra_args
-                        )
-                    else:
-                        executable = sys.executable
-                        params = subprocess.list2cmdline(
-                            [script] + sys.argv[1:] + extra_args
-                        )
+                    from first_start import restart_command
+                    executable, *arguments = restart_command(perform_update=perform_update)
+                    params = subprocess.list2cmdline(arguments)
+                    self._save_window_state()
 
                     result = ctypes.windll.shell32.ShellExecuteW(
                         None,
@@ -3080,54 +3052,8 @@ class PatchManagerInstallationMixin:
                             f"{result}\n"
                             f"Python: {sys.executable}\n"
                             f"Skript: {script}\n"
-                            f"Argumente: {params}\n"
                             f"Arbeitsverzeichnis: {cwd}"
                         )
-
-                elif platform.system() == "Linux":
-                    # Linux: Rechteerhöhung über PolicyKit.
-                    pkexec = shutil.which("pkexec")
-
-                    if not pkexec:
-                        QMessageBox.warning(
-                            self,
-                            _build_menu_text(self, 'admin_unavailable'),
-                            (
-                                _build_menu_text(self, 'admin_pkexec_missing')
-                            ),
-                        )
-                        return False
-
-                    # Für die grafische Sitzung benötigte Variablen übernehmen.
-                    env_args = []
-
-                    for key in (
-                        "DISPLAY",
-                        "XAUTHORITY",
-                        "WAYLAND_DISPLAY",
-                        "XDG_RUNTIME_DIR",
-                        "QT_QPA_PLATFORM",
-                        "DBUS_SESSION_BUS_ADDRESS",
-                    ):
-                        value = os.environ.get(key)
-                        if value:
-                            env_args.append(f"{key}={value}")
-
-                    if getattr(sys, "frozen", False):
-                        command = (
-                            [sys.executable] + sys.argv[1:] + extra_args
-                        )
-                    else:
-                        command = (
-                            [sys.executable, script]
-                            + sys.argv[1:]
-                            + extra_args
-                        )
-
-                    subprocess.Popen(
-                        [pkexec, "env"] + env_args + command,
-                        cwd=cwd,
-                    )
 
                 else:
                     QMessageBox.warning(
@@ -3219,29 +3145,12 @@ class PatchManagerInstallationMixin:
             sound_manager.exit_sound.play()
             QApplication.processEvents()
 
-        # PFAD-FIX für Windows (Leerzeichen in 'Program Files' etc.)
-        python = sys.executable
-        script = os.path.realpath(sys.argv[0]) # Nutzt sys.argv[0] für den korrekten Skript-Einstiegspunkt
-        
-        # --- FIX FÜR WINDOWS NEUSTART (Entkopplung des Prozesses) ---
-        creation_flags = 0
-        if platform.system() == "Windows":
-            # Verhindert, dass der neue Prozess an der sterbenden alten CMD-Instanz hängen bleibt
-            creation_flags = subprocess.CREATE_NEW_PROCESS_GROUP
-
+        from first_start import restart_gui
         try:
-            subprocess.Popen(
-                [python, script] + sys.argv[1:],
-                cwd=os.path.dirname(script),
-                creationflags=creation_flags
-            )
-        except (OSError, ValueError):
-            try:
-                subprocess.Popen([python, script], cwd=os.path.dirname(script),
-                                 creationflags=creation_flags)
-            except (OSError, ValueError) as exc:
-                QMessageBox.critical(self, _build_menu_text(self, 'restart_failed'), str(exc))
-                return False
+            restart_gui()
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            QMessageBox.critical(self, _build_menu_text(self, 'restart_failed'), str(exc))
+            return False
         from PyQt6.QtCore import QTimer
         QTimer.singleShot(800 if sound_manager and sound_manager.enabled else 0, QApplication.quit)
         return True

@@ -1679,6 +1679,9 @@ class PatchManagerLayoutMixin:
                    or getattr(self, "_oscam_revision_refresh_pending", False))
         overview = revision_overview(getattr(self, "_oscam_revision_result", None),
                                      lang, pending=pending)
+        from emu_compatibility import local_status
+        from paths import APP_PATHS
+        overview += "\n" + local_status(APP_PATHS.output_dir)
         _, refresh_notice = refresh_labels(lang)
         from gui_screen_fit import AdaptiveDialog
         box = AdaptiveDialog(self)

@@ -936,14 +936,14 @@ sys.stdout.write(value)
         # click is the GUI approval; the service rechecks HEAD/remote and uses
         # a non-force fast-forward push with temporary AskPass credentials.
         new_commit = git_command(["rev-parse", "--verify", "HEAD"], cwd=temp_repo, env=git_env).stdout.strip()
-        from github_upload_service import GitHubUploadService
+        from github_upload_service import GitHubUploadService, verified_upload
         upload_service = GitHubUploadService()
         upload_plan = upload_service.preview(temp_repo, repo_url, {branch: new_commit})
         upload_result = upload_service.upload(
             temp_repo, repo_url, {branch: new_commit}, upload_plan["confirmation_token"],
             username=username, token=token,
         )
-        if not upload_result.get("verified"):
+        if not verified_upload(upload_result, upload_plan["remote"], {branch: new_commit}):
             raise RuntimeError(diagnostic(lang, "GitHub upload final verification failed."))
 
         # ========================================================

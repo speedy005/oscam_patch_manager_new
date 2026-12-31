@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- Ponowne uruchomienie zachowuje argumenty startowe. Zmiana profilu przywraca kartę i port. Zablokowany magazyn kluczy nie powoduje wyszukiwania starych danych logowania. Przywracanie CAM sprawdza stan usługi przed utworzeniem kopii zapasowej i po nim.
+- Położenie okna dostosowuje się do zmian DPI. Porównanie CFG uwzględnia nagłówki kolejnych plików. Potwierdzenie wysyłania wymaga zgodności celu i zatwierdzenia Git.
+- Wersje OSCam i łatki są wyświetlane osobno dla EMU 802 i 803. W razie różnic można zatwierdzić zweryfikowaną bazę opublikowanej łatki.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - Anulowanie na ekranie startowym przerywa uruchamianie bez otwierania okna głównego.

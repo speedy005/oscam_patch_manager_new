@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (QComboBox, QDialog, QFormLayout, QLabel,
 
 import paths
 from application_services import ServiceError
-from github_upload_service import GitHubUploadService
+from github_upload_service import GitHubUploadService, verified_upload
 from oscam_source_integration import stream_master
 from platform_services import ProcessRunner
 
@@ -87,8 +87,7 @@ def send(service, plan):
     result = service.upload(plan['repo'], plan['remote'], plan['commits'],
                             plan['confirmation_token'], username=config.get('username'),
                             token=config.get('token'))
-    if (not result.get('verified') or result['commits'] != plan['commits']
-            or result['remote'] != plan['remote']):
+    if not verified_upload(result, plan['remote'], plan['commits']):
         raise ValueError
     return True
 

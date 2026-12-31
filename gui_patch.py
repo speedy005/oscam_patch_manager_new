@@ -1405,8 +1405,9 @@ class PatchManagerPatchMixin:
 
                 version = match.group(1) if match else "unknown"
 
+                from emu_compatibility import online_label
                 display_items[
-                    f"{name} [{version}] · {url.rsplit('/', 1)[-1]}"
+                    f"{name} [{online_label(version, url)}] · {url.rsplit('/', 1)[-1]}"
                 ] = (
                     url,
                     version,
@@ -1473,8 +1474,13 @@ class PatchManagerPatchMixin:
             _("patch_dl_title", "Patch Download")
         )
 
+        from revision_overview import revision_overview
+        pending = (getattr(self, "_oscam_revision_worker", None) is not None
+                   or getattr(self, "_oscam_revision_refresh_pending", False))
+        overview = revision_overview(getattr(self, "_oscam_revision_result", None),
+                                     self.LANG, pending=pending)
         dialog.setLabelText(
-            _("patch_dl_select", "Wähle einen Patch:")
+            overview + "\n\n" + _("patch_dl_select", "Wähle einen Patch:")
         )
 
         dialog.setComboBoxItems(

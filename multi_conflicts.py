@@ -45,13 +45,22 @@ def _patch_payload(data):
     if git:
         return data[git.start():]
     lines = data.split('\n')
-    in_file = False
+    old = new = 0
     for i, line in enumerate(lines):
         if line.startswith('diff '):
-            in_file = False
+            old = new = 0
         elif line.startswith('@@ '):
-            in_file = True
-        elif (not in_file and line.startswith('--- ') and i+2 < len(lines)
+            header = re.match(r'^@@ -[0-9]+(?:,([0-9]{1,9}))? \+[0-9]+(?:,([0-9]{1,9}))? @@', line)
+            if header:
+                old, new = map(int, header.groups('1'))
+            else:
+                old = new = -1  # Ambiguous input. Preserve the remaining payload.
+        elif old or new:
+            if line.startswith((' ', '-')):
+                old -= 1
+            if line.startswith((' ', '+')):
+                new -= 1
+        elif (line.startswith('--- ') and i+2 < len(lines)
               and lines[i+1].startswith('+++ ') and lines[i+2].startswith('@@ ')):
             for j in (i, i+1):
                 lines[j] = _STAMP.sub('', lines[j])

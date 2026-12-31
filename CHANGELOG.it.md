@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- Il riavvio conserva gli argomenti di avvio. Il cambio di profilo ripristina la scheda e la porta. Se il portachiavi è bloccato, le vecchie credenziali non vengono cercate. Il ripristino CAM controlla il servizio prima e dopo il backup.
+- La posizione della finestra si adatta alle variazioni dei DPI. Il confronto CFG riconosce le intestazioni di altri file. La conferma del caricamento verifica la destinazione e il commit.
+- Le revisioni di OSCam e della patch sono indicate separatamente per EMU 802 e 803. Se differiscono, è possibile confermare la base verificata della patch pubblicata.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - Annulla nella schermata di avvio interrompe l’avvio senza aprire la finestra principale.

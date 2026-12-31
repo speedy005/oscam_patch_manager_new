@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- Neustarts übernehmen die Startargumente zuverlässiger. Beim Profilwechsel werden Reiter und Port wiederhergestellt. Ein gesperrter Schlüsselbund löst keine Suche nach alten Anmeldedaten aus. Vor der CAM-Wiederherstellung wird der Dienststatus vor und nach der Sicherung geprüft.
+- Die Fensterposition wird bei DPI-Wechseln korrigiert. Der CFG-Vergleich berücksichtigt weitere Dateiköpfe. Uploads werden nur bei passendem Ziel und Commit bestätigt.
+- OSCam- und Patchrevision werden für EMU 802 und 803 getrennt angezeigt. Bei Abweichungen lässt sich die geprüfte Basis des veröffentlichten Patches bestätigen.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - „Abbrechen“ im Startbildschirm beendet den Start, ohne das Hauptfenster zu öffnen.

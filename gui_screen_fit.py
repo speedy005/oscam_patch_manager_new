@@ -54,6 +54,9 @@ class ScreenFitMixin:
         if not screen:
             return
         area = screen.availableGeometry()
+        # Fractional scaling can round a native frame edge out by one logical pixel.
+        if self.devicePixelRatioF() % 1 and min(area.width(), area.height()) > 2:
+            area = area.adjusted(1, 1, -1, -1)
         # Use the actual frame once available, preserving large saved windows.
         margins = self.frameGeometry().size() - self.size()
         if self.isVisible() and margins.isValid():
@@ -66,8 +69,14 @@ class ScreenFitMixin:
         point = frame.topLeft()
         if center:
             point = area.center() - QPoint(frame.width() // 2, frame.height() // 2)
-        self.move(max(area.left(), min(point.x(), area.right() - frame.width() + 1)),
-                  max(area.top(), min(point.y(), area.bottom() - frame.height() + 1)))
+        target = QPoint(max(area.left(), min(point.x(), area.right() - frame.width() + 1)),
+                        max(area.top(), min(point.y(), area.bottom() - frame.height() + 1)))
+        handle = self.windowHandle()
+        if handle is not None and self.isVisible():
+            if frame.topLeft() != target:
+                handle.setFramePosition(target)
+        else:
+            self.move(target)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -81,13 +90,15 @@ class ScreenFitMixin:
         previous = getattr(self, "_observed_screen", None)
         if previous is not screen:
             if previous is not None:
-                try:
-                    previous.availableGeometryChanged.disconnect(self._queue_fit)
-                except (RuntimeError, TypeError):
-                    pass  # Qt may already have removed the monitor.
+                for name in ("availableGeometryChanged", "logicalDotsPerInchChanged"):
+                    try:
+                        getattr(previous, name).disconnect(self._queue_fit)
+                    except (RuntimeError, TypeError):
+                        pass  # Qt may already have removed the monitor.
             self._observed_screen = screen
             if screen is not None:
                 screen.availableGeometryChanged.connect(self._queue_fit)
+                screen.logicalDotsPerInchChanged.connect(self._queue_fit)
         self._queue_fit()
 
     def _queue_fit(self, *_):

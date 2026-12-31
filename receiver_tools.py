@@ -51,6 +51,10 @@ def image_name(receiver, image):
     return base+IMAGE_SEPARATOR+image
 
 
+class MissingLogin(ValueError):
+    """The backend confirmed that no entry exists for this account."""
+
+
 def vault(url, action, user='', password='', *, profile=''):
     """Explicit native backends only. Never fall back to plaintext keyrings."""
     from webif_style_transfer import Vault
@@ -64,7 +68,10 @@ def vault(url, action, user='', password='', *, profile=''):
         require(user and password)
         key.put(identity, json.dumps([user,password]))
     elif action == 'load':
-        pair = json.loads(key.get(identity) or 'null')
+        raw = key.get(identity)
+        if raw is None:
+            raise MissingLogin('missing')
+        pair = json.loads(raw)
         require(isinstance(pair, list) and len(pair)==2 and all(isinstance(s,str) and s for s in pair))
         return pair
     else:

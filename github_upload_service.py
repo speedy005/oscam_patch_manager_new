@@ -18,6 +18,12 @@ _SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 _BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}\Z")
 
 
+def verified_upload(result, remote, commits):
+    """Match the service receipt to the approved branch tips and target."""
+    return (isinstance(result, dict) and result.get("verified") is True
+            and result.get("remote") == remote and result.get("commits") == commits)
+
+
 class GitHubUploadService:
     """Plan and push reviewed commits without force or credential-bearing URLs."""
     def __init__(self, *, runner=None, git=None):

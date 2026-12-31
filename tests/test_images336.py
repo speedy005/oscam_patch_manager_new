@@ -127,3 +127,48 @@ class Images(unittest.TestCase):
         for labels in TEXT.values():
             for name in ('add_image','image_name','image_key','image_hint','image_exists','store','load','forget'):
                 self.assertTrue(labels[name])
+
+
+class ReceiverHandoff(unittest.TestCase):
+    def test_scoped_login_failure(self):
+        import receiver_dialog as ui
+        url = core.endpoint('192.168.10.31', 443)
+        vault = MemoryVault()
+        dialog = Mock()
+        dialog.address.return_value = ['192.168.10.31', 443, True]
+        dialog.store.rows = dict.fromkeys(('A', 'B'), dialog.address())
+        dialog.t = TEXT['de']
+        dialog.profile.currentText.return_value = 'B'
+        with patch.object(tr, 'Vault', return_value=vault), patch.object(ui, 'ask', return_value=True) as ask:
+            core.vault(url, 'save', 'old', 'legacy')
+            for name in ('A', 'B'):
+                core.vault(url, 'save', name, 'test-' + name, profile=name)
+            ui.ReceiverDialog.login(dialog, 'load')
+            dialog.password.setText.assert_called_once_with('test-B')
+            dialog.password.reset_mock()
+            for error in (OSError(), None):
+                with patch.object(vault, 'get', side_effect=error, return_value='{') as get:
+                    ui.ReceiverDialog.login(dialog, 'load')
+                    self.assertEqual(get.call_count, 1)
+                    dialog.password.setText.assert_not_called()
+                    ask.assert_not_called()
+            core.vault(url, 'forget', profile='B')
+            ui.ReceiverDialog.login(dialog, 'load')
+            ask.assert_called_once()
+            dialog.password.setText.assert_called_once_with('legacy')
+            self.assertEqual(dialog.clear_login.call_count, 4)
+
+    def test_slot_tab_and_port(self):
+        import receiver_dialog as ui
+        d = Mock(active_name=None, active_address=None)
+        d.store.home = Path(__file__).parent
+        d.store.rows = dict.fromkeys(('A', 'B'), ['192.168.10.31', 443, True])
+        d.tabs.count.return_value = 4
+        with patch.object(ui, 'read_state', side_effect=[
+                dict(tab=2, port=9001), dict(tab=1, port=9002), dict(tab=2, port=9001), dict(tab=99)]), \
+                patch.object(core, 'vault', side_effect=core.MissingLogin):
+            for name, tab, port in [('A', 2, 9001), ('B', 1, 9002), ('A', 2, 9001), ('B', 0, 8888)]:
+                d.profile.itemText.return_value = d.profile.currentText.return_value = name
+                ui.ReceiverDialog.select(d, 0)
+                d.tabs.setCurrentIndex.assert_called_with(tab)
+                d.localport.setValue.assert_called_with(port)

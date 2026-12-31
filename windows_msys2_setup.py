@@ -1042,6 +1042,8 @@ def _find_script(root: Path, tool: str):
         if (root / name).is_file()
     ]
 
+    if any(not script.is_relative_to(root) for script in matches):
+        return None  # Do not launch an identically named script from another checkout.
     if len(matches) > 1:
         raise RuntimeError(
             _launcher_text('Mehrere mögliche Startskripte gefunden. Abbruch:\n') + '\n'.join((str(x) for x in matches))

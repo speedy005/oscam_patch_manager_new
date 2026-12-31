@@ -1635,9 +1635,13 @@ class PatchManagerActionsMixin:
                     QApplication.quit()
                 manager = getattr(self, "sound_manager", None)
                 if manager is not None:
-                    manager.finish_with_exit(finish_restart)
-                else:
-                    finish_restart()
+                    try:
+                        manager.finish_with_exit(finish_restart)
+                        return
+                    except (OSError, RuntimeError):
+                        # The replacement is already waiting for this process to exit.
+                        pass
+                finish_restart()
 
             return when_idle(self, launch)
 

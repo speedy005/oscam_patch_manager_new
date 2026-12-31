@@ -4645,6 +4645,35 @@ def _sync_validated_emu_upload_repo(source_dir, target_dir):
         raise
 
 
+def _retry_readonly_git_object(root, identity, operation, path, error):
+    """Retry WinError 5 only for a private read-only Git object in our clone."""
+    import stat
+    from pathlib import Path
+
+    if (operation is not os.unlink or getattr(error, "winerror", None) != 5
+            or not os.path.samestat(identity, os.lstat(root))):
+        raise error
+    objects = Path(root) / ".git" / "objects"
+    file = Path(path)
+    if ".." in file.parts or not file.is_relative_to(objects):
+        raise error
+    for part in file.parents:
+        if part == Path(root):
+            break
+        info = part.lstat()
+        if (not stat.S_ISDIR(info.st_mode)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise error
+    info = file.lstat()
+    attrs = getattr(info, "st_file_attributes", 0)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or not attrs & stat.FILE_ATTRIBUTE_READONLY):
+        raise error
+    os.chmod(file, stat.S_IWRITE)
+    operation(path)
+
+
 def patch_oscam_emu_git(
     gui_instance=None,
     info_widget=None,
@@ -5005,7 +5034,17 @@ def patch_oscam_emu_git(
     def safe_remove_directory(directory):
         if directory != temp_dir or not os.path.samestat(work_identity, os.lstat(directory)):
             raise PermissionError(directory)
-        shutil.rmtree(directory)
+        if os.name != "nt":
+            shutil.rmtree(directory)
+            return
+
+        def retry(operation, path, error):
+            _retry_readonly_git_object(directory, work_identity, operation, path, error)
+
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(directory, onexc=retry)
+        else:
+            shutil.rmtree(directory, onerror=lambda op, path, exc: retry(op, path, exc[1]))
 
     # Startsound – einheitlich für Windows und Linux.
     play_cross_platform_sound("start")
@@ -5121,46 +5160,17 @@ def patch_oscam_emu_git(
 
         from portable_patch_files import selected_patch
         patch_bytes = selected_patch(patch_file, gui)
-        patch_text = patch_bytes.decode("utf-8", "replace")
-
-        base_match = re.search(
-            r"(?im)^patch base commit:\s*([0-9a-f]{40})\s*$",
-            patch_text
-        )
-
-        url_match = re.search(
-            r"(?im)^patch streamboard url:\s*(https?://\S+)\s*$",
-            patch_text
-        )
-
-        if not base_match or not url_match:
-            raise RuntimeError(
-                "Patch-Header enthält keinen gültigen "
-                "Streamboard-Basis-Commit oder keine Repository-URL."
-            )
-
-        patch_header = patch_text.split("diff --git ", 1)[0]
-
-        validated_trees = re.findall(
-            r"(?m)^patch validated tree: ([0-9a-f]{40})$",
-            patch_header
-        )
-
-        if len(validated_trees) != 1:
-            raise RuntimeError(
-                "Patch besitzt keinen eindeutigen validierten Ziel-Tree. "
-                "Bitte Patch neu erstellen."
-            )
-
-        expected_patch_tree = validated_trees[0]
-
-        patch_base_commit = base_match.group(1)
-        patch_streamboard_url = url_match.group(1)
-
+        from emu_compatibility import PublicationUnconfirmed, checked_result, git_legacy, metadata, verify
+        if any(os.environ.get(key) for key in (
+                "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY")):
+            raise RuntimeError("External Git workspace override")
+        patch = metadata(patch_bytes, os.path.basename(patch_file))
+        patch_base_commit = patch.base or patch.prefix
+        patch_streamboard_url = patch.url
         stream_url = patch_streamboard_url
 
-        log(f"[PATCH] Streamboard-Quelle aus Patch-Header: {stream_url}")
-        log(f"[PATCH] Exakter Basis-Commit: {patch_base_commit}")
+        log(f"[PATCH] Streamboard-Quelle: {stream_url}")
+        log(f"[PATCH] Basis-ID: {patch_base_commit}")
 
         # ========================================================
         # GIT PRÜFEN
@@ -5242,12 +5252,14 @@ def patch_oscam_emu_git(
                     cwd=temp_dir,
                     timeout=300,
                 )
+                resolved = git_legacy(patch, patch_bytes,
+                                      lambda *args: git_output(list(args), cwd=temp_dir))
                 base = git_output(
-                    ["rev-parse", "--verify", f"{patch_base_commit}^{{commit}}"],
-                    cwd=temp_dir,
-                )
-                if base != patch_base_commit:
+                    ["rev-parse", "--verify", f"{resolved.base}^{{commit}}"], cwd=temp_dir)
+                if base != resolved.base:
                     raise RuntimeError(f"Unerwarteter Basis-Commit: {base}")
+                patch = resolved
+                patch_base_commit = base
                 stream_url = candidate_url
                 last_clone_error = None
                 break
@@ -5266,6 +5278,31 @@ def patch_oscam_emu_git(
                 f"{patch_base_commit} ({last_clone_error})"
             ) from last_clone_error
 
+        from oscam_revision import revision_at
+        from oscam_source_integration import resolve_current_oscam_base
+
+        def read_source(*args):
+            return git_output(list(args), cwd=temp_dir)
+
+        from oscam_source_integration import IntegrationError
+        local_only = False
+        try:
+            current, _ = resolve_current_oscam_base(temp_dir, find_git_executable(), log=log)
+        except IntegrationError:
+            # A single cloned master allows local validation only.
+            current = read_source("rev-parse", "--verify", "refs/remotes/origin/master^{commit}")
+            local_only = True
+        now = revision_at(read_source, current)
+        summary = (f"OSCam · r{now} · {current}\n"
+                   f"EMU {patch.emu} · Patch r{patch.revision} · {patch.base}")
+        if current != patch.base:
+            warning = ("Warnung: OSCam und Patch haben unterschiedliche Basis-Commits."
+                       if lang == "de" else "Warning: OSCam and patch base commits differ.")
+            summary = warning + "\n" + summary
+        if local_only:
+            summary = ("Online-Abgleich unbestätigt · Klon" if lang == "de"
+                       else "Online check unconfirmed · clone") + "\n" + summary
+        log(summary, "warning" if local_only or current != patch.base else "info")
         log("✓ Streamboard erfolgreich geklont.", "success")
 
         run_git(
@@ -5554,25 +5591,49 @@ def patch_oscam_emu_git(
             )
         )
 
-        actual_patch_tree = git_output(
-            ["write-tree"], cwd=temp_dir
-        ).strip()
+        patch = checked_result(patch, patch_bytes, read_source)
+        try:
+            _, publication = verify(patch, current, read_source, patch_bytes,
+                                    find_git_executable(), local_only=local_only)
+        except PublicationUnconfirmed as exc:
+            log(str(exc), "warning")
+            local_only, publication = True, None
+        log("[PATCH] Validierter Ziel-Tree bestaetigt: " + patch.tree)
+        if publication:
+            log(f"EMU {patch.emu} · master · {publication}")
 
-        if actual_patch_tree != expected_patch_tree:
-            raise RuntimeError(
-                "Patch-Ziel-Tree stimmt nicht ueberein. "
-                f"Erwartet: {expected_patch_tree}; "
-                f"Erhalten: {actual_patch_tree}"
-            )
+        targets = (patch_dir,) if local_only else (patch_dir, PATCH_EMU_GIT_DIR)
 
-        actual_patch_base = git_output(
-            ["rev-parse", "HEAD"], cwd=temp_dir
-        ).strip()
+        def destinations():
+            return tuple(os.lstat(path) if os.path.lexists(path) else None for path in targets)
 
-        if actual_patch_base != patch_base_commit:
-            raise RuntimeError("Patch-Basiscommit stimmt nicht ueberein.")
-
-        log("[PATCH] Validierter Ziel-Tree bestaetigt: " + actual_patch_tree)
+        original_dirs = destinations()
+        if local_only or publication or any(original_dirs):
+            question = (f"Geprüfte Basis r{patch.revision} für den Build verwenden?\n"
+                        "Diese Zielordner werden angelegt oder nach Sicherung ersetzt."
+                        if lang == "de" else
+                        f"Use verified base r{patch.revision} for the build?\n"
+                        "These folders will be created or backed up and replaced.")
+            if local_only:
+                question = (f"Keine bestätigte Veröffentlichung. Basis r{patch.revision} nur lokal testen?\n"
+                            "Der Zielordner wird angelegt oder nach Sicherung ersetzt. "
+                            "Der Upload-Ordner bleibt unverändert."
+                            if lang == "de" else
+                            f"Publication unconfirmed. Test base r{patch.revision} locally only?\n"
+                            "The destination will be created or backed up and replaced. "
+                            "The upload folder stays unchanged.")
+            paths_text = "\n".join(map(str, targets))
+            buttons = QMessageBox.StandardButton
+            if gui is None or QMessageBox.question(
+                    gui, f"OSCam · EMU {patch.emu}",
+                    f"{summary}\n\n{question}\n{paths_text}",
+                    buttons.Yes | buttons.No, buttons.No) != buttons.Yes:
+                safe_remove_directory(temp_dir)
+                temp_dir = None
+                update_progress(0, tr("cancel", "Abgebrochen", "Cancelled"))
+                return False
+            if selected_patch(patch_file, gui) != patch_bytes:
+                raise RuntimeError("EMU patch changed during confirmation")
 
         commit_message = (
             "Sync OSCam-Emu patch"
@@ -5640,6 +5701,11 @@ def patch_oscam_emu_git(
                 "📦 Installing patched repository..."
             )
         )
+
+        if (destinations() != original_dirs or
+                read_source("rev-parse", "HEAD^") != patch.base or
+                read_source("rev-parse", "HEAD^{tree}") != patch.tree):
+            raise RuntimeError("Build source or destination changed")
 
         if os.path.lexists(patch_dir):
             from paths import checked_patch_path, checkout_snapshot
@@ -5773,6 +5839,18 @@ def patch_oscam_emu_git(
                 "Finaler Repository-HEAD konnte "
                 "nicht ermittelt werden."
             )
+
+        if local_only:
+            replacement_started = False
+            gui.patch_repo_dir = patch_dir
+            if backup_dir:
+                log(f"Backup: {backup_dir}", "success")
+            notice = ("Lokale Testquelle bereit · Upload-Ordner unverändert" if lang == "de"
+                      else "Local test source ready · upload folder unchanged")
+            log(f"{notice} · {patch_dir} · {final_head}", "success")
+            update_progress(100, notice)
+            play_sound(True)
+            return True
 
         # Upload-Ordner erst nach erfolgreicher Validierung synchronisieren.
         update_progress(

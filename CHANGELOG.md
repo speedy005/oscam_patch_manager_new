@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.3.8
+
+- Restarts preserve launch arguments more reliably. Switching profiles restores the tab and port. A locked keyring no longer triggers a lookup of legacy credentials. CAM restore checks service status before and after the backup.
+- Window placement adapts to DPI changes. CFG comparison handles additional file headers. Upload confirmation checks the target and commit.
+- OSCam and patch revisions are shown separately for EMU 802 and 803. If they differ, you can confirm the verified base of the published patch.
+
+---
+
 # OSCam Patch-Manager 3.3.7
 
 - Cancel on the splash screen stops startup without opening the main window.

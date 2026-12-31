@@ -375,7 +375,7 @@ _QT_ENV = {k: v for k, v in os.environ.items() if k.startswith(("QT_", "QTWEBENG
 _RESTART_PID = "OSCAM_UPDATE_PARENT_PID"
 
 
-def restart_gui():
+def restart_command(*, perform_update=False):
     entry = Path(sys.argv[0]).name
     if entry not in ("main.py", "starter.py", "startup.py"):
         entry = "main.py"
@@ -383,6 +383,13 @@ def restart_gui():
     if not getattr(sys, "frozen", False):
         command.append(str(ROOT / entry))
     command.extend(arg for arg in sys.argv[1:] if arg != "--perform-update")
+    if perform_update:
+        command.append("--perform-update")
+    return command
+
+
+def restart_gui():
+    command = restart_command()
     env = {k: v for k, v in os.environ.items() if not k.startswith(("QT_", "QTWEBENGINE_", "QML"))}
     env.update(_QT_ENV)
     env[_RESTART_PID] = str(os.getpid())

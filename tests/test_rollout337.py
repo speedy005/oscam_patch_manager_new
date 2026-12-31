@@ -167,3 +167,55 @@ class Rollout(unittest.TestCase):
         (roll.workspace(self.home,self.p)/'backups'/self.version/'cam').write_bytes(b'broken')
         with self.assertRaisesRegex(cam.CamError,'archive_error'):
             self.call('roll_transfer')
+
+
+class RecoveryGuard(unittest.TestCase):
+    def test_service_state_and_archive_binding(self):
+        from contextlib import ExitStack
+        home = Path(__file__).parent
+        p = cam.Profile('A', '192.168.10.31', 'root', manager='init.d',
+                        binary='/opt/bin/oscam', service='/opt/init/softcam.oscam')
+        original = dict(cam=executable(1), script=b'#!/bin/sh\nexit 0\n')
+        meta = roll.expected({k:dict(target=k) for k in original}, original)
+        record = dict(host_key='host', files=meta, version='one')
+        client = Mock()
+        client.get_transport.return_value.get_remote_server_key.return_value.fingerprint = 'host'
+        with ExitStack() as stack:
+            def stub(module, name, **kwargs):
+                return stack.enter_context(patch.object(module, name, **kwargs))
+            stub(cam, 'FileLock', return_value=nullcontext())
+            stub(roll, 'workspace', return_value=home)
+            stub(roll, 'load', return_value=(record, original))
+            stub(cam, 'ssh_session', return_value=nullcontext(client))
+            stub(cam, 'service_files', return_value=nullcontext(Mock()))
+            stub(roll, 'capture', return_value=(meta, original))
+            stub(roll, 'validate')
+            stub(roll, 'preview', return_value='preview')
+            stub(roll.core, 'bounded', return_value=original['cam'])
+            status = stub(cam, 'binary_status', return_value='running')
+            backup = stub(roll, 'archive', return_value='recovery')
+            install = stub(roll, 'install')
+            def run(action, **kw):
+                return roll.execute(home, p, action, 'fixture', 'one', **kw)
+            (_, approval), _ = run('roll_restore_check')
+            with self.assertRaisesRegex(cam.CamError, 'state_unknown'):
+                run('roll_restore', approval=approval)
+            backup.assert_not_called()
+            install.assert_not_called()
+            status.side_effect = ['stopped', 'running']
+            with self.assertRaisesRegex(cam.CamError, 'state_unknown'):
+                run('roll_restore', approval=approval)
+            backup.assert_called_once()
+            install.assert_not_called()
+            status.side_effect = ['stopped', 'stopped']
+            self.assertEqual(run('roll_restore', approval=approval)[1], 'recovery')
+            install.assert_called_once()
+            opts = dict(source='candidate', text=original['script'].decode())
+            (_, approved), _ = run('roll_compare', **opts)
+            other = dict(record, version='other')
+            with patch.object(roll, 'load', return_value=(other, original)):
+                with self.assertRaisesRegex(cam.CamError, 'conflict'):
+                    run('roll_transfer', approval=approved, **opts)
+                with self.assertRaisesRegex(cam.CamError, 'conflict'):
+                    roll.before_stop(home, p, client, 'other', 'candidate', opts['text'], approved, False)
+            install.assert_called_once()
