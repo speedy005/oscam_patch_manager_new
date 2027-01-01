@@ -144,6 +144,12 @@ class Panel:
         if key == 'roll_configs':
             files,_ = QFileDialog.getOpenFileNames(o,o.t[key],str(self.root/'Konfiguration'/'Neu'))
             if files:
+                if getattr(o,'sync_phase',None):
+                    from pathlib import Path
+                    root=(self.root/'Konfiguration'/'Neu').resolve()
+                    if any(Path(f).resolve().parent!=root for f in files):
+                        o.result.setText(o.t['wrong_image'])
+                        return
                 self.invalidate()
                 self.selected=None
                 self.refresh()
@@ -170,7 +176,8 @@ class Panel:
         if key in ('roll_transfer','roll_restore'):
             if not self.approval or self.approval[0] != key:
                 return
-            if not ask(o,o.t[key],self.info.text()+'\n'+self.versions.currentText()+
+            warnings='\n'.join(line for line in self.report.toPlainText().splitlines() if line.startswith('⚠ '))
+            if not ask(o,o.t[key],self.info.text()+'\n'+warnings+'\n'+self.versions.currentText()+
                        '\n'+o.t['roll_warning']):
                 return
         if key == 'roll_compare':
@@ -223,6 +230,9 @@ class Panel:
             report,approved = value
             action = 'roll_transfer' if key == 'roll_compare' else 'roll_restore'
             self.report.setPlainText(report)
+            if approved is None:
+                o.result.setText(o.t['audit'])
+                return
             self.approval = (action,approved)
             self.buttons[action].setEnabled(True)
             self.buttons['stop'].setEnabled((approved[3] if action=='roll_restore' else approved[1]['state'])=='running')

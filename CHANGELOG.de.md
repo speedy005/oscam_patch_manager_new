@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.3
+
+- OSCam-Konfiguration und Reader zeilenweise prüfen, CAMs lesend diagnostizieren und mit Multi-Box Sync jedes Ziel samt aktivem Slot einzeln bestätigen. Auto-Diff zeigt lokale Git-Änderungen vor dem Speichern als neuer Patch. Danke an Del Piero für die Ideen aus Version 1.8.
+
+---
+
 # OSCam Patch-Manager 3.4.2
 
 - Die Schaltflächen im Hauptmenü sind so hoch wie „Patch erstellen“. Bei 50–200 % passen sich Schrift, Symbole und Abstände an. Die Überschrift der Live-Konsole steht etwas höher.

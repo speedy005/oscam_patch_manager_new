@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.3
+
+- Revise la configuración y los lectores de OSCam por línea. El diagnóstico CAM es de solo lectura. Multi-Box Sync pide confirmación para cada receptor y ranura activa. Auto-Diff muestra los cambios de Git antes de guardar un parche nuevo. Gracias a Del Piero por las ideas de la versión 1.8.
+
+---
+
 # OSCam Patch-Manager 3.4.2
 
 - Los botones del menú principal tienen la misma altura que «Crear parche». El texto, los iconos y los espacios se ajustan del 50 % al 200 %. El título de la consola se ha desplazado ligeramente hacia arriba.

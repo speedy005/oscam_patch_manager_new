@@ -358,6 +358,12 @@ def execute(home,p,action,password,version,*,source=None,text=None,approval=None
             report += '\n'+labels[record['state']]+' · '+store.scope['slot']
             for name,data in selected.items():
                 report += '\n'+('=' if data==configs[name] else '↺')+' '+p.path(name)
+            from cam_review import inspect_config, FILES
+            findings=[i for n,data in selected.items() for i in inspect_config(n,data) if n in FILES]
+            for issue in findings:
+                report += '\n'+issue.render(labels)
+            if any(issue.error for issue in findings):
+                return (report,None),None
             hashes = {n:core.digest(d) for n,d in selected.items()}
             return (report,(expected(record['files'],new),record,staged,hashes)),None
         with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:

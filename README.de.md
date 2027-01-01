@@ -1,14 +1,24 @@
-# OSCam Patch Manager — 3.4.2
+# OSCam Patch Manager — 3.4.3
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
 
-## Update von 3.4.1 auf 3.4.2
+## Werkzeuge in 3.4.3
 
-Nach der Veröffentlichung in 3.4.1 die reguläre Updatefunktion verwenden. Die signierte Delta-Datei enthält die Änderungen seit 3.4.1. Fehlt das Delta, steht das signierte FULL bereit. Bei einem Prüffehler abbrechen. Einstellungen, Profile und Sicherungen vor dem Update separat sichern.
+Danke an Del Piero für die vier Ideen aus seinem Manager 1.8.
 
-„Tool neu starten“ mit „Ja“ bestätigen. Der neue Prozess wartet auf das Ende der bisherigen Sitzung. „Abbrechen“ im Splashscreen überspringt die Animation und stoppt ihren Ton. Das Hauptfenster öffnet sich anschließend einmal. Kontrolliere dort die Version 3.4.2.
+- In der Receiver-Zentrale unter CAM-Verwaltung im Editor die aktuelle Fassung, einen lokalen Ordner oder ausgewählte Receiver-Dateien prüfen. Der Check betrachtet oscam.conf, oscam.server und oscam.user. Ein Klick auf einen Editorbefund springt zur Zeile. Warnungen sind keine vollständige Prüfung aller OSCam-Protokolle.
+- Der CAM-Notfall-Doktor liest über die bestehende SSH-Verbindung Status und Dateiinformationen. Er führt keine Reparatur aus. Eine nicht belegbare Abhängigkeit muss auf der Box geprüft werden.
+- Unter „Patch erstellen“ oder „Patch vergleichen“ Auto-Diff wählen. Arbeitskopie gegen Index, Index gegen HEAD oder alle Änderungen gegen HEAD vergleichen. Neue Dateien bewusst auswählen. Nur freigegebene Textänderungen lokal als neue Datei speichern. Vor Weitergabe stets die Vorschau auf vertrauliche Daten prüfen.
+- Multi-Box Sync in der Profilübersicht verwendet gespeicherte Receiver und vorhandene init.d-Rollouts. Vorher Schlüsselbund und Hostschlüssel einrichten. Mindestens zwei getrennte Boxen wählen, optional eine gemeinsame CAM-Datei. Je Box Original sichern, bei Bedarf das Startskript bearbeiten und Dateien vergleichen. Konfigurationen nur im jeweiligen Ordner Konfiguration/Neu auswählen. Vorschau vormerken, Übersicht prüfen und jede Übertragung gesondert bestätigen. Nach Kontrolle des Ergebnisses den Dialog schließen, um zum nächsten Ziel zu gelangen.
+- Erfolgreiche Ziele bleiben erhalten. Bei einem Fehler endet die Folge. Erst nach erneuter Identitätsprüfung die Wiederherstellung auf der betroffenen Box kontrollieren. Kein automatischer Slotwechsel.
+
+## Update von 3.4.2 auf 3.4.3
+
+Nach der Veröffentlichung in 3.4.2 die reguläre Updatefunktion verwenden. Die signierte Delta-Datei enthält die Änderungen seit 3.4.2. Fehlt das Delta, steht das signierte FULL bereit. Bei einem Prüffehler abbrechen. Einstellungen, Profile und Sicherungen vor dem Update separat sichern.
+
+„Tool neu starten“ mit „Ja“ bestätigen. Der neue Prozess wartet auf das Ende der bisherigen Sitzung. „Abbrechen“ im Splashscreen überspringt die Animation und stoppt ihren Ton. Das Hauptfenster öffnet sich anschließend einmal. Kontrolliere dort die Version 3.4.3.
 
 Die Schaltflächen im Hauptmenü sind so hoch wie „Patch erstellen“. Bei 50–200 % passen sich Schrift, Symbole und Abstände an. Die Überschrift der Live-Konsole steht etwas höher.
 

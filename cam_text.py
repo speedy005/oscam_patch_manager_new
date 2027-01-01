@@ -172,3 +172,7 @@ for line in ROWS.splitlines():
     key,*values=line.split('|')
     for lang,value in zip(LANGS,values,strict=True):
         TEXT[lang][key]=value
+
+from review_text import LABELS as REVIEW_LABELS
+for lang in LANGS:
+    TEXT[lang].update(REVIEW_LABELS[lang])

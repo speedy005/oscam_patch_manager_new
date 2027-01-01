@@ -1742,6 +1742,7 @@ class PatchManagerLayoutMixin:
         refresh = add_choice(refresh_label)
         refresh.setEnabled(not pending)
         diagnostics = add_choice(local_label)
+        auto_diff = add_choice("Auto-Diff") if not renewal else None
         status = add_choice(choice_text(lang, "status")) if renewal else None
         cancel = QPushButton(cancel_label, box)
         fit_dialog_button(cancel)
@@ -1768,6 +1769,13 @@ class PatchManagerLayoutMixin:
             if not closing(self) and getattr(self, "_oscam_revision_worker", None) is None:
                 self.start_oscam_update_check()
                 self.append_info(self.info_text, refresh_notice, "info")
+            return
+        if auto_diff is not None and clicked is auto_diff:
+            from patch_diff_viewer import PatchDiffViewer
+            dialog = PatchDiffViewer(self, language=lang)
+            dialog.tabs.setCurrentIndex(2)
+            dialog.exec()
+            dialog.deleteLater()
             return
         if clicked is diagnostics:
             if not closing(self):

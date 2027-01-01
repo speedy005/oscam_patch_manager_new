@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.3
+
+- OSCam yapılandırmasını ve okuyucuları satır numaralarıyla denetleyin. CAM tanısı salt okunurdur. Multi-Box Sync her alıcı ve etkin yuva için onay ister. Auto-Diff yeni bir yama kaydetmeden önce Git değişikliklerini gösterir. 1.8 sürümündeki fikirler için Del Piero’ya teşekkürler.
+
+---
+
 # OSCam Patch-Manager 3.4.2
 
 - Ana menü düğmeleri yama oluşturma düğmesiyle aynı yüksekliktedir. Yazılar, simgeler ve aralıklar %50 ile %200 arasında ölçeklenir. Konsol başlığı biraz yukarı taşındı.

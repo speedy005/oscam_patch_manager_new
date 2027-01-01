@@ -166,6 +166,7 @@ class Job(QThread):
             self.progress.connect(parent.result.setText)
             options['progress']=self.progress.emit
             options['language']=parent.LANG
+        self.strict_keys=args[2] in ('doctor','remote343') or bool(getattr(parent,'sync_phase',None))
         self.image_names=()
         self.enrolling=None
         if cam.core.IMAGE_SEPARATOR in args[1].name:
@@ -187,11 +188,14 @@ class Job(QThread):
 
     def run(self):
         token=cam.keys.image_review.set((self.image_names,self.verify_image)
-                                        if cam.core.IMAGE_SEPARATOR in self.args[1].name else None)
+                                        if not self.strict_keys and cam.core.IMAGE_SEPARATOR in self.args[1].name else None)
         try:
             if self.args[2] in ('browse','discover'):
                 self.options['cancelled']=self.isInterruptionRequested
-            if self.args[2].startswith('roll_'):
+            if self.args[2] in ('doctor','remote343'):
+                from cam_review import remote
+                self.value=remote(*self.args[:2],self.args[3],self.args[2],TEXT[self.options['language']]),None
+            elif self.args[2].startswith('roll_'):
                 from cam_rollout import execute
                 self.value=execute(*self.args,**self.options)
             else:
@@ -410,7 +414,7 @@ class CamDialog(ScreenDialog):
         self.protocol.currentTextChanged.connect(self.restore_transfer_login)
         update_protocol()
         self.detected.activated.connect(self.select_service)
-        row(body,'save_cam','status')
+        row(body,'save_cam','status','doctor')
         row(body,'start','stop','restart')
         self.revoke_trust=QPushButton(short_caption(self.t['trust_revoke'],size.width()))
         self.revoke_trust.setToolTip(self.t['trust_revoke'])
@@ -451,6 +455,7 @@ class CamDialog(ScreenDialog):
         body.addLayout(files)
         body.addWidget(self.editor,1)
         row(body,'read','write','snapshot')
+        row(body,'audit','local343','remote343')
         self.versions=QComboBox()
         versions=QVBoxLayout() if size.width()<810 else QHBoxLayout()
         versions.addWidget(QLabel(self.t['version']))
@@ -805,6 +810,28 @@ class CamDialog(ScreenDialog):
     def act(self,key,close_after=False,*,roll_guard=None):
         if self.job is not None:
             return
+        phase=getattr(self,'sync_phase',None)
+        if phase and key!='close':
+            if phase=='prepare' and key in ('roll_fetch','roll_select','roll_configs','roll_compare','test_ssh','doctor'):
+                try:
+                    valid=self.profile()==self.initial
+                except (ValueError,cam.CamError):
+                    valid=False
+                if not valid:
+                    self.result.setText(self.t['conflict'])
+                    return
+            elif phase=='confirm' and key=='roll_transfer':
+                from receiver_sync import target
+                self.sync_phase='used'
+                try:
+                    if target(self)!=self.sync_target:
+                        raise ValueError()
+                except (cam.CamError,ValueError,KeyError):
+                    self.result.setText(self.t['conflict'])
+                    return
+            else:
+                self.result.setText(self.t['halt343'])
+                return
         if key=='close':
             self.reject()
             return
@@ -816,13 +843,30 @@ class CamDialog(ScreenDialog):
             else:
                 p=self.profile()
             name=self.filename.currentText()
+            if key=='local343':
+                from PyQt6.QtWidgets import QFileDialog
+                from pathlib import Path
+                from cam_review import audit,local_files
+                folder=QFileDialog.getExistingDirectory(self,self.t[key])
+                if folder:
+                    self.show_findings(audit(local_files(Path(folder))))
+                return
+            if key in ('audit','write'):
+                from cam_review import inspect_config,FILES
+                cam.check(self.loaded==(p,name),'choose_file')
+                if name in FILES or key=='audit':
+                    issues=inspect_config(name,self.editor.toPlainText().encode())
+                    if key=='audit' or issues:
+                        self.show_findings(issues,editor=True)
+                        if key=='audit' or any(i.error for i in issues) or not ask(self,self.t['write'],self.t['unknown343']):
+                            return
             if key=='save_cam':
                 cam.save_profile(self.home,p)
                 self.saved_profile=p
                 self.saved_ports=self.ports.copy()
                 self.result.setText(self.t['done'])
                 return
-            service=key in ('start','stop','restart','status','test_ssh','browse','discover')
+            service=key in ('doctor','remote343','start','stop','restart','status','test_ssh','browse','discover')
             password=self.ssh_secret.text() if service else self.secret.text()
             if key.startswith('roll_'):
                 password=self.ssh_secret.text()
@@ -831,6 +875,8 @@ class CamDialog(ScreenDialog):
                 details=f'{p.name} · {p.protocol} {p.host}:{p.port}'
                 if p.protocol=='FTP' and not ask(self,self.t['plain'],details):
                     return
+            elif key in ('doctor','remote343'):
+                if key=='doctor':self.parentWidget().cam_report=''
             elif key in ('test_ssh','browse','discover'):
                 details=''
             elif service:
@@ -860,6 +906,8 @@ class CamDialog(ScreenDialog):
                 return
             options=dict(previous=self.previous,content=self.editor.toPlainText() if key=='write' else None,
                          version=self.versions.currentData())
+            if key in ('doctor','remote343'):
+                options['language']=self.LANG
             if key=='discover':
                 options.update(search_dir=self.search_dir.text().strip(),inventory=True,
                                binary_hint=self.binary.text(),config_hint=self.directory.text(),service_hint=self.service.text())
@@ -888,6 +936,37 @@ class CamDialog(ScreenDialog):
         except Exception:
             self.result.setText(self.t['invalid'])
 
+    def show_findings(self,issues,editor=False):
+        if not issues:
+            self.result.setText(self.t['clean343'])
+            return
+        from PyQt6.QtWidgets import QListWidget
+        dialog=QDialog(self)
+        from system_tools import style_tools
+        dialog.setProperty('receiverLayout',True)
+        style_tools(self,dialog)
+        dialog.setWindowTitle(self.t['audit'])
+        layout=QVBoxLayout(dialog)
+        rows=QListWidget(dialog)
+        rows.setWordWrap(True)
+        rows.addItems([i.render(self.t) for i in issues])
+        layout.addWidget(rows)
+        if editor:
+            rows.itemClicked.connect(lambda _:dialog.accept())
+            rows.itemActivated.connect(lambda _:dialog.accept())
+        close=QPushButton(self.t['close'])
+        close.clicked.connect(dialog.reject)
+        layout.addWidget(close)
+        dialog.resize(self.size()*0.8)
+        if dialog.exec() and editor and rows.currentRow()>=0:
+            line=issues[rows.currentRow()].line
+            block=self.editor.document().findBlockByNumber(max(0,line-1))
+            if block.isValid():
+                from PyQt6.QtGui import QTextCursor
+                self.editor.setTextCursor(QTextCursor(block))
+                self.editor.setFocus()
+        dialog.deleteLater()
+
     def complete(self,key,p,name,close_after):
         self.cancel_scan.hide()
         job=self.job
@@ -914,7 +993,7 @@ class CamDialog(ScreenDialog):
                 challenge=job.challenge
                 identity=f'{self.initial.name} · {challenge.endpoint} · {challenge.key.get_name()}\n{challenge.fingerprint}'
                 detail=self.t['key_unknown']
-                if ask(self,self.t['verify_host'],identity):
+                if not job.strict_keys and ask(self,self.t['verify_host'],identity):
                     detail=self.t['retry_host' if challenge.confirm() else 'key_changed']
                 self.result.setText(detail+'\n'+identity)
                 return
@@ -933,10 +1012,25 @@ class CamDialog(ScreenDialog):
                 dialog.open()
             return
         value,saved=job.value
+        if key=='doctor':
+            self.result.setText(value)
+            self.parentWidget().cam_report='\n'+self.t['doctor']+'\n'+value
+            return
+        if key=='remote343':
+            self.show_findings(value)
+            return
+        if key=='roll_transfer' and getattr(self,'sync_phase',None)=='used':
+            self.sync_success=value[0]=='done'
         if key.startswith('roll_'):
             self.rollout.finish(key,value,recovery=saved)
             if key=='roll_fetch':
                 self.changed()
+                if getattr(self,'shared_binary',None):
+                    self.rollout.pending_source=self.shared_binary[0]
+                    try:
+                        self.act('roll_select')
+                    finally:
+                        self.rollout.pending_source=None
             return
         if key=='browse':
             if isinstance(value,tuple):self.choose_path(*value)

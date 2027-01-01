@@ -25,11 +25,15 @@ class PatchDiffViewer(ScreenDialog):
         normalized_language = str(language).strip().lower()[:2]
         if normalized_language == "el":
             normalized_language = "gr"
-        self.lang = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr") else "en"
+        self.lang = normalized_language if normalized_language in ("de", "en", "it", "gr", "pl", "tr", "es", "pt") else "en"
         self.report = ""
         self.resize(1000, 700)
         self.build_ui()
         self.translate_ui()
+        self.working_tree(normalized_language)
+        from system_tools import style_tools
+        self.setProperty('receiverLayout',True)
+        style_tools(parent or self,self)
         self._settings = QSettings("speedy005", "OSCamPatchManager")
         saved = self._settings.value("patch_diff/geometry")
         if saved:
@@ -496,6 +500,12 @@ class PatchDiffViewer(ScreenDialog):
                 "status": "İki yama dosyasını veya Git commit'ini karşılaştırın.",
             },
         }
+        ui['es']=dict(title='Comparador de parches OSCam',patch_tab='Comparar parches',git_tab='Comparar commits',
+                      patch_button='COMPARAR PARCHES',git_button='COMPARAR COMMITS',export='EXPORTAR HTML',
+                      close='CERRAR',status='Comparar dos parches o commits de Git.')
+        ui['pt']=dict(title='Comparador de patches OSCam',patch_tab='Comparar patches',git_tab='Comparar commits',
+                      patch_button='COMPARAR PATCHES',git_button='COMPARAR COMMITS',export='EXPORTAR HTML',
+                      close='FECHAR',status='Comparar dois patches ou commits do Git.')
         t = ui.get(self.lang, ui["en"])
         self.setWindowTitle(t["title"])
         self.tabs.setTabText(0, t["patch_tab"])
@@ -505,3 +515,105 @@ class PatchDiffViewer(ScreenDialog):
         self.export_button.setText(t["export"])
         self.close_button.setText(t["close"])
         self.status.setText(t["status"])
+
+    def working_tree(self, language):
+        from PyQt6.QtWidgets import QComboBox
+        from cam_text import TEXT
+        from center_layout import ActionGrid
+        from pathlib import Path
+        import auto_diff
+        t=TEXT.get(language,TEXT['en'])
+        page=QWidget()
+        layout=QVBoxLayout(page)
+        self.work_path=QLineEdit()
+        mode=QComboBox()
+        mode.addItems([t['working343']+' ↔ Index','Index ↔ HEAD',t['working343']+' ↔ HEAD'])
+        layout.addWidget(self.work_path)
+        layout.addWidget(mode)
+        pick=QPushButton(t['repo343'])
+        extra=QPushButton(t['new343'])
+        show=QPushButton(t['preview343'])
+        write=QPushButton(t['export343'])
+        layout.addWidget(ActionGrid([pick,extra,show,write],2))
+        self.tabs.addTab(page,'Auto-Diff')
+        self.auto_review=None
+        self.auto_extra=()
+        write.setEnabled(False)
+
+        def clear(*_):
+            self.auto_review=None
+            self.auto_extra=()
+            write.setEnabled(False)
+            extra.setEnabled(mode.currentIndex()!=1)
+            extra.setText(t['new343'])
+            self.output.clear()
+            self.report=''
+
+        def choose():
+            path=QFileDialog.getExistingDirectory(self,pick.text(),self.work_path.text())
+            if path:
+                self.work_path.setText(path)
+
+        def include():
+            root=Path(self.work_path.text())
+            clear()
+            if not root.is_absolute() or not root.is_dir():
+                self.status.setText(t['git343'])
+                return
+            names,_=QFileDialog.getOpenFileNames(self,t['new343'],str(root))
+            try:
+                self.auto_extra=tuple(Path(n).relative_to(root).as_posix() for n in names)
+            except ValueError:
+                self.status.setText(t['reject343'])
+                return
+            extra.setText(f"{t['new343']} ({len(names)})")
+
+        def perform(export):
+            from datetime import datetime
+            from secrets import token_hex
+            from hashlib import sha256
+            try:
+                if export:
+                    current=self.auto_review
+                    if not current:
+                        return
+                    folder=QFileDialog.getExistingDirectory(self,t['export343'])
+                    if not folder or self.auto_review!=current:
+                        return
+                    dest=Path(folder)/('diff-'+current.head[:10]+'-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+token_hex(5)+'.patch')
+                    from receiver_dialog import ask
+                    self.LANG=language if language in TEXT else 'en'
+                    if ask(self,t['export343'],dest.name+'\nSHA-256 '+sha256(current.data).hexdigest()):
+                        auto_diff.save(current,dest)
+                        clear()
+                        self.status.setText(t['done']+' · '+dest.name)
+                else:
+                    write.setEnabled(False)
+                    self.auto_review=None
+                    self.output.clear()
+                    result=auto_diff.preview(self.work_path.text(),mode.currentIndex(),self.auto_extra)
+                    self.auto_review=result
+                    summary=[line for line in result.data.decode().splitlines() if line.startswith(('diff --git ','new file mode ','deleted file mode '))]
+                    self.output.setPlainText(mode.currentText()+'\nHEAD '+result.head+'\nIndex SHA-256 '+result.index+
+                                             '\n'+'\n'.join(summary)+'\n\n'+result.data.decode())
+                    self.status.setText('✓ git apply --check · '+str(len(result.data))+' B')
+                    write.setEnabled(True)
+            except auto_diff.Problem as exc:
+                clear()
+                self.status.setText(t[str(exc)])
+            except (OSError,ValueError,subprocess.SubprocessError):
+                clear()
+                self.status.setText(t['save_error' if export else 'git343'])
+
+        def switch(index):
+            if index==2 or self.auto_review is not None:
+                clear()
+                self.status.setText(t['preview343'] if index==2 else '')
+            self.export_button.setVisible(index!=2)
+        self.work_path.textChanged.connect(clear)
+        mode.currentIndexChanged.connect(clear)
+        pick.clicked.connect(choose)
+        extra.clicked.connect(include)
+        show.clicked.connect(lambda:perform(False))
+        write.clicked.connect(lambda:perform(True))
+        self.tabs.currentChanged.connect(switch)

@@ -445,7 +445,7 @@ class CamStoreTest(unittest.TestCase):
     def test_selected_configs(self):
         archive=self.prepare()
         source=self.home/'oscam.user'
-        source.write_bytes(b'changed-secret')
+        source.write_bytes(b'[account]\nuser=example\npwd=changed-secret\n')
         def use(action,selected):
             return roll.execute(self.home,self.p,action,'fake',self.version,source=self.source,
                                 text=self.text,approval=self.approval,scope=self.scope,selected=selected)[0]
@@ -455,7 +455,7 @@ class CamStoreTest(unittest.TestCase):
         self.assertIn(self.config,report)
         self.assertNotIn('changed-secret',report)
         self.assertEqual(use('roll_transfer',selected)[0],'done')
-        self.assertEqual(self.fs.items[self.config][1],b'changed-secret')
+        self.assertEqual(self.fs.items[self.config][1],b'[account]\nuser=example\npwd=changed-secret\n')
         self.assertFalse(any(b'changed-secret' in f.read_bytes() for f in archive.root.rglob('*') if f.is_file()))
         self.restore_preview()
         self.assertEqual(self.call('roll_restore')[0],'done')
@@ -613,7 +613,7 @@ class CamStoreTest(unittest.TestCase):
                         self.assertIn(dialog.t['done'],dialog.result.text())
                     run('roll_fetch')
                     source=self.home/'oscam.user'
-                    source.write_bytes(b'changed-via-panel')
+                    source.write_bytes(b'[account]\nuser=example\npwd=changed-via-panel\n')
                     with patch('cam_rollout_dialog.QFileDialog.getOpenFileNames',return_value=([str(source)],'')):
                         run('roll_configs')
                     run('roll_compare')

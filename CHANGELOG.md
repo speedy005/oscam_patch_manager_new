@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.3
+
+- Check OSCam settings and readers by line, run read-only CAM diagnostics and review each receiver and active slot in Multi-Box Sync. Auto-Diff previews local Git changes before saving a new patch. Thanks to Del Piero for the ideas in version 1.8.
+
+---
+
 # OSCam Patch-Manager 3.4.2
 
 - Main menu buttons match the height of Create patch. Text, icons and spacing scale from 50% to 200%. The live console heading sits slightly higher.

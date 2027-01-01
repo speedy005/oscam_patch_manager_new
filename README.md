@@ -2,15 +2,25 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.4.2
+# ⚡ OSCam Emu Patch Manager 3.4.3
 
 Check the application window and `version.txt` for the installed version. Updates preserve the local `README.md`, so its heading may show an older version.
 
-## Updating from 3.4.1 to 3.4.2
+## Tools in 3.4.3
 
-After release, back up your settings, profiles and archives, then use the regular update action in 3.4.1. The signed delta contains the changes since 3.4.1. If it is unavailable, the updater can use the signed full package. Stop on any verification error.
+Thanks to Del Piero for the four ideas from his Manager 1.8.
 
-Confirm the restart. The new process waits for the old session to end. Cancel on the splash screen skips the animation and silences it immediately. The main window opens once. Check that it displays version 3.4.2.
+- In Receiver Center, open the CAM editor to check the current buffer, a local folder or receiver files. The check covers oscam.conf, oscam.server and oscam.user. Select an editor finding to jump to its line. This is a partial syntax and consistency check.
+- CAM diagnostics reads status and file metadata over SSH. It performs no repairs. Check unresolved dependencies on the device.
+- In Create patch or Compare patches, choose Auto-Diff. Compare the working tree against the index, the index against HEAD, or the working tree against HEAD. Explicitly select any new files. Review text changes for private content before saving or sharing the new local patch.
+- Multi-Box Sync uses saved profiles and the existing init.d rollout. Configure host keys and the vault first. Select at least two separate devices and optionally a common CAM binary. Back up each original, review the startup script and compare the files. Select configuration files only from that target’s Konfiguration/Neu folder. Queue the previews, review the summary and confirm each transfer separately. Close the result dialog to proceed.
+- A failure stops the queue. Earlier successful devices remain unchanged. Verify device identity and recovery on the affected receiver before continuing. Slots never switch automatically.
+
+## Updating from 3.4.2 to 3.4.3
+
+After release, back up your settings, profiles and archives, then use the regular update action in 3.4.2. The signed delta contains the changes since 3.4.2. If it is unavailable, the updater can use the signed full package. Stop on any verification error.
+
+Confirm the restart. The new process waits for the old session to end. Cancel on the splash screen skips the animation and silences it immediately. The main window opens once. Check that it displays version 3.4.3.
 
 Main menu buttons match the height of Create patch. Text, icons and spacing scale from 50% to 200%. The live console heading sits slightly higher.
 

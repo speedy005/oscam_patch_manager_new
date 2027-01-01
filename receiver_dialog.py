@@ -353,7 +353,8 @@ class ReceiverDialog(ScreenDialog):
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
         self.actions(page,('add_image',self.add_image),('cam',self.manage_cam),
                      ('rx_overview',self.overview))
-        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)))
+        from receiver_sync import run as sync
+        self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)),('multi343',lambda:sync(self)))
         hint=QLabel(self.t['vault']+' · '+self.t['secure'])
         hint.setWordWrap(True)
         page.addWidget(hint)
@@ -410,6 +411,7 @@ class ReceiverDialog(ScreenDialog):
             self.safe(lambda:self.check(automatic=True))
 
     def clear_login(self):
+        self.cam_report=""
         self.stop_auto()
         secure=self.scheme.currentIndex()==0
         self.switch_tls.setVisible(not secure)
@@ -676,7 +678,7 @@ class ReceiverDialog(ScreenDialog):
 
     def report(self):
         self.invalidate_preview()
-        self.set_preview(core.anonymous_report(self.store.rows, self.raw.toPlainText(), self.t))
+        self.set_preview(core.anonymous_report(self.store.rows, self.raw.toPlainText(), self.t)+getattr(self,'cam_report',''))
 
     def log_edited(self):
         self.invalidate_preview()

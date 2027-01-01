@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.3
+
+- Kontrola konfiguracji i czytników OSCam ze wskazaniem wiersza, diagnostyka CAM tylko do odczytu i osobne potwierdzenie odbiornika oraz aktywnego slotu w Multi-Box Sync. Auto-Diff pokazuje zmiany Git przed zapisaniem nowej łatki. Dziękujemy Del Piero za pomysły z wersji 1.8.
+
+---
+
 # OSCam Patch-Manager 3.4.2
 
 - Przyciski menu głównego mają taką samą wysokość jak przycisk tworzenia łatki. Tekst, ikony i odstępy skalują się od 50% do 200%. Nagłówek konsoli przesunięto nieco wyżej.
