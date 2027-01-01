@@ -795,11 +795,19 @@ class PatchManagerLayoutMixin:
         for button in caption_buttons:
             if id(button) in option_button_ids:
                 button.setMinimumWidth(max(button.minimumWidth(), button.sizeHint().width()))
-        matrix = getattr(self, "btn_matrix", None)
-        if matrix is not None:
-            base_width = 180 if self.width() < 1150 else 300
-            percent = getattr(scaling, "percent", 100)
-            matrix.setFixedWidth(max(round(base_width * percent / 100), matrix.sizeHint().width()))
+        percent = getattr(scaling, "percent", 100)
+        for name, narrow, wide in (("btn_matrix",180,300), ("btn_theme",130,200)):
+            action = getattr(self,name,None)
+            if action is not None:
+                base_width = narrow if self.width() < 1150 else wide
+                action.setFixedWidth(max(round(base_width*percent/100),action.minimumWidth(),action.sizeHint().width()))
+        header = [getattr(self,n,None) for n in ("header_btn_patch_ncam","header_btn_patch_s4",
+                                               "log_button","music_button","weather_button")]
+        header = [b for b in header if b is not None]
+        if header:
+            uniform = max(round(280*percent/100),*(max(b.minimumWidth(),b.sizeHint().width()) for b in header))
+            for b in header:
+                b.setFixedWidth(uniform)
         if repository:
             # Measure after Qt has rounded the scaled font and icon metrics.
             width = max(btn.sizeHint().width() for btn in repository) + 8
@@ -810,6 +818,29 @@ class PatchManagerLayoutMixin:
             if reflow is not None:
                 reflow.reflow()
                 reflow.layout.activate()
+        # Flush size hints before Qt can paint a new row height in an old
+        # grid. Let QScrollArea handle the viewport and scrollbar policies.
+        content = getattr(self, "main_content", None)
+        if content is not None and content.layout() is not None:
+            from PyQt6.QtCore import QCoreApplication, QEvent
+            # Only dispatch layout requests for this window. A nested input
+            # event loop here could trigger another build or a user action.
+            from PyQt6.QtWidgets import QWidget
+            for section in reversed(content.findChildren(QWidget)):
+                if section.window() is self and section.layout() is not None:
+                    QCoreApplication.sendPostedEvents(section,QEvent.Type.LayoutRequest)
+            QCoreApplication.sendPostedEvents(content,QEvent.Type.LayoutRequest)
+            scroll = self.main_scroll
+            required = content.minimumSizeHint().expandedTo(scroll.viewport().size())
+            required.setHeight(max(required.height(), content.heightForWidth(required.width())))
+            if content.size() != required:
+                content.resize(required)
+                for name in ("_options_grid_reflow","_patch_grid_reflow"):
+                    grid = getattr(self,name,None)
+                    if grid is not None:
+                        grid.reflow()
+                        grid.layout.activate()
+            content.layout().activate()
 
 
     def create_action_button(
@@ -923,36 +954,9 @@ class PatchManagerLayoutMixin:
             if layout is not None:
                 layout.setSpacing(gap)
 
-        names = (
-            "info_button", "btn_s3", "btn_s4", "btn_ncam",
-            "header_btn_s3_ncam", "header_btn_s4",
-            "header_btn_patch_ncam", "header_btn_patch_s4",
-            "log_button", "music_button", "telemetry_cb",
-        )
-        for name in names:
-            button = getattr(self, name, None)
-            if button is None:
-                continue
-            button.setFont(QFont("Segoe UI", font_size, QFont.Weight.Bold))
-            if name != "info_button":
-                button.setMinimumHeight(30 if compact else 40)
-                if name != "btn_ncam":
-                    button.setMaximumWidth(280 if name in ("btn_s3", "btn_s4") else 340)
-                button.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-
-        # Alle vier Header-Buttons exakt gleich groß halten.
-        for name in (
-            "header_btn_patch_ncam",
-            "header_btn_patch_s4",
-            "log_button",
-            "music_button",
-            "weather_button",
-        ):
-            button = getattr(self, name, None)
-            if button is not None:
-                button.setFixedSize(280, 50)
-
-        self._schedule_button_fit()
+        # Apply the final scaled geometry atomically. Do not leave an
+        # unscaled fixed size in the event queue between resize and paint.
+        self._fit_all_button_texts()
 
     def _fit_header_logo(self):
         """Skaliert das Banner proportional bis zur maximalen Größe."""
@@ -1317,11 +1321,7 @@ class PatchManagerLayoutMixin:
                 "seasonal", "seasonal", "#D3D3D3", None, "black", "", "",
             ),
             (
-                "patch_automation", "Patch automation", "#D3D3D3", self.show_patch_automation,
-                "black", "", "",
-            ),
-            (
-                "oscam_git_sync", "OSCam Git Sync", "#D3D3D3", self.confirm_oscam_git_sync,
+                "oscam_git_sync", "GitHub Control Center", "#D3D3D3", self.confirm_oscam_git_sync,
                 "black", "", "",
             ),
             (
@@ -1347,6 +1347,7 @@ class PatchManagerLayoutMixin:
         container = QGroupBox(_layout_rest_text(self, "installation_tools_direct"))
         container.setObjectName("installationToolsPanel")
         options_grid = QGridLayout(container)
+        options_grid.setAlignment(Qt.AlignmentFlag.AlignTop)
         options_grid.setSpacing(6)
         options_grid.setContentsMargins(10, 12, 10, 10)
 

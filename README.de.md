@@ -1,8 +1,22 @@
-# OSCam Patch Manager — 3.4.3
+# OSCam Patch Manager — 3.4.4
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
+
+## 3.4.4
+
+Bei jedem Programmstart mit aktivem Entwicklermodus und vor dem Öffnen prüft das GitHub Control Center den vorhandenen Schlüsselbund-Token, die Konto-ID und die Rechte. Die vier Menüs heißen OSCam Sync, OSCam EMU 802, OSCam EMU 803 und OSCam EMU Patch. OSCam Sync prüft oscam-git automatisch und protokolliert den Stand in der Systemkonsole. In jedem Menü lässt sich der letzte Lauf verfolgen. Die Synchronisierung von oscam-git erfolgt über oscam-sync. Für oscam-emu-patch sind nur lesende Aktionen freigeschaltet. Fehlende Zugriffsrechte lassen sich über einen Rechtsklick auf GitHub Actions und den Verbindungstest prüfen.
+
+GitHub Control Center bündelt die private Revisionsprüfung und bestätigte Workflow-Starts. Die Systemkonsole zeigt Schritte, Links und verfügbare Jobprotokolle. Der separate Button „Patch-Automatik“ entfällt. Rechtsklick auf GitHub Actions öffnet Zugang, Regeln und Patch-Optionen. Nur für speedy005 mit aktiviertem Entwicklermodus und geprüftem Token. Die Folge startet Mirror, EMU 802, EMU 803 und Kettenprüfung. Tracking kann einen Prüf-PR öffnen. Für die jeweiligen Repositories werden Actions-Schreibrechte benötigt. Keine automatische Veröffentlichung. Jobprotokolle folgen nach Verfügbarkeit.
+
+Im Multi-Architektur-Builder lassen sich Toolchains einzeln auswählen. Geprüfte Downloads werden wiederverwendet. Bei Rückstand von speedy OSCam Git blinkt der Status orange und zeigt beide Revisionen. Sobald die Quellen übereinstimmen, blinkt der grüne Status wieder im Takt der Baufrage. Die Höhe der Schaltflächen bleibt beim Wechsel der Aktionsfarbe gleich. Streamboard und GitHub werden getrennt angezeigt. Danke an Kurtaran für den Hinweis.
+
+Im Multi-Architektur-Builder unter „Toolchains isoliert installieren“ einen eigenen Arbeitsordner wählen. Architektur markieren, bei Bedarf die Downloadgröße abrufen und die Liste vor der Installation prüfen. „?“ bedeutet fehlende Serverangaben. Die Größenangabe umfasst die Archive vor Abzug des lokalen Caches. Entpacken und Kompilieren erfordern zusätzlichen Platz. Windows verwendet WSL.
+
+Nur ARM baut OpenSSL 3.5.10. Mipsel und SH4 enthalten veraltete Bibliotheken (1.0.0k und 0.9.8). GigaBlue benötigt das separate dynamische SDK mit OpenSSL 3.2.6. Nach Abbruch dieselbe Auswahl erneut starten. Vollständige, SHA-256-geprüfte Archive bleiben im SDK-Cache. Unvollständige Dateien werden neu geladen. Bestehende Zielordner werden nicht überschrieben.
+
+Für das Update von 3.4.3 nach Veröffentlichung zuerst die Einstellungen sichern und die reguläre Updatefunktion verwenden. Der Schalter im Skalierungsdialog steuert das Banner. Die OSCam-Quellen, der lokale Checkout, EMU-Tracking und der veröffentlichte Patch sind getrennte Nachweise.
 
 ## Werkzeuge in 3.4.3
 

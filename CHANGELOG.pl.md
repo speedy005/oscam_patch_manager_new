@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.4
+
+- Wybieraj osobne zestawy narzędzi i ponownie korzystaj ze sprawdzonych plików. Kolor akcji nie zmienia wysokości przycisków. Gdy speedy OSCam Git jest w tyle, status miga na pomarańczowo i pokazuje obie rewizje. Po synchronizacji miga na zielono w rytm pytania. Streamboard i GitHub są rozróżniane. Dziękujemy użytkownikowi Kurtaran za sugestię.
+- GitHub Control Center łączy prywatne sprawdzanie rewizji z zatwierdzaniem uruchomień. Konsola pokazuje etapy, łącza i dostępne dzienniki. Usunięto osobny przycisk automatyzacji poprawek.
+
+---
+
 # OSCam Patch-Manager 3.4.3
 
 - Kontrola konfiguracji i czytników OSCam ze wskazaniem wiersza, diagnostyka CAM tylko do odczytu i osobne potwierdzenie odbiornika oraz aktywnego slotu w Multi-Box Sync. Auto-Diff pokazuje zmiany Git przed zapisaniem nowej łatki. Dziękujemy Del Piero za pomysły z wersji 1.8.

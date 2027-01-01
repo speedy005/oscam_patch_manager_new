@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.4
+
+- Il builder consente di scegliere le singole toolchain e riutilizzare i download verificati. I colori delle azioni non modificano l’altezza dei pulsanti. Se speedy OSCam Git è indietro, lo stato lampeggia in arancione con entrambe le revisioni. Quando le fonti coincidono, lampeggia in verde insieme alla domanda. Streamboard e GitHub sono distinti. Grazie a Kurtaran per il suggerimento.
+- GitHub Control Center riunisce i controlli privati delle revisioni e gli avvii confermati dei workflow. La console mostra passaggi, collegamenti e log disponibili. Rimosso il pulsante separato per l’automazione delle patch.
+
+---
+
 # OSCam Patch-Manager 3.4.3
 
 - Controllo di configurazione e reader OSCam con numeri di riga, diagnosi CAM in sola lettura e conferma per ricevitore e slot attivo in Multi-Box Sync. Auto-Diff mostra le modifiche Git prima di salvare una nuova patch. Grazie a Del Piero per le idee della versione 1.8.

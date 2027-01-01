@@ -132,6 +132,8 @@ def compile_one(src, compiler, dest, variant, progress):
 
 
 def translate(value):
+    if os.name == "nt":
+        return Path(value).resolve(strict=True)
     if re.match(r"^[A-Za-z]:[\\/]", value) or value.startswith("\\\\"):
         value = subprocess.check_output(["wslpath", "-a", value], text=True).strip()
     return Path(value).resolve(strict=True)
@@ -165,13 +167,13 @@ def report_error(error, variant=""):
 
 
 def run(action, workspace, source, tools):
-    folder = translate(tools) if tools else None
+    folder = translate(tools) if tools and action != "install" else None
     if action == GIGA_VARIANT:
         compiler = giga_compiler(folder) or giga_compiler(translate(workspace))
         if not compiler:
             raise FileNotFoundError("GigaBlue · cortexa15hf_openpli_scarthgap")
     if workspace and not folder and action not in (GIGA_VARIANT,"install","install_giga"):
-        candidates = [p for p in translate(workspace).glob("SDK-*") if p.is_dir() and not p.is_symlink() and not p.name.startswith("SDK-GB-")]
+        candidates = [p for p in translate(workspace).glob("SDK-*") if p.is_dir() and not p.is_symlink() and not p.name.startswith("SDK-GB-") and p.name != "SDK-Cache"]
         if len(candidates) == 1:
             folder = candidates[0]
         elif len(candidates) > 1:
@@ -188,12 +190,12 @@ def run(action, workspace, source, tools):
            for p in root.iterdir() if not (p.name.startswith("Binaries-") and p.suffix==".zip" and p.is_file())):
         raise ValueError("Workspace: "+str(root))
     if action == "install_giga":
-        from multi_setup import install_giga
-        install_giga(root)
+        from multi_setup import install
+        install(root, keys=["GigaBlue"])
         return
     if action == "install":
         from multi_setup import install
-        install(root)
+        install(root, keys=tools.split(","))
         return
     src = translate(source)
     if folder and (root == folder or root.is_relative_to(folder)):

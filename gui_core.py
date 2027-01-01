@@ -858,7 +858,7 @@ class PatchManagerCoreMixin:
                     "background-color: #E0E0E0; border: 1px solid #BBB; border-radius: 10px;"
                 )
             self.btn_theme.setStyleSheet(
-                "background-color: #DDD; color: #222; border: 1px solid #BBB; border-radius: 4px; font-size: 10px;"
+                "background-color: #DDD; color: #222; border: 1px solid #BBB; border-radius: 4px; font-size: 11px;"
             )
             self.btn_theme.setText(_core_direct_text(self, "light_mode"))
 
@@ -880,7 +880,7 @@ class PatchManagerCoreMixin:
                     "background-color: #2F2F2F; border: 1px solid #444; border-radius: 10px;"
                 )
             self.btn_theme.setStyleSheet(
-                "background-color: #3D3D3D; color: #EEE; border: 1px solid #555; border-radius: 4px; font-size: 10px;"
+                "background-color: #3D3D3D; color: #EEE; border: 1px solid #555; border-radius: 4px; font-size: 11px;"
             )
             self.btn_theme.setText(_core_direct_text(self, "dark_mode"))
 
@@ -909,7 +909,7 @@ class PatchManagerCoreMixin:
                     "background-color: #000000; border: 1px solid #00FF00; border-radius: 10px;"
                 )
             self.btn_theme.setStyleSheet(
-                "background-color: #000000; color: #00FF00; border: 1px solid #00FF00; border-radius: 4px; font-size: 10px;"
+                "background-color: #000000; color: #00FF00; border: 1px solid #00FF00; border-radius: 4px; font-size: 11px;"
             )
             self.btn_theme.setText(_core_direct_text(self, "matrix_mode"))
 
@@ -2154,40 +2154,16 @@ class PatchManagerCoreMixin:
     def set_active_button(self, active_key):
         self.active_button_key = active_key
 
-        # Ursprüngliche Button-Styles einmalig sichern
-        if not hasattr(self, "_grid_button_original_styles"):
-            self._grid_button_original_styles = {
-                key: btn.styleSheet()
-                for key, btn in self.buttons.items()
-                if btn is not None
-            }
-
+        # Never restore a stylesheet captured at another DPI or theme.
+        marker = "/* active action */"
         for key, btn in self.buttons.items():
             if btn is None:
                 continue
-
-            btn.setFixedHeight(45)
-
+            style = btn.styleSheet().replace(marker + " QPushButton { background-color: #00FF00; color: #000000; }", "")
             if key == active_key:
-                btn.setStyleSheet(
-                    f"""
-                    QPushButton {{
-                        background-color: #00FF00;
-                        color: #000000;
-                        border-radius: {self.BUTTON_RADIUS}px;
-                        min-height: 45px;
-                        max-height: 45px;
-                        border: 2px solid white;
-                        padding: 0px 5px;
-                        font-weight: bold;
-                    }}
-                    """
-                )
-            else:
-                # Ursprüngliche Umrandung und Formatierung wiederherstellen
-                original_style = self._grid_button_original_styles.get(key, "")
-                btn.setStyleSheet(original_style)
-
+                style += marker + " QPushButton { background-color: #00FF00; color: #000000; }"
+            if style != btn.styleSheet():
+                btn.setStyleSheet(style)
 
     def _style_patch_automation_button(self, button, background, foreground, hover, pressed):
         action = getattr(button, "_layout_action_tooltip_data", ())[0:1]

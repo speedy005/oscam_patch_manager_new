@@ -48,7 +48,11 @@ def _api(token, method, path, *, payload=None, params=None):
         raise SyncError("network") from None
 
 
-def verified_workflow(token):
+def verified_workflow(token, repository=REPOSITORY, workflow_path=WORKFLOW):
+    from sync_admin import TARGETS
+    if (repository, workflow_path) not in {
+            (f"/repos/{LOGIN}/{repo}", ".github/workflows/"+name) for repo,name in TARGETS.values()}:
+        raise SyncError("workflow")
     if not token:
         raise SyncError("credentials")
     if not re.fullmatch(r"github_pat_[A-Za-z0-9_]+", token):
@@ -56,22 +60,22 @@ def verified_workflow(token):
     account = _api(token, "GET", "/user")
     if account.get("login") != LOGIN or account.get("id") != ACCOUNT_ID:
         raise SyncError("identity")
-    repo = _api(token, "GET", REPOSITORY)
-    if (repo.get("full_name") != REPOSITORY.removeprefix("/repos/")
+    repo = _api(token, "GET", repository)
+    if (repo.get("full_name") != repository.removeprefix("/repos/")
             or repo.get("owner", {}).get("id") != ACCOUNT_ID
             or repo.get("default_branch") != REF):
         raise SyncError("identity")
     if repo.get("permissions", {}).get("push") is not True:
         raise SyncError("permission")
-    endpoint = REPOSITORY + "/actions/workflows/" + WORKFLOW.rsplit("/", 1)[1]
+    endpoint = repository + "/actions/workflows/" + workflow_path.rsplit("/", 1)[1]
     workflow = _api(token, "GET", endpoint)
     identity = workflow.get("id")
     if (type(identity) is not int or identity < 1
-            or workflow.get("path") != WORKFLOW or workflow.get("state") != "active"):
+            or workflow.get("path") != workflow_path or workflow.get("state") != "active"):
         raise SyncError("workflow")
     # The workflow is public. Read its definition without requiring a Contents
     # permission on the Actions token.
-    source = _api(None, "GET", REPOSITORY + "/contents/" + WORKFLOW, params={"ref": REF})
+    source = _api(None, "GET", repository + "/contents/" + workflow_path, params={"ref": REF})
     if source.get("encoding") != "base64" or not re.search(
         rb"(?m)^[ \t]+workflow_dispatch[ \t]*:",
         base64.b64decode(source.get("content", "")),
@@ -215,22 +219,28 @@ def chain_status(commit, report, stop):
 
 # Label, tooltip, confirmation, queued, running, success, failure.
 TEXT = {
-    "de": ("OSCam Git Sync", "Streamboard und GitHub-Mirror synchronisieren",
+    "es": ("GitHub Control Center", "Comprobar revisiones y controlar flujos de GitHub",
+           "¿Iniciar los flujos seleccionados en GitHub?", "En cola", "En ejecución",
+           "Réplica verificada", "Error de sincronización"),
+    "pt": ("GitHub Control Center", "Verificar revisões e controlar fluxos do GitHub",
+           "Iniciar os fluxos selecionados no GitHub?", "Em espera", "Em execução",
+           "Espelho verificado", "Falha na sincronização"),
+    "de": ("GitHub Control Center", "Streamboard und GitHub-Mirror synchronisieren",
            "OSCam-Synchronisierung auf GitHub starten?", "Lauf wartet", "Lauf aktiv",
            "Mirror bestätigt", "Synchronisierung fehlgeschlagen"),
-    "en": ("OSCam Git Sync", "Synchronize Streamboard and the GitHub mirror",
+    "en": ("GitHub Control Center", "Synchronize Streamboard and the GitHub mirror",
            "Start OSCam synchronization on GitHub?", "Run queued", "Run in progress",
            "Mirror verified", "Synchronization failed"),
-    "it": ("OSCam Git Sync", "Sincronizza Streamboard e il mirror GitHub",
+    "it": ("GitHub Control Center", "Sincronizza Streamboard e il mirror GitHub",
            "Avviare la sincronizzazione OSCam su GitHub?", "Esecuzione in coda",
            "Esecuzione in corso", "Mirror verificato", "Sincronizzazione non riuscita"),
-    "pl": ("OSCam Git Sync", "Synchronizuj Streamboard i kopię GitHub",
+    "pl": ("GitHub Control Center", "Synchronizuj Streamboard i kopię GitHub",
            "Rozpocząć synchronizację OSCam na GitHub?", "Zadanie w kolejce",
            "Zadanie trwa", "Kopia zweryfikowana", "Synchronizacja nie powiodła się"),
-    "tr": ("OSCam Git Sync", "Streamboard ile GitHub aynasını eşitle",
+    "tr": ("GitHub Control Center", "Streamboard ile GitHub aynasını eşitle",
            "GitHub’da OSCam eşitlemesi başlatılsın mı?", "Çalışma sırada",
            "Çalışma sürüyor", "Ayna doğrulandı", "Eşitleme başarısız"),
-    "el": ("OSCam Git Sync", "Συγχρονισμός Streamboard και αντιγράφου GitHub",
+    "el": ("GitHub Control Center", "Συγχρονισμός Streamboard και αντιγράφου GitHub",
            "Να ξεκινήσει ο συγχρονισμός OSCam στο GitHub;", "Εκτέλεση σε αναμονή",
            "Εκτέλεση σε εξέλιξη", "Το αντίγραφο επαληθεύτηκε", "Αποτυχία συγχρονισμού"),
 }
@@ -239,49 +249,49 @@ TEXT = {
 # Change token, connection test, remove token, confirmation, success, setup guidance.
 TOKEN_TEXT = {
     "es": ("Introducir o cambiar el token", "Probar conexión", "Eliminar token",
-           "¿Eliminar el token de Git Sync guardado?", "Cuenta y flujo de trabajo verificados",
+           "¿Eliminar el token de GitHub guardado?", "Cuenta y flujo de trabajo verificados",
            "Token específico para speedy005/oscam-sync con permisos de lectura y escritura en Actions.",
-           "Token de Git Sync eliminado", "No se pudo eliminar el token de Git Sync"),
+           "Token de GitHub eliminado", "No se pudo eliminar el token de GitHub"),
     "pt": ("Introduzir ou alterar o token", "Testar ligação", "Eliminar token",
-           "Eliminar o token do Git Sync guardado?", "Conta e fluxo de trabalho verificados",
+           "Eliminar o token do GitHub guardado?", "Conta e fluxo de trabalho verificados",
            "Token específico para speedy005/oscam-sync com permissões de leitura e escrita em Actions.",
-           "Token do Git Sync eliminado", "Não foi possível eliminar o token do Git Sync"),
+           "Token do GitHub eliminado", "Não foi possível eliminar o token do GitHub"),
     "de": ("Token eingeben oder ändern", "Verbindung testen", "Token löschen",
-           "Gespeichertes Git-Sync-Token löschen?", "Konto und Workflow geprüft",
+           "Gespeichertes GitHub-Token löschen?", "Konto und Workflow geprüft",
            "Separates Fine-grained Token für speedy005/oscam-sync mit Actions: Lesen und Schreiben.",
-           "Git-Sync-Token gelöscht", "Git-Sync-Token konnte nicht gelöscht werden"),
+           "GitHub-Token gelöscht", "GitHub-Token konnte nicht gelöscht werden"),
     "en": ("Enter or change token", "Test connection", "Delete token",
-           "Delete the saved Git Sync token?", "Account and workflow verified",
+           "Delete the saved GitHub token?", "Account and workflow verified",
            "Use a separate fine-grained token for speedy005/oscam-sync with Actions: Read and write.",
-           "Git Sync token deleted", "Could not delete the Git Sync token"),
+           "GitHub token deleted", "Could not delete the GitHub token"),
     "it": ("Inserisci o modifica il token", "Verifica connessione", "Elimina il token",
-           "Eliminare il token Git Sync salvato?", "Account e workflow verificati",
+           "Eliminare il token GitHub salvato?", "Account e workflow verificati",
            "Usa un token con autorizzazioni specifiche per speedy005/oscam-sync con Actions: lettura e scrittura.",
-           "Token Git Sync eliminato", "Impossibile eliminare il token Git Sync"),
+           "Token GitHub eliminato", "Impossibile eliminare il token GitHub"),
     "pl": ("Wprowadź lub zmień token", "Sprawdź połączenie", "Usuń token",
-           "Usunąć zapisany token Git Sync?", "Zweryfikowano konto i workflow",
+           "Usunąć zapisany token GitHub?", "Zweryfikowano konto i workflow",
            "Użyj osobnego tokena szczegółowego dla speedy005/oscam-sync z uprawnieniami Actions: odczyt i zapis.",
-           "Usunięto token Git Sync", "Nie udało się usunąć tokena Git Sync"),
+           "Usunięto token GitHub", "Nie udało się usunąć tokena GitHub"),
     "tr": ("Belirteç gir veya değiştir", "Bağlantıyı sına", "Belirteci sil",
-           "Kayıtlı Git Sync belirteci silinsin mi?", "Hesap ve iş akışı doğrulandı",
+           "Kayıtlı GitHub belirteci silinsin mi?", "Hesap ve iş akışı doğrulandı",
            "speedy005/oscam-sync için Actions okuma ve yazma izni olan ayrı bir ayrıntılı belirteç kullanın.",
-           "Git Sync belirteci silindi", "Git Sync belirteci silinemedi"),
+           "GitHub belirteci silindi", "GitHub belirteci silinemedi"),
     "el": ("Εισαγωγή ή αλλαγή διακριτικού", "Δοκιμή σύνδεσης", "Διαγραφή διακριτικού",
-           "Να διαγραφεί το αποθηκευμένο διακριτικό Git Sync;", "Επαληθεύτηκαν ο λογαριασμός και η ροή εργασίας",
+           "Να διαγραφεί το αποθηκευμένο διακριτικό GitHub;", "Επαληθεύτηκαν ο λογαριασμός και η ροή εργασίας",
            "Χρησιμοποιήστε ξεχωριστό διακριτικό για το speedy005/oscam-sync με δικαιώματα Actions ανάγνωσης και εγγραφής.",
-           "Το διακριτικό Git Sync διαγράφηκε", "Η διαγραφή του διακριτικού Git Sync απέτυχε"),
+           "Το διακριτικό GitHub διαγράφηκε", "Η διαγραφή του διακριτικού GitHub απέτυχε"),
 }
 
 
 DEVELOPER_DISABLED = {
-    "es": "Cuenta y flujo verificados. Activa el modo de desarrollador y guarda para mostrar OSCam Git Sync.",
-    "pt": "Conta e fluxo verificados. Ative o modo de programador e guarde para mostrar OSCam Git Sync.",
-    "de": "Konto und Workflow geprüft. Entwicklermodus aktivieren und speichern, um OSCam Git Sync einzublenden.",
-    "en": "Account and workflow verified. Enable developer mode and save to show OSCam Git Sync.",
-    "it": "Account e workflow verificati. Attiva la modalità sviluppatore e salva per mostrare OSCam Git Sync.",
-    "pl": "Zweryfikowano konto i workflow. Włącz tryb dewelopera i zapisz, aby wyświetlić OSCam Git Sync.",
-    "tr": "Hesap ve iş akışı doğrulandı. OSCam Git Sync'i göstermek için geliştirici modunu etkinleştirip kaydedin.",
-    "el": "Επαληθεύτηκαν ο λογαριασμός και η ροή εργασίας. Ενεργοποιήστε τη λειτουργία προγραμματιστή και αποθηκεύστε για να εμφανιστεί το OSCam Git Sync.",
+    "es": "Cuenta y flujo verificados. Activa el modo de desarrollador y guarda para mostrar GitHub Control Center.",
+    "pt": "Conta e fluxo verificados. Ative o modo de programador e guarde para mostrar GitHub Control Center.",
+    "de": "Konto und Workflow geprüft. Entwicklermodus aktivieren und speichern, um GitHub Control Center einzublenden.",
+    "en": "Account and workflow verified. Enable developer mode and save to show GitHub Control Center.",
+    "it": "Account e workflow verificati. Attiva la modalità sviluppatore e salva per mostrare GitHub Control Center.",
+    "pl": "Zweryfikowano konto i workflow. Włącz tryb dewelopera i zapisz, aby wyświetlić GitHub Control Center.",
+    "tr": "Hesap ve iş akışı doğrulandı. GitHub Control Center'i göstermek için geliştirici modunu etkinleştirip kaydedin.",
+    "el": "Επαληθεύτηκαν ο λογαριασμός και η ροή εργασίας. Ενεργοποιήστε τη λειτουργία προγραμματιστή και αποθηκεύστε για να εμφανιστεί το GitHub Control Center.",
 }
 
 
@@ -367,6 +377,12 @@ class SyncController:
     def update_visibility(self):
         visible = self.developer_enabled() and self.verified
         self.button.setVisible(visible)
+        control = getattr(self, "preference_control", None)
+        if control is not None:
+            control.setVisible(self.verified)
+        grid = getattr(self.owner, "_options_grid_reflow", None)
+        if grid is not None:
+            grid.reflow()
         if visible and self.reveal_after_verification:
             self.reveal_after_verification = False
             from PyQt6.QtCore import QTimer
@@ -394,17 +410,22 @@ class SyncController:
             self.start("verify")
 
     def start(self, mode, new_token=None):
+        if mode not in ("menu","admin","verify","refresh","test","replace","delete"):
+            return
         if self.future is not None or self.stop.is_set():
             return
-        if mode in ("verify", "refresh", "sync") and not self.developer_enabled():
-            self.button.hide()
+        if mode in ("verify", "refresh", "sync", "admin", "menu") and not self.developer_enabled():
+            self.verified = False
+            self.access.clear()
+            self.update_visibility()
             return
-        if mode == "sync" and not self.verified:
+        if mode in ("menu","admin") and not self.verified:
             return
         if mode in ("delete", "replace", "test", "verify"):
             self.verified = False
             self.update_visibility()
         self.access.set()
+        self.language = self.owner.LANG
         self.mode = mode
         self.button.setEnabled(False)
         self.future = self.pool.submit(self.run, mode, new_token)
@@ -417,22 +438,35 @@ class SyncController:
         if mode == "delete":
             vault.delete(KEYRING_ITEM)
             return
+        if mode == "admin":
+            import sync_admin
+            def alive():
+                return not self.stop.is_set() and self.access.is_set() and self.developer_enabled()
+            def emit(level, text, url=""):
+                from datetime import datetime
+                stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+                while self.queue.qsize()>500 and not self.stop.wait(.05) and self.access.is_set():
+                    pass
+                if self.access.is_set() and not self.stop.is_set():
+                    self.queue.put(("admin",(level,text,url,stamp)))
+            return sync_admin.execute(vault.get(KEYRING_ITEM),new_token,emit,alive,self.stop,self.language)
         token = new_token or vault.get(KEYRING_ITEM)
-        if mode in ("verify", "refresh", "test", "replace"):
+        if mode in ("verify", "refresh", "test", "replace", "menu"):
             identity = verified_workflow(token)
             if new_token:
                 vault.put(KEYRING_ITEM, new_token)
             return identity
-        return dispatch_and_verify(token, lambda *status: self.queue.put(status), self.stop, access=self.access)
+        raise SyncError("workflow")
 
     def confirm(self):
-        from patch_automation_dialogs import ask_confirmation
+        if not self.button.isHidden() and self.verified and self.future is None and self.developer_enabled():
+            self.start("menu")
 
-        if self.button.isHidden() or not self.verified or self.future is not None:
-            return
-        if ask_confirmation(self.owner, self.labels()[0], self.labels()[2] +
-                            f"\n{LOGIN}/oscam-sync · sync-oscam.yml @ {REF} → {LOGIN}/oscam-git"):
-            self.start("sync")
+    def open_verified_menu(self):
+        import sync_admin
+        if (not self.stop.is_set() and self.verified and self.future is None
+                and self.button.isVisible() and self.developer_enabled()):
+            sync_admin.select(self)
 
     def log(self, message):
         if self.settings_status is not None:
@@ -444,16 +478,20 @@ class SyncController:
             return
         if not self.future.done() and self.queue.empty():
             return
-        if self.mode in ("verify", "refresh", "sync") and not self.developer_enabled():
+        if self.mode in ("verify", "refresh", "sync", "admin", "menu") and not self.developer_enabled():
             self.access.clear()
             self.verified = False
             self.button.hide()
-        while True:
+        for _ in range(80):
             try:
                 status, run = self.queue.get_nowait()
             except Empty:
                 break
             if not self.access.is_set():
+                continue
+            if status == "admin":
+                from sync_admin import render
+                render(self.owner,*run)
                 continue
             if status == "snapshot":
                 self.log(run)
@@ -473,22 +511,32 @@ class SyncController:
             return
         try:
             result = self.future.result()
-            if self.mode in ("verify", "refresh", "test", "replace"):
+            if self.mode in ("verify", "refresh", "test", "replace", "menu"):
                 self.verified = True
                 self.update_visibility()
-                if self.mode not in ("verify", "refresh"):
+                if self.mode == "menu":
+                    from PyQt6.QtCore import QTimer
+                    QTimer.singleShot(0,self.open_verified_menu)
+                elif self.mode not in ("verify", "refresh"):
                     self.log(self.token_labels()[4])
             elif self.mode == "delete":
                 self.log(self.token_labels()[6])
+            elif self.mode == "admin":
+                from sync_admin import render
+                if result:
+                    render(self.owner,"ok","✓ "+self.labels()[5])
             elif result:
                 commit, revision = result
                 self.log(f"{self.labels()[5]} · r{revision} · {commit}")
         except Exception as error:
+            if isinstance(error, SyncError) and error.args == ("busy",) and self.mode == "admin":
+                from sync_admin import render, words
+                render(self.owner,"warn",words(self.language)[3])
+                return
             self.verified = False
             self.update_visibility()
-            if isinstance(error, SyncError) and error.args == ("credentials",) and self.mode == "verify":
+            if self.mode in ("verify","refresh") and isinstance(error, SyncError) and error.args[:1] in (("credentials",),("identity",),("token_type",),("permission",)):
                 self.future = None
-                self.request_token()
                 return
             message = self.token_labels()[7] if self.mode == "delete" else self.labels()[6]
             if (isinstance(error, SyncError) and len(error.args) == 2
@@ -498,16 +546,20 @@ class SyncController:
                 reason = error.args[0]
                 if reason in {"permission", "identity", "credentials", "token_type", "workflow", "mirror", "timeout", "network"}:
                     message += f" · {reason}"
-                if reason == "permission":
+                if reason == "permission" and self.mode != "admin":
                     message += " · speedy005/oscam-sync · permissions.push"
                 elif reason == "dispatch_denied":
                     message += " · POST workflow_dispatch · Actions: write?"
                 elif reason == "rate":
                     message += " · GitHub API rate limit"
-            self.log(message)
+            if self.mode == "admin":
+                from sync_admin import render
+                render(self.owner,"error",message)
+            else:
+                self.log(message)
         else:
             # Mirror agreement alone says nothing about the local checkout.
-            if self.mode == "sync" and result:
+            if self.mode in ("sync","admin") and result:
                 self.owner.start_oscam_update_check()
         finally:
             if not self.timer.isActive():

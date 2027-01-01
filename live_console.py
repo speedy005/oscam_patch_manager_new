@@ -39,6 +39,19 @@ class LiveConsole(QTextEdit):
         self.verticalScrollBar().valueChanged.connect(self._scrolled)
         QApplication.instance().installEventFilter(self)
 
+    def mouseReleaseEvent(self, event):
+        from PyQt6.QtCore import Qt, QUrl
+        from PyQt6.QtGui import QDesktopServices
+        if event.button()==Qt.MouseButton.LeftButton and not self.textCursor().hasSelection():
+            link = self.anchorAt(event.position().toPoint())
+            if link:
+                from sync_admin import safe_link
+                if safe_link(link):
+                    QDesktopServices.openUrl(QUrl(link))
+                    event.accept()
+                    return
+        super().mouseReleaseEvent(event)
+
     def clean(self, value, rich=False):
         text = str(value)
         config = getattr(self.owner, "current_config", {})

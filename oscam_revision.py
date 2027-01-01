@@ -31,6 +31,7 @@ class RevisionResult:
     heads: tuple[str, ...] = ()
     # Informational only. A single mirror is never a verified remote pair.
     mirror_preview: MirrorPreview | None = None
+    lag_revisions: tuple[str, ...] = ()
 
     def display(self):
         def label(rev, commit):
@@ -41,6 +42,8 @@ class RevisionResult:
 
 
 _ONLINE_ONLY = {
+    "es": ("Base OSCam en línea verificada", "Sin copia local de OSCam"),
+    "pt": ("Base OSCam online verificada", "Sem cópia local de OSCam"),
     "de": ("OSCam-Online-Basis geprüft", "Lokale OSCam-Basis nicht ausgecheckt"),
     "en": ("Online OSCam base verified", "Local OSCam base not checked out"),
     "it": ("Base OSCam online verificata", "Base OSCam locale non estratta"),
@@ -64,6 +67,8 @@ def online_only_status(result, lang):
 
 # Compact status captions; details stay in the tooltip and the system log.
 _BADGE_TITLES = {
+    "es": ("Revisión OSCam actualizada", "Revisión OSCam en línea actualizada"),
+    "pt": ("Revisão OSCam atualizada", "Revisão OSCam online atualizada"),
     "de": ("OSCam-Revision ist aktuell:", "OSCam Online-Revision ist aktuell:"),
     "en": ("OSCam revision is current:", "OSCam online revision is current:"),
     "it": ("Revisione OSCam aggiornata:", "Revisione OSCam online aggiornata:"),
@@ -133,13 +138,37 @@ def matched_online_sources(result):
                 and (result.state != "history" or (result.local and result.local_rev)))
 
 
+_WAIT = {
+    "de": "Warte auf Synchronisierung.",
+    "en": "Waiting for synchronization.",
+    "it": "In attesa della sincronizzazione.",
+    "es": "Esperando la sincronización.",
+    "pt": "A aguardar a sincronização.",
+    "pl": "Oczekiwanie na synchronizację.",
+    "tr": "Eşitleme bekleniyor.",
+    "gr": "Αναμονή συγχρονισμού.",
+}
+
+
+def lag_notice(result, lang):
+    revisions = getattr(result, "lag_revisions", ())
+    if (len(revisions) != 2 or result.state != "sync_pending"
+            or len(result.heads) != 2 or result.heads[0] == result.heads[1]
+            or not all(isinstance(h, str) and re.fullmatch(r"[a-f0-9]{40}", h) for h in result.heads)
+            or not all(isinstance(r, str) and re.fullmatch(r"[0-9]{1,10}", r) for r in revisions)
+            or int(revisions[0]) <= int(revisions[1])):
+        return ""
+    wait = _WAIT.get("gr" if lang == "el" else lang, _WAIT["en"])
+    return f"Streamboard r{revisions[0]} – speedy OSCam Git r{revisions[1]}. {wait}"
+
+
 def comparison_reason(result, lang):
     """Only verified, distinct upstream commits justify the sync warning."""
     if result.state in ("sync_pending", "history"):
         heads = result.heads
         if (len(heads) == 2 and heads[0] != heads[1]
                 and all(isinstance(h, str) and re.fullmatch(r"[a-f0-9]{40}", h) for h in heads)):
-            return message(lang, "sync_pending")
+            return lag_notice(result, lang) or message(lang, "sync_pending")
         if result.state == "sync_pending":
             return message(lang, "invalid")
     return message(lang, result.state)
@@ -175,7 +204,8 @@ def error_kind(exc):
     if any(v in text for v in ("couldn't connect", "failed to connect", "connection refused", "connection reset", "network is unreachable", "no route to host", "ssl", "tls")):
         return "network"
     if "oscam upstream sync pending:" in text:
-        return "sync_pending"
+        pair = re.search(r"oscam upstream sync pending: ([0-9a-f]{40}) / ([0-9a-f]{40})(?![0-9a-f])",text)
+        return "sync_pending" if pair and pair[1]!=pair[2] else "invalid"
     if "diverged" in text:
         return "history"
     if isinstance(exc, ValueError) or "no unique" in text or "no verifiable" in text or "invalid oscam" in text:
@@ -184,7 +214,8 @@ def error_kind(exc):
 
 
 class _StatusError(RuntimeError):
-    def __init__(self, state):
+    def __init__(self, state, lag_revisions=()):
+        self.lag_revisions = lag_revisions
         super().__init__(state)
         self.state = state
 
@@ -270,6 +301,14 @@ def _ancestor(git, repo, older, newer):
     return rc == 0
 
 
+def _tip_revision(git, tmp, run, left, sync):
+    for filename in ("globals.h", "module-webif.c"):
+        obj = _git(git, tmp, "cat-file", "-t", left + ":" + filename, check=False)
+        if obj.returncode or obj.stdout.strip() != "blob":
+            raise ValueError(filename)
+    return revision_at(run, left, sync=sync)
+
+
 def _remote(git, tmp, run, heads, sync, require_master):
     # Status never selects a winner from a pair of different tips.
     for url, sha in zip(SYNC_UPSTREAMS if sync else UPSTREAMS, heads, strict=True):
@@ -291,7 +330,15 @@ def _remote(git, tmp, run, heads, sync, require_master):
             raise _StatusError("sync_pending")
         observed = _heads(run, require_master, sync=sync)
         if observed == heads:
-            raise _StatusError("sync_pending")
+            lag = ()
+            if newer == left:
+                try:
+                    revisions = tuple(_tip_revision(git, tmp, run, tip, False) for tip in heads)
+                    if int(revisions[0]) > int(revisions[1]):
+                        lag = revisions
+                except (ValueError, OSError, subprocess.SubprocessError):
+                    pass  # Keep the generic mismatch warning without guessing a revision.
+            raise _StatusError("sync_pending", lag)
         if observed != (newer, newer):
             raise _StatusError("changed")
         # Both objects were verified above. Require a second matching pair
@@ -299,11 +346,7 @@ def _remote(git, tmp, run, heads, sync, require_master):
         heads = observed
         left = newer
     # Reject an incomplete tip rather than displaying a previous commit as current.
-    for filename in ("globals.h", "module-webif.c"):
-        obj = _git(git, tmp, "cat-file", "-t", left + ":" + filename, check=False)
-        if obj.returncode or obj.stdout.strip() != "blob":
-            raise ValueError(filename)
-    revision = revision_at(run, left, sync=sync)
+    revision = _tip_revision(git, tmp, run, left, sync)
     if _heads(run, require_master, sync=sync) != heads:
         raise _StatusError("changed")
     return left, revision, heads
@@ -343,6 +386,8 @@ def inspect_revision(repo, git, *, sync=False, require_master=False):
             if local != _local_head(repo, git):
                 return RevisionResult("changed", heads=heads)
     except _StatusError as exc:
+        if exc.lag_revisions:
+            return RevisionResult(exc.state, local_rev, local=local, heads=heads, lag_revisions=exc.lag_revisions)
         state = exc.state
         if state == "changed":
             return RevisionResult(state, heads=heads)

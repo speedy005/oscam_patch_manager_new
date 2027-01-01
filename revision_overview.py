@@ -4,6 +4,16 @@ import re
 from oscam_revision import comparison_reason, mirror_status
 
 _TEXT = {
+    "es": ("Última comprobación", "Base en línea", "HEAD local", "Sin verificar",
+           "Comprobación en curso", "Sin copia local", "Las revisiones coinciden.",
+           "Hay una base más reciente.", "Base verificada, falta la copia local.",
+           "No se selecciona una revisión automáticamente. El método clásico usa un repositorio temporal si la carpeta falta o está vacía.",
+           "Comprobar revisiones", "Comprobación iniciada. Vuelve a abrir al finalizar."),
+    "pt": ("Última verificação", "Base online", "HEAD local", "Por verificar",
+           "Verificação em curso", "Sem cópia local", "As revisões coincidem.",
+           "Existe uma base mais recente.", "Base verificada, falta a cópia local.",
+           "A revisão não é selecionada automaticamente. O método clássico usa um repositório temporário se a pasta não existir ou estiver vazia.",
+           "Verificar revisões", "Verificação iniciada. Volte a abrir no final."),
     "de": ("Letzte Prüfung", "Online-Basis", "Lokaler HEAD", "Nicht geprüft",
            "Prüfung läuft – bitte warten.", "Kein lokales Checkout.",
            "Online- und lokaler Stand stimmen überein.", "Neuere Online-Basis verfügbar.",
@@ -89,4 +99,8 @@ def revision_overview(result, lang, *, pending=False):
         if preview:
             reason = preview[0]
             remote_label = f"r{result.mirror_preview.revision} · {result.mirror_preview.commit[:10]}"
+    if (not pending and result is not None and len(result.heads)==2
+            and all(isinstance(h,str) and re.fullmatch("[a-f0-9]{40}",h) for h in result.heads)):
+        first, second = result.heads
+        remote_label += f"\nStreamboard HEAD · {first[:12]} {'=' if first==second else '≠'} GitHub HEAD · {second[:12]}"
     return f"{title}: {reason}\n{online}: {remote_label}\n{local}: {local_label}\n\n{hint}"

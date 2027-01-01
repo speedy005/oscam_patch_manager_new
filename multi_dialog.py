@@ -226,7 +226,11 @@ class Builder(AdaptiveDialog):
         for raw in lines:
             line = raw.decode("utf8", "replace").rstrip()
             if re.fullmatch(r"@progress [0-9]{1,3}", line):
+                self.progress.resetFormat()
                 self.progress.setValue(int(line.split()[1]))
+            elif re.fullmatch(r"@download [0-9]{1,3} [a-zA-Z0-9_.-]+", line):
+                _,percent,filename = line.split()
+                self.progress.setFormat(filename+" · "+percent+"%")
             elif re.fullmatch(r"@output Binaries-[a-zA-Z0-9_-]+", line):
                 self.output = self.workspace/line.split()[1]
                 self.log.appendPlainText(str(self.output))
@@ -251,6 +255,7 @@ class Builder(AdaptiveDialog):
 
     def finished(self, code, status):
         self.drain(True)
+        self.progress.resetFormat()
         state = "cancelled" if code == 130 else "done" if code == 0 and status == QProcess.ExitStatus.NormalExit else "failed"
         self.log.appendPlainText(self.t[state]+" · "+self.t["exit_code"]+" · "+str(code))
         self.refresh()
@@ -301,16 +306,12 @@ class Builder(AdaptiveDialog):
                 self.workspace = workspace
                 paths[0] = str(workspace)
                 if key in ("install", "install_giga"):
-                    paths[2] = ""
-                    from multi_setup import ARCHIVES
-                    details = "\n".join([paths[0], *ARCHIVES, "simplebuild.dedyn.io · github.com/openssl",
-                                         "OpenSSL 3.5.10", self.t["warning"]+" · Mipsel 1.0.0k / SH4 0.9.8"])
-                    if key == "install_giga":
-                        from multi_setup import GIGA, GIGA_SHA, GIGA_URL
-                        details = "\n".join([paths[0], GIGA, GIGA_URL, "SHA-256 "+GIGA_SHA,
-                                             self.t["dynamic"]+" · GLIBC 2.38 · OpenSSL 3.2.6"])
-                    if not ask(self, self.t[key], details):
+                    from sdk_choice import choose
+                    selected = choose(self, workspace, key == "install_giga")
+                    if not selected:
                         return
+                    key = "install"
+                    paths[2] = ",".join(selected)
                 else:
                     directory(paths[1], self.program)
                     if not ask(self, self.t["trust_build"], "\n".join([self.t[key], *paths])):

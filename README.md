@@ -2,9 +2,23 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.4.3
+# ⚡ OSCam Emu Patch Manager 3.4.4
 
 Check the application window and `version.txt` for the installed version. Updates preserve the local `README.md`, so its heading may show an older version.
+
+## 3.4.4
+
+With developer mode enabled, the GitHub Control Center checks the stored keyring token, account ID and permissions on startup and before opening. The four menus are OSCam Sync, OSCam EMU 802, OSCam EMU 803 and OSCam EMU Patch. OSCam Sync automatically checks oscam-git and logs the revision in the system console. Each menu can monitor the latest run. Mirror updates for oscam-git go through oscam-sync. Only read operations are available for oscam-emu-patch. Right-click GitHub Actions to test access.
+
+GitHub Control Center provides private revision checks and confirmed workflow runs. The system console displays steps, links and available job logs. The separate Patch Automation button has been removed. Right-click GitHub Actions for access, rules and patch preferences. Only speedy005 with developer mode and a verified token can start the mirror, EMU 802, EMU 803 and chain check in sequence. Tracking may open a review PR. Each target requires Actions write permission. No automatic publication. Job logs follow when available.
+
+Select individual toolchains in the multi-architecture builder and reuse verified downloads. Action colours preserve button heights. When speedy OSCam Git lags behind, the status flashes orange and shows both revisions. Once the sources match, the green status flashes in sync with the build prompt. Streamboard and GitHub are shown separately. Thanks to Kurtaran for the suggestion.
+
+In the multi-architecture builder, choose a dedicated workspace and select Install isolated toolchains. Select architectures, optionally request download sizes and review the list before confirming. A question mark indicates missing server metadata. Sizes are before cache deductions. Extraction and compilation need extra space. Windows uses WSL.
+
+Only ARM builds OpenSSL 3.5.10. Mipsel and SH4 include obsolete libraries (1.0.0k and 0.9.8). GigaBlue uses its own dynamic SDK with OpenSSL 3.2.6. After cancellation repeat the same selection. Complete SHA-256 verified archives remain in SDK-Cache. Partial downloads restart. Existing targets are preserved.
+
+After release, back up settings and use the regular update from 3.4.3. Toggle the banner in scaling settings. OSCam sources, local checkout, EMU tracking and the published patch are separate observations.
 
 ## Tools in 3.4.3
 

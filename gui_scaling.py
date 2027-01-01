@@ -114,7 +114,7 @@ class InterfaceScale:
         def stylesheet(style):
             def scaled(match):
                 value = float(match[1]) * factor
-                if not button and re.search(r"font-size\s*:\s*$", style[:match.start()], re.I):
+                if re.search(r"font-size\s*:\s*$", style[:match.start()], re.I):
                     floor = 8.5 if match[2] == "pt" else 11
                     value = max(value, min(float(match[1]), floor))
                 return f"{value:g}{match[2]}"
@@ -124,16 +124,15 @@ class InterfaceScale:
             font = QFont(base)
             if factor != 1:
                 if font.pixelSize() > 0:
-                    font.setPixelSize(max(1 if button else min(11, font.pixelSize()), length(font.pixelSize())))
+                    font.setPixelSize(max(min(11, font.pixelSize()), length(font.pixelSize())))
                 elif font.pointSizeF() > 0:
-                    font.setPointSizeF(max(1 if button else min(8, font.pointSizeF()), font.pointSizeF() * factor))
+                    font.setPointSizeF(max(min(8.5, font.pointSizeF()), font.pointSizeF() * factor))
             return font
 
         widgets = [self.window, self.content, *self.content.findChildren(QWidget)]
         for widget in widgets:
             if widget is not self.window and widget.window() is not self.window:
                 continue
-            button = isinstance(widget, QAbstractButton)
             if widget is not self.console.editor and widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
                 update(widget, "font", widget.font(), widget.setFont, font_size)
             frames = getattr(self.window, "_blink_frames", None)
@@ -256,6 +255,7 @@ def show_scaling_settings(window):
     previous_banner = window.current_config.get("show_build_banner", True)
     banner = QCheckBox(texts["show_build_banner"], dialog)
     banner.setChecked(previous_banner)
+    banner.toggled.connect(window._set_build_banner_visible)
     layout.addWidget(banner)
 
     # Give the reset text its own full-width row so translations cannot clip.
@@ -295,8 +295,10 @@ def show_scaling_settings(window):
 
     buttons.accepted.connect(save)
     buttons.rejected.connect(dialog.reject)
-    if dialog.exec() != QDialog.DialogCode.Accepted and scaling.percent != previous:
-        scaling.apply(previous)
+    if dialog.exec() != QDialog.DialogCode.Accepted:
+        window._set_build_banner_visible(previous_banner)
+        if scaling.percent != previous:
+            scaling.apply(previous)
 
 
 class ConsoleScale:

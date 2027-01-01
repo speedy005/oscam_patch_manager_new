@@ -254,6 +254,156 @@ def _main_gui_text(language, text_key):
     return _MAIN_GUI_TEXTS[language][text_key]
 
 
+class RevisionStatus(QLabel):
+    """Render the existing status independently of the settings row's size hints."""
+    def __init__(self, owner):
+        super().__init__("")
+        self.owner = owner
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.pulse = QTimer(self)
+        self.pulse.setInterval(600)
+        self.pulse.timeout.connect(self._pulse)
+        self.dim = False
+
+    def _pulse(self):
+        self.dim = not self.dim
+        self.update()
+
+    def setText(self, text):
+        super().setText(text)
+        from oscam_revision import lag_notice
+        notice = lag_notice(getattr(self.owner, "_oscam_revision_result", None), self.owner.LANG)
+        if notice and notice in text:
+            self.notice = notice
+            if not self.pulse.isActive():
+                self.pulse.start()
+        else:
+            self.notice = ""
+            self.pulse.stop()
+            self.dim = False
+
+    def paintEvent(self, event):
+        from oscam_revision import matched_online_sources
+        w = self.owner
+        notice = getattr(self, "notice", "")
+        if notice:
+            lines = notice.replace(". ", ".\n", 1)
+            color = "#ff8900" if self.dim else "#ffb347"
+        elif "#00FF00" in self.text() and matched_online_sources(getattr(w, "_oscam_revision_result", None)):
+            from PyQt6.QtGui import QTextDocument
+            doc = QTextDocument()
+            doc.setHtml(self.text())
+            lines = doc.toPlainText()
+            frames = getattr(w, "_blink_frames", None)
+            if frames and self.text() == frames[2]:
+                return
+            color = "#00ff00"
+        else:
+            return super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setPen(QColor(color))
+        font = self.font()
+        font.setBold(True)
+        rect = self.contentsRect().adjusted(2, 1, -2, -1)
+        limit = round(26 * getattr(getattr(w, "interface_scale", None), "percent", 100) / 100)
+        for size in range(limit, 0, -1):
+            font.setPixelSize(size)
+            painter.setFont(font)
+            metrics = painter.fontMetrics()
+            if (max(metrics.horizontalAdvance(line) for line in lines.splitlines()) <= rect.width()
+                    and metrics.lineSpacing() * len(lines.splitlines()) <= rect.height()):
+                break
+        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, lines)
+        painter.end()
+
+
+class BuildBanner(QLabel):
+    """Keep the original blink phases. Recheck only while waiting for the mirror."""
+    def __init__(self, owner, bar):
+        super().__init__(bar)
+        self.owner = owner
+        self.waiting = False
+        self.retry = QTimer(self)
+        self.retry.setSingleShot(True)
+        self.retry.setInterval(60000)
+        self.retry.timeout.connect(self.recheck)
+        self.restore = QTimer(self)
+        self.restore.setSingleShot(True)
+        self.restore.timeout.connect(self.resume)
+
+    def recheck(self):
+        w = self.owner
+        if closing(w) or not self.waiting or getattr(w, "_oscam_revision_worker", None) is not None:
+            return
+        if self.parentWidget()._activity.busy or getattr(w, "_checking_active", False):
+            self.retry.start()
+            return
+        w.start_oscam_update_check()
+
+    def revision_changed(self, result):
+        from oscam_revision import lag_notice, matched_online_sources
+        from mirror_status_preview import NETWORK_STATES
+        w = self.owner
+        previous = self.waiting
+        self.waiting = bool(lag_notice(result, w.LANG)) or (previous and result.state in NETWORK_STATES)
+        if self.waiting:
+            self.retry.start()
+        else:
+            self.retry.stop()
+        if not (previous or self.waiting):
+            return
+        if getattr(w, "_revision_blink_timer", None) is not None:
+            w._stop_revision_blink()
+        if previous and matched_online_sources(result):
+            w._startup_animation_done = False
+        if not self.isHidden() or getattr(w, "_banner_suppressed", False):
+            w._show_final_label_after_system_check(quiet=True)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.restore.stop()
+
+    def resume(self):
+        w, bar = self.owner, self.parentWidget()
+        if (closing(w) or not w.isVisible() or getattr(w, "_system_check_had_error", False)
+                or not getattr(w, "_system_check_display_finished", False)
+                or getattr(bar, "_error_caption", None) or not self.isHidden()):
+            return
+        if (bar._activity.busy or getattr(w, "_checking_active", False)
+                or getattr(w, "_block_language_change", False)
+                or QApplication.activeModalWidget() or 0 < bar.value() < bar.maximum()
+                or any(t.isRunning() for t in w.findChildren(QThread))):
+            self.restore.start(750)
+            return
+        w._show_final_label_after_system_check(quiet=True)
+        w._maybe_start_revision_blink()
+
+    def paintEvent(self, event):
+        w = self.owner
+        frames = getattr(w, "_blink_frames", None)
+        hidden = frames and self.styleSheet() == frames[-2]
+        text = self.text()
+        color = "cyan" if getattr(w, "_build_banner_active", False) else "#F70606"
+        if getattr(self, "lag_text", ""):
+            color = "#ffaa00"
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("black"))
+        painter.setPen(QColor("#F70606"))
+        painter.drawRoundedRect(self.rect().adjusted(1,1,-1,-1), 5, 5)
+        painter.setPen(QColor(color))
+        font = self.font()
+        size = min(max(1, self.height()-6), round(20*getattr(getattr(w,"interface_scale",None),"percent",100)/100))
+        while size > 1:
+            font.setPixelSize(size)
+            painter.setFont(font)
+            if painter.fontMetrics().horizontalAdvance(text) <= self.width()-10 and painter.fontMetrics().height() <= self.height()-4:
+                break
+            size -= 1
+        if not hidden:
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, text)
+        painter.end()
+
+
 class RainbowProgressBar(QProgressBar):
     RAINBOW = (
         "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
@@ -336,11 +486,19 @@ class RainbowProgressBar(QProgressBar):
             "el": "Κατάσταση στο αρχείο καταγραφής",
         }.get(lang, "See log for task status")
         if self._activity.settle(ticket, caption):
+            if hasattr(getattr(owner, "final_label", None), "restore"):
+                owner.final_label.restore.start(1800)
             self._activity_timer.stop()
             self.update()
 
     def setValue(self, value):
         self._clear_activity()
+        banner = getattr(self, "_banner", None)
+        if hasattr(banner, "restore"):
+            if 0 < value < self.maximum():
+                banner.hide()
+            elif value in (0, self.maximum()):
+                banner.restore.start(1800)
         super().setValue(value)
         if hasattr(self, "console"):
             self.console.queue_progress(self)
@@ -1582,7 +1740,7 @@ class PatchManagerGUI(
         self._system_check_thread.start()
             
         
-    def _show_final_label_after_system_check(self):
+    def _show_final_label_after_system_check(self, quiet=False):
         """Zeigt die Abschlussmeldung in der aktuellen Sprache an."""
         from PyQt6.QtCore import Qt
 
@@ -1597,9 +1755,19 @@ class PatchManagerGUI(
         update = (getattr(self, "_oscam_update_available", False) is True
                   and not matched_online_sources(getattr(self, "_oscam_revision_result", None)))
         text = _gui_action_text(self, "revision_banner" if update else "build_today")
+        if not update:
+            text = self.TEXT.get("final_label") or text
+        elif self.LANG in ("es","pt"):
+            text = "🚀 OSCam " + self.TEXT["oscam_update_found"]
+        from oscam_revision import lag_notice
+        notice = lag_notice(getattr(self, "_oscam_revision_result", None), self.LANG)
+        self.final_label.lag_text = notice
+        if notice:
+            text, update = notice, True
         color = "#F70606" if update else "cyan"
 
-        self.append_info(text, "warning" if update else "success")
+        if not quiet:
+            self.append_info(text, "warning" if update else "success")
         label = self.final_label
         label.setText(text)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignVCenter)
@@ -1775,6 +1943,8 @@ class PatchManagerGUI(
         label = getattr(self, "final_label", None)
         if label is not None:
             label.hide()
+            if hasattr(label, "restore"):
+                label.restore.start(1800)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -2924,10 +3094,6 @@ class PatchManagerGUI(
                     "color: #FF0000; font-size: %dpx; font-weight: bold; border: none; background: transparent;"
                     % (20 if compact else 25)
                 )
-            if hasattr(self, "btn_matrix"):
-                self.btn_matrix.setFixedWidth(180 if compact else 300)
-            if hasattr(self, "btn_theme"):
-                self.btn_theme.setFixedWidth(130 if compact else 200)
             if hasattr(self, "slider_speed"):
                 self.slider_speed.setFixedWidth(75 if compact else 110)
             if hasattr(self, "lbl_speed_val"):
@@ -2957,15 +3123,6 @@ class PatchManagerGUI(
             max(12, int(dynamic_size * 0.9)),
             QFont.Weight.Bold,
         )
-
-        # 3. Alle Buttons aktualisieren
-        for btn in getattr(self, "all_buttons", []):
-            btn.setFont(button_font)
-
-
-        # 4. Aktions-Grid aktualisieren
-        for btn in getattr(self, "buttons", {}).values():
-            btn.setFont(button_font)
 
         # 5. Uhr aktualisieren
         
@@ -3109,6 +3266,7 @@ class PatchManagerGUI(
         layout.addWidget(rules_button)
         layout.addWidget(developer)
         controller = self.oscam_git_sync
+        developer.setVisible(controller.verified)
         token_labels = controller.token_labels()
         dialog_font = QFont(dialog.font())
         dialog_font.setPointSizeF(max(8, 10 * self.interface_scale.percent / 100))
@@ -3169,6 +3327,7 @@ class PatchManagerGUI(
             show_status(controller.developer_state_text(developer.isChecked()))
 
         def show_connection_result(message):
+            developer.setVisible(controller.verified)
             if controller.verified and not developer.isChecked():
                 show_developer_status()
             else:
@@ -3204,13 +3363,16 @@ class PatchManagerGUI(
             dialog.resize(min(max_width, hint.width() + scroll.verticalScrollBar().sizeHint().width() + 6),
                           min(max_height, hint.height()))
 
+        controller.preference_control = developer
         controller.settings_status = show_connection_result
         try:
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return
             settings = {"patch_auto_fix": auto_fix.isChecked(),
-                        "developer_oscam_git_sync": developer.isChecked()}
+                        "developer_oscam_git_sync": (developer.isChecked() if controller.verified else
+                                                      stored.get("developer_oscam_git_sync") is True)}
         finally:
+            controller.preference_control = None
             controller.settings_status = None
             dialog.deleteLater()
 
@@ -4369,7 +4531,7 @@ class PatchManagerGUI(
 
         self.progress_bar = RainbowProgressBar()
         self.progress_bar.console = self.info_text
-        self.final_label = QLabel(self.progress_bar)
+        self.final_label = BuildBanner(self, self.progress_bar)
         self.progress_bar._banner = self.final_label
         self.final_label.setObjectName("final_label")
         self.final_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -5028,7 +5190,7 @@ class PatchManagerGUI(
         )  # Margins setzen, um Platz für Text zu schaffen
 
         # Status-Label (Zwingend WEISSE Schrift)
-        self.status_label = QLabel("")
+        self.status_label = RevisionStatus(self)
         self.status_label.setWordWrap(True)
         self.status_label.setStyleSheet(
             f"color: white; font-weight: bold; font-size: {14 if hd_mode else 18}px; background: transparent; border: none;"
@@ -5178,6 +5340,10 @@ class PatchManagerGUI(
         self.btn_github_actions = icon_button("branch", "GitHub Actions")
         self.btn_github_actions.setToolTip("GitHub Actions")
         self.btn_github_actions.clicked.connect(lambda: show_github_actions(self))
+        from sync_admin import words
+        self.btn_github_actions.setToolTip("GitHub Actions · "+words(self.LANG)[5]+" (↗)")
+        self.btn_github_actions.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.btn_github_actions.customContextMenuRequested.connect(lambda _: self.show_patch_automation())
 
         patch_build_order = [
             getattr(self, "btn_patch_online", None),

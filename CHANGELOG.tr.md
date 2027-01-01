@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.4
+
+- Derleyici araçlarını tek tek seçin ve doğrulanan dosyaları yeniden kullanın. İşlem renkleri düğme yüksekliğini değiştirmez. speedy OSCam Git geride kaldığında durum turuncu yanıp söner ve iki revizyonu gösterir. Eşitleme tamamlandığında soruyla birlikte yeşil yanıp söner. Streamboard ve GitHub ayrı gösterilir. Önerisi için Kurtaran’a teşekkürler.
+- GitHub Control Center özel revizyon denetimlerini ve onaylı iş akışlarını birleştirir. Konsol adımları, bağlantıları ve mevcut günlükleri gösterir. Ayrı yama otomasyonu düğmesi kaldırıldı.
+
+---
+
 # OSCam Patch-Manager 3.4.3
 
 - OSCam yapılandırmasını ve okuyucuları satır numaralarıyla denetleyin. CAM tanısı salt okunurdur. Multi-Box Sync her alıcı ve etkin yuva için onay ister. Auto-Diff yeni bir yama kaydetmeden önce Git değişikliklerini gösterir. 1.8 sürümündeki fikirler için Del Piero’ya teşekkürler.

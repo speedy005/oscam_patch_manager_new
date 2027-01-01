@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.4
+
+- Select individual toolchains in the multi-architecture builder and reuse verified downloads. Action colours preserve button heights. When speedy OSCam Git lags behind, the status flashes orange and shows both revisions. Once the sources match, the green status flashes in sync with the build prompt. Streamboard and GitHub are shown separately. Thanks to Kurtaran for the suggestion.
+- GitHub Control Center provides private revision checks and confirmed workflow runs. The system console displays steps, links and available job logs. The separate Patch Automation button has been removed.
+
+---
+
 # OSCam Patch-Manager 3.4.3
 
 - Check OSCam settings and readers by line, run read-only CAM diagnostics and review each receiver and active slot in Multi-Box Sync. Auto-Diff previews local Git changes before saving a new patch. Thanks to Del Piero for the ideas in version 1.8.

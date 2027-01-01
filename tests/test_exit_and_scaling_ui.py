@@ -32,12 +32,14 @@ class Signal:
 class Widget:
     def __init__(self, *args, **kwargs):
         self.clicked = Signal()
+        self.toggled = Signal()
 
     def __getattr__(self, name):
         return lambda *args: None
 
     def setChecked(self, checked):
         self.checked = checked
+        self.toggled.emit(checked)
 
     def isChecked(self):
         return self.checked
@@ -170,6 +172,7 @@ class ExitAndScalingTests(unittest.TestCase):
             state.scaling.automatic = True
             self.assertTrue(state.banner.isChecked())
             state.banner.setChecked(False)
+            self.assertFalse(state.visible)
             state.buttons.accepted.emit()
         state, window = self.exercise(script)
         self.assertEqual(state.saved, [{"show_build_banner": False}])

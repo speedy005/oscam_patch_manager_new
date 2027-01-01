@@ -1468,14 +1468,8 @@ class PatchManagerSettingsMixin:
                     flush=True
                 )
 
-        # 10. Button-Höhen aktualisieren
-        for button in getattr(self, "all_buttons", []):
-            try:
-                button.setFixedHeight(
-                    getattr(self, "BUTTON_HEIGHT", 50)
-                )
-            except (AttributeError, RuntimeError):
-                continue
+        if hasattr(self, "interface_scale"):
+            self._schedule_button_fit()
 
         # 11. Konfiguration speichern
         if not is_loading:

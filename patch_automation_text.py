@@ -2,34 +2,34 @@
 
 TEXTS = {
     "es": ("Automatización de parches", "Configurar la resolución de conflictos y el modo de desarrollador",
-           "Usar Live Auto-Fix al crear parches", "Activar el modo de desarrollador para OSCam Git Sync",
+           "Usar Live Auto-Fix al crear parches", "Activar el modo de desarrollador para GitHub Control Center",
            "Ajustes guardados", "No se pudieron guardar los ajustes", "Resolución de conflictos verificada y aplicada",
            "Conflicto de Git desconocido. Se detuvo la creación del parche.",
            "No se pudo verificar o aplicar la regla de conflicto firmada.",
            "Conflicto de Git detectado. Live Auto-Fix está desactivado."),
     "pt": ("Automatização de patches", "Configurar a resolução de conflitos e o modo de programador",
-           "Usar Live Auto-Fix ao criar patches", "Ativar o modo de programador para OSCam Git Sync",
+           "Usar Live Auto-Fix ao criar patches", "Ativar o modo de programador para GitHub Control Center",
            "Definições guardadas", "Não foi possível guardar as definições", "Resolução de conflitos verificada e aplicada",
            "Conflito de Git desconhecido. A criação do patch foi interrompida.",
            "Não foi possível verificar ou aplicar a regra de conflito assinada.",
            "Conflito de Git detetado. Live Auto-Fix está desativado."),
     "de": ("Patch-Automatik", "Konfliktauflösung und Entwicklermodus einstellen",
            "Live Auto-Fix bei der Patch-Erstellung verwenden",
-           "Entwicklermodus für OSCam Git Sync aktivieren",
+           "Entwicklermodus für GitHub Control Center aktivieren",
            "Einstellungen gespeichert", "Einstellungen konnten nicht gespeichert werden",
            "Geprüfte Konfliktauflösung angewendet",
            "Unbekannter Git-Konflikt. Die Patch-Erstellung wurde abgebrochen.",
            "Signierte Konfliktregel konnte nicht verifiziert oder angewendet werden.",
            "Git-Konflikt erkannt. Live Auto-Fix ist deaktiviert."),
     "en": ("Patch automation", "Configure conflict resolution and developer mode",
-           "Use Live Auto-Fix when creating patches", "Enable developer mode for OSCam Git Sync",
+           "Use Live Auto-Fix when creating patches", "Enable developer mode for GitHub Control Center",
            "Settings saved", "Could not save settings", "Applied a verified conflict resolution",
            "Unknown Git conflict. Patch creation stopped.",
            "The signed conflict rule could not be verified or applied.",
            "Git conflict detected. Live Auto-Fix is disabled."),
     "it": ("Automazione patch", "Configura la risoluzione dei conflitti e la modalità sviluppatore",
            "Usa Live Auto-Fix durante la creazione delle patch",
-           "Attiva la modalità sviluppatore per OSCam Git Sync",
+           "Attiva la modalità sviluppatore per GitHub Control Center",
            "Impostazioni salvate", "Impossibile salvare le impostazioni",
            "Risoluzione verificata del conflitto applicata",
            "Conflitto Git sconosciuto. Creazione della patch interrotta.",
@@ -37,21 +37,21 @@ TEXTS = {
            "Rilevato un conflitto Git. Live Auto-Fix è disattivato."),
     "pl": ("Automatyzacja patchy", "Skonfiguruj rozwiązywanie konfliktów i tryb dewelopera",
            "Używaj Live Auto-Fix podczas tworzenia patchy",
-           "Włącz tryb dewelopera dla OSCam Git Sync",
+           "Włącz tryb dewelopera dla GitHub Control Center",
            "Zapisano ustawienia", "Nie udało się zapisać ustawień",
            "Zastosowano zweryfikowane rozwiązanie konfliktu",
            "Nieznany konflikt Git. Przerwano tworzenie patcha.",
            "Nie udało się zweryfikować lub zastosować podpisanej reguły konfliktu.",
            "Wykryto konflikt Git. Live Auto-Fix jest wyłączony."),
     "tr": ("Yama otomasyonu", "Çakışma çözümünü ve geliştirici modunu yapılandır",
-           "Yama oluştururken Live Auto-Fix kullan", "OSCam Git Sync için geliştirici modunu etkinleştir",
+           "Yama oluştururken Live Auto-Fix kullan", "GitHub Control Center için geliştirici modunu etkinleştir",
            "Ayarlar kaydedildi", "Ayarlar kaydedilemedi", "Doğrulanmış çakışma çözümü uygulandı",
            "Bilinmeyen Git çakışması. Yama oluşturma durduruldu.",
            "İmzalı çakışma kuralı doğrulanamadı veya uygulanamadı.",
            "Git çakışması algılandı. Live Auto-Fix devre dışı."),
     "gr": ("Αυτοματοποίηση patch", "Ρύθμιση επίλυσης συγκρούσεων και λειτουργίας προγραμματιστή",
            "Χρήση Live Auto-Fix κατά τη δημιουργία patch",
-           "Λειτουργία προγραμματιστή για το OSCam Git Sync",
+           "Λειτουργία προγραμματιστή για το GitHub Control Center",
            "Οι ρυθμίσεις αποθηκεύτηκαν", "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων",
            "Εφαρμόστηκε επαληθευμένη επίλυση σύγκρουσης",
            "Άγνωστη σύγκρουση Git. Η δημιουργία patch διακόπηκε.",
@@ -190,9 +190,20 @@ _GIT_EXTRAS = {
 
 def message(lang, key):
     lang = str(lang).lower()[:2]
-    if key == "cleanup_scope" and lang in ("es", "pt"):
+    if key == "sync_pending":
+        return {
+            "de": "Streamboard und GitHub-Spiegel haben unterschiedliche HEADs. EMU-Tracking und Patchstand werden separat geprüft.",
+            "en": "Streamboard and the GitHub mirror have different HEADs. EMU tracking and published patches are checked separately.",
+            "it": "HEAD diversi su Streamboard e sul mirror GitHub. Tracking EMU e patch pubblicate sono verificati separatamente.",
+            "pl": "Różne HEAD na Streamboard i kopii GitHub. Śledzenie EMU i opublikowane łatki są sprawdzane osobno.",
+            "tr": "Streamboard ve GitHub aynasında HEAD farklı. EMU takibi ve yayımlanmış yamalar ayrı denetlenir.",
+            "gr": "Διαφορετικά HEAD σε Streamboard και GitHub. Η παρακολούθηση EMU και οι δημοσιευμένες ενημερώσεις ελέγχονται χωριστά.",
+            "es": "HEAD distintos en Streamboard y el espejo de GitHub. El seguimiento EMU y los parches publicados se verifican por separado.",
+            "pt": "HEAD diferentes no Streamboard e no espelho GitHub. O rastreio EMU e os patches publicados são verificados separadamente.",
+        }.get("gr" if lang=="el" else lang, "Streamboard HEAD ≠ GitHub HEAD")
+    if key in ("cleanup_scope","dns","network","history") and lang in ("es", "pt"):
         from extended_languages import es, pt
-        return (es if lang == "es" else pt)["qa_cleanup_scope"]
+        return (es if lang == "es" else pt)["qa_"+key]
     if key in _GIT_EXTRAS.get(lang, {}):
         return _GIT_EXTRAS[lang][key]
     return _MESSAGES[key][_LANGS.index("gr" if lang == "el" else lang) if lang in _LANGS + ("el",) else 1]

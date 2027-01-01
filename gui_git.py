@@ -1276,7 +1276,8 @@ class PatchManagerGitMixin:
         if not valid_preview(preview):
             return
         self._mirror_status_preview = preview
-        self._show_mirror_status_preview()
+        if not getattr(getattr(self, "final_label", None), "waiting", False):
+            self._show_mirror_status_preview()
 
     def _show_mirror_status_preview(self, *, failed=False):
         from gui_helpers import fit_revision_label
@@ -1322,6 +1323,11 @@ class PatchManagerGitMixin:
         refresh = getattr(self, "_update_stream_revision_button", None)
         if refresh is not None:
             refresh()
+        banner = getattr(self, "final_label", None)
+        was_waiting = getattr(banner, "waiting", False)
+        if hasattr(banner, "revision_changed"):
+            banner.revision_changed(result)
+
         if getattr(self, "_manual_commit_pending", False):
             try:
                 self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev,
@@ -1331,6 +1337,9 @@ class PatchManagerGitMixin:
                 self._manual_commit_pending = False
         else:
             self.on_update_check_finished(self._oscam_update_available, self.last_remote_rev)
+
+        if was_waiting and not banner.waiting:
+            self._maybe_start_revision_blink()
 
     def change_modifier_name(self):
         """Öffnet Autor-Dialog mit Regenbogen-Progress, Sound und DE/EN Support."""
