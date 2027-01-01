@@ -5,6 +5,57 @@ project file is changed. Existing conflict, protection, backup and rollback
 checks are retained from the established updater path.
 """
 
+def _installer_private(name):
+    # Windows may expose WSL links as unreadable reparse points (WinError 1920).
+    # Exclude the owner directory by name before stat, resolve or traversal.
+    folded = name.casefold().rstrip(" .")
+    return folded in {".installer-backups", ".installer-state", ".venv-win"} or folded.startswith(".venv-stage-")
+
+
+def _retain_previous_backup(path):
+    """Keep the original ZIP independently before replacing the current snapshot."""
+    import hashlib
+    import os
+    import stat
+    import tempfile
+    from pathlib import Path
+
+    def regular(p):
+        state = p.lstat()
+        if not stat.S_ISREG(state.st_mode) or getattr(state, "st_file_attributes", 0) & 0x400:
+            raise OSError(f"Unsafe backup file: {p}")
+        return state
+
+    def checksum(p, output=None):
+        result = hashlib.sha256()
+        with p.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                result.update(block)
+                if output is not None:
+                    output.write(block)
+        return result.hexdigest()
+
+    try:
+        original = regular(path)
+    except FileNotFoundError:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix="previous-", suffix=".zip",
+                                     delete=False) as out:
+        previous = Path(out.name)
+        try:
+            expected = checksum(path, out)
+            out.flush()
+            os.fsync(out.fileno())
+        except BaseException:
+            out.close()
+            previous.unlink(missing_ok=True)
+            raise
+    current = regular(path)
+    if (not os.path.samestat(original, current) or original.st_mtime_ns != current.st_mtime_ns
+            or original.st_size != current.st_size or checksum(previous) != expected):
+        raise OSError("Backup verification failed")
+
+
 def _update_text(translator, language, key, **kwargs):
     if translator is not None:
         return translator(language, key, **kwargs)
@@ -252,6 +303,8 @@ def install_verified_release(project_dir, latest_version, current_version, langu
             return True
 
         # Geschützte Standardordner überall im relativen Pfad.
+        if any(_installer_private(part) for part in relative.parts):
+            return True
         # Geschützte Standardordner und alle Ordner mit s3 oder s4
         # im Namen schützen – sowohl beim Backup als auch beim Update.
         protected_dir_names = {
@@ -381,6 +434,9 @@ def install_verified_release(project_dir, latest_version, current_version, langu
     try:
         checkpoint()
         persistent_backup_dir.mkdir(parents=True, exist_ok=True)
+        backup_info = persistent_backup_dir.lstat()
+        if not stat.S_ISDIR(backup_info.st_mode) or getattr(backup_info, "st_file_attributes", 0) & 0x400:
+            raise OSError("Unsafe backup directory")
 
         fd, backup_temp_name = tempfile.mkstemp(
             prefix="backup.",
@@ -400,9 +456,13 @@ def install_verified_release(project_dir, latest_version, current_version, langu
             compression=zipfile.ZIP_DEFLATED,
         ) as backup_archive:
 
+            def backup_walk_error(error):
+                raise error
+
             for root, dirs, files in os.walk(
                 project_dir,
                 topdown=True,
+                onerror=backup_walk_error,
                 followlinks=False,
             ):
                 root_path = Path(root)
@@ -410,6 +470,8 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                 filtered_dirs = []
 
                 for dirname in dirs:
+                    if _installer_private(dirname):
+                        continue
                     candidate = root_path / dirname
                     # Alle Ordner ausschließen, deren Name s3 oder s4 enthält.
                     dirname_lower = dirname.casefold()
@@ -431,7 +493,7 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                         continue
 
                     # Keine Verzeichnis-Symlinks verfolgen.
-                    if candidate.is_symlink():
+                    if candidate.is_symlink() or getattr(candidate.lstat(), "st_file_attributes", 0) & 0x400:
                         continue
 
                     filtered_dirs.append(dirname)
@@ -439,11 +501,13 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                 dirs[:] = filtered_dirs
 
                 for filename in files:
+                    if _installer_private(filename):
+                        continue
                     checkpoint()
                     source_file = root_path / filename
 
                     # Keine Datei-Symlinks oder externen Ziele archivieren.
-                    if source_file.is_symlink():
+                    if source_file.is_symlink() or getattr(source_file.lstat(), "st_file_attributes", 0) & 0x400:
                         continue
 
                     if not is_inside(source_file, project_dir):
@@ -487,11 +551,11 @@ def install_verified_release(project_dir, latest_version, current_version, langu
 
         check_installed_version()
 
-        # Erst jetzt das bisherige Backup ersetzen.
+        # Das geprüfte Archiv erst nach erfolgreicher Installation aktivieren.
         checkpoint()
         if configs != read_configs():
             raise RuntimeError(_update_text(text, language, "config_error_title"))
-        os.replace(backup_temp_zip, persistent_backup_zip)
+        backup_dir = Path(tempfile.mkdtemp(prefix="oscam_backup_"))
 
     except Exception as backup_error:
         if backup_temp_zip is not None:
@@ -509,8 +573,6 @@ def install_verified_release(project_dir, latest_version, current_version, langu
     # --------------------------------------------------
     # 6. Temporäres Rollback-Backup
     # --------------------------------------------------
-    backup_dir = Path(tempfile.mkdtemp(prefix="oscam_backup_"))
-
     backup_files = []
     new_files = []
     deleted_files = []
@@ -577,9 +639,22 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                 ):
                     continue
 
-                target = (
-                    project_dir / Path(*relative_parts)
-                ).resolve()
+                if any(_installer_private(part) for part in relative_parts):
+                    continue
+                # Refuse aliases before resolving them, including Windows junctions.
+                target = project_dir.joinpath(*relative_parts)
+                if is_protected(target, verified_version=relative_name.as_posix() == "version.txt"):
+                    continue
+                cursor = project_dir
+                for part in relative_parts:
+                    cursor /= part
+                    try:
+                        info = cursor.lstat()
+                    except FileNotFoundError:
+                        break
+                    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                        raise RuntimeError(_update_text(text, language, "archive_unsafe_path", member=member))
+                target = target.resolve()
 
                 if not is_inside(target, project_dir):
                     raise RuntimeError(
@@ -734,6 +809,9 @@ def install_verified_release(project_dir, latest_version, current_version, langu
                     raise RuntimeError(_update_text(text, language, "install_file_failed", target=target))
             if configs != read_configs():
                 raise RuntimeError(_update_text(text, language, "config_error_title"))
+            # Until this atomic switch, even a failed install leaves backup.zip intact.
+            _retain_previous_backup(persistent_backup_zip)
+            os.replace(backup_temp_zip, persistent_backup_zip)
             update_committed = True
 
         shutil.rmtree(backup_dir, ignore_errors=True)
@@ -805,6 +883,10 @@ def install_verified_release(project_dir, latest_version, current_version, langu
             )
 
             shutil.rmtree(backup_dir, ignore_errors=True)
+            try:
+                backup_temp_zip.unlink(missing_ok=True)
+            except OSError:
+                pass  # The verified pre-update archive is still usable.
 
             if report_log is not None:
                 report_log(

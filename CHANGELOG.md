@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.3.9
+
+- When upgrading from 3.3.8, run the verified 3.3.9 updater separately. The old update button can fail on installer backups and overwrite the existing backup.zip.
+- With Delpiero: saved receiver, multiboot and CAM overview, anonymous diagnostics, backup history, storage and local WebIF CSS designer.
+- Turning music off stops playback immediately. The player and main window keep the same track selected.
+- Update backups leave installer history untouched and preserve the previous backup ZIP.
+
+---
+
 # OSCam Patch-Manager 3.3.8
 
 - Restarts preserve launch arguments more reliably. Switching profiles restores the tab and port. A locked keyring no longer triggers a lookup of legacy credentials. CAM restore checks service status before and after the backup.

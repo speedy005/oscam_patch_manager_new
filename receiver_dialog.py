@@ -351,7 +351,8 @@ class ReceiverDialog(ScreenDialog):
         for sig in (self.ip.textChanged,self.port.valueChanged,self.scheme.currentIndexChanged):
             sig.connect(self.clear_login)
         self.actions(page,('save',self.save),('remove',self.remove),('open',self.browser),('check',self.check))
-        self.actions(page,('add_image',self.add_image),('cam',self.manage_cam))
+        self.actions(page,('add_image',self.add_image),('cam',self.manage_cam),
+                     ('rx_overview',self.overview))
         self.actions(page,('fetch_copy',lambda:self.check(copy_result=True)))
         hint=QLabel(self.t['vault']+' · '+self.t['secure'])
         hint.setWordWrap(True)
@@ -482,6 +483,22 @@ class ReceiverDialog(ScreenDialog):
             self.store.replace({**self.store.rows,name:self.address()})
             self.reload(name)
             self.result.setText(self.t['done'])
+
+    def overview(self):
+        dialog = ScreenDialog(self)
+        dialog.setWindowTitle(self.t['rx_overview'])
+        layout = QVBoxLayout(dialog)
+        view = QPlainTextEdit()
+        view.setReadOnly(True)
+        view.setPlainText(core.profile_overview(self.store, self.t))
+        layout.addWidget(view)
+        close = QPushButton(self.t['close'])
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close)
+        bounds = usable_size(self.screen().availableGeometry())
+        dialog.resize(min(720, bounds.width()), min(540, bounds.height()))
+        dialog.exec()
+        dialog.deleteLater()
 
     def manage_cam(self):
         from cam_access import load_profile
@@ -654,7 +671,12 @@ class ReceiverDialog(ScreenDialog):
         for editor in (self.raw,self.preview):
             editor.setMinimumHeight(editor.fontMetrics().height()*3+10)
             page.addWidget(editor,1)
-        self.actions(page,('preview',self.summarize),('copy',self.copy))
+        self.actions(page,('preview',self.summarize),
+                     ('report339',self.report),('copy',self.copy))
+
+    def report(self):
+        self.invalidate_preview()
+        self.set_preview(core.anonymous_report(self.store.rows, self.raw.toPlainText(), self.t))
 
     def log_edited(self):
         self.invalidate_preview()

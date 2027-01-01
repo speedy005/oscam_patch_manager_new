@@ -375,3 +375,42 @@ def new_config(path, body):
     require(path.name=='oscam.conf')
     with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as f:
         f.write(body.encode('ascii'))
+
+
+def anonymous_report(rows, raw, labels):
+    """Use aggregate counts only. Avoid interpolating any receiver or log value."""
+    from paths import APP_VERSION
+    counts = summary(raw)
+    images = sum(IMAGE_SEPARATOR in name for name in rows)
+    tls = sum(row[2] is True for row in rows.values())
+    lines = [f"OSCam Patch Manager {APP_VERSION}", labels['report339'],
+             f"{labels['profiles']}: {len(rows)} · Multiboot: {images}",
+             f"HTTPS: {tls} · HTTP: {len(rows)-tls}", "", labels['logs']]
+    lines.extend(f"{labels[key]}: {counts[key]}" for key in
+                 ('timeout', 'error', 'warning', 'failed', 'connected',
+                  'disconnected', 'not found', 'found', 'rejected', 'other') if key in counts)
+    if not counts:
+        lines.append(labels['no_log'])
+    return '\n'.join(lines)
+
+
+def profile_overview(store, labels):
+    from cam_access import CamError, load_profile, identity
+    lines = [labels['rx_hint']]
+    for name, row in sorted(store.rows.items()):
+        host, port, secure = row
+        base, _, image = name.partition(IMAGE_SEPARATOR)
+        lines.extend(('', base + (f" · Multiboot: {image}" if image else ''),
+                      f"WebIF · {endpoint(host, port, secure)}"))
+        try:
+            path = store.home / ('cam-' + identity(name, host) + '.json')
+            if not path.exists():
+                lines.append("CAM · —")
+                continue
+            p = load_profile(store.home, name, host)
+            lines.append(f"{p.protocol} · {p.port}   SSH · {p.ssh_port}")
+            for key in ('manager', 'service', 'binary', 'directory'):
+                lines.append(f"{labels[key]}: {getattr(p, key) or '—'}")
+        except (CamError, OSError, ValueError, TypeError, RuntimeError):
+            lines.append("CAM · " + labels['invalid'])
+    return '\n'.join(lines if store.rows else [labels['empty']])

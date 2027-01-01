@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.3.9
+
+- 3.3.8 sürümünden geçişte doğrulanmış 3.3.9 güncelleyicisini ayrı çalıştırın. Eski düğme kurulum yedeklerinde hata verebilir ve backup.zip dosyasının üzerine yazabilir.
+- Delpiero katkısıyla: alıcı, multiboot ve CAM özeti, anonim tanılama, yedek geçmişi, disk alanı ve yerel WebIF CSS tasarımcısı.
+- Müzik kapatıldığında çalma hemen durur. Oynatıcı ve ana pencere aynı parça seçimini gösterir.
+- Güncelleme, yükleyicinin yedeklerini ve önceki ZIP yedeğini korur.
+
+---
+
 # OSCam Patch-Manager 3.3.8
 
 - Yeniden başlatma sırasında başlatma bağımsız değişkenleri korunur. Profil değiştirildiğinde sekme ve bağlantı noktası geri yüklenir. Anahtarlık kilitliyken eski kimlik bilgileri aranmaz. CAM geri yükleme işlemi, yedeklemeden önce ve sonra hizmet durumunu denetler.

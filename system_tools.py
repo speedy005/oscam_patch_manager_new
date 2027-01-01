@@ -125,7 +125,7 @@ def show(owner):
     layout=dialog.make_content()
     dialog.body.setObjectName("camPage")
     actions=[]
-    icons=dict(mix='theme',autoback='archive',open_backup='open',
+    icons=dict(history339='archive',mix='theme',autoback='archive',open_backup='open',
                open_emu='branch',cleaner='trash',custom_build='terminal')
     result=QPlainTextEdit()
     result.setReadOnly(True)
@@ -143,6 +143,10 @@ def show(owner):
                     result.setPlainText(box.currentText())
                 return
             root=owner.app_paths.install_dir
+            if key == 'history339':
+                home = owner.app_paths.config_dir / 'receiver'
+                result.setPlainText(storage_history(root, home, t))
+                return
             if key in ('open_backup','open_emu'):
                 from PyQt6.QtCore import QUrl
                 from PyQt6.QtGui import QDesktopServices
@@ -162,13 +166,16 @@ def show(owner):
             if not preview:
                 result.setPlainText(t['empty'])
                 return
-            if clean and not ask(owner,t['quarantine'],str(root)+'\n'+'\n'.join(preview)):
+            sizes = {name: (root/name).lstat().st_size for name in preview}
+            total = f"{len(sizes)} {t['files339']} · {sum(sizes.values()):,} B"
+            detail = '\n'.join(f"{name} · {size:,} B" for name, size in sizes.items())
+            if clean and not ask(owner,t['quarantine'],str(root)+'\n'+total+'\n'+detail):
                 return
             dest=collect(root,folder(owner) if clean else None,clean,preview)
-            result.setPlainText(t['done']+' · '+str(len(preview))+'\n'+str(dest))
+            result.setPlainText(t['done']+' · '+total+'\n'+str(dest))
         except Exception:
             result.setPlainText(t['emu_error' if key=='open_emu' else 'folder_error' if key in ('open_backup','autoback') else 'archive_error'])
-    for key in ('mix','autoback','open_backup','open_emu','cleaner','custom_build'):
+    for key in ('mix','autoback','history339','open_backup','open_emu','cleaner','custom_build'):
         button=QPushButton(t[key])
         button.setObjectName(key)
         button.setToolTip(t['emu_tip' if key=='open_emu' else key])
@@ -185,3 +192,53 @@ def show(owner):
     dialog.fit_content(780,510)
     dialog.exec()
     dialog.deleteLater()
+
+
+def storage_history(root, home, labels):
+    """Summarize regular files in known backup locations, never follow links."""
+    import re
+    from shutil import disk_usage
+
+    core.regular(root, folder=True)
+    lines = [f"{labels['free339']} · {root} · {disk_usage(root).free:,} B"]
+    stamp = r'[0-9]{8}-[0-9]{6}-[a-f0-9]{12}'
+    groups = [(root/'Auto-Backup', stamp, labels['autoback']),
+              (home/'Backups_delpiero', 'quarantine-'+stamp, labels['cleaner'])]
+    records = []
+    for base, pattern, title in groups:
+        if not base.exists():
+            continue
+        core.regular(base.parent, folder=True)
+        core.regular(base, folder=True)
+        for path in base.iterdir():
+            if not re.fullmatch(pattern, path.name):
+                continue
+            try:
+                core.regular(path, folder=True)
+                sizes = []
+                for item in path.iterdir():
+                    core.regular(item)
+                    sizes.append(item.lstat().st_size)
+                records.append((path.name.removeprefix('quarantine-'), title,
+                                f"{len(sizes)} {labels['files339']} · {sum(sizes):,} B"))
+            except (OSError, ValueError):
+                records.append((path.name, title, labels['invalid']))
+    from paths import project_backup_dir
+    archives = project_backup_dir(root)
+    if archives.exists():
+        core.regular(archives, folder=True)
+        for path in archives.iterdir():
+            if not re.fullmatch(r'(?:backup(?:_git)?|previous-[a-zA-Z0-9_-]+)\.zip', path.name):
+                continue
+            try:
+                core.regular(path)
+                info = path.lstat()
+                stamp = datetime.fromtimestamp(info.st_mtime).strftime('%Y%m%d-%H%M%S')
+                records.append((stamp, path.name, f'{info.st_size:,} B'))
+            except (OSError, ValueError, OverflowError):
+                records.append(('—', path.name, labels['invalid']))
+    for name, title, size in sorted(records, reverse=True):
+        lines.append(f"{name} · {title} · {size}")
+    if not records:
+        lines.append(labels['empty'])
+    return '\n'.join(lines)

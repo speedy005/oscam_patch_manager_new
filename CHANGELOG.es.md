@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.3.9
+
+- Para actualizar desde 3.3.8, ejecuta por separado el actualizador verificado de 3.3.9. El botón anterior puede fallar al leer las copias del instalador y sobrescribir backup.zip.
+- Con Delpiero: resumen de receptores, multiboot y CAM, diagnóstico anónimo, historial de copias, espacio y diseñador CSS WebIF local.
+- Al desactivar la música, la reproducción se detiene inmediatamente. El reproductor y la ventana principal muestran la misma selección.
+- La actualización respeta las copias del instalador y conserva el archivo ZIP de respaldo anterior.
+
+---
+
 # OSCam Patch-Manager 3.3.8
 
 - El reinicio conserva los argumentos de inicio. Al cambiar de perfil se restauran la pestaña y el puerto. Si el llavero está bloqueado, no se buscan credenciales antiguas. La restauración de CAM comprueba el estado del servicio antes y después de la copia de seguridad.

@@ -1,7 +1,20 @@
 """CAM and system tool labels in receiver_text.LANGS order."""
 from receiver_text import LANGS, LABELS
 
-ROWS = """wrong_image|Different image detected. Choose the matching profile.|Anderes Image erkannt. Passendes Profil auswählen.|Altra immagine rilevata. Seleziona il profilo corretto.|Wykryto inny obraz. Wybierz właściwy profil.|Farklı imaj bulundu. Uygun profili seçin.|Άλλη εικόνα. Επιλέξτε το σωστό προφίλ.|Otra imagen detectada. Elige el perfil correcto.|Outra imagem detetada. Escolha o perfil correto.
+ROWS = """rx_overview|Saved profiles and CAMs|Gespeicherte Profile und CAMs|Profili e CAM salvati|Zapisane profile i CAM|Kayıtlı profiller ve CAM|Αποθηκευμένα προφίλ και CAM|Perfiles y CAM guardados|Perfis e CAM guardados
+rx_hint|Local settings only. Active image unknown.|Nur lokale Einstellungen. Aktives Image unbekannt.|Solo impostazioni locali. Immagine attiva sconosciuta.|Tylko ustawienia lokalne. Aktywny obraz nieznany.|Yalnızca yerel ayarlar. Etkin imaj bilinmiyor.|Μόνο τοπικές ρυθμίσεις. Άγνωστη ενεργή εικόνα.|Solo ajustes locales. Imagen activa desconocida.|Apenas definições locais. Imagem ativa desconhecida.
+report339|Anonymous report|Anonymer Bericht|Rapporto anonimo|Raport anonimowy|Anonim rapor|Ανώνυμη αναφορά|Informe anónimo|Relatório anónimo
+history339|Storage and backup history|Speicher und Sicherungsverlauf|Spazio e cronologia backup|Miejsce i historia kopii|Depolama ve yedek geçmişi|Χώρος και ιστορικό αντιγράφων|Espacio e historial de copias|Espaço e histórico de cópias
+free339|Free space|Freier Speicher|Spazio libero|Wolne miejsce|Boş alan|Ελεύθερος χώρος|Espacio libre|Espaço livre
+files339|Files|Dateien|File|Pliki|Dosyalar|Αρχεία|Archivos|Ficheiros
+design339|WebIF designer|WebIf-Designer|Designer WebIF|Projektant WebIF|WebIF tasarımcısı|Σχεδιαστής WebIF|Diseñador WebIF|Designer WebIF
+bg339|Background|Hintergrund|Sfondo|Tło|Arka plan|Φόντο|Fondo|Fundo
+fg339|Text|Text|Testo|Tekst|Metin|Κείμενο|Texto|Texto
+accent339|Links|Links|Collegamenti|Odnośniki|Bağlantılar|Σύνδεσμοι|Enlaces|Ligações
+size339|Font size|Schriftgröße|Dimensione carattere|Rozmiar czcionki|Yazı boyutu|Μέγεθος γραμματοσειράς|Tamaño de letra|Tamanho da letra
+export339|Export new CSS|Neue CSS exportieren|Esporta nuovo CSS|Eksportuj nowy CSS|Yeni CSS dışa aktar|Εξαγωγή νέου CSS|Exportar CSS nuevo|Exportar novo CSS
+failed339|Choose a new writable CSS file.|Neue, beschreibbare CSS-Datei wählen.|Scegli un nuovo file CSS scrivibile.|Wybierz nowy plik CSS do zapisu.|Yeni yazılabilir CSS dosyası seçin.|Επιλέξτε νέο εγγράψιμο αρχείο CSS.|Elige un archivo CSS nuevo con permiso de escritura.|Escolha um novo ficheiro CSS gravável.
+wrong_image|Different image detected. Choose the matching profile.|Anderes Image erkannt. Passendes Profil auswählen.|Altra immagine rilevata. Seleziona il profilo corretto.|Wykryto inny obraz. Wybierz właściwy profil.|Farklı imaj bulundu. Uygun profili seçin.|Άλλη εικόνα. Επιλέξτε το σωστό προφίλ.|Otra imagen detectada. Elige el perfil correcto.|Outra imagem detetada. Escolha o perfil correto.
 config_edited|Edited|Bearbeitet|Modificata|Po edycji|Düzenlenmiş|Επεξεργασμένο|Editado|Editado
 image_saved|SSH host key saved|SSH-Hostschlüssel gespeichert|Chiave SSH salvata|Zapisano klucz SSH|SSH anahtarı kaydedildi|Το κλειδί SSH αποθηκεύτηκε|Clave SSH guardada|Chave SSH guardada
 rollout|CAM rollout|CAM-Rollout|Distribuzione CAM|Wdrażanie CAM|CAM dağıtımı|Ανάπτυξη CAM|Despliegue CAM|Implementação CAM

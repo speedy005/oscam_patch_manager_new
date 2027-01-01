@@ -114,6 +114,10 @@ class WebIFStyleManager(ScreenDialog):
                  self.button("open", "local", self.choose_css),
                  self.button("download", "download", self.save_css))
         layout.addWidget(self.button("play", "preview", self.open_preview))
+        from cam_text import TEXT
+        designer = icon_button('theme', TEXT[self.language]['design339'])
+        designer.clicked.connect(self.open_designer)
+        layout.addWidget(designer)
         self.patch_design = QCheckBox(self.t("patch_design"))
         self.patch_design.setToolTip(self.t("patch_design_tip"))
         layout.addWidget(self.patch_design)
@@ -237,6 +241,15 @@ class WebIFStyleManager(ScreenDialog):
         box.button(QMessageBox.StandardButton.No).setText(self.t("dialog_no"))
         box.setDefaultButton(QMessageBox.StandardButton.No)
         return box.exec() == QMessageBox.StandardButton.Yes
+
+    def open_designer(self):
+        dialog = LocalDesigner(self)
+        if dialog.exec() and dialog.exported is not None:
+            path = dialog.exported
+            if path not in self.local_styles:
+                self.local_styles.append(path)
+                self.style.addItem(path.name, path)
+        dialog.deleteLater()
 
     def open_preview(self):
         from qt_webengine_runtime import preview_runtime_error
@@ -574,3 +587,90 @@ class WebIFStyleManager(ScreenDialog):
             return
         if self.confirm("restart_confirm"):
             QDesktopServices.openUrl(QUrl(profile.restart_page()))
+
+
+def designer_css(background, foreground, accent, size):
+    import re
+    if (type(size) is not int or not 10 <= size <= 32 or
+            not all(re.fullmatch(r'#[0-9a-fA-F]{6}', color)
+                    for color in (background, foreground, accent))):
+        raise ValueError('css_invalid')
+    return (f"body, table, td, input, select, textarea {{ background-color: {background}; "
+            f"color: {foreground}; font-size: {size}px; }}\n"
+            f"a, a:visited, th {{ color: {accent}; }}\n"
+            f"th {{ background-color: {background}; }}\n"
+            "a:hover { text-decoration: underline; }\n").encode('ascii')
+
+
+def export_design(path, colors, size):
+    css_name(path.name)
+    data = designer_css(*colors, size)
+    with path.open('xb') as stream:
+        stream.write(data)
+
+
+class LocalDesigner(ScreenDialog):
+    def __init__(self, owner):
+        from cam_text import TEXT
+        from PyQt6.QtWidgets import QPushButton
+        super().__init__(owner)
+        self.labels = TEXT[owner.language]
+        self.setWindowTitle(self.labels['design339'])
+        self.colors = ['#0d2149', '#ffffff', '#fbbf24']
+        self.exported = None
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        layout.addLayout(form)
+        self.swatches = []
+        for index, key in enumerate(('bg339', 'fg339', 'accent339')):
+            button = QPushButton()
+            button.clicked.connect(lambda _, i=index: self.pick(i))
+            form.addRow(self.labels[key], button)
+            self.swatches.append(button)
+        self.pixels = QSpinBox()
+        self.pixels.setRange(10, 32)
+        self.pixels.setSuffix(' px')
+        self.pixels.setValue(16)
+        form.addRow(self.labels['size339'], self.pixels)
+        self.sample = QLabel()
+        self.sample.setTextFormat(Qt.TextFormat.RichText)
+        self.sample.setWordWrap(True)
+        layout.addWidget(self.sample)
+        self.pixels.valueChanged.connect(self.render)
+        self.render()
+        save = icon_button('download', self.labels['export339'])
+        save.clicked.connect(self.save)
+        layout.addWidget(save)
+        close = QPushButton(self.labels['close'])
+        close.clicked.connect(self.reject)
+        layout.addWidget(close)
+
+    def pick(self, index):
+        from PyQt6.QtGui import QColor
+        from PyQt6.QtWidgets import QColorDialog
+        color = QColorDialog.getColor(QColor(self.colors[index]), self)
+        if color.isValid():
+            self.colors[index] = color.name()
+            self.render()
+
+    def render(self):
+        for button, color in zip(self.swatches, self.colors):
+            button.setText(color)
+        bg, fg, accent = self.colors
+        self.sample.setStyleSheet(f"background-color:{bg}; color:{fg}; "
+                                  f"font-size:{self.pixels.value()}px; padding:12px;")
+        self.sample.setText(f'OSCam WebIF<br><span style="color:{accent}">Status · WebIF</span>')
+
+    def save(self):
+        name, _ = QFileDialog.getSaveFileName(
+            self, self.labels['export339'], 'oscam-design.css', 'CSS (*.css)',
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if not name:
+            return
+        try:
+            export_design(Path(name), self.colors, self.pixels.value())
+        except (OSError, StyleError, ValueError):
+            QMessageBox.warning(self, self.windowTitle(), self.labels['failed339'])
+            return
+        self.exported = Path(name)
+        self.accept()

@@ -4003,16 +4003,12 @@ class PatchManagerGUI(
         saved_resume_track = native_track_path(
             self._music_settings.value("music_player/resume_track", "") or ""
         )
-        preferred_track = (
-            saved_resume_track if saved_playing and saved_resume_track
-            else native_track_path(self._music_settings.value("music/track", "__random__") or "__random__")
-        )
-
-        preferred_index = self.music_title_combo.findData(preferred_track)
-        if preferred_index >= 0:
-            self.music_title_combo.blockSignals(True)
-            self.music_title_combo.setCurrentIndex(preferred_index)
-            self.music_title_combo.blockSignals(False)
+        # Keep the saved mode (including random) distinct from the last media file.
+        selected = self.music_title_combo.currentData()
+        if (not saved_playing or saved_resume_track not in self._background_music_files
+                or selected not in ("__random__", saved_resume_track)):
+            saved_resume_track = ""
+        self._background_music_initial_track = saved_resume_track
 
         self._background_music_restore_track = saved_resume_track
         try:

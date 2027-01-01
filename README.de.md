@@ -1,8 +1,8 @@
-# OSCam Patch Manager — 3.3.8
+# OSCam Patch Manager — 3.3.9
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-Die Funktionen des Entwicklungsstands 3.2.10 sind in 3.3.0 enthalten. Die türkischen Texte der Update-Schaltfläche und der Oberflächenskalierung wurden korrigiert. Das UPDATE gilt für 3.2.9.
+Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
 
 ## Patch erstellen und aktualisieren
 
@@ -55,7 +55,7 @@ Der InfoScreen zeigt auch Fortschritte, Warnungen und Ergebnisse aus Dialogen. P
 
 Die minimale Fenstergröße beträgt in der Regel 320 × 180 logische Pixel. Ziehe am Fensterrand oder verwende die Windows-Maximierung. Beim Start berücksichtigt das Programm die verfügbare Arbeitsfläche. Die manuelle Oberflächenskalierung bleibt erhalten.
 
-Für das Update von 3.3.7 das signierte Update verwenden. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
+Für den Übergang von 3.3.8 zuerst das Programm schließen und die Installation einschließlich `backup/backup.zip` separat sichern. Der alte Update-Knopf kann beim Lesen der Installer-Historie mit Windows-Fehler 1920 abbrechen oder das Sicherungsarchiv ersetzen. Das signierte FULL 3.3.9 außerhalb der Installation prüfen und separat entpacken. Aus diesem geprüften Ordner mit der vorhandenen Python-Laufzeit `python main.py --cli --json update install "<Installationsordner>" --current 3.3.8 --latest 3.3.9` zur Vorschau aufrufen. Erst nach Prüfung des Ziels denselben Befehl mit `--confirm-token <confirmation_token>` ausführen. Dafür muss die signierte Version bereits verfügbar sein. Nach Erfolg über den bisherigen Starter öffnen. Für eine Neuinstallation das vollständige Release verwenden. Vorher die Installation sichern.
 
 Im Programmordner startet `tests\windows_320.bat` die Tests mit einer lokalen OPM-Python-Laufzeit mit PyQt6. Die Tests simulieren beide Auflösungen bei 100 bis 200 Prozent in Schritten von 25 Prozent. Die native Darstellung separat prüfen.
 

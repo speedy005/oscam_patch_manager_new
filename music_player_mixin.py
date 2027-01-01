@@ -72,6 +72,28 @@ _MUSIC_MIXIN_TEXTS = {'de': {'player_title': 'Music Player',
                          'klasörüne yerleştirin.'}}
 
 
+_MUSIC_MIXIN_TEXTS["es"] = {'player_title': 'Reproductor de música',
+ 'player_open_error': 'No se pudo cargar el reproductor externo:\n{error}',
+ 'random_track': '🔀 Pista aleatoria',
+ 'choose_track': 'Elegir pista',
+ 'music_on': '🎵 Activar música',
+ 'music_off': '🎵 Desactivar música',
+ 'no_music': '🎵 No se encontró música',
+ 'background_title': 'Música de fondo',
+ 'missing_files': 'Coloca archivos MP3, WAV, OGG, FLAC, M4A o AAC en la carpeta sounds junto al '
+                  'archivo de la interfaz.'}
+
+_MUSIC_MIXIN_TEXTS["pt"] = {'player_title': 'Leitor de música',
+ 'player_open_error': 'Não foi possível carregar o leitor externo:\n{error}',
+ 'random_track': '🔀 Faixa aleatória',
+ 'choose_track': 'Escolher faixa',
+ 'music_on': '🎵 Ativar música',
+ 'music_off': '🎵 Desativar música',
+ 'no_music': '🎵 Nenhuma música encontrada',
+ 'background_title': 'Música de fundo',
+ 'missing_files': 'Coloque ficheiros MP3, WAV, OGG, FLAC, M4A ou AAC na pasta sounds junto ao '
+                  'ficheiro da interface.'}
+
 def _music_mixin_text(owner, text_key, **kwargs):
     language = str(getattr(owner, "LANG", "de") or "de").strip().lower()[:2]
     language = "gr" if language == "el" else language
@@ -172,45 +194,60 @@ class MusicPlayerMixin:
         player = getattr(self, "_background_music_player", None)
         button = getattr(self, "music_button", None)
 
-        if combo is not None and hasattr(self, "_music_settings"):
-            self._music_settings.setValue("music/track", combo.currentData())
+        if combo is None or index < 0:
+            return
+        selected = combo.currentData() or "__random__"
+        self._background_music_restore_pending = False
+        if hasattr(self, "_music_settings"):
+            self._music_settings.setValue("music/track", selected)
+        window = getattr(self, "_music_player_window", None)
+        if window is not None:
+            window.refresh_tracks()
 
         # Während der Start-Wiederherstellung keinen neuen Titel starten.
         if getattr(self, "_restoring_background_music", False):
             return
 
-        if combo is None or player is None or button is None or not button.isChecked():
-            return
-
-        self._play_random_background_track()
+        if player is not None and button is not None and button.isChecked():
+            self._play_random_background_track()
+        self._save_music_state(last_track=selected)
 
     def toggle_background_music(self, enabled):
         """Schaltet Hintergrundmusik ein oder aus."""
         from PyQt6.QtCore import QUrl
         from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 
-        is_de = str(getattr(self, "LANG", "de")).lower().startswith("de")
         button = getattr(self, "music_button", None)
+        if button is not None and button.isChecked() != enabled:
+            previous = button.blockSignals(True)
+            button.setChecked(enabled)
+            button.blockSignals(previous)
 
-        settings = getattr(self, "_music_settings", QSettings("speedy005", "OSCamPatchManager"))
-        settings.setValue("music/playing", bool(enabled))
         if not enabled:
-            # Position vor stop() sichern.
-            self._save_background_music_state()
+            self._background_music_initial_track = ""
+            self._background_music_restore_pending = False
             player = getattr(self, "_background_music_player", None)
+            output = getattr(self, "_background_music_output", None)
+            if output is not None:
+                output.setMuted(True)
+            snapshot = None
             if player is not None:
-                player.stop()
+                try:
+                    if player.playbackState() != QMediaPlayer.PlaybackState.StoppedState:
+                        snapshot = (native_track_path(player.source().toLocalFile()), player.position())
+                finally:
+                    player.stop()
+                    player.setSource(QUrl())
             if button is not None:
                 button.setText(_music_mixin_text(self, "music_on"))
+            self._save_background_music_state(snapshot=snapshot)
             return
 
         self._refresh_background_music_titles()
         files = self._background_music_files
         if not files:
+            self.toggle_background_music(False)
             if button is not None:
-                button.blockSignals(True)
-                button.setChecked(False)
-                button.blockSignals(False)
                 button.setText(_music_mixin_text(self, "no_music"))
             QMessageBox.information(
                 self,
@@ -244,15 +281,12 @@ class MusicPlayerMixin:
                 self._background_music_player = player
 
             self._play_random_background_track()
-            if button is not None:
+            if button is not None and button.isChecked():
+                self._music_settings.setValue("music/playing", True)
                 button.setText(_music_mixin_text(self, "music_off"))
         except Exception as exc:
             print(f"[MUSIC] Wiedergabe konnte nicht gestartet werden: {exc}")
-            if button is not None:
-                button.blockSignals(True)
-                button.setChecked(False)
-                button.blockSignals(False)
-                button.setText(_music_mixin_text(self, "music_on"))
+            self.toggle_background_music(False)
 
     def _play_random_background_track(self):
         from PyQt6.QtCore import QUrl
@@ -260,11 +294,15 @@ class MusicPlayerMixin:
 
         player = getattr(self, "_background_music_player", None)
         files = getattr(self, "_background_music_files", [])
-        if player is None or not files:
+        if player is None or not files or not self.music_button.isChecked():
             return
         combo = getattr(self, "music_title_combo", None)
         selected = combo.currentData() if combo is not None else "__random__"
-        if selected and selected != "__random__" and selected in files:
+        initial = getattr(self, "_background_music_initial_track", "")
+        self._background_music_initial_track = ""
+        if selected == "__random__" and initial in files:
+            track = initial
+        elif selected and selected != "__random__" and selected in files:
             track = selected
         else:
             previous = getattr(self, "_last_background_track", None)
@@ -272,12 +310,19 @@ class MusicPlayerMixin:
             track = random.choice(choices)
         self._last_background_track = track
         player.setSource(QUrl.fromLocalFile(track))
-        player.play()
+        if self.music_button.isChecked():
+            output = getattr(self, "_background_music_output", None)
+            if output is not None:
+                output.setMuted(False)
+            player.play()
 
     def _on_background_music_status(self, status):
         """Spielt den gewählten Titel erneut oder wählt einen neuen Zufallstitel."""
         from PyQt6.QtMultimedia import QMediaPlayer
 
+        if status == QMediaPlayer.MediaStatus.InvalidMedia and self.music_button.isChecked():
+            self.toggle_background_music(False)
+            return
         if (
             status == QMediaPlayer.MediaStatus.EndOfMedia
             and getattr(self, "music_button", None) is not None
@@ -310,7 +355,7 @@ class MusicPlayerMixin:
             output.deleteLater()
             self._background_music_output = None
 
-    def _save_background_music_state(self):
+    def _save_background_music_state(self, *, snapshot=None):
         """Speichert Titel und Position des zentralen Musikplayers."""
         from PyQt6.QtMultimedia import QMediaPlayer
 
@@ -326,22 +371,13 @@ class MusicPlayerMixin:
                 )
 
             player = getattr(self, "_background_music_player", None)
-            if player is not None:
-                track = native_track_path(player.source().toLocalFile())
-
-                if track:
-                    settings.setValue("music_player/resume_track", track)
-
-                # Eine gestoppte Wiedergabe darf die letzte Position
-                # nicht mit 0 überschreiben.
-                if (
-                    player.playbackState()
-                    != QMediaPlayer.PlaybackState.StoppedState
-                ):
-                    settings.setValue(
-                        "music_player/resume_position",
-                        max(0, int(player.position()))
-                    )
+            if snapshot is None and player is not None and (
+                player.playbackState() != QMediaPlayer.PlaybackState.StoppedState
+            ):
+                snapshot = (native_track_path(player.source().toLocalFile()), player.position())
+            if snapshot and snapshot[0]:
+                settings.setValue("music_player/resume_track", snapshot[0])
+                settings.setValue("music_player/resume_position", max(0, int(snapshot[1])))
 
             button = getattr(self, "music_button", None)
             settings.setValue(

@@ -1176,6 +1176,44 @@ MUSIC_UI_TEXT = {'de': {'title': 'OSCAM MUSIKPLAYER',
         'audio_error': 'AudioBufferOutput hatası:'}}
 
 
+MUSIC_UI_TEXT["es"] = {'title': 'REPRODUCTOR DE MÚSICA OSCAM',
+ 'tagline': 'EXPERIENCIA CIBERPUNK DE ALTA FIDELIDAD',
+ 'online': '● SISTEMA EN LÍNEA',
+ 'standby': 'DSP / EN ESPERA',
+ 'left': '◈ CANAL IZQUIERDO',
+ 'right': 'CANAL DERECHO ◈',
+ 'reactor': '◈ REACTOR DE AUDIO ◈',
+ 'ready': 'NEON BEAST // LISTO',
+ 'analyzer': 'ANALIZADOR DE FRECUENCIAS EN TIEMPO REAL',
+ 'volume': '◖ VOLUMEN GENERAL',
+ 'theme': '◈ TEMA NEÓN',
+ 'theme_tip': 'Elegir tema de colores neón',
+ 'footer': 'MOTOR NEÓN RGB • DSP EN DIRECTO • SONIDO ESTÉREO • OSCAM',
+ 'previous': 'Pista anterior',
+ 'next': 'Pista siguiente',
+ 'play': '▶ REPRODUCIR',
+ 'stop': '■ DETENER',
+ 'audio_error': 'Error de AudioBufferOutput:'}
+
+MUSIC_UI_TEXT["pt"] = {'title': 'LEITOR DE MÚSICA OSCAM',
+ 'tagline': 'EXPERIÊNCIA CIBERPUNK DE ALTA FIDELIDADE',
+ 'online': '● SISTEMA LIGADO',
+ 'standby': 'DSP / EM ESPERA',
+ 'left': '◈ CANAL ESQUERDO',
+ 'right': 'CANAL DIREITO ◈',
+ 'reactor': '◈ REATOR DE ÁUDIO ◈',
+ 'ready': 'NEON BEAST // PRONTO',
+ 'analyzer': 'ANALISADOR DE FREQUÊNCIAS EM TEMPO REAL',
+ 'volume': '◖ VOLUME GERAL',
+ 'theme': '◈ TEMA NÉON',
+ 'theme_tip': 'Escolher tema de cores néon',
+ 'footer': 'MOTOR NÉON RGB • DSP EM DIRETO • SOM ESTÉREO • OSCAM',
+ 'previous': 'Faixa anterior',
+ 'next': 'Faixa seguinte',
+ 'play': '▶ REPRODUZIR',
+ 'stop': '■ PARAR',
+ 'audio_error': 'Erro de AudioBufferOutput:'}
+
 def normalize_music_language(language):
     value = str(language).strip().lower().replace("-", "_")
     value = value.split("_", 1)[0]
@@ -1243,7 +1281,6 @@ class MusicPlayerWindow(ScreenWindow):
 
 
         self.set_language()
-        self._set_volume(self.volume.value())
 
 
     # ========================================================
@@ -1744,15 +1781,7 @@ class MusicPlayerWindow(ScreenWindow):
 
         self.theme_combo.currentIndexChanged.connect(self._change_theme)
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
-        theme_tooltips = {
-            "de": "Neon-Farbdesign auswählen",
-            "en": "Choose neon color theme",
-            "it": "Seleziona il tema di colori neon",
-            "pl": "Wybierz neonowy motyw kolorystyczny",
-            "tr": "Neon renk temasını seç",
-            "gr": "Επιλογή θέματος χρωμάτων νέον",
-        }
-        self.theme_combo.setToolTip(theme_tooltips.get(lang, theme_tooltips["en"]))
+        self.theme_combo.setToolTip(music_ui_text(lang, "theme_tip"))
 
         theme_layout.addWidget(theme_label)
         theme_layout.addStretch()
@@ -1779,6 +1808,8 @@ class MusicPlayerWindow(ScreenWindow):
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
 
         translations = {
+            "es": ("▶ REPRODUCIR", "■ DETENER", "LISTO PARA LA SIGUIENTE COMPILACIÓN"),
+            "pt": ("▶ REPRODUZIR", "■ PARAR", "PRONTO PARA A PRÓXIMA COMPILAÇÃO"),
             "de": ("▶ ABSPIELEN", "■ STOPP", "BEREIT FÜR DEN NÄCHSTEN BUILD-SOUND"),
             "en": ("▶ PLAY", "■ STOP", "READY FOR YOUR NEXT BUILD SESSION"),
             "it": ("▶ RIPRODUCI", "■ STOP", "PRONTO PER LA PROSSIMA SESSIONE DI BUILD"),
@@ -1806,6 +1837,7 @@ class MusicPlayerWindow(ScreenWindow):
         self.theme_combo.setToolTip(music_ui_text(lang, "theme_tip"))
         button = getattr(self.host, "music_button", None)
         pause_text = {
+            "es": "Ⅱ PAUSA", "pt": "Ⅱ PAUSA",
             "de": "Ⅱ PAUSE", "en": "Ⅱ PAUSE",
             "it": "Ⅱ PAUSA", "gr": "Ⅱ ΠΑΥΣΗ",
             "pl": "Ⅱ PAUZA", "tr": "Ⅱ DURAKLAT",
@@ -1828,10 +1860,6 @@ class MusicPlayerWindow(ScreenWindow):
     def refresh_tracks(self):
         source = getattr(self.host, "music_title_combo", None)
 
-        music_cfg = (
-            getattr(self.host, "current_config", {}) or {}
-        ).get("music", {})
-
         self.track_combo.blockSignals(True)
         self.track_combo.clear()
 
@@ -1842,16 +1870,7 @@ class MusicPlayerWindow(ScreenWindow):
                     source.itemData(i)
                 )
 
-            wanted = native_track_path(music_cfg.get("last_track", ""))
-            idx = self.track_combo.findData(wanted) if wanted else -1
-
-            if idx < 0 and wanted:
-                idx = self.track_combo.findText(
-                    "🎧 " + Path(wanted).stem
-                )
-
-            if idx < 0:
-                idx = max(0, source.currentIndex())
+            idx = max(0, source.currentIndex())
 
             if self.track_combo.count():
                 self.track_combo.setCurrentIndex(
@@ -1869,21 +1888,13 @@ class MusicPlayerWindow(ScreenWindow):
 
         self._update_track_label()
 
-        if (
-            source is not None
-            and index >= 0
-            and hasattr(self.host, "_save_music_state")
-        ):
-            self.host._save_music_state(
-                last_track=str(source.currentData() or "")
-            )
-
         self._sync_state()
 
     def _update_track_label(self):
         text = self.track_combo.currentText().strip()
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         ready_labels = {
+            "es": "NEON BEAST // LISTO", "pt": "NEON BEAST // PRONTO",
             "de": "NEON BEAST // BEREIT",
             "en": "NEON BEAST // READY",
             "it": "NEON BEAST // PRONTO",
@@ -1938,6 +1949,8 @@ class MusicPlayerWindow(ScreenWindow):
 
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         audio_status = {
+            "es": ("DSP / BÚFER NO DISPONIBLE", "DSP / AUDIO CONECTADO", "DSP / ERROR DE AUDIO"),
+            "pt": ("DSP / MEMÓRIA INTERMÉDIA INDISPONÍVEL", "DSP / ÁUDIO LIGADO", "DSP / ERRO DE ÁUDIO"),
             "de": ("DSP / PUFFER NICHT VERFÜGBAR", "DSP / AUDIO VERBUNDEN", "DSP / AUDIOFEHLER"),
             "en": ("DSP / BUFFER UNAVAILABLE", "DSP / AUDIO CONNECTED", "DSP / AUDIO ERROR"),
             "it": ("DSP / BUFFER NON DISPONIBILE", "DSP / AUDIO CONNESSO", "DSP / ERRORE AUDIO"),
@@ -2140,14 +2153,7 @@ class MusicPlayerWindow(ScreenWindow):
         self._sync_state()
 
     def _stop(self):
-        player = self._player()
-        if player is not None:
-            player.stop()
-
-        button = getattr(self.host, "music_button", None)
-        if button is not None and button.isChecked():
-            button.setChecked(False)
-
+        self.host.toggle_background_music(False)
         self._sync_state()
 
     def _set_volume(self, value):
@@ -2184,11 +2190,13 @@ class MusicPlayerWindow(ScreenWindow):
         playing = bool(button and button.isChecked())
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         play_labels = {
+            "es": "▶ REPRODUCIR", "pt": "▶ REPRODUZIR",
             "de": "▶ ABSPIELEN", "en": "▶ PLAY",
             "it": "▶ RIPRODUCI", "pl": "▶ ODTWARZAJ",
             "tr": "▶ OYNAT", "gr": "▶ ΑΝΑΠΑΡΑΓΩΓΗ",
         }
         pause_labels = {
+            "es": "Ⅱ PAUSA", "pt": "Ⅱ PAUSA",
             "de": "Ⅱ PAUSE", "en": "Ⅱ PAUSE",
             "it": "Ⅱ PAUSA", "pl": "Ⅱ PAUZA",
             "tr": "Ⅱ DURAKLAT", "gr": "Ⅱ ΠΑΥΣΗ",
@@ -2258,6 +2266,10 @@ class MusicPlayerWindow(ScreenWindow):
 
         lang = normalize_music_language(getattr(self.host, "LANG", "de"))
         status_texts = {
+            "es": ("DSP / AUDIO EN DIRECTO", "● AUDIO ACTIVO", "DSP / ESPERANDO AUDIO",
+                   "● ESPERANDO SEÑAL", "DSP / EN ESPERA", "● SISTEMA EN LÍNEA"),
+            "pt": ("DSP / ÁUDIO EM DIRETO", "● ÁUDIO ATIVO", "DSP / A AGUARDAR ÁUDIO",
+                   "● A AGUARDAR SINAL", "DSP / EM ESPERA", "● SISTEMA LIGADO"),
             "de": ("DSP / LIVE-AUDIO", "● AUDIOSTREAM AKTIV",
                    "DSP / WARTE AUF AUDIO", "● WARTE AUF SIGNAL",
                    "DSP / BEREIT", "● SYSTEM ONLINE"),
@@ -2497,6 +2509,7 @@ class MusicPlayerWindow(ScreenWindow):
     # ========================================================
 
     def showEvent(self, event):
+        self._timer.start()
         self.refresh_tracks()
         self.set_language()
         super().showEvent(event)
