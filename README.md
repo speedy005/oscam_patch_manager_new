@@ -2,17 +2,17 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.4.1
+# ⚡ OSCam Emu Patch Manager 3.4.2
 
 Check the application window and `version.txt` for the installed version. Updates preserve the local `README.md`, so its heading may show an older version.
 
-## Updating from 3.4.0 to 3.4.1
+## Updating from 3.4.1 to 3.4.2
 
-After release, back up your settings, profiles and archives, then use the regular update action in 3.4.0. The signed delta contains the changes since 3.4.0. If it is unavailable, the updater can use the signed full package. Stop on any verification error.
+After release, back up your settings, profiles and archives, then use the regular update action in 3.4.1. The signed delta contains the changes since 3.4.1. If it is unavailable, the updater can use the signed full package. Stop on any verification error.
 
-Confirm the restart. The new process waits for the old session to end. Cancel on the splash screen skips the animation and silences it immediately. The main window opens once. Check that it displays version 3.4.1.
+Confirm the restart. The new process waits for the old session to end. Cancel on the splash screen skips the animation and silences it immediately. The main window opens once. Check that it displays version 3.4.2.
 
-Interface scaling ranges from 50% to 200% in one-percent steps. At 75%, patch and tool buttons fill each row evenly. Captions and icons determine minimum sizes. Small screens can scroll to reach controls.
+Main menu buttons match the height of Create patch. Text, icons and spacing scale from 50% to 200%. The live console heading sits slightly higher.
 
 ## Updating and managing CAMs in 3.4.0
 

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- Os botões do menu principal têm a mesma altura que «Criar patch». O texto, os ícones e o espaçamento ajustam-se de 50 % a 200 %. O título da consola fica um pouco mais acima.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - Cancelar fecha o ecrã inicial, interrompe o som imediatamente e abre a janela principal apenas uma vez, mesmo após uma atualização.

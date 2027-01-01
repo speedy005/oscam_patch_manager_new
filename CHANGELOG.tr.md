@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- Ana menü düğmeleri yama oluşturma düğmesiyle aynı yüksekliktedir. Yazılar, simgeler ve aralıklar %50 ile %200 arasında ölçeklenir. Konsol başlığı biraz yukarı taşındı.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - İptal düğmesi açılış ekranını kapatır, sesi hemen durdurur ve güncelleme sonrasında da ana pencereyi yalnızca bir kez açar.

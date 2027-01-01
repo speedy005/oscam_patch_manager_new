@@ -3437,7 +3437,7 @@ class PatchManagerGUI(
         hd_mode = screen_height <= 800
         compact_fhd = screen_height <= 1100
 
-        self.UI_BUTTON_H = 34 if hd_mode else 38 if compact_fhd else 50
+        self.UI_BUTTON_H = self._responsive_button_height()
         self.UI_BADGE_H = 34 if hd_mode else 40 if compact_fhd else 50
         self.UI_PROGRESS_H = 16 if hd_mode else 20 if compact_fhd else 25
         self.UI_STATUS_H = 32 if hd_mode else 38 if compact_fhd else 50
@@ -3466,7 +3466,7 @@ class PatchManagerGUI(
 
         main_layout = QVBoxLayout(self.main_content)
         scroll_area.setWidget(self.main_content)
-        main_layout.setSpacing(3 if hd_mode else 6 if compact_fhd else 12)
+        main_layout.setSpacing(2 if hd_mode else 4 if compact_fhd else 9)
         main_layout.setContentsMargins(
             5 if hd_mode else 8 if compact_fhd else 12,
             3 if hd_mode else 6 if compact_fhd else 10,
@@ -4366,7 +4366,6 @@ class PatchManagerGUI(
         # Benutzer ältere Einträge liest.
         self.scroll_timer = None
 
-        main_layout.addSpacing(12)
 
         self.progress_bar = RainbowProgressBar()
         self.progress_bar.console = self.info_text

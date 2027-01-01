@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- Die Schaltflächen im Hauptmenü sind so hoch wie „Patch erstellen“. Bei 50–200 % passen sich Schrift, Symbole und Abstände an. Die Überschrift der Live-Konsole steht etwas höher.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - Abbrechen schließt den Splashscreen, stoppt den Ton sofort und öffnet die Hauptoberfläche auch nach einem Update genau einmal.

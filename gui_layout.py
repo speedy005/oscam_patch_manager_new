@@ -700,21 +700,7 @@ class PatchManagerLayoutMixin:
                 if btn.window() is not self.window():
                     continue
                 text = " ".join(btn.text().replace("\n", " ").split())
-                # Header- und Konsolenbuttons behalten ihre bisherige Höhe.
-                # Alle übrigen Buttons des Hauptfensters sind auf maximal 40 px begrenzt.
-                is_header_or_console = False
-                parent = btn.parentWidget()
-                while parent is not None:
-                    if parent in (
-                        getattr(self, "header_widget", None),
-                        getattr(self, "console_panel", None),
-                    ):
-                        is_header_or_console = True
-                        break
-                    parent = parent.parentWidget()
-
-                button_height = height if is_header_or_console else min(height, 45)
-                btn.setFixedHeight(button_height)
+                btn.setFixedHeight(height)
                 ancestor = btn.parentWidget()
                 is_patch_grid_button = False
                 while ancestor is not None:
@@ -781,31 +767,30 @@ class PatchManagerLayoutMixin:
             from gui_helpers import fit_revision_label
             fit_revision_label(status, status._revision_source)
         if scaling is not None:
-            groups = {}
-            for btn in set(caption_buttons) | managed:
-                groups.setdefault(btn.parentWidget(), []).append(btn)
+            # Measure every caption after scaling, then share a single row
+            # height across the patch, installation and toolbar sections.
             from PyQt6.QtWidgets import QStyleOptionButton, QStyle
-            for siblings in groups.values():
-                row_height = round(height * scaling.percent / 100)
-                for btn in siblings:
-                    metrics = btn.fontMetrics()
-                    lines = btn.text().splitlines() or [""]
-                    text_height = metrics.height() + (len(lines) - 1) * metrics.lineSpacing()
-                    text_width = max(metrics.horizontalAdvance(line) for line in lines)
-                    if not btn.icon().isNull():
-                        text_height = max(text_height, btn.iconSize().height())
-                        text_width += btn.iconSize().width() + 4
-                    if isinstance(btn, QPushButton):
-                        option = QStyleOptionButton()
-                        btn.initStyleOption(option)
-                        inner = btn.style().subElementRect(
-                            QStyle.SubElement.SE_PushButtonContents, option, btn)
-                        text_height += max(0, btn.height() - inner.height())
-                        text_width += max(0, btn.width() - inner.width())
-                    row_height = max(row_height, text_height + 2, btn.sizeHint().height())
-                    btn.setMinimumWidth(max(btn.minimumWidth(), btn.sizeHint().width(), text_width + 2))
-                for btn in siblings:
-                    btn.setFixedHeight(row_height)
+            siblings = set(caption_buttons) | managed
+            row_height = round(height * scaling.percent / 100)
+            for btn in siblings:
+                metrics = btn.fontMetrics()
+                lines = btn.text().splitlines() or [""]
+                text_height = metrics.height() + (len(lines) - 1) * metrics.lineSpacing()
+                text_width = max(metrics.horizontalAdvance(line) for line in lines)
+                if not btn.icon().isNull():
+                    text_height = max(text_height, btn.iconSize().height())
+                    text_width += btn.iconSize().width() + 4
+                if isinstance(btn, QPushButton):
+                    option = QStyleOptionButton()
+                    btn.initStyleOption(option)
+                    inner = btn.style().subElementRect(
+                        QStyle.SubElement.SE_PushButtonContents, option, btn)
+                    text_height += max(0, btn.height() - inner.height())
+                    text_width += max(0, btn.width() - inner.width())
+                row_height = max(row_height, text_height + 2, btn.sizeHint().height())
+                btn.setMinimumWidth(max(btn.minimumWidth(), btn.sizeHint().width(), text_width + 2))
+            for btn in siblings:
+                btn.setFixedHeight(row_height)
         # Measure in final pixels, including style padding and translated text.
         for button in caption_buttons:
             if id(button) in option_button_ids:

@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- Main menu buttons match the height of Create patch. Text, icons and spacing scale from 50% to 200%. The live console heading sits slightly higher.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - Cancel closes the splash screen, stops its audio immediately and opens the main window exactly once, including after an update.

@@ -1,18 +1,18 @@
-# OSCam Patch Manager — 3.4.1
+# OSCam Patch Manager — 3.4.2
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
 
-## Update von 3.4.0 auf 3.4.1
+## Update von 3.4.1 auf 3.4.2
 
-Nach der Veröffentlichung in 3.4.0 die reguläre Updatefunktion verwenden. Die signierte Delta-Datei enthält die Änderungen seit 3.4.0. Fehlt das Delta, steht das signierte FULL bereit. Bei einem Prüffehler abbrechen. Einstellungen, Profile und Sicherungen vor dem Update separat sichern.
+Nach der Veröffentlichung in 3.4.1 die reguläre Updatefunktion verwenden. Die signierte Delta-Datei enthält die Änderungen seit 3.4.1. Fehlt das Delta, steht das signierte FULL bereit. Bei einem Prüffehler abbrechen. Einstellungen, Profile und Sicherungen vor dem Update separat sichern.
 
-„Tool neu starten“ mit „Ja“ bestätigen. Der neue Prozess wartet auf das Ende der bisherigen Sitzung. „Abbrechen“ im Splashscreen überspringt die Animation und stoppt ihren Ton. Das Hauptfenster öffnet sich anschließend einmal. Kontrolliere dort die Version 3.4.1.
+„Tool neu starten“ mit „Ja“ bestätigen. Der neue Prozess wartet auf das Ende der bisherigen Sitzung. „Abbrechen“ im Splashscreen überspringt die Animation und stoppt ihren Ton. Das Hauptfenster öffnet sich anschließend einmal. Kontrolliere dort die Version 3.4.2.
 
-Unter „Skalierung“ sind 50 bis 200 Prozent in Einerschritten wählbar. Bei 75 Prozent füllen die Patch- und Werkzeugschaltflächen die Zeilen gleichmäßig. Lange Texte und Symbole bestimmen die Mindestgröße. Bei wenig Platz bleibt der Inhalt scrollbar.
+Die Schaltflächen im Hauptmenü sind so hoch wie „Patch erstellen“. Bei 50–200 % passen sich Schrift, Symbole und Abstände an. Die Überschrift der Live-Konsole steht etwas höher.
 
-## Update und CAM-Verwaltung in 3.4.0
+## Update und CAM-Verwaltung in 3.4.1
 
 Ab 3.3.9 nach der Veröffentlichung die reguläre Updatefunktion verwenden. Vorher den Programmordner und das persönliche Profil separat sichern. Der Updater prüft die signierte Prüfsummenliste und die Signatur des ausgewählten Pakets. Bei fehlendem Delta steht das vollständige Paket zur Verfügung. Bei einem Prüffehler abbrechen. Nach dem Neustart Version, Profile und Sicherungen kontrollieren. Für 3.3.8 gilt weiterhin der unten beschriebene Erstübergang auf 3.3.9.
 

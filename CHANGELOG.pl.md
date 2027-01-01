@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- Przyciski menu głównego mają taką samą wysokość jak przycisk tworzenia łatki. Tekst, ikony i odstępy skalują się od 50% do 200%. Nagłówek konsoli przesunięto nieco wyżej.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - Anuluj zamyka ekran powitalny, natychmiast wyłącza dźwięk i otwiera okno główne tylko raz, również po aktualizacji.

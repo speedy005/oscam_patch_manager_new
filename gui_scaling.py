@@ -114,9 +114,9 @@ class InterfaceScale:
         def stylesheet(style):
             def scaled(match):
                 value = float(match[1]) * factor
-                if re.search(r"font-size\s*:\s*$", style[:match.start()], re.I):
+                if not button and re.search(r"font-size\s*:\s*$", style[:match.start()], re.I):
                     floor = 8.5 if match[2] == "pt" else 11
-                    value = max(value, floor if button else min(float(match[1]), floor))
+                    value = max(value, min(float(match[1]), floor))
                 return f"{value:g}{match[2]}"
             return STYLE_LENGTH.sub(scaled, style) if factor != 1 else style
 
@@ -124,9 +124,9 @@ class InterfaceScale:
             font = QFont(base)
             if factor != 1:
                 if font.pixelSize() > 0:
-                    font.setPixelSize(max(11 if button else min(11, font.pixelSize()), length(font.pixelSize())))
+                    font.setPixelSize(max(1 if button else min(11, font.pixelSize()), length(font.pixelSize())))
                 elif font.pointSizeF() > 0:
-                    font.setPointSizeF(max(8.5 if button else min(8, font.pointSizeF()), font.pointSizeF() * factor))
+                    font.setPointSizeF(max(1 if button else min(8, font.pointSizeF()), font.pointSizeF() * factor))
             return font
 
         widgets = [self.window, self.content, *self.content.findChildren(QWidget)]

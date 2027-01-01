@@ -1,3 +1,9 @@
+# OSCam Patch-Manager 3.4.2
+
+- I pulsanti del menu principale hanno la stessa altezza di «Crea patch». Testo, icone e spaziatura si adattano dal 50% al 200%. Il titolo della console è leggermente più in alto.
+
+---
+
 # OSCam Patch-Manager 3.4.1
 
 - Annulla chiude la schermata iniziale, interrompe subito il suono e apre la finestra principale una sola volta, anche dopo un aggiornamento.
