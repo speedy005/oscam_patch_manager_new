@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- Cancelar fecha o ecrã inicial, interrompe o som imediatamente e abre a janela principal apenas uma vez, mesmo após uma atualização.
+- Os botões de patches e ferramentas ocupam toda a linha. O espaçamento e a altura adaptam-se à escala, aos ícones e às legendas traduzidas.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - A pasta do programa guarda a CAM, o script de arranque e a configuração cifrada por recetor e partição verificada. Após a troca, o serviço retoma o estado anterior. Se a recuperação for incerta, o registo é mantido.

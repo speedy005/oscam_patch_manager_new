@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- İptal düğmesi açılış ekranını kapatır, sesi hemen durdurur ve güncelleme sonrasında da ana pencereyi yalnızca bir kez açar.
+- Yama ve araç düğmeleri satırı doldurur. Aralıklar ve yükseklikler ölçeğe, simgelere ve çevrilmiş etiketlere göre ayarlanır.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - CAM, başlatma betiği ve şifreli ayarlar her alıcı ve doğrulanmış yuva için program klasörüne kaydedilir. Değişimden sonra hizmet önceki durumuna döner. Kurtarma sonucu belirsizse günlük saklanır.

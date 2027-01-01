@@ -2754,6 +2754,7 @@ class CinematicMatrixSplash(QWidget):
             )
 
             self.close_button.setText(_splash_bootstrap_text(self.language, "close"))
+            self._restart_pending = False
             self._bootstrap_success = False
             self._bootstrap_done = True
 
@@ -3535,7 +3536,26 @@ class CinematicMatrixSplash(QWidget):
     # SCHLIESSEN UND THREAD-AUFRÄUMEN
     # --------------------------------------------------------
 
+    def bind_startup(self, launch, quit_app):
+        # The splash is a transient window, never the application's last window.
+        self.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
+        self.finished.connect(launch)
+
+        def cancelled():
+            if self._close_reason == "cancel-button":
+                launch()
+            else:
+                QTimer.singleShot(0, quit_app)
+
+        self.cancelled.connect(cancelled)
+
     def cancel_start(self):
+        if self._restart_pending and not self._error_close_scheduled:
+            self._restart_application()
+            return
+        if self._bootstrap_done and not self._bootstrap_success:
+            self._begin_close("window-close")
+            return
         self._begin_close("cancel-button")
 
     def finish(self):
@@ -3547,6 +3567,7 @@ class CinematicMatrixSplash(QWidget):
             return
         self._close_reason = reason
         self.is_closing = True
+        self.hide()
         self.sounds.stop()
 
         for name in (

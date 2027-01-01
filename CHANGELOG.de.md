@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- Abbrechen schließt den Splashscreen, stoppt den Ton sofort und öffnet die Hauptoberfläche auch nach einem Update genau einmal.
+- Die Schaltflächen für Patch-Erstellung und Werkzeuge nutzen die ganze Zeile. Abstände und Höhen richten sich nach Skalierung, Symbolen und Beschriftung.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - CAM, Startskript und verschlüsselte Konfigurationen werden pro Receiver und geprüftem Slot im Programmordner gesichert. Nach einem Austausch wird der vorherige Dienstzustand wiederhergestellt. Bei unklarem Rückweg bleibt das Journal erhalten.

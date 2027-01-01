@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- Anuluj zamyka ekran powitalny, natychmiast wyłącza dźwięk i otwiera okno główne tylko raz, również po aktualizacji.
+- Przyciski łatek i narzędzi wypełniają całe wiersze. Odstępy i wysokości uwzględniają skalę, ikony i przetłumaczone napisy.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - Program zapisuje CAM, skrypt startowy i zaszyfrowane ustawienia w swoim katalogu oddzielnie dla każdego odbiornika i sprawdzonego slotu. Po wymianie przywraca poprzedni stan usługi. Jeśli wynik odzyskiwania jest niepewny, zachowuje dziennik.

@@ -311,9 +311,13 @@ def main():
             message.exec()
             app.exit(1)
 
+    launch_pending = False
+
     def launch_main_gui():
-        # Let Qt finish closing/painting the splash screen first.
-        QTimer.singleShot(200, actually_start)
+        nonlocal launch_pending
+        if not launch_pending:
+            launch_pending = True
+            QTimer.singleShot(0, actually_start)
 
     try:
         import json
@@ -329,11 +333,10 @@ def main():
         enabled = startup_audio_enabled(settings)
         splash = CinematicMatrixSplash(duration=5000, sound_enabled=enabled,
                                        sound_volume=int(settings.get("splash_volume", 65)) if enabled else 0)
-        splash.finished.connect(launch_main_gui)
-        splash.cancelled.connect(app.quit, Qt.ConnectionType.QueuedConnection)
+        splash.bind_startup(launch_main_gui, app.quit)
         splash.show()
     except Exception as exc:
         print(_starter_text("splash_skipped", error=exc), file=sys.stderr)
-        actually_start()
+        launch_main_gui()
 
     return app.exec()

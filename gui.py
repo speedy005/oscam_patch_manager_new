@@ -4405,7 +4405,8 @@ class PatchManagerGUI(
         # STATUS-BAR (MAXIMALER AUSBAU: GROSSE ANZEIGEN & ZIP)
         # ---------------------------------------------------------
         status_bar_container = QFrame()
-        status_bar_container.setFixedHeight(self.UI_STATUS_H)
+        status_bar_container.setMinimumHeight(self.UI_STATUS_H)
+        status_bar_container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         status_bar_container.setStyleSheet(
             "QFrame { background-color: rgba(0,0,0,0.4); border: 1px solid #444; border-radius: 10px; }"
         )

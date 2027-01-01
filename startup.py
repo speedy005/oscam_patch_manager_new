@@ -766,8 +766,13 @@ def main():
             message.exec()
             app.exit(1)
 
+    launch_pending = False
+
     def launch_main_gui():
-        QTimer.singleShot(0, actually_start)
+        nonlocal launch_pending
+        if not launch_pending:
+            launch_pending = True
+            QTimer.singleShot(0, actually_start)
 
     # Splash-Einstellungen aus der zentralen config.json laden.
     splash_config = {}
@@ -823,11 +828,10 @@ def main():
                 animation_speed=splash_speed,
                 sound_profile=selected_sound_profile,
             )
-            splash.finished.connect(launch_main_gui)
-            splash.cancelled.connect(app.quit, Qt.ConnectionType.QueuedConnection)
+            splash.bind_startup(launch_main_gui, app.quit)
             splash.show()
         except Exception as exc:
             print(_startup_text("splash_skipped", error=exc))
-            actually_start()
+            launch_main_gui()
 
     return app.exec()

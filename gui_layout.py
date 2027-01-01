@@ -784,13 +784,28 @@ class PatchManagerLayoutMixin:
             groups = {}
             for btn in set(caption_buttons) | managed:
                 groups.setdefault(btn.parentWidget(), []).append(btn)
+            from PyQt6.QtWidgets import QStyleOptionButton, QStyle
             for siblings in groups.values():
-                row_height = max(round(height * scaling.percent / 100),
-                                 max(b.fontMetrics().lineSpacing() * (1 + b.text().count("\n"))
-                                     for b in siblings) + 6)
+                row_height = round(height * scaling.percent / 100)
+                for btn in siblings:
+                    metrics = btn.fontMetrics()
+                    lines = btn.text().splitlines() or [""]
+                    text_height = metrics.height() + (len(lines) - 1) * metrics.lineSpacing()
+                    text_width = max(metrics.horizontalAdvance(line) for line in lines)
+                    if not btn.icon().isNull():
+                        text_height = max(text_height, btn.iconSize().height())
+                        text_width += btn.iconSize().width() + 4
+                    if isinstance(btn, QPushButton):
+                        option = QStyleOptionButton()
+                        btn.initStyleOption(option)
+                        inner = btn.style().subElementRect(
+                            QStyle.SubElement.SE_PushButtonContents, option, btn)
+                        text_height += max(0, btn.height() - inner.height())
+                        text_width += max(0, btn.width() - inner.width())
+                    row_height = max(row_height, text_height + 2, btn.sizeHint().height())
+                    btn.setMinimumWidth(max(btn.minimumWidth(), btn.sizeHint().width(), text_width + 2))
                 for btn in siblings:
                     btn.setFixedHeight(row_height)
-                    btn.setMinimumWidth(max(btn.minimumWidth(), btn.sizeHint().width()))
         # Measure in final pixels, including style padding and translated text.
         for button in caption_buttons:
             if id(button) in option_button_ids:
@@ -809,6 +824,7 @@ class PatchManagerLayoutMixin:
             reflow = getattr(self, grid, None)
             if reflow is not None:
                 reflow.reflow()
+                reflow.layout.activate()
 
 
     def create_action_button(

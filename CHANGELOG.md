@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- Cancel closes the splash screen, stops its audio immediately and opens the main window exactly once, including after an update.
+- Patch and tool buttons fill each row. Spacing and heights adapt to the selected scale, icons and translated captions.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - The application folder stores the CAM, startup script and encrypted settings for each receiver and verified slot. Replacement preserves the previous service state. If recovery is uncertain, the journal remains available.

@@ -25,11 +25,14 @@ class ResponsiveGridReflow(QObject):
         self.adjacent_pair = adjacent_pair
         self._queued = False
         self._last_columns = 0
+        self._last_units = layout.columnCount()
         container.installEventFilter(self)
         QTimer.singleShot(0, self.reflow)
 
     def eventFilter(self, obj, event):
-        if obj is self.container and event.type() == QEvent.Type.Resize:
+        if ((obj is self.container and event.type() == QEvent.Type.Resize)
+                or (obj is not self.container and event.type() in
+                    (QEvent.Type.ShowToParent, QEvent.Type.HideToParent))):
             if not self._queued:
                 self._queued = True
                 QTimer.singleShot(0, self._run_queued_reflow)
@@ -55,47 +58,39 @@ class ResponsiveGridReflow(QObject):
         if not widgets:
             return
 
-        # A fixed divisor can add columns on every resize when translated
-        # captions are wider than the divisor, growing the scroll area forever.
+        # Hidden actions stay connected, but must not reserve a visible cell.
+        active, hidden = [], []
+        for widget in widgets:
+            widget.installEventFilter(self)
+            (hidden if widget.isHidden() is True else active).append(widget)
+        active.sort(key=lambda button: bool(button.property("pin_right")))
         scaling = getattr(self.parent(), "interface_scale", None)
         factor = getattr(scaling, "percent", 100) / 100
-        item_width = max(round(self.min_item_width * factor),
-                         max(max(w.sizeHint().width(), w.minimumWidth()) for w in widgets))
-        columns = max(1, (available + spacing) // (item_width + spacing))
-
-        pinned_widgets = [
-            widget for widget in widgets
-            if widget.property("pin_right")
-        ]
-        widgets = [
-            widget for widget in widgets
-            if not widget.property("pin_right")
-        ]
-
-        columns = min(columns, len(widgets) + len(pinned_widgets))
-
-        paired = self.adjacent_pair and all(widget in widgets for widget in self.adjacent_pair)
-        if paired:
-            columns = max(2, columns)
+        minimum = max((max(w.sizeHint().width(), w.minimumWidth()) for w in active), default=1)
+        ideal = max(round(self.min_item_width * factor), minimum)
+        count = len(active)
+        columns = max(1, min(count, (available + spacing) // (ideal + spacing)))
+        # A complete extra column is preferable to a sparse last row.
+        if (count % columns and count % (columns + 1) == 0
+                and (columns + 1) * (max(minimum, round(ideal * .8)) + spacing) <= available + spacing):
+            columns += 1
+        rows = max(1, (count + columns - 1) // columns)
+        small, extra = divmod(count, rows)
+        # Shared subdivisions let each row use the complete inner width.
+        units = max(1, small * (small + 1) if extra else small)
         index = 0
-        for widget in widgets:
-            if paired and widget is self.adjacent_pair[0] and index % columns == columns - 1:
+        for row in range(rows):
+            size = small + int(row < extra)
+            span = units // max(1, size)
+            for cell in range(size):
+                self.layout.addWidget(active[index], row, cell * span, 1, span)
                 index += 1
-            self.layout.addWidget(widget, index // columns, index % columns)
-            index += 1
-
-        if pinned_widgets:
-            row, used_columns = divmod(index, columns)
-            first_column = columns - min(columns, len(pinned_widgets))
-            if used_columns > first_column:
-                row += 1
-            for index, widget in enumerate(pinned_widgets):
-                row_offset, column = divmod(first_column + index, columns)
-                self.layout.addWidget(widget, row + row_offset, column)
-
-        for col in range(max(columns, self._last_columns)):
-            self.layout.setColumnStretch(col, 1 if col < columns else 0)
-        self._last_columns = columns
+        for offset, widget in enumerate(hidden):
+            self.layout.addWidget(widget, rows + offset, 0, 1, units)
+        for col in range(max(units, vars(self).get("_last_units", 0))):
+            self.layout.setColumnStretch(col, int(col < units))
+        self._last_units = units
+        self._last_columns = max(1, small + bool(extra))
 
 
 from PyQt6.QtMultimedia import QSoundEffect

@@ -1,3 +1,10 @@
+# OSCam Patch-Manager 3.4.1
+
+- Annulla chiude la schermata iniziale, interrompe subito il suono e apre la finestra principale una sola volta, anche dopo un aggiornamento.
+- I pulsanti delle patch e degli strumenti occupano tutta la riga. Spaziatura e altezza si adattano alla scala, alle icone e alle etichette.
+
+---
+
 # OSCam Patch-Manager 3.4.0
 
 - La cartella del programma conserva CAM, script di avvio e configurazioni cifrate per ricevitore e slot verificato. Dopo la sostituzione viene ripristinato lo stato precedente del servizio. In caso di dubbi sul ripristino viene conservato il registro.

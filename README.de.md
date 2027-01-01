@@ -1,8 +1,16 @@
-# OSCam Patch Manager — 3.4.0
+# OSCam Patch Manager — 3.4.1
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
+
+## Update von 3.4.0 auf 3.4.1
+
+Nach der Veröffentlichung in 3.4.0 die reguläre Updatefunktion verwenden. Die signierte Delta-Datei enthält die Änderungen seit 3.4.0. Fehlt das Delta, steht das signierte FULL bereit. Bei einem Prüffehler abbrechen. Einstellungen, Profile und Sicherungen vor dem Update separat sichern.
+
+„Tool neu starten“ mit „Ja“ bestätigen. Der neue Prozess wartet auf das Ende der bisherigen Sitzung. „Abbrechen“ im Splashscreen überspringt die Animation und stoppt ihren Ton. Das Hauptfenster öffnet sich anschließend einmal. Kontrolliere dort die Version 3.4.1.
+
+Unter „Skalierung“ sind 50 bis 200 Prozent in Einerschritten wählbar. Bei 75 Prozent füllen die Patch- und Werkzeugschaltflächen die Zeilen gleichmäßig. Lange Texte und Symbole bestimmen die Mindestgröße. Bei wenig Platz bleibt der Inhalt scrollbar.
 
 ## Update und CAM-Verwaltung in 3.4.0
 

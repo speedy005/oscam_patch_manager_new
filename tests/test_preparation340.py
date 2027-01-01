@@ -42,13 +42,13 @@ class Preparation(unittest.TestCase):
         source=(ROOT/'installer.py').read_bytes()
         for helper in ('installer_runtime.py','version_metadata.py'):
             self.assertIn(base64.b64encode((ROOT/helper).read_bytes()),source)
-        self.assertEqual(ns['INSTALL_VERSION'],'3.4.0')
+        self.assertEqual(ns['INSTALL_VERSION'],(ROOT/'version.txt').read_text(encoding='ascii').strip())
         version_metadata.check_version_files((ROOT/'version.txt').read_text(),(ROOT/'paths.py').read_text(encoding='utf8'),ns['INSTALL_VERSION'])
 
     def test_launch(self):
         with tempfile.TemporaryDirectory() as d:
             output=subprocess.check_output([sys.executable,'-B',str(ROOT/'main.py'),'--cli','--json','version'],cwd=d,timeout=25)
-            self.assertIn(b'3.4.0',output)
+            self.assertIn((ROOT/'version.txt').read_bytes().strip(),output)
 
     def test_private_paths(self):
         for name in ('CAM-Verwaltung','receiver-praxis','cam-VERWALTUNG. '):
@@ -66,15 +66,15 @@ class Preparation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             app=Path(d).resolve()
             original=app/'version.txt'
-            original.write_bytes(b'3.3.9')
+            original.write_bytes(b'3.4.0')
             new=app/'cam_store.py'
             backup=app/'CAM-Verwaltung'/'private.enc'
             backup.parent.mkdir()
             backup.write_bytes(b'unchanged')
             tx,_=recovery.prepare_update_transaction(app,[original,new])
-            original.write_bytes(b'3.4.0')
+            original.write_bytes(b'3.4.1')
             new.write_bytes((ROOT/new.name).read_bytes())
             recovery.rollback_update_transaction(app,tx)
             self.assertFalse(new.exists())
-            self.assertEqual(original.read_bytes(),b'3.3.9')
+            self.assertEqual(original.read_bytes(),b'3.4.0')
             self.assertEqual(backup.read_bytes(),b'unchanged')
