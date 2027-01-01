@@ -872,31 +872,26 @@ class SplashSoundManager:
                 pass
 
     def finish(self):
-        self.draining = True
-        self._release(False)
+        self.stop()
 
     def stop(self):
+        # Block loop callbacks before stopping any stream. Silence every
+        # output first, since unloading a media source can take time.
         self.draining = True
-        self._release(True)
-
-    def _release(self, force):
-        entries = dict(self.players)
+        self.enabled = False
+        entries = list(self.players.values())
         if self.music_player is not None:
-            entries["music"] = self.music_player, self.music_audio
-        for key, (player, audio) in entries.items():
-            if not force and player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
-                continue
-            if key == "music":
-                self.music_player = self.music_audio = None
-            else:
-                self.players.pop(key, None)
+            entries.append((self.music_player, self.music_audio))
+        self.players.clear()
+        self.music_player = self.music_audio = None
+        for _, audio in entries:
+            audio.setMuted(True)
+        for player, audio in entries:
             player.stop()
             player.setSource(QUrl())
             player.setAudioOutput(None)
-            player.deleteLater()
             audio.deleteLater()
-        if self.players or self.music_player is not None:
-            QTimer.singleShot(100, self.finish)
+            player.deleteLater()
 
 
 # ============================================================
@@ -1400,7 +1395,7 @@ class CinematicMatrixSplash(QWidget):
         self.started_at = time.monotonic()
 
         self.is_closing = False
-        self._cancelled = False
+        self._close_reason = None
         self._closed = False
         self._worker = None
         self._close_retry_scheduled = False
@@ -2614,7 +2609,7 @@ class CinematicMatrixSplash(QWidget):
 
         if not success:
             if result == "Abgebrochen":
-                self.cancel_start()
+                self._begin_close("bootstrap-cancel")
                 return
 
             self._bootstrap_success = False
@@ -3541,15 +3536,18 @@ class CinematicMatrixSplash(QWidget):
     # --------------------------------------------------------
 
     def cancel_start(self):
-        if not self.is_closing:
-            self._cancelled = True
-            self.finish()
+        self._begin_close("cancel-button")
 
     def finish(self):
-        if self.is_closing:
-            return
+        self._begin_close("finished")
 
+    def _begin_close(self, reason):
+        # Commit the outcome before Qt callbacks or worker shutdown can re-enter.
+        if self._close_reason is not None:
+            return
+        self._close_reason = reason
         self.is_closing = True
+        self.sounds.stop()
 
         for name in (
             "timer",
@@ -3568,28 +3566,25 @@ class CinematicMatrixSplash(QWidget):
             animation.stop()
 
         self.close_button.setEnabled(False)
-        if self._cancelled:
-            self.sounds.stop()
-        else:
-            self.sounds.finish()
 
         worker = self._worker
 
         if worker is not None and worker.isRunning():
-            worker.cancel()
+            if reason != "finished":
+                worker.cancel()
             self._schedule_close_when_worker_stops()
             return
 
         self._complete_close()
 
     def _complete_close(self):
-        if self._closed:
+        if self._closed or self._close_reason is None:
             return
         self._closed = True
-        if self._cancelled:
-            self.cancelled.emit()
-        else:
+        if self._close_reason == "finished":
             self.finished.emit()
+        else:
+            self.cancelled.emit()
         self.close()
 
     def _schedule_close_when_worker_stops(self):
@@ -3618,7 +3613,7 @@ class CinematicMatrixSplash(QWidget):
     def closeEvent(self, event):
         if not self._closed:
             event.ignore()
-            self.cancel_start()
+            self._begin_close("window-close")
             if self._closed:
                 event.accept()
             return

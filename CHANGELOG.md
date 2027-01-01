@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.4.0
+
+- The application folder stores the CAM, startup script and encrypted settings for each receiver and verified slot. Replacement preserves the previous service state. If recovery is uncertain, the journal remains available.
+- S3, S4 and NCam use oscam-emu.patch for EMU 802 and 803. The previous patch is kept as a dated .bak file.
+- Splash audio stops on cancellation and normal completion.
+
+---
+
 # OSCam Patch-Manager 3.3.9
 
 - When upgrading from 3.3.8, run the verified 3.3.9 updater separately. The old update button can fail on installer backups and overwrite the existing backup.zip.

@@ -1,4 +1,4 @@
-"""Profile-bound SFTP replacement of a reviewed init.d pair. No service commands."""
+"""Profile-bound CAM backup, comparison and guarded SFTP rollout."""
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 import json
@@ -11,6 +11,7 @@ import cam_access as cam
 from cam_access import check, core
 from cam_inventory import resolve
 from cam_native import identify
+from cam_permissions import storage_path, create_private
 
 LIMITS = {'cam': 64 << 20, 'script': 131072}
 VERSION = re.compile(r'[0-9]{8}-[0-9]{6}-[a-f0-9]{16}')
@@ -23,7 +24,7 @@ def binding(p):
 
 def workspace(home, p):
     key = core.digest(json.dumps(binding(p)).encode())
-    root = core.private_dir(home / 'cam-rollout')
+    root = core.private_dir(storage_path(home.absolute()) / 'cam-rollout')
     root = core.private_dir(root / p.id)
     root = core.private_dir(root / key)
     for name in ('new', 'work', 'backups'):
@@ -151,7 +152,7 @@ def capture(fs,p):
 def archive(root,p,host_key,meta,pair):
     version = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-')+secrets.token_hex(8)
     folder = root/'backups'/version
-    folder.mkdir(mode=0o700)
+    create_private(folder)
     for key,data in pair.items():
         core.atomic(folder/key,data)
     record = dict(version=version,profile=binding(p),host_key=host_key,files=meta)
@@ -174,60 +175,6 @@ def load(root,p,version):
 
 def expected(meta,pair):
     return {k:dict(meta[k],sha256=core.digest(data)) for k,data in pair.items()}
-
-
-def install(fs,p,meta,pair,progress=None,*,language=None):
-    """Stage both files before either rename. Never remove an original or restart."""
-    staged = {}
-    current = dict(meta)
-    wanted = expected(meta,pair)
-
-    def notify(phase, key, path):
-        if not progress:
-            return
-        if language is None:
-            progress(path)
-            return
-        from cam_text import TEXT
-        labels = TEXT.get(language,TEXT['en'])
-        title = 'CAM' if key == 'cam' else labels['roll_startup']
-        progress(f"{labels[phase]} · {title} · {path}")
-
-    def verify():
-        check(capture(fs,p)[0] == current, 'conflict')
-        check(cam.binary_status(fs,meta['cam']['target']) == 'stopped', 'state_unknown')
-
-    verify()
-    try:
-        for key,data in pair.items():
-            item = meta[key]
-            notify('roll_prepare',key,item['path'])
-            if item == wanted[key]:
-                continue
-            path = str(PurePosixPath(item['target']).with_name('.opm-'+secrets.token_hex(16)))
-            with fs.open(path,'wx') as output:
-                staged[key] = path
-                fs.chmod(path,0o600)
-                output.write(data)
-            fs.chown(path,item['uid'],item['gid'])
-            fs.chmod(path,item['mode'])
-            info,_ = read_remote(fs,path,LIMITS[key])
-            check(info == dict(wanted[key],path=path,target=path,links=[]), 'conflict')
-        for key,path in list(staged.items()):
-            verify()
-            notify('roll_replace',key,meta[key]['target'])
-            info,_ = read_remote(fs,path,LIMITS[key])
-            check(info == dict(wanted[key],path=path,target=path,links=[]), 'conflict')
-            fs.posix_rename(path,meta[key]['target'])
-            del staged[key]
-            current[key] = wanted[key]
-            verify()
-    finally:
-        for path in staged.values():
-            try:
-                fs.remove(path)
-            except OSError:
-                pass
 
 
 def _script_format(data, labels):
@@ -314,81 +261,144 @@ def preview(meta,old,new,*,language='en',source=None,backup=None,restore=False):
     return '\n'.join(lines)
 
 
-def before_stop(home,p,client,version,source,text,approval,restore):
-    """Called under cam.lock before delegating to the existing manual control."""
-    from pathlib import Path
-    record,old = load(workspace(home,p),p,version)
-    check(client.get_transport().get_remote_server_key().fingerprint == record['host_key'], 'key_changed')
+def before_stop(home,p,client,version,source,text,approval,restore,scope,selected=None):
+    from cam_store import reopen
+    store = reopen(p,scope)
+    store.verify_receiver(client)
+    record,old,configs = store.load(version)
+    from cam_transaction import config_index, status, Operation
     with cam.service_files(client) as fs:
-        meta,_ = capture(fs,p)
+        check(not Operation(store,client,fs,home,{}).pending(), 'review')
+        meta,current = capture(fs,p)
+        state = status(fs,meta)
+        if restore:
+            validate(p,current,current)
+            check(approval == (meta,record,config_index(store.configs(fs)),state), 'conflict')
+        else:
+            check(state == record['state'], 'conflict')
+            check(store.configs(fs) == (configs,record['config_meta']),'conflict')
     if restore:
-        check(approval == (meta,record) and expected(meta,old) == record['files'], 'conflict')
+        check(expected(meta,old) == record['files'], 'conflict')
         validate(p,old,old)
     else:
-        new = {'cam':core.bounded(Path(source),LIMITS['cam']), 'script':text.encode('utf-8')}
-        check(meta == record['files'] and approval == (expected(meta,new),record), 'conflict')
-        validate(p,old,new)
+        approved_pair(store, p, old, record, meta, text, approval)
+    store.verify_receiver(client)
+    return state
 
 
-def execute(home,p,action,password,version,*,source=None,text=None,approval=None,**kwargs):
-    from pathlib import Path
+def approved_pair(store, p, old, record, meta, text, approval):
+    check(approval and len(approval)==4 and record == approval[1], 'conflict')
+    new = store.staged(approval[2])
+    check(meta == record['files'] and approval[0] == expected(meta,new)
+          and new['script'] == text.encode('utf-8'), 'conflict')
+    validate(p,old,new)
+    approved_configs(store,approval)
+    return new
+
+
+def approved_configs(store,approval):
+    configs = store.inputs((approval[2],sorted(approval[3])))
+    check({n:core.digest(d) for n,d in configs.items()} == approval[3], 'conflict')
+    return configs
+
+
+def execute(home,p,action,password,version,*,source=None,text=None,approval=None,scope=None,**kwargs):
+    from cam_store import connected, reopen
+    from cam_transaction import Operation, config_index, flatten, status
+    from paths import APP_PATHS
     with cam.FileLock(home/'cam.lock',timeout=0):
-        root = workspace(home,p)
+        if action == 'roll_key':
+            from cam_store import first_key
+            first_key(home)
+            return 'cam-backup-v1',None
+        if action in ('roll_legacy','roll_import'):
+            from cam_legacy import inventory, import_reviewed
+            store = reopen(p,scope)
+            if action == 'roll_legacy':
+                return inventory(home,store),None
+            return import_reviewed(home,store,kwargs['reviewed']),None
         if action == 'roll_folder':
-            versions = sorted((d.name for d in (root/'backups').iterdir()
-                               if VERSION.fullmatch(d.name)),reverse=True)
-            return (root,versions),None
+            if not scope:
+                from cam_store import _tree
+                return (_tree(APP_PATHS.install_dir,'CAM-Verwaltung'),[]),None
+            store = reopen(p,scope)
+            return (store.root,store.versions()),None
+        if action == 'roll_resume':
+            with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:
+                store=connected(p,client)
+                check(scope and store.scope == {k:v for k,v in scope.items() if k != 'boot'}
+                      and store.boot==scope.get('boot'), 'wrong_image')
+                return Operation(store,client,fs,home,kwargs).resume(),None
         if action == 'roll_fetch':
             with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:
-                host = client.get_transport().get_remote_server_key().fingerprint
-                meta,old = capture(fs,p)
-                version = archive(root,p,host,meta,old)
-                script = old['script'].decode('utf-8')
+                store = connected(p,client)
+                version,raw = store.snapshot(client,fs)
+                script = raw.decode('utf-8')
                 check('\r' not in script and '\0' not in script, 'roll_script')
-                core.atomic(root/'work'/version,old['script'])
-                return (version,script,root),None
-        record,original = load(root,p,version)
+                return (version,script,store.root,dict(store.scope,boot=store.boot),store.versions()),None
+        store = reopen(p,scope)
+        if action == 'roll_configs':
+            return store.select_configs(kwargs['selected']),None
+        if action == 'roll_select':
+            return store.select(source),None
+        record,original,configs = store.load(version)
         if action == 'roll_compare':
-            new = {'cam':core.bounded(Path(source),LIMITS['cam']), 'script':text.encode('utf-8')}
+            selected = store.inputs(kwargs.get('selected'))
+            check(selected.keys() <= configs.keys(), 'config_pick')
+            if not source:
+                check(selected or text.encode('utf-8') != original['script'], 'conflict')
+                source = store.directory('Original',version,'CAM')/'cam'
+            staged,new = store.stage(source,text.encode('utf-8'),selected)
             validate(p,original,new)
+            check(store.staged(staged) == new,'conflict')
             report = preview(record['files'],original,new, language=kwargs.get('language','en'),
                              source=source, backup=version)
-            return (report,(expected(record['files'],new),record)),None
+            from cam_text import TEXT
+            labels = TEXT.get(kwargs.get('language'),TEXT['en'])
+            report += '\n'+labels[record['state']]+' · '+store.scope['slot']
+            for name,data in selected.items():
+                report += '\n'+('=' if data==configs[name] else '↺')+' '+p.path(name)
+            hashes = {n:core.digest(d) for n,d in selected.items()}
+            return (report,(expected(record['files'],new),record,staged,hashes)),None
         with cam.ssh_session(p,password) as client, cam.service_files(client) as fs:
-            host = client.get_transport().get_remote_server_key().fingerprint
-            check(record['host_key'] == host, 'key_changed')
+            store.verify_receiver(client)
             meta,old = capture(fs,p)
+            live = store.configs(fs)
+            state = status(fs,meta)
+            before,_ = flatten(meta,old,live)
             recovery = None
             if action == 'roll_transfer':
-                check(meta == record['files'], 'conflict')
-                new = {'cam':core.bounded(Path(source),LIMITS['cam']), 'script':text.encode('utf-8')}
-                check((expected(meta,new),record) == approval, 'conflict')
-                validate(p,old,new)
-                core.atomic(root/'work'/version,new['script'])
+                check(live == (configs,record['config_meta']), 'conflict')
+                new = approved_pair(store,p,old,record,meta,text,approval)
+                desired = (live[0] | approved_configs(store,approval),live[1])
+                reviewed_state = record['state']
             else:
                 check(action in ('roll_restore_check','roll_restore'), 'invalid')
                 new = original
                 check(expected(meta,new) == record['files'], 'conflict')
                 validate(p,new,new)
+                desired = (live[0] | configs,live[1] | record['config_meta'])
                 if action == 'roll_restore_check':
+                    from cam_text import TEXT
+                    t = TEXT.get(kwargs.get('language'),TEXT['en'])
                     report = preview(meta,old,new, language=kwargs.get('language','en'),
                                      backup=version, restore=True)
-                    return (report,(meta,record)),None
-                check((meta,record) == approval, 'conflict')
-                # Avoid creating a recovery archive for a running or unknown service.
-                check(cam.binary_status(fs,meta['cam']['target']) == 'stopped', 'state_unknown')
-                recovery = archive(root,p,host,meta,old)
-            check(cam.binary_status(fs,meta['cam']['target']) == 'stopped', 'state_unknown')
-            try:
-                install(fs,p,meta,new,kwargs.get('progress'),language=kwargs.get('language'))
-            except Exception:
-                results = {}
-                for key in LIMITS:
-                    try:
-                        actual,_ = read_remote(fs,meta[key]['path'],LIMITS[key])
-                        marker = '✓' if actual == expected(meta,new)[key] else ('=' if actual == meta[key] else '!')
-                        results[key] = marker+' '+actual['sha256']
-                    except Exception:
-                        results[key] = '?'
-                return ('roll_partial',results),recovery
-            return ('done',{k:core.digest(v) for k,v in new.items()}),recovery
+                    report += '\n'+t[state]+' · '+store.scope['slot']
+                    prior, wanted = config_index(live), config_index(desired)
+                    for name in sorted(wanted):
+                        marker = '=' if prior.get(name)==wanted[name] else ('+' if name not in prior else '↺')
+                        report += f'\n{marker} {p.path(name)}'
+                    return (report,(meta,record,prior,state)),None
+                validate(p,old,old)
+                check(approval and len(approval)==4 and
+                      approval[:3] == (meta,record,config_index(live)), 'conflict')
+                reviewed_state = approval[3]
+            manually_stopped = kwargs.get('stopped_by_panel',False)
+            check((not manually_stopped and state == reviewed_state) or
+                  (manually_stopped and reviewed_state=='running' and state=='stopped'),'state_unknown')
+            if action == 'roll_restore':
+                check(not Operation(store,client,fs,home,kwargs).pending(),'review')
+                recovery,_ = store.snapshot(client,fs)
+            wanted,data = flatten(expected(meta,new),new,desired)
+            operation = Operation(store,client,fs,home,kwargs)
+            return operation.run(recovery or version,before,wanted,data,state,reviewed_state),recovery

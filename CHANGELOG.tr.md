@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.4.0
+
+- CAM, başlatma betiği ve şifreli ayarlar her alıcı ve doğrulanmış yuva için program klasörüne kaydedilir. Değişimden sonra hizmet önceki durumuna döner. Kurtarma sonucu belirsizse günlük saklanır.
+- S3, S4 ve NCam, EMU 802 ve 803 için oscam-emu.patch dosyasını kullanır. Önceki yama tarihli bir .bak dosyasında saklanır.
+- Açılış sesi iptal edildiğinde ve normal bitişte durur.
+
+---
+
 # OSCam Patch-Manager 3.3.9
 
 - 3.3.8 sürümünden geçişte doğrulanmış 3.3.9 güncelleyicisini ayrı çalıştırın. Eski düğme kurulum yedeklerinde hata verebilir ve backup.zip dosyasının üzerine yazabilir.

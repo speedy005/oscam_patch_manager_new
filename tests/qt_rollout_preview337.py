@@ -26,41 +26,48 @@ def main():
             for k,path in zip(pair,(p.binary,p.service))}
     with tempfile.TemporaryDirectory() as d:
         home = Path(d)
-        root = rollout.workspace(home,p)
-        version = rollout.archive(root,p,"fixture",rollout.expected(info,pair),pair)
-        source = root/"new"/"candidate"
-        source.write_bytes(executable(2))
-        for lang,t in TEXT.items():
-            owner = QWidget()
-            owner.LANG,owner.t,owner.job = lang,t,None
-            owner.dirty = lambda *_:None
-            owner.editor = QPlainTextEdit(owner)
-            owner.result = QLabel(owner)
-            owner.profile = lambda:p
-            panel = Panel(owner,QVBoxLayout(owner))
-            panel.finish("roll_fetch",(version,original.decode(),root))
-            panel.source = str(source)
-            panel.script.setPlainText(original.decode().replace("exec ",""))
-            panel.refresh()
-            def act(action):
-                job = Job(owner,(home,p,action,"",version),panel.options())
-                job.start()
-                if not job.wait(10000) or job.error or not job.value:
-                    raise RuntimeError((lang,job.error))
-                panel.finish(action,job.value[0])
-            owner.act = act
-            owner.show()
-            app.processEvents()
-            panel.buttons["roll_compare"].click()
-            report = panel.report.toPlainText()
-            assert t["roll_edit"] in report and t["roll_backup"] in report,lang
-            assert str(source) in report and version in report and "-start) exec" in report
-            assert panel.buttons["roll_transfer"].isEnabled() and panel.report.isReadOnly()
-            panel.script.insertPlainText("#")
-            assert not panel.report.toPlainText() and panel.approval is None
-            assert not panel.buttons["roll_transfer"].isEnabled()
-            owner.close()
-            print(lang,"OK")
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from cryptography.fernet import Fernet
+        import cam_store
+        vault={'cam-backup-v1':Fernet.generate_key().decode()}
+        with patch.object(cam_store,'APP_PATHS',SimpleNamespace(install_dir=home)), patch.object(cam.transfer,'Vault',return_value=vault):
+            store=cam_store.Store(p,'fixture','Slot-1')
+            root=store.root
+            version=store.save(rollout.expected(info,pair),pair,{},'stopped',{})
+            source=root/'Neu'/'candidate'
+            source.write_bytes(executable(2))
+            for lang,t in TEXT.items():
+                owner = QWidget()
+                owner.LANG,owner.t,owner.job = lang,t,None
+                owner.dirty = lambda *_:None
+                owner.editor = QPlainTextEdit(owner)
+                owner.result = QLabel(owner)
+                owner.profile = lambda:p
+                panel = Panel(owner,QVBoxLayout(owner))
+                panel.finish("roll_fetch",(version,original.decode(),root,store.scope,[version]))
+                panel.source = str(source)
+                panel.script.setPlainText(original.decode().replace("exec ",""))
+                panel.refresh()
+                def act(action):
+                    job = Job(owner,(home,p,action,"",version),panel.options())
+                    job.start()
+                    if not job.wait(10000) or job.error or not job.value:
+                        raise RuntimeError((lang,job.error))
+                    panel.finish(action,job.value[0])
+                owner.act = act
+                owner.show()
+                app.processEvents()
+                panel.buttons["roll_compare"].click()
+                report = panel.report.toPlainText()
+                assert t["roll_edit"] in report and t["roll_backup"] in report,lang
+                assert str(source) in report and version in report and "-start) exec" in report
+                assert panel.buttons["roll_transfer"].isEnabled() and panel.report.isReadOnly()
+                panel.script.insertPlainText("#")
+                assert not panel.report.toPlainText() and panel.approval is None
+                assert not panel.buttons["roll_transfer"].isEnabled()
+                owner.close()
+                print(lang,"OK")
 
 
 if __name__=="__main__":

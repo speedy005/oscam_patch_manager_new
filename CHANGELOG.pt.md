@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.4.0
+
+- A pasta do programa guarda a CAM, o script de arranque e a configuração cifrada por recetor e partição verificada. Após a troca, o serviço retoma o estado anterior. Se a recuperação for incerta, o registo é mantido.
+- S3, S4 e NCam usam oscam-emu.patch para EMU 802 e 803. O patch anterior fica num ficheiro .bak com data.
+- O som de arranque para ao cancelar e ao terminar normalmente.
+
+---
+
 # OSCam Patch-Manager 3.3.9
 
 - Para atualizar a partir de 3.3.8, execute separadamente o atualizador verificado de 3.3.9. O botão anterior pode falhar ao ler as cópias do instalador e substituir backup.zip.

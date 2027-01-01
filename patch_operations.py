@@ -4233,7 +4233,8 @@ def backup_old_patch(
         cfg["s3_patch_path"] = getattr(self, "OLD_PATCH_DIR", "")
     target_dir = cfg.get("s3_patch_path", "")
     try:
-        target_dir = patch_target_directory(cfg, "s3")
+        from portable_patch_files import _copy_folder
+        target_dir = _copy_folder(cfg, "s3", APP_PATHS)
         set_progress(25, _patch_operation_text(lang, "checking_patch"))
         set_progress(40, _patch_operation_text(lang, "backup_old_patch"))
         old_patch, saved, _ = copy_patch(cfg, "s3", backup=make_backup, owner=self)

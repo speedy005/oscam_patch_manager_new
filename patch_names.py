@@ -80,22 +80,14 @@ def choose(owner, profile):
 
 
 def destination(folder, name):
-    # Preserve the exact spelling already in use, including on case-sensitive mounts.
-    entries = [p for p in folder.iterdir() if p.name.lower() in (*NAMES.values(), LEGACY)]
-    def matching(key):
-        hits = [p for p in entries if p.name.lower() == key]
-        if len(hits) > 1:
-            raise ValueError(str(folder / key))
-        return hits[0] if hits else None
-    existing = matching(name) or matching(LEGACY)
-    if existing:
-        return existing
-    if not entries:
-        unknown = [p for p in folder.iterdir() if p.name.lower().endswith(".patch")
-                   and "emu" in p.name.lower() and "oscam" in p.name.lower()]
-        if unknown:
-            raise ValueError(" | ".join(p.name for p in unknown))
-    return folder / (name if entries else LEGACY)
+    if name not in (*NAMES.values(), LEGACY):
+        raise ValueError(name)
+    for entry in folder.iterdir():
+        folded = entry.name.casefold().rstrip(' .')
+        if (folded.endswith('.patch') and 'oscam' in folded and 'emu' in folded
+                and entry.name != LEGACY):
+            raise FileExistsError(str(entry))
+    return folder / LEGACY
 
 
 def active(profile, owner):

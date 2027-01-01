@@ -1,8 +1,16 @@
-# OSCam Patch Manager — 3.3.9
+# OSCam Patch Manager — 3.4.0
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
+
+## Update und CAM-Verwaltung in 3.4.0
+
+Ab 3.3.9 nach der Veröffentlichung die reguläre Updatefunktion verwenden. Vorher den Programmordner und das persönliche Profil separat sichern. Der Updater prüft die signierte Prüfsummenliste und die Signatur des ausgewählten Pakets. Bei fehlendem Delta steht das vollständige Paket zur Verfügung. Bei einem Prüffehler abbrechen. Nach dem Neustart Version, Profile und Sicherungen kontrollieren. Für 3.3.8 gilt weiterhin der unten beschriebene Erstübergang auf 3.3.9.
+
+Unter `CAM-Verwaltung/<Receiver>/<Slot>/<CAM>/` liegen Original, Neu, Startskripte, Konfiguration, Arbeitskopien und Wiederherstellung. Konfigurationen bleiben verschlüsselt. Den Schlüssel im Systemschlüsselbund erhalten. Ohne ihn sind die Sicherungen nicht lesbar. Nicht zugeordnete Einzelstände bleiben getrennt. Altbestände erst prüfen und nach Bestätigung kopieren.
+
+Vor dem ersten Einsatz Vollimage und lokalen Rückweg bereithalten. Hostschlüssel und aktiven Slot prüfen, sichern, vergleichen und nur den vorgesehenen init.d-Dienst freigeben. Ein zuvor gestoppter Dienst bleibt aus. Bei Teilfehlern prüft das Programm die Rücksetzung. Bei Verbindungsverlust oder abweichendem Ziel Journal behalten und die Dateien vor Ort abgleichen. Reale Receiver- und Multiboot-Abnahme steht aus.
 
 ## Patch erstellen und aktualisieren
 
@@ -41,7 +49,7 @@ Ein Klick aufs Banner öffnet die PNG-Vorschau mit Speichern und Zurücksetzen. 
 
 Herzlichen Dank an **Delpiero** für seine Ideen und die neuen Funktionen, die er mit seiner Mod-Version beigesteuert hat!
 
-Unter portable/output bleiben oscam-emu-802.patch und oscam-emu-803.patch getrennt. Bei mehreren Dateien die Quelle auswählen. Eine alte oscam-emu.patch bleibt auswählbar. „Patch zippen“ archiviert nur die gewählte Datei in oscam-emu.zip. Vor dem Ersetzen werden abweichende Dateien gesichert und geprüft. S3_speedy und S3_gorgone verwenden s3/support/patches, NCamBonecrew s3_ncam_bonecrew/support/patches, S4 data/patches unter der Installation. Fehlende Zielordner werden nicht erzeugt. Bestehende Versionsnamen haben Vorrang, ansonsten gilt der vorhandene Sammelname oscam-emu.patch. Die Bereinigung entfernt nach Bestätigung die drei genannten Patch-Dateien und das ZIP, keine Sicherungen.
+Unter portable/output bleiben oscam-emu-802.patch und oscam-emu-803.patch getrennt. Bei mehreren Dateien die Quelle auswählen. Eine alte oscam-emu.patch bleibt auswählbar. „Patch zippen“ archiviert nur die gewählte Datei in oscam-emu.zip. Vor dem Ersetzen werden abweichende Dateien gesichert und geprüft. S3 Gorgone, S3 Speedy005 und NCam verwenden jeweils `support/patches` im eigenen Werkzeugordner, S4 verwendet `data/patches`. Beide EMUs werden im jeweiligen Ziel ausschließlich als `oscam-emu.patch` aktiviert. Vor dem Austausch wird der Vorgänger dort mit UTC-Zeit, Revision und EMU als `.bak` gesichert und zurückgelesen. Mehrere Sicherungsstände bleiben erhalten. Bei konkurrierenden Varianten oder unpassendem Filter die Auswahl zuerst klären. Fehlende Zielordner werden nicht erzeugt. Die Bereinigung entfernt nach Bestätigung die drei genannten Patch-Dateien und das ZIP, keine Sicherungen.
 
 Prüfe Signatur und SHA-256 des passenden Installer-ZIPs und entpacke es in einen leeren Ordner. Starte unter Windows `installer.bat` oder unter Linux `sh installer.sh`. Lass `installer-source.zip` neben `installer.py` liegen. Die Quellen sind enthalten. Für die Python-Abhängigkeiten kann Internetzugang erforderlich sein.
 

@@ -123,6 +123,10 @@ class Job(QThread):
             self.enrolling=profile
 
 
+    def confirm_rollout(self,action,*args):
+        self.service_action=action
+        return self.confirm(*args)
+
     def confirm(self,spec,snapshot,owners=None):
         self.approved=False
         self.review.emit(spec,(snapshot,owners))
@@ -135,6 +139,7 @@ class Job(QThread):
         # without sending any action or persisting an approval.
         owner=self.parent()
         p,key=self.args[1:3]
+        key=getattr(self,'service_action',key)
         t=owner.t
         details=[f'{p.name} · SSH {p.host}:{p.ssh_port}',cam.script_path(p.service),p.binary]
         if spec:
@@ -168,6 +173,9 @@ class Job(QThread):
             self.image_names=tuple(n for n,row in parent.parentWidget().store.rows.items()
                                    if n.startswith(prefix) and row[0]==args[1].host)
             self.host_review.connect(self.show_image,Qt.ConnectionType.BlockingQueuedConnection)
+        if args[2] in ('roll_transfer','roll_restore','roll_resume'):
+            self.review.connect(self.show_review,Qt.ConnectionType.BlockingQueuedConnection)
+            options['service_confirm']=self.confirm_rollout
         if args[2] in ('start','stop','restart') and args[1].manager=='init.d':
             self.review.connect(self.show_review,Qt.ConnectionType.BlockingQueuedConnection)
             options['confirm']=self.confirm
@@ -616,6 +624,10 @@ class CamDialog(ScreenDialog):
             self.port.value(),self.directory.text(),self.binary.text(),self.service.text(),
             self.manager.currentText(),self.ssh_port.value(),self.ssh_user.text(),self.search_dir.text().strip())
 
+    def scoped_editor(self,p):
+        return (self.rollout.bound==p and self.rollout.scope and p.protocol=='SFTP'
+                and p.port==p.ssh_port and p.username==(p.ssh_user or p.username))
+
     def changed(self,*_):
         if hasattr(self,'rollout'):
             self.rollout.refresh()
@@ -642,8 +654,15 @@ class CamDialog(ScreenDialog):
             p.path(filename)
             self.buttons['read'].setEnabled(True)
             self.buttons['snapshot'].setEnabled(True)
-            if (self.home/'cam-backups').exists():
-                for n in cam.Archive(self.home,p,filename).versions():
+            archive=None
+            if self.scoped_editor(p):
+                from cam_store import ScopedArchive,reopen
+                archive=ScopedArchive(self.home,reopen(p,self.rollout.scope),filename)
+            else:
+                from cam_store import unassigned_editor
+                archive=unassigned_editor(self.home,p,filename)
+            if archive:
+                for n in archive.versions():
                     role='config_edited' if n.endswith('.edited.enc') else 'roll_current'
                     self.versions.addItem(self.t[role]+' · '+n.split('-',1)[1],n)
             if self.loaded==(p,filename):
@@ -846,10 +865,17 @@ class CamDialog(ScreenDialog):
                                binary_hint=self.binary.text(),config_hint=self.directory.text(),service_hint=self.service.text())
             if key=='browse':
                 options.update(kind=self.browse_target[0],folder=self.browse_target[1],offset=self.browse_offset)
+            if key in ('snapshot','write','rollback','read') and self.scoped_editor(p):
+                options['editor_scope']=self.rollout.scope
+            if key in ('start','stop','restart') and self.rollout.bound==p and self.rollout.scope:
+                options['start_scope']=self.rollout.scope
             if roll_guard is not None:
                 options['roll_guard']=roll_guard
             if key.startswith('roll_'):
                 options=self.rollout.options()
+                options['stopped_by_panel']=self.rollout.stopped_by_panel
+                if key=='roll_import':
+                    options['reviewed']=self.rollout.reviewed
             self.job=Job(self,(self.home,p,key,password,name),options)
             self.cancel_scan.setVisible(key in ('browse','discover'))
             self.job.finished.connect(lambda:self.complete(key,p,name,close_after))
@@ -909,6 +935,8 @@ class CamDialog(ScreenDialog):
         value,saved=job.value
         if key.startswith('roll_'):
             self.rollout.finish(key,value,recovery=saved)
+            if key=='roll_fetch':
+                self.changed()
             return
         if key=='browse':
             if isinstance(value,tuple):self.choose_path(*value)
@@ -953,6 +981,8 @@ class CamDialog(ScreenDialog):
             self.result.setText(prefix+self.t[value])
             return
         if key in ('start','stop','restart','status'):
+            if key != 'status':
+                self.rollout.stopped_by_panel = key=='stop' and value=='stopped' and saved=='running'
             target=p.binary if key=='status' and p.manager=='init.d' else p.service
             self.result.setText(target+' · '+self.t[value])
             return

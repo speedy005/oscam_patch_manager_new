@@ -96,7 +96,8 @@ def _safe_relative(name):
     if not isinstance(name, str) or not name or "\\" in name or "\x00" in name:
         raise UpdateRecoveryError("Invalid journal path")
     rel = PurePosixPath(name)
-    if rel.is_absolute() or any(part in ("", ".", "..") for part in rel.parts):
+    if (rel.is_absolute() or not rel.parts or ":" in name or any(part.casefold().rstrip(" .") in
+            {"", "cam-verwaltung", "receiver-praxis"} for part in rel.parts)):
         raise UpdateRecoveryError("Unsafe journal path")
     if rel.parts[0] == "backup" and len(rel.parts) > 1 and rel.parts[1] == STORE_NAME:
         raise UpdateRecoveryError("Journal cannot target its own recovery store")

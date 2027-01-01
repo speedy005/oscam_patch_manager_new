@@ -37,7 +37,8 @@ class Service(unittest.TestCase):
         self.home=Path(temp.name)
         self.p=c.Profile('Box','192.168.1.15','user')
         self.f=Files()
-        self.v=Vault(key=True)
+        from cryptography.fernet import Fernet
+        self.v=Vault({'cam-backup-v1':Fernet.generate_key().decode()})
         self.a=c.Archive(self.home,self.p,'oscam.conf',self.v)
 
     def test_profile(self):

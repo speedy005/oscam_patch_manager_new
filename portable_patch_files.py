@@ -3,6 +3,7 @@ import hashlib
 import io
 import os
 import re
+import sys
 import zipfile
 
 from pathlib import Path
@@ -37,43 +38,163 @@ def selected_patch(source, owner):
     return data
 
 
-def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None):
+def _variant(data):
+    from patch_names import published_patch_version
+    version, emu = published_patch_version(data)
+    if not version:
+        return None
+    return int(version.split('-')[-2]), emu
+
+
+def _label(data):
+    variant = _variant(data)
+    return 'r%d_EMU%d' % variant if variant else 'r-unknown_EMU-unknown'
+
+
+def _confirm(owner, destination, old, new):
+    if owner is None:
+        return False
+    from PyQt6.QtCore import QThread, Qt
+    from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
+    app = QApplication.instance()
+    if not app or not isinstance(owner, QWidget) or app.thread() != QThread.currentThread():
+        return False
+    prompts = dict(de='Patch nach Sicherung ersetzen?', en='Back up and replace patch?',
+                   it='Salvare e sostituire la patch?', pl='Utworzyć kopię i zastąpić łatkę?',
+                   tr='Yama yedeklenip değiştirilsin mi?', gr='Αντίγραφο και αντικατάσταση ενημέρωσης;',
+                   es='¿Guardar una copia y sustituir el parche?', pt='Guardar cópia e substituir o patch?')
+    box = QMessageBox(owner)
+    box.setTextFormat(Qt.TextFormat.PlainText)
+    box.setText(prompts.get(getattr(owner,'LANG','en'),prompts['en']))
+    box.setInformativeText(f"{destination}\n{old} → {new}")
+    box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+    box.setDefaultButton(QMessageBox.StandardButton.No)
+    return box.exec() == QMessageBox.StandardButton.Yes
+
+
+def _preserve(destination, previous):
+    from datetime import datetime, timezone
+    stamp = datetime.now(timezone.utc).strftime('%Y-%m-%d_%H%M%SZ')
+    stem = f'oscam-emu_{stamp}_{_label(previous)}'
+    for number in range(10000):
+        suffix = f'_{number}' if number else ''
+        saved = checked_patch_path(destination.with_name(stem + suffix + '.bak'))
+        try:
+            atomic_write_bytes(saved, previous, overwrite=False)
+        except FileExistsError:
+            continue
+        if hashlib.sha256(_read(saved)).digest() != hashlib.sha256(previous).digest():
+            raise OSError(str(saved))
+        return saved
+    raise FileExistsError(stem)
+
+
+def _copy_folder(config, target, profile):
+    if target not in ('s3','s3-speedy','s3_gorgone'):
+        return patch_target_directory(config,target,profile)
+    repo = str(config.get('s3_repository_name','')).casefold()
+    speedy = target == 's3-speedy' or target == 's3' and ('speedy' in repo or 'speeddy' in repo)
+    key = 's3_speedy' if speedy else 's3_gorgone'
+    other = 's3_gorgone' if speedy else 's3_speedy'
+    selected = 's3-speedy' if speedy else 's3_gorgone'
+    specific = [k for k in (key+'_custom_path',key+'_patch_path') if config.get(k)]
+    shared = [k for k in ('s3_custom_path','s3_patch_path','old_patch_dir') if config.get(k)]
+    def locate(k):
+        value = Path(os.path.expandvars(config[k])).expanduser()
+        if not value.is_absolute():
+            value = profile.install_dir / value
+        if speedy and k.endswith('_custom_path') and (value/'s3_speedy005/support/patches').is_dir():
+            if (value/'support/patches').is_dir():
+                raise ValueError(str(value))
+            value = value/'s3_speedy005'
+        return patch_target_directory({k:str(value)}, selected, profile)
+    paths = [locate(k) for k in (specific or shared)]
+    if not paths or any(p != paths[0] for p in paths):
+        raise ValueError(f"{repo} / {paths}")
+    folder = paths[0]
+    parts = {part.casefold() for part in folder.parts}
+    if (not speedy and 's3_speedy005' in parts or speedy and 's3_gorgone' in parts
+            or 's3_ncam_bonecrew' in parts or 's4' in parts
+            or speedy and folder.parent.parent.name.casefold() == 's3' and not specific):
+        raise ValueError(f"{repo} / {folder}")
+    for suffix in ('_patch_path','_custom_path'):
+        value = config.get(other+suffix)
+        if value:
+            other_path = Path(value).expanduser()
+            if not other_path.is_absolute():
+                other_path = profile.install_dir / other_path
+            if suffix == '_custom_path':
+                other_path /= 'support/patches'
+            if other_path.is_dir() and other_path.samefile(folder):
+                raise ValueError(str(folder))
+    return folder
+
+
+def _check_filter(config,target,folder):
+    """Reject filters that miss the active patch or would include backup files."""
+    from fnmatch import fnmatchcase
+    keys = [target.replace('-','_')]
+    if target=='s3':
+        repo=str(config.get('s3_repository_name','')).lower()
+        keys.append('s3_speedy' if 'speedy' in repo or 'speeddy' in repo else 's3_gorgone')
+    elif target in ('s3-speedy','s3_gorgone'):
+        keys.append('s3')
+    for key in keys:
+        value=config.get(key+'_patch_filter')
+        if value is None:
+            continue
+        masks=value.split() if isinstance(value,str) else []
+        # S3 and NCam append the extension to a shell filter stem.
+        if target!='s4':
+            masks=[mask+'.patch' if '.' not in mask else mask for mask in masks]
+        if (not masks or any(not mask.endswith('.patch') for mask in masks)
+                or not any(fnmatchcase('oscam-emu.patch',mask) for mask in masks)):
+            raise ValueError(f"{folder} / oscam-emu.patch / {key}_patch_filter")
+
+
+def copy_patch(config, target, profile=APP_PATHS, *, backup=True, owner=None, confirm=None):
+    """The legacy backup argument cannot disable preservation of an existing patch."""
     from paths import normalize_target
+    from platform_services import FileLock
     target = normalize_target(target)
     source = active(profile, owner)
-    payload = selected_patch(source, owner)
-    if not payload:
+    original = selected_patch(source, owner)
+    if not original or not _variant(original):
         raise ValueError(str(source))
-    skipped = 0
-    if target in ("ncam", "s4"):
-        payload, skipped = source_patch(payload)
-    folder = patch_target_directory(config, target, profile)
+    payload, skipped = source_patch(original) if target in ('ncam','s4') else (original,0)
+    folder = _copy_folder(config, target, profile)
+    _check_filter(config,target,folder)
     checked_patch_path(folder / source.name)
     destination = checked_patch_path(target_path(folder, source.name))
-    suffix = ".bak" if target in ("ncam", "s4") else ".alt"
-    saved = destination.with_name(destination.name + suffix)
-    if destination == source:
-        return destination, None, skipped
+    if source.parent == folder or source.parent.samefile(folder):
+        raise ValueError(str(folder))
     previous = _previous(destination)
     if previous == payload:
         return destination, None, skipped
-    if previous is not None:
-        # Never destroy an older backup to save the next one.
-        existing = _previous(saved)
-        if existing is not None and existing != previous:
-            saved = saved.with_name(saved.name + "." + hashlib.sha256(previous).hexdigest())
-            existing = _previous(saved)
-        if existing is None:
-            atomic_write_bytes(saved, previous, overwrite=False)
-        if _read(saved) != previous:
-            raise OSError(str(saved))
-    else:
-        saved = None
-    if _previous(destination) != previous:
-        raise OSError(str(destination))
-    atomic_write_bytes(destination, payload, overwrite=previous is not None)
-    if _read(destination) != payload:
-        raise OSError(str(destination))
+    old, new = _variant(previous) if previous is not None else None, _variant(payload)
+    requires_review = previous is not None and (not old or old[1] != new[1] or old[0] >= new[0])
+    if owner is not None and not requires_review and 'PyQt6.QtWidgets' in sys.modules:
+        # Keep unattended callers Qt-free. The GUI always previews the final path.
+        from PyQt6.QtWidgets import QWidget
+        requires_review = isinstance(owner, QWidget)
+    if requires_review:
+        review = confirm or (lambda *args: _confirm(owner,*args))
+        if not review(destination, _label(previous) if previous is not None else '∅', _label(payload)):
+            raise PermissionError(str(destination))
+    with FileLock(checked_patch_path(folder / '.oscam-emu.patch.lock'),timeout=0):
+        def verify():
+            _check_filter(config,target,folder)
+            if (_copy_folder(config,target,profile) != folder
+                    or target_path(folder,source.name) != destination
+                    or active(profile,owner) != source or selected_patch(source,owner) != original
+                    or _previous(destination) != previous):
+                raise OSError(str(destination))
+        verify()
+        saved = _preserve(destination, previous) if previous is not None else None
+        verify()
+        atomic_write_bytes(destination, payload, overwrite=previous is not None)
+        if _read(destination) != payload:
+            raise OSError(str(destination))
     return destination, saved, skipped
 
 

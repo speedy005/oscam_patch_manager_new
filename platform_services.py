@@ -248,7 +248,28 @@ def _ensure_private_directory(path: Path):
     return path
 
 
-def atomic_write_bytes(path, data: bytes, *, mode=0o600, overwrite=True):
+def _set_open_mtime(fd, ns):
+    """Set last-write time on the exclusively created file, never via a pathname."""
+    if os.name != "nt":
+        os.utime(fd, ns=(os.fstat(fd).st_atime_ns, ns))
+        return
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+    # Windows FILETIME counts 100 ns ticks since 1601-01-01 UTC.
+    ticks, remainder = divmod(ns + 11644473600000000000, 100)
+    if remainder or not 0 <= ticks < (1 << 64) - 1:
+        raise ValueError("Unrepresentable Windows file timestamp")
+    stamp = wintypes.FILETIME(ticks & 0xffffffff, ticks >> 32)
+    set_time = ctypes.WinDLL("kernel32", use_last_error=True).SetFileTime
+    filetime_ptr = ctypes.POINTER(wintypes.FILETIME)
+    set_time.argtypes = [wintypes.HANDLE, filetime_ptr, filetime_ptr, filetime_ptr]
+    set_time.restype = wintypes.BOOL
+    if not set_time(msvcrt.get_osfhandle(fd), None, None, ctypes.byref(stamp)):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+def atomic_write_bytes(path, data: bytes, *, mode=0o600, overwrite=True, mtime_ns=None):
     """Atomically replace a regular file using a temp file on the same filesystem."""
     target = Path(path)
     if not isinstance(data, (bytes, bytearray, memoryview)):
@@ -282,6 +303,10 @@ def atomic_write_bytes(path, data: bytes, *, mode=0o600, overwrite=True):
                         stream.write(data)
                         stream.flush()
                         os.fsync(stream.fileno())
+                        if mtime_ns is not None:
+                            _set_open_mtime(stream.fileno(), mtime_ns)
+                    if mtime_ns is not None and os.stat(temp_name, dir_fd=parent_fd, follow_symlinks=False).st_mtime_ns != mtime_ns:
+                        raise OSError("Temporary file timestamp mismatch")
                     try:
                         existing_at_commit = os.stat(target.name, dir_fd=parent_fd, follow_symlinks=False)
                     except FileNotFoundError:
@@ -312,7 +337,10 @@ def atomic_write_bytes(path, data: bytes, *, mode=0o600, overwrite=True):
             finally:
                 os.close(parent_fd)
         else:
-            fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+            # A temporary name must fit even when the final encrypted name is long.
+            # Keep exclusive creation on the destination volume.
+            prefix = ".opm-" if os.name == "nt" and target.drive.startswith("\\\\?") else f".{target.name}."
+            fd, temp_name = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=target.parent)
             temp = Path(temp_name)
             if hasattr(os, "fchmod"):
                 os.fchmod(fd, mode)
@@ -320,6 +348,10 @@ def atomic_write_bytes(path, data: bytes, *, mode=0o600, overwrite=True):
                 stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
+                if mtime_ns is not None:
+                    _set_open_mtime(stream.fileno(), mtime_ns)
+            if mtime_ns is not None and temp.lstat().st_mtime_ns != mtime_ns:
+                raise OSError("Temporary file timestamp mismatch")
             # Recheck the leaf immediately before replacement; never follow a symlink.
             try:
                 current = target.lstat()
@@ -842,7 +874,7 @@ def recover_legacy_migration(paths: AppPaths, *, action, max_file_size=16 * 1024
 def repair_owner_permissions(root, on_error, progress):
     """Restore owner write access without widening group/other access or following links."""
     excluded = {".git", ".github", "__pycache__", ".opm337", "backup", "auto-backup",
-                "sicherung", "backups"}
+                "sicherung", "backups", "cam-verwaltung", "receiver-praxis"}
     changed = scanned = 0
 
     def safe(info):
@@ -860,7 +892,7 @@ def repair_owner_permissions(root, on_error, progress):
         for name in names:
             scanned += 1
             progress(scanned)
-            if name.casefold() in excluded:
+            if name.casefold().rstrip(" .") in excluded:
                 continue
             try:
                 if os.name == "nt":

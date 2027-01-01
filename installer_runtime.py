@@ -198,6 +198,8 @@ WINDOWS_WHEEL_PATH_UNITS = 120
 WINDOWS_INSTALL_LIMIT = (259 - len("/.installer-backups/") - 22
                          - len("/s/Lib/site-packages/") - WINDOWS_WHEEL_PATH_UNITS)
 _WINDOWS_LENGTH = {
+    "es": "Ruta de instalación de Windows demasiado larga. Elige una carpeta más corta",
+    "pt": "Caminho de instalação do Windows demasiado longo. Escolha um destino mais curto",
     "de": "Windows-Installationspfad zu lang. Bitte einen kürzeren Zielordner wählen",
     "en": "Windows installation path too long. Choose a shorter destination",
     "it": "Percorso di installazione Windows troppo lungo. Scegli una destinazione più breve",
@@ -447,6 +449,10 @@ def install_locked_runtime(root: Path, system_python, run_command, *, os_name=No
 
 
 _TEXT = {
+    "es": ("Faltan componentes o no se pueden cargar", "Falló la comprobación del entorno",
+           "Falta la lista de paquetes o el SHA256 no coincide", "Comprobar las bibliotecas gráficas sin abrir ventanas"),
+    "pt": ("Componentes em falta ou impossíveis de carregar", "Falha na verificação do ambiente",
+           "Lista de pacotes em falta ou SHA256 incorreto", "Verificar as bibliotecas gráficas sem abrir janelas"),
     "de": ("Fehlende oder nicht ladbare Komponenten", "Laufzeitprüfung fehlgeschlagen",
            "Paketliste fehlt oder SHA256 stimmt nicht", "GUI-Bibliotheken ohne Fenster prüfen"),
     "en": ("Missing or unloadable components", "Runtime check failed",

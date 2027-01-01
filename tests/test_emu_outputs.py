@@ -49,7 +49,7 @@ class Outputs(unittest.TestCase):
 
     def test_targets(self):
         for tool, key, folder in (
-            ("S3_speedy","s3_custom_path","s3/support/patches"),
+            ("S3_speedy","s3_speedy_custom_path","support/patches"),
             ("S3_gorgone","s3_custom_path","s3/support/patches"),
             ("S3_NCamBonecrew","ncam_custom_path","s3_ncam_bonecrew/support/patches"),
             ("S4","s4_custom_path","simplebuild4/data/patches")):
@@ -63,14 +63,16 @@ class Outputs(unittest.TestCase):
             self.assertEqual(patch_target_directory({key:str(dest.parent.parent)},tool,self.profile),dest)
             old = dest/LEGACY
             old.write_bytes(b"old")
-            path, saved, _ = copy_patch(cfg,tool,self.profile,owner=self.owner,backup=False)
+            path, saved, _ = copy_patch(cfg,tool,self.profile,owner=self.owner,backup=False,confirm=lambda *a:True)
             self.assertEqual(path,old)
             self.assertEqual(saved.read_bytes(),b"old")
             self.assertEqual(path.read_bytes(),payload(802))
             old.unlink()
             (dest/NAMES[803]).write_bytes(b"keep")
-            path, _, _ = copy_patch(cfg,tool,self.profile,owner=self.owner)
-            self.assertEqual(path,dest/NAMES[802])
+            with self.assertRaises(FileExistsError):
+                copy_patch(cfg,tool,self.profile,owner=self.owner)
+            self.assertFalse((dest/NAMES[802]).exists())
+            self.assertFalse(old.exists())
             self.assertEqual((dest/NAMES[803]).read_bytes(),b"keep")
 
     def test_unsafe_and_ambiguous(self):
@@ -93,7 +95,7 @@ class Outputs(unittest.TestCase):
         old.write_bytes(b"original")
         with patch("portable_patch_files.atomic_write_bytes",side_effect=OSError("backup")):
             with self.assertRaises(OSError):
-                copy_patch({"s3_custom_path":"."},"s3",self.profile,owner=self.owner)
+                copy_patch({"s3_custom_path":"."},"s3",self.profile,owner=self.owner,confirm=lambda *a:True)
         self.assertEqual(old.read_bytes(),b"original")
 
     def test_symlink(self):

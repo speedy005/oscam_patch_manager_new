@@ -2,9 +2,17 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.3.9
+# ⚡ OSCam Emu Patch Manager 3.4.0
 
 Check the application window and `version.txt` for the installed version. Updates preserve the local `README.md`, so its heading may show an older version.
+
+## Updating and managing CAMs in 3.4.0
+
+Once published, use the regular update button in 3.3.9. Back up the program folder and personal profile separately first. The updater verifies the signed checksums and the selected package signature. If the delta is unavailable, the full package is available. Stop on any verification error. After restarting, check the version, profiles and backups. For 3.3.8, follow the separate transition to 3.3.9 below first.
+
+The application stores originals, replacements, startup scripts, settings, working copies and recovery data under `CAM-Verwaltung/<receiver>/<slot>/<CAM>/`. Keep the original system keyring key. Without it, encrypted settings cannot be recovered. Unassigned files stay separate. Review and confirm before importing old backups.
+
+Keep a full receiver image and local recovery access. Verify the SSH fingerprint and active slot, back up, compare, then approve only the intended init.d service. A previously stopped service stays stopped. After a partial failure, the application checks whether rollback is safe. If disconnected or the target has changed, keep the journal and inspect files locally. Live receiver and multiboot acceptance is pending.
 
 ## Patch creation and updates
 
@@ -36,7 +44,7 @@ Click the banner to preview, save or reset a PNG. The context menu also opens th
 
 Special thanks to **Delpiero** for his ideas and the new features he contributed through his mod!
 
-Keep oscam-emu-802.patch and oscam-emu-803.patch separately in portable/output. Choose the source when several files exist. A legacy oscam-emu.patch remains selectable. Zip Patch stores only the selected file in oscam-emu.zip. Changed files are backed up and verified before replacement. Configured destinations are s3/support/patches for both S3 builds, s3_ncam_bonecrew/support/patches for NCamBonecrew and data/patches below the S4 installation. Missing folders are never created. Existing versioned filenames take priority over a shared oscam-emu.patch. Confirmed cleanup removes the three listed patch files and the ZIP, preserving backups.
+Keep oscam-emu-802.patch and oscam-emu-803.patch separately in portable/output. Choose the source when several files exist. A legacy oscam-emu.patch remains selectable. Zip Patch stores only the selected file in oscam-emu.zip. Changed files are backed up and verified before replacement. Each S3 variant and NCam use their own `support/patches` directory. S4 uses `data/patches`. Both EMUs use a single active `oscam-emu.patch` per destination. Before replacement, the previous patch is backed up and verified in the same folder with UTC time, revision, EMU and the `.bak` extension. Earlier backups are retained. Resolve competing names or incompatible filters first. Missing folders are never created. Confirmed cleanup removes the three listed patch files and the ZIP, preserving backups.
 
 Verify the signature and SHA-256 of the matching installer ZIP before extracting it into an empty folder. Run `installer.bat` on Windows or `sh installer.sh` on Linux. Keep `installer-source.zip` beside `installer.py`. The source is included. Installing Python dependencies may require internet access.
 

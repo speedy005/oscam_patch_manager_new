@@ -12,12 +12,11 @@ Consequently its header is deliberately not byte-identical to the workflow
 header. The result is checked in a separate temporary index.
 
 The comparison is local-only: no upload, no automatic application, no remote
-workflow dispatch, and no existing source checkout changes. All patch generators use
-`portable/output/oscam-emu.patch` under the program directory on Windows and Linux.
-Identical content is left alone. Before replacing a changed patch the exporter
-saves its predecessor as `oscam-emu.patch.auto.<sha256>.bak`. Older automatic
-backups are removed only after verifying the backup and reading back the new patch.
-Use separate names for manual copies.
+workflow dispatch, and no existing source checkout changes. For known EMU variants, the local outputs are
+`portable/output/oscam-emu-802.patch` and `portable/output/oscam-emu-803.patch`.
+The exporter rotates its verified automatic backup separately for each output.
+Copying to S3, S4 or NCam uses `oscam-emu.patch` in the selected tool's patch
+directory. Each previous active patch is kept as a separate dated `.bak` file.
 If the scoped comparison is empty, nothing is saved.
 
 The GitHub workflow itself is unchanged. The new comparison does not retrieve

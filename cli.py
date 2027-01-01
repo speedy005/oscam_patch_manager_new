@@ -1,4 +1,4 @@
-"""Qt-free command-line entry point for OSCam Patch Manager 3.3.9."""
+"""Qt-free command-line entry point for OSCam Patch Manager 3.4.0."""
 from __future__ import annotations
 
 import argparse
@@ -469,7 +469,7 @@ def _run(args, language):
         if args.confirm_token is None:
             preview["confirmation_required"] = MESSAGES[language]["update_preview"]
             return _redact(preview), EXIT_OK
-        protected_dirs = {"speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
+        protected_dirs = {"cam-verwaltung", "receiver-praxis", "speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
                           "oscam-emu-git", "streamboard-git", "__pycache__", ".venv", "venv"}
         protected_files = {"Noto_Color_Emoji.zip", "oscam_emu_toolkit2.png",
                            "oscam-patch-generator.png", "speedy_oscam_managert.png",

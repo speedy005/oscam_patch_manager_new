@@ -269,6 +269,21 @@ class ConfigurationService:
             preview["confirmation_token"], confirmation_token)
 
 
+def check_update_paths(content):
+    """Reject private CAM paths in both the payload and the deletion manifest."""
+    from io import BytesIO
+    from signed_updates import UpdateVerificationError, read_deletions
+    with zipfile.ZipFile(BytesIO(content)) as archive:
+        def check(name):
+            if any(part.casefold().rstrip(' .') in {'cam-verwaltung','receiver-praxis'}
+                   for part in name.split('/')):
+                raise UpdateVerificationError("Update targets private receiver data.")
+        for name in archive.namelist():
+            check(name)
+        for name in read_deletions(archive):
+            check(name)
+
+
 class SignedUpdateService:
     """Adapter to the existing signed updater; signature policy remains authoritative there."""
     def download_verified_update(self, current_version, latest_version, *, allow_delta=False,
@@ -278,10 +293,12 @@ class SignedUpdateService:
         except ImportError as exc:
             raise ServiceError("prerequisite", "Signed update dependencies are unavailable.") from exc
         try:
-            return download_verified_update(
+            content = download_verified_update(
                 current_version, latest_version, allow_delta=allow_delta,
                 progress=progress, checkpoint=checkpoint,
             )
+            check_update_paths(content)
+            return content
         except UpdateVerificationError as exc:
             raise ServiceError("integrity", "Signed update verification failed.") from exc
         except Exception as exc:
@@ -792,7 +809,7 @@ def _project_temp(directory, prefix, suffix):
 
 class ProjectBackupService:
     """Shared, Qt-free GUI/CLI project backup creation and integrity verifier."""
-    EXCLUDED_DIRS = {"speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
+    EXCLUDED_DIRS = {"cam-verwaltung", "receiver-praxis", "speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
                      "oscam-emu-git", "streamboard-git", "__pycache__", ".venv", "venv"}
     MAX_ARCHIVE_BYTES = 4 * 1024 * 1024 * 1024
     MAX_ENTRIES = 100_000
@@ -1071,6 +1088,7 @@ class ProjectRestoreService:
     JOURNAL_NAME = ".restore-transaction.json"
     LOCK_NAME = ".restore-transaction.lock"
     PROTECTED_DIRS = {
+        "cam-verwaltung", "receiver-praxis",
         "speedy_oscam_build", "speedy_bootstrap", "portable", "backup", ".git",
         "oscam-emu-git", "streamboard-git", "__pycache__", ".venv", "venv",
     }

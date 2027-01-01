@@ -57,9 +57,9 @@ class Preview(unittest.TestCase):
         fixture.fs.add(fixture.p.service,data=b'\xff\r\n')
         fixture.fs.add(fixture.p.binary,data=b'damaged')
         before = deepcopy(fixture.fs.items)
-        with patch.object(rollout,'install',side_effect=AssertionError('write')):
+        with patch.object(fixture.fs,'posix_rename',side_effect=AssertionError('write')):
             (report,approval),_ = rollout.execute(fixture.home,fixture.p,'roll_restore_check',
-                                                  'fake',fixture.version,language='de')
+                                                  'fake',fixture.version,scope=fixture.scope,language='de')
         self.assertIn('ELF-Architektur nicht ermittelbar',report)
         self.assertIn(r'-\xff  ⟦CRLF⟧',report)
         self.assertIn('+++ Sicherung · '+fixture.version,report)

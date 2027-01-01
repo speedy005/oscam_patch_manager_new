@@ -9,7 +9,7 @@ def _installer_private(name):
     # Windows may expose WSL links as unreadable reparse points (WinError 1920).
     # Exclude the owner directory by name before stat, resolve or traversal.
     folded = name.casefold().rstrip(" .")
-    return folded in {".installer-backups", ".installer-state", ".venv-win"} or folded.startswith(".venv-stage-")
+    return folded in {"cam-verwaltung", "receiver-praxis", ".installer-backups", ".installer-state", ".venv-win"} or folded.startswith(".venv-stage-")
 
 
 def _retain_previous_backup(path):

@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.4.0
+
+- Program zapisuje CAM, skrypt startowy i zaszyfrowane ustawienia w swoim katalogu oddzielnie dla każdego odbiornika i sprawdzonego slotu. Po wymianie przywraca poprzedni stan usługi. Jeśli wynik odzyskiwania jest niepewny, zachowuje dziennik.
+- S3, S4 i NCam używają oscam-emu.patch dla EMU 802 i 803. Poprzednia łatka pozostaje w pliku .bak z datą.
+- Dźwięk powitalny kończy się po anulowaniu lub zamknięciu ekranu powitalnego.
+
+---
+
 # OSCam Patch-Manager 3.3.9
 
 - Przy aktualizacji z wersji 3.3.8 uruchom osobno zweryfikowany aktualizator 3.3.9. Stary przycisk może spowodować błąd przy kopiach instalatora i nadpisać backup.zip.

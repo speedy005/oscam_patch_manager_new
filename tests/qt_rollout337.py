@@ -41,7 +41,7 @@ def main():
                     assert dialog.job is None and dialog.t['done'] in dialog.result.text(),(key,dialog.result.text())
                 run('roll_fetch')
                 with patch('cam_rollout_dialog.QFileDialog.getOpenFileName',return_value=(str(fixture.source),'')):
-                    panel.buttons['roll_select'].click()
+                    run('roll_select')
                 panel.script.setPlainText(fixture.text)
                 run('roll_compare')
                 assert 'SHA256' in panel.report.toPlainText()

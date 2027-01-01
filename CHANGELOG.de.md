@@ -1,3 +1,11 @@
+# OSCam Patch-Manager 3.4.0
+
+- CAM, Startskript und verschlüsselte Konfigurationen werden pro Receiver und geprüftem Slot im Programmordner gesichert. Nach einem Austausch wird der vorherige Dienstzustand wiederhergestellt. Bei unklarem Rückweg bleibt das Journal erhalten.
+- S3, S4 und NCam verwenden oscam-emu.patch für EMU 802 und 803. Der bisherige Patch bleibt als datierte .bak-Datei erhalten.
+- Der Splash-Ton endet beim Abbrechen und beim regulären Übergang.
+
+---
+
 # OSCam Patch-Manager 3.3.9
 
 - Beim Wechsel von 3.3.8 den geprüften Updater aus 3.3.9 separat starten. Der alte Update-Knopf kann an Installer-Sicherungen scheitern und die bisherige backup.zip ersetzen.

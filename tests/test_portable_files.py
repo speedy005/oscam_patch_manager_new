@@ -28,7 +28,7 @@ class PortableFiles(unittest.TestCase):
         self.p = AppPaths.discover(self.root)
         self.p.ensure_user_dirs()
         self.owner = SimpleNamespace(selected_streamboard_commit="a"*40, selected_emu_commit="b"*40)
-        self.data = ("patch base commit: " + "a"*40 + "\npatch target commit: " + "b"*40 +
+        self.data = ("patch version: 2.26.12-12100-802 (90a6f65a)\npatch base commit: " + "a"*40 + "\npatch target commit: " + "b"*40 +
                      "\ndiff --git a/test b/test\n").encode()
         self.p.patch_file.write_bytes(self.data)
 
@@ -42,7 +42,7 @@ class PortableFiles(unittest.TestCase):
             path.write_bytes(b"old")
             previous = path.with_name(path.name + (".alt" if target.startswith("s3") else ".bak"))
             previous.write_bytes(b"keep")
-            dest, saved, _ = copy_patch(cfg, target, self.p, owner=self.owner)
+            dest, saved, _ = copy_patch(cfg, target, self.p, owner=self.owner, confirm=lambda *args:True)
             self.assertEqual(dest, path)
             self.assertEqual(dest.read_bytes(), self.data)
             self.assertEqual(saved.read_bytes(), b"old")

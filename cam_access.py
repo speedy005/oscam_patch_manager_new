@@ -176,7 +176,8 @@ def edited(data,value):
 class Archive:
     """Encrypted, immutable per-file versions, bound to the receiver and target."""
     def __init__(self,home,profile,filename,vault=None):
-        self.home=core.private_dir(home/'cam-backups')
+        from cam_permissions import storage_path
+        self.home=core.private_dir(storage_path(home.absolute())/'cam-backups')
         self.path=profile.path(filename)
         self.binding=json.dumps([profile.id,profile.receiver().endpoint(),profile.service,
                                  profile.binary,profile.manager,self.path],sort_keys=True).encode()
@@ -187,10 +188,8 @@ class Archive:
         try:
             vault=self.vault or transfer.Vault()
             key=vault.get('cam-backup-v1')
-            if not key and create:
-                key=Fernet.generate_key().decode('ascii')
-                vault.put('cam-backup-v1',key)
-                check(vault.get('cam-backup-v1')==key)
+            # Key enrolment is explicit. Never replace a missing archive key on save.
+            check(bool(key), 'keyring')
             return Fernet(key.encode('ascii'))
         except Exception:
             raise CamError('keyring') from None
@@ -199,6 +198,9 @@ class Archive:
         return sorted((p.name for p in self.home.glob(self.prefix+'*.enc')
                        if re.fullmatch(self.prefix+r'\d{8}-\d{6}-[a-f0-9]{16}(?:\.edited)?\.enc',p.name)),
                       key=lambda name:(name.split('.')[0],not name.endswith('.edited.enc')),reverse=True)
+
+    def _folder(self,name):
+        return self.home
 
     def _header(self,name):
         # Preserve old originals. Bind the edited copy to this exact backup pair.
@@ -210,7 +212,7 @@ class Archive:
         check(name in self.versions(),'archive_error')
         cipher=self.cipher(False)
         try:
-            raw=cipher.decrypt(core.bounded(self.home/name,2*LIMIT))
+            raw=cipher.decrypt(core.bounded(self._folder(name)/name,2*LIMIT))
             header=self._header(name)
             check(raw.startswith(header),'archive_error')
             data=raw[len(header):]
@@ -233,7 +235,7 @@ class Archive:
         text(data)
         token=self.cipher(True).encrypt(self._header(name)+data)
         from platform_services import atomic_write_bytes
-        atomic_write_bytes(self.home/name,token,overwrite=False)
+        atomic_write_bytes(self._folder(name)/name,token,overwrite=False)
         check(self.load(name)==data,'archive_error')
         return name
 
@@ -271,7 +273,7 @@ def read_config(files,path):
     return data
 
 
-def transaction(files,archive,action,previous=None,content=None,version=None):
+def transaction(files,archive,action,previous=None,content=None,version=None,verify=None):
     path=archive.path
     current=read_config(files,path)
     if action=='read':
@@ -282,12 +284,16 @@ def transaction(files,archive,action,previous=None,content=None,version=None):
     new=archive.load(version) if action=='rollback' else edited(current,content)
     if current==new:
         return current,None
+    if verify: verify()
     saved=archive.save_pair(current,new)
     check(read_config(files,path)==current,'conflict')
+    if verify: verify()
     try:
         transfer._replace(files,path,current,new)
+        if verify: verify()
     except Exception:
         try:
+            if verify: verify()
             now=read_config(files,path)
             if now==new:
                 transfer._replace(files,path,new,current)
@@ -860,9 +866,18 @@ def _operate(home,profile,action,password,filename,**options):
         if action in ('browse','discover','status','start','stop','restart'):
             with ssh_session(profile,password) as client:
                 try:
+                    if 'start_scope' in options:
+                        from cam_store import reopen
+                        from cam_transaction import Operation
+                        store=reopen(profile,options['start_scope'])
+                        store.verify_receiver(client)
+                        if action!='stop':
+                            check(not Operation(store,client,None,home,{}).pending(),'review')
                     if action=='stop' and 'roll_guard' in options:
                         from cam_rollout import before_stop
-                        before_stop(home,profile,client,**options['roll_guard'])
+                        state = before_stop(home,profile,client,**options['roll_guard'])
+                        result = control(client,profile,action,confirm=options.get('confirm'),home=home)
+                        return result,state
                     if action=='browse':
                         from cam_inventory import browse
                         return browse(client,options['folder'],options['kind'],options.get('offset')),None
@@ -880,6 +895,21 @@ def _operate(home,profile,action,password,filename,**options):
         if action=='list_configs':
             with transfer.receiver_files(profile.receiver(),password) as files:
                 return list_configs(files,profile),None
-        archive=Archive(home,profile,filename)
+        scope=options.pop('editor_scope',None)
+        if scope:
+            from cam_store import reopen, ScopedArchive
+            store=reopen(profile,scope)
+            check(profile.protocol=='SFTP' and profile.port==profile.ssh_port and
+                  profile.username==(profile.ssh_user or profile.username), 'cam_scope')
+            with ssh_session(profile,password) as client, service_files(client) as fs:
+                store.verify_receiver(client)
+                if action in ('write','rollback'):
+                    from cam_transaction import Operation
+                    check(not Operation(store,client,fs,home,{}).pending(),'review')
+                archive=ScopedArchive(home,store,filename)
+                return transaction(transfer.SFTPFiles(fs),archive,action,
+                                   verify=lambda:store.verify_receiver(client),**options)
+        from cam_store import unassigned_editor
+        archive=unassigned_editor(home,profile,filename)
         with transfer.receiver_files(profile.receiver(),password) as files:
             return transaction(files,archive,action,**options)

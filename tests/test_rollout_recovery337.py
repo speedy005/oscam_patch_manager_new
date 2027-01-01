@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import QApplication,QWidget,QLabel,QPlainTextEdit,QVBoxLayo
 from cam_rollout_dialog import Panel
 from cam_text import TEXT
 import test_rollout337 as fixtures
+import cam_store
 import cam_rollout as roll
 
 
@@ -30,10 +31,10 @@ class Recovery(unittest.TestCase):
                 raise OSError('fixture')
             rename(src,dst)
         with patch.object(f.fs,'posix_rename',fail_script) if partial else nullcontext():
-            value,recovery=roll.execute(f.home,f.p,'roll_restore','fixture',f.version,approval=approval)
+            value,recovery=roll.execute(f.home,f.p,'roll_restore','fixture',f.version,scope=f.scope,approval=approval)
         self.assertEqual(value[0],'roll_partial' if partial else 'done')
         self.assertNotEqual(recovery,f.version)
-        _,pair=roll.load(roll.workspace(f.home,f.p),f.p,recovery)
+        _,pair,_=cam_store.reopen(f.p,f.scope).load(recovery)
         self.assertEqual(pair,dict(cam=fixtures.executable(2),script=f.text.encode()))
         for lang,t in TEXT.items():
             owner=QWidget()
@@ -48,7 +49,7 @@ class Recovery(unittest.TestCase):
             report=panel.report.toPlainText()
             self.assertIn(t['roll_recovery']+' · '+recovery,report)
             if partial:
-                self.assertIn(t['roll_restore_check']+' · '+recovery,report)
+                self.assertIn(t['roll_backup']+' · '+recovery,report)
             self.assertEqual(panel.versions.currentText(),f.version)
             panel.versions.setCurrentText(recovery)
             self.assertEqual(panel.versions.currentText(),recovery)

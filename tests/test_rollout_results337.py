@@ -18,7 +18,7 @@ class FileResults(unittest.TestCase):
         f = self.case
         (status, hashes), _ = rollout.execute(
             f.home, f.p, 'roll_transfer', 'fixture', f.version, source=f.source,
-            text=f.text, approval=f.approved, language='de', progress=self.events.append)
+            scope=f.scope, text=f.text, approval=f.approved, language='de', progress=self.events.append)
         f.client.exec_command.assert_not_called()
         return status, hashes
 
@@ -34,7 +34,7 @@ class FileResults(unittest.TestCase):
         self.assertEqual(status,'roll_partial')
         for lang,t in TEXT.items():
             report = result_report(t,f.p,f.version,status,hashes)
-            self.assertIn('✓ CAM · '+t['roll_matches'],report,lang)
+            self.assertIn('= CAM · '+t['roll_previous'],report,lang)
             self.assertIn('= '+t['roll_startup']+' · '+t['roll_previous'],report)
             self.assertIn(f.version,report)
             self.assertEqual(report.count('SHA256'),2)
