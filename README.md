@@ -2,9 +2,21 @@
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
-# ⚡ OSCam Emu Patch Manager 3.4.4
+# ⚡ OSCam Emu Patch Manager 3.4.5
 
 Check the application window and `version.txt` for the installed version. Updates preserve the local `README.md`, so its heading may show an older version.
+
+## 3.4.5
+
+The online patch picker also offers MOHAMED19OS/oscam-emu-patch as an external source. It shows origin, revision, EMU and SHA-256. Manual save only, with no automatic application or approval by speedy005. The picker reads the default branch anonymously. It checks Git blob identity, size, patch header, diff paths and the matching .sha256 sidecar when present. A hash does not establish trust. Downloads use a distinct external filename and never overwrite existing files. Ambiguous variants are blocked.
+
+At Kurtaran’s suggestion, the player saves the track, position, volume and on/off state. When enabled, it resumes at the saved position after a restart or update. “Disable all application sound effects” mutes effects independently of music. Click the sound indicator in the status bar. This option is off by default and covers startup, clicks, revisions, updates, success and errors. The splash preference is preserved. Position is saved in milliseconds every two seconds and on normal exit. The track must be available and seekable. After a directory change only a unique filename in the local music library is matched.
+
+Main menu buttons use single-line labels and consistent heights and font sizes at each scale. Music only starts automatically when explicitly enabled. Older sessions no longer overwrite the playback preference on exit. Thanks to Kurtaran for reporting the issue.
+
+GitHub Public Mode shows OSCam and both published EMU patch revisions separately. Check status distinguishes workflow failures from pending security approvals. An unknown revision appears as “?”. If public data cannot confirm a required approval, its status remains unknown. Streamboard comes from the last main-window check, oscam-git from the current public query.
+
+Back up settings before updating from 3.4.4 to 3.4.5 with the standard updater. Then confirm the restart.
 
 ## 3.4.4
 

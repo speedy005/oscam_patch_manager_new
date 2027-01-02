@@ -700,6 +700,8 @@ class PatchManagerLayoutMixin:
                 if btn.window() is not self.window():
                     continue
                 text = " ".join(btn.text().replace("\n", " ").split())
+                if text != btn.text():
+                    btn.setText(text)
                 btn.setFixedHeight(height)
                 ancestor = btn.parentWidget()
                 is_patch_grid_button = False
@@ -733,6 +735,10 @@ class PatchManagerLayoutMixin:
                 # Das verhinderte zwar keinen sichtbaren Fehler, ließ den
                 # Stylesheet-String aber bei jeder Fensteränderung anwachsen.
                 style = btn.styleSheet()
+                # A declaration list cannot be mixed with a selector rule.
+                selector = "QToolButton" if isinstance(btn, QToolButton) else "QPushButton"
+                if style.strip() and "{" not in style:
+                    style = f"{selector} {{ {style} }}"
                 center_rule = "QPushButton, QToolButton { text-align: center; }"
                 if "text-align: center;" not in style:
                     btn.setStyleSheet(style + "\n" + center_rule)
@@ -746,16 +752,16 @@ class PatchManagerLayoutMixin:
                 print(f"[_fit_all_button_texts] Button-Anpassung fehlgeschlagen: {exc}")
         # Use a stable base font instead of fitting to the previous geometry.
         # InterfaceScale applies the selected scale once below.
-        for btn in managed:
-            points = 12 if btn in repository else 11
+        points = 11
+        for btn in managed.union(caption_buttons):
             font = btn.font()
             font.setPointSize(points)
             font.setBold(True)
             btn.setFont(font)
             style = btn.styleSheet()
             if "/* toolbar caption */" not in style:
-                btn.setStyleSheet(style + f"\n/* toolbar caption */ QPushButton {{ font-size: {points}pt; }}")
-        self._fit_button_caption_rows(caption_buttons)
+                selector = "QToolButton" if isinstance(btn, QToolButton) else "QPushButton"
+                btn.setStyleSheet(style + f"\n/* toolbar caption */ {selector} {{ font-size: {points}pt; }}")
         ncam = getattr(self, "btn_ncam", None)
         if ncam is not None:
             ncam.setMinimumWidth(ncam.sizeHint().width() + 12)

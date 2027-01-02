@@ -10,6 +10,19 @@ import sound_routing as routing
 
 class PatchAudioTests(unittest.TestCase):
     def setUp(self):
+        # Do not inherit the Windows user's persistent effect preference.
+        try:
+            from PyQt6.QtCore import QSettings
+        except ImportError:
+            pass
+        else:
+            folder = tempfile.TemporaryDirectory()
+            self.addCleanup(folder.cleanup)
+            prefs = QSettings(str(Path(folder.name)/"effects.ini"), QSettings.Format.IniFormat)
+            prefs.setFallbacksEnabled(False)
+            isolated = patch("PyQt6.QtCore.QSettings", return_value=prefs)
+            isolated.start()
+            self.addCleanup(isolated.stop)
         routing.set_active_sound_manager(None)
         audio.stop_standalone()
         self.addCleanup(audio.stop_standalone)

@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.4.5
+
+- Os botões do menu principal usam uma única linha, com altura e tamanho de letra uniformes em cada escala. A música só começa automaticamente quando ativada. As sessões anteriores já não alteram a opção ao fechar. Agradecemos a Kurtaran pelo aviso.
+- O modo público do GitHub mostra separadamente a revisão OSCam e os patches publicados para EMU 802 e 803. Distingue falhas nos fluxos de aprovações de segurança pendentes.
+- Por sugestão de Kurtaran, o leitor guarda a faixa, a posição, o volume e o estado. Se estava ativo, retoma a reprodução na posição guardada após reiniciar ou atualizar. Os efeitos sonoros podem ser desativados sem interromper a música.
+- A transferência de patches inclui a fonte externa MOHAMED19OS/oscam-emu-patch com origem, revisão, EMU e SHA-256. Apenas gravação manual, sem aplicação automática nem aprovação por speedy005.
+
+---
+
 # OSCam Patch-Manager 3.4.4
 
 - Selecione as ferramentas individualmente e reutilize as transferências verificadas. A cor da ação mantém a altura dos botões. Se o speedy OSCam Git estiver atrasado, o estado pisca a laranja e mostra ambas as revisões. Após a sincronização, pisca a verde ao ritmo da pergunta. Streamboard e GitHub aparecem em separado. Obrigado a Kurtaran pela sugestão.

@@ -531,6 +531,160 @@ PUBLIC_WORKFLOW = "create-patch.yml"
 PUBLIC_BRANCH = "master"
 
 
+PUBLIC_TEXT = {'es': {'GitHub Actions – Public mode': 'GitHub Actions – Modo público',
+        'Public mode · No token required': 'Modo público · Sin token',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Consulta '
+                                                                                                                                                                        'las '
+                                                                                                                                                                        'revisiones '
+                                                                                                                                                                        'publicadas '
+                                                                                                                                                                        'sin '
+                                                                                                                                                                        'iniciar '
+                                                                                                                                                                        'sesión '
+                                                                                                                                                                        'ni '
+                                                                                                                                                                        'ejecutar '
+                                                                                                                                                                        'flujos. '
+                                                                                                                                                                        'Las '
+                                                                                                                                                                        'descargas '
+                                                                                                                                                                        'usan '
+                                                                                                                                                                        'el '
+                                                                                                                                                                        'método '
+                                                                                                                                                                        'habitual.',
+        'Download published file': 'Descargar archivo publicado',
+        'Public workflow status: not checked yet.': 'Estado público sin comprobar',
+        'Check status': 'Comprobar estado',
+        'Open on GitHub': 'Abrir en GitHub',
+        'Local creation remains available through the existing buttons in the main window.': 'La creación local sigue disponible en la '
+                                                                                             'ventana principal.',
+        'Developer mode (own token)': 'Modo desarrollador (token propio)',
+        'Close': 'Cerrar',
+        'Loading public workflow status …': 'Consultando el estado público…'},
+ 'pt': {'GitHub Actions – Public mode': 'GitHub Actions – Modo público',
+        'Public mode · No token required': 'Modo público · Sem token',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Consulte '
+                                                                                                                                                                        'as '
+                                                                                                                                                                        'revisões '
+                                                                                                                                                                        'publicadas '
+                                                                                                                                                                        'sem '
+                                                                                                                                                                        'iniciar '
+                                                                                                                                                                        'sessão '
+                                                                                                                                                                        'nem '
+                                                                                                                                                                        'executar '
+                                                                                                                                                                        'fluxos. '
+                                                                                                                                                                        'As '
+                                                                                                                                                                        'transferências '
+                                                                                                                                                                        'usam '
+                                                                                                                                                                        'o '
+                                                                                                                                                                        'método '
+                                                                                                                                                                        'habitual.',
+        'Download published file': 'Transferir ficheiro publicado',
+        'Public workflow status: not checked yet.': 'Estado público por verificar',
+        'Check status': 'Verificar estado',
+        'Open on GitHub': 'Abrir no GitHub',
+        'Local creation remains available through the existing buttons in the main window.': 'A criação local continua disponível na '
+                                                                                             'janela principal.',
+        'Developer mode (own token)': 'Modo programador (token próprio)',
+        'Close': 'Fechar',
+        'Loading public workflow status …': 'A consultar o estado público…'},
+ 'it': {'GitHub Actions – Public mode': 'GitHub Actions – Modalità pubblica',
+        'Public mode · No token required': 'Modalità pubblica · Nessun token',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Consulta '
+                                                                                                                                                                        'le '
+                                                                                                                                                                        'revisioni '
+                                                                                                                                                                        'pubblicate '
+                                                                                                                                                                        'senza '
+                                                                                                                                                                        'accesso '
+                                                                                                                                                                        'né '
+                                                                                                                                                                        'avvio '
+                                                                                                                                                                        'di '
+                                                                                                                                                                        'flussi. '
+                                                                                                                                                                        'Il '
+                                                                                                                                                                        'download '
+                                                                                                                                                                        'resta '
+                                                                                                                                                                        'invariato.',
+        'Download published file': 'Scarica file pubblicato',
+        'Public workflow status: not checked yet.': 'Stato pubblico non verificato',
+        'Check status': 'Verifica stato',
+        'Open on GitHub': 'Apri su GitHub',
+        'Local creation remains available through the existing buttons in the main window.': 'La creazione locale resta disponibile nella '
+                                                                                             'finestra principale.',
+        'Developer mode (own token)': 'Modalità sviluppatore (token proprio)',
+        'Close': 'Chiudi',
+        'Loading public workflow status …': 'Verifica dello stato pubblico…'},
+ 'gr': {'GitHub Actions – Public mode': 'GitHub Actions – Δημόσια λειτουργία',
+        'Public mode · No token required': 'Δημόσια λειτουργία · Χωρίς διακριτικό',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Ελέγξτε '
+                                                                                                                                                                        'τις '
+                                                                                                                                                                        'δημοσιευμένες '
+                                                                                                                                                                        'αναθεωρήσεις '
+                                                                                                                                                                        'χωρίς '
+                                                                                                                                                                        'σύνδεση '
+                                                                                                                                                                        'ή '
+                                                                                                                                                                        'εκκίνηση '
+                                                                                                                                                                        'ροών. '
+                                                                                                                                                                        'Η '
+                                                                                                                                                                        'λήψη '
+                                                                                                                                                                        'παραμένει '
+                                                                                                                                                                        'ίδια.',
+        'Download published file': 'Λήψη δημοσιευμένου αρχείου',
+        'Public workflow status: not checked yet.': 'Δεν έγινε έλεγχος κατάστασης',
+        'Check status': 'Έλεγχος κατάστασης',
+        'Open on GitHub': 'Άνοιγμα στο GitHub',
+        'Local creation remains available through the existing buttons in the main window.': 'Η τοπική δημιουργία παραμένει διαθέσιμη στο '
+                                                                                             'κύριο παράθυρο.',
+        'Developer mode (own token)': 'Προγραμματιστής (προσωπικό διακριτικό)',
+        'Close': 'Κλείσιμο',
+        'Loading public workflow status …': 'Έλεγχος δημόσιας κατάστασης…'},
+ 'pl': {'GitHub Actions – Public mode': 'GitHub Actions – Tryb publiczny',
+        'Public mode · No token required': 'Tryb publiczny · Bez tokenu',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Sprawdź '
+                                                                                                                                                                        'opublikowane '
+                                                                                                                                                                        'rewizje '
+                                                                                                                                                                        'bez '
+                                                                                                                                                                        'logowania '
+                                                                                                                                                                        'i '
+                                                                                                                                                                        'uruchamiania '
+                                                                                                                                                                        'zadań. '
+                                                                                                                                                                        'Sposób '
+                                                                                                                                                                        'pobierania '
+                                                                                                                                                                        'pozostaje '
+                                                                                                                                                                        'bez '
+                                                                                                                                                                        'zmian.',
+        'Download published file': 'Pobierz opublikowany plik',
+        'Public workflow status: not checked yet.': 'Nie sprawdzono stanu',
+        'Check status': 'Sprawdź stan',
+        'Open on GitHub': 'Otwórz w GitHub',
+        'Local creation remains available through the existing buttons in the main window.': 'Tworzenie lokalne nadal jest dostępne w '
+                                                                                             'głównym oknie.',
+        'Developer mode (own token)': 'Tryb programisty (własny token)',
+        'Close': 'Zamknij',
+        'Loading public workflow status …': 'Sprawdzanie stanu publicznego…'},
+ 'tr': {'GitHub Actions – Public mode': 'GitHub Actions – Genel mod',
+        'Public mode · No token required': 'Genel mod · Belirteç gerekmez',
+        'Retrieve publicly published files using the existing downloader. Public workflow status can be checked without signing in. This mode never starts workflows.': 'Oturum '
+                                                                                                                                                                        'açmadan '
+                                                                                                                                                                        'veya '
+                                                                                                                                                                        'iş '
+                                                                                                                                                                        'akışı '
+                                                                                                                                                                        'başlatmadan '
+                                                                                                                                                                        'yayımlanan '
+                                                                                                                                                                        'revizyonları '
+                                                                                                                                                                        'kontrol '
+                                                                                                                                                                        'edin. '
+                                                                                                                                                                        'İndirme '
+                                                                                                                                                                        'yöntemi '
+                                                                                                                                                                        'değişmez.',
+        'Download published file': 'Yayımlanan dosyayı indir',
+        'Public workflow status: not checked yet.': 'Genel durum denetlenmedi',
+        'Check status': 'Durumu denetle',
+        'Open on GitHub': 'GitHub’da aç',
+        'Local creation remains available through the existing buttons in the main window.': 'Yerel oluşturma ana pencerede '
+                                                                                             'kullanılabilir.',
+        'Developer mode (own token)': 'Geliştirici modu (kendi belirteciniz)',
+        'Close': 'Kapat',
+        'Loading public workflow status …': 'Genel durum denetleniyor…'}}
+PUBLIC_TEXT["el"] = PUBLIC_TEXT["gr"]
+
+
 class PublicActionsDialog(ScreenDialog):
     """Default mode. Only a public GET is possible; no token field or dispatch."""
 
@@ -539,10 +693,10 @@ class PublicActionsDialog(ScreenDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.de = str(getattr(parent, "LANG", "en")).lower() == "de"
+        self.language = str(getattr(parent, "LANG", "en")).lower()
         self.setWindowTitle(self.t("GitHub Actions – Öffentlicher Modus", "GitHub Actions – Public mode"))
         self._worker = None
-        self._service = PublicGitHubActionsService(PUBLIC_REPOSITORY)
+        self._service = PublicGitHubActionsService(PUBLIC_REPOSITORY, timeout=6)
         self._url = self._service.web_url
         layout = self.make_content()
         heading = QLabel(self.t("Öffentlicher Modus · Kein Token nötig", "Public mode · No token required"))
@@ -592,7 +746,7 @@ class PublicActionsDialog(ScreenDialog):
         self.download_button.setDefault(True)
 
     def t(self, de, en):
-        return de if self.de else en
+        return de if self.language == "de" else PUBLIC_TEXT.get(self.language, {}).get(en, en)
 
     def _choose(self, result):
         if self._worker is None:
@@ -608,9 +762,8 @@ class PublicActionsDialog(ScreenDialog):
             return
         self.status.setText(self.t("Öffentlicher Workflow-Status wird geladen …", "Loading public workflow status …"))
         self._url = self._service.web_url
-        worker = _RequestThread(
-            lambda: self._service.latest_run(PUBLIC_WORKFLOW, PUBLIC_BRANCH), self
-        )
+        from public_revisions import report
+        worker = _RequestThread(lambda: report(self.language, self._service), self)
         self._worker = worker
         worker.finished.connect(self._status_done, Qt.ConnectionType.QueuedConnection)
         self._sync_buttons()
@@ -620,18 +773,17 @@ class PublicActionsDialog(ScreenDialog):
         worker = self._worker
         self._worker = None
         try:
+            from public_revisions import TEXT
             if worker.error:
-                self.status.setText(self.t(
-                    "Öffentlicher Status nicht verfügbar: ", "Public status unavailable: "
-                ) + worker.error)
-            elif worker.result is None:
-                self.status.setText(self.t("Keine öffentlichen Läufe gefunden.", "No public runs found."))
+                self.status.setText(TEXT.get("gr" if self.language=="el" else self.language, TEXT["en"]).split("|")[7])
             else:
-                run = worker.result
-                self._url = run.url
-                self.status.setText(self.t("Letzter öffentlicher Lauf", "Latest public run") +
-                                    f" #{run.id}: {run.status}" +
-                                    (f" — {run.conclusion}" if run.conclusion else ""))
+                message, self._url = worker.result
+                from oscam_revision import lag_notice, matched_online_sources
+                result = getattr(self.parent(), "_oscam_revision_result", None)
+                if lag_notice(result, self.language) or matched_online_sources(result):
+                    upstream = result.lag_revisions[0] if lag_notice(result, self.language) else result.remote_rev
+                    message = f"Streamboard · r{upstream}\n" + message
+                self.status.setText(message)
         finally:
             worker.deleteLater()
             self._sync_buttons()

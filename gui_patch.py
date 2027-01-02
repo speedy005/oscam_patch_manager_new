@@ -1483,8 +1483,12 @@ class PatchManagerPatchMixin:
             overview + "\n\n" + _("patch_dl_select", "Wähle einen Patch:")
         )
 
+        from external_patch import source_label, show_source
+        external_lang = str(getattr(self, "LANG", lang)).lower()[:2]
+        external = source_label(external_lang)
+
         dialog.setComboBoxItems(
-            list(display_items.keys())
+            [*display_items, external]
         )
 
         dialog.setOkButtonText("OK")
@@ -1528,6 +1532,10 @@ class PatchManagerPatchMixin:
         # ---------------------------------------------------------
 
         item = dialog.textValue()
+
+        if item == external:
+            restore_style()
+            return show_source(self, external_lang)
 
         if item not in display_items:
             play_sound("dialog-error.oga")

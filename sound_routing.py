@@ -27,14 +27,14 @@ def get_active_sound_manager():
 
 def startup_audio_enabled(config):
     try:
-        return bool(config.get("splash_sound_enabled", True)) and int(config.get("splash_volume", 65)) > 0
+        return not effects_muted() and bool(config.get("splash_sound_enabled", True)) and int(config.get("splash_volume", 65)) > 0
     except (TypeError, ValueError, OverflowError):
         return False
 
 
 def preview_allowed():
     manager = get_active_sound_manager()
-    return manager is None or bool(manager.enabled and manager.volume)
+    return not effects_muted() if manager is None else bool(manager.enabled and manager.volume)
 
 
 def play_patch(name, *, enabled=True):
@@ -119,3 +119,34 @@ _SOUND_TEXT = {
 
 def sound_text(language):
     return _SOUND_TEXT.get(str(language).lower(), _SOUND_TEXT["en"])
+
+
+MUTE_LABELS = {
+    "de": "Alle Programm-Soundeffekte deaktivieren",
+    "en": "Disable all application sound effects",
+    "it": "Disattiva tutti gli effetti sonori del programma",
+    "gr": "Απενεργοποίηση όλων των ηχητικών εφέ του προγράμματος",
+    "es": "Desactivar todos los efectos de sonido del programa",
+    "pt": "Desativar todos os efeitos sonoros do programa",
+    "pl": "Wyłącz wszystkie efekty dźwiękowe programu",
+    "tr": "Tüm program ses efektlerini devre dışı bırak",
+}
+
+
+def effects_muted():
+    try:
+        from PyQt6.QtCore import QSettings
+    except ImportError:
+        return False
+    settings = QSettings("speedy005", "OSCamPatchManager")
+    return str(settings.value("audio/mute_effects", False)).lower() in {"true", "1", "on", "yes"}
+
+
+def mute_effects(manager, muted):
+    from PyQt6.QtCore import QSettings
+    settings = QSettings("speedy005", "OSCamPatchManager")
+    settings.setValue("audio/mute_effects", bool(muted))
+    settings.sync()
+    manager.set_enabled(not muted)
+    if settings.status() != settings.Status.NoError:
+        print("[Audio] QSettings sync:", settings.status())

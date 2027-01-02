@@ -185,3 +185,119 @@ class Control(unittest.TestCase):
         self.h._on_background_music_status(QMediaPlayer.MediaStatus.InvalidMedia)
         self.assertFalse(self.p.running)
         self.assertFalse(self.s.value('music/playing',type=bool))
+
+    def test_autostart_explicit_only(self):
+        from music_player_mixin import music_autostart
+        self.s.remove("music/playing")
+        self.assertFalse(music_autostart(self.s))
+        for value in (False, 0, "0", "false", "OFF", "no", "", "invalid"):
+            self.s.setValue("music/playing", value)
+            self.assertFalse(music_autostart(self.s), repr(value))
+        for value in (True, 1, "true", "1", "ON", "yes"):
+            self.s.setValue("music/playing", value)
+            self.assertTrue(music_autostart(self.s), repr(value))
+
+    def test_stale_timer_and_shutdown(self):
+        from music_player_mixin import music_autostart
+        other = QSettings(self.s.fileName(), QSettings.Format.IniFormat)
+        other.setValue("music/playing", False)
+        other.sync()
+        self.h._save_background_music_state()
+        self.assertFalse(music_autostart(other))
+        self.h._background_music_player = None
+        self.h._shutdown_background_music()
+        self.assertFalse(music_autostart(other))
+
+    def test_restart_after_explicit_toggle(self):
+        import subprocess
+        import sys
+        probe = ("import sys; from PyQt6.QtCore import QSettings; "
+                 "from music_player_mixin import music_autostart; "
+                 "print(int(music_autostart(QSettings(sys.argv[1],QSettings.Format.IniFormat))))")
+        for state in (True, False, True, False):
+            self.h.music_button.setChecked(state)
+            child = subprocess.run([sys.executable, "-B", "-c", probe, self.s.fileName()],
+                                   cwd=Path(__file__).resolve().parents[1], check=True,
+                                   capture_output=True, text=True, timeout=15)
+            self.assertEqual(child.stdout.strip(), str(int(state)))
+
+    def test_stop_only_registered_process(self):
+        import sys
+        from PyQt6.QtCore import QProcess
+        from ui_sound import SystemSoundManager
+        owned, independent = QProcess(), QProcess()
+        for child in (owned, independent):
+            child.start(sys.executable, ["-I", "-B", "-c", "import sys; sys.stdin.read()"])
+            self.addCleanup(child.waitForFinished, 3000)
+            self.addCleanup(child.closeWriteChannel)
+            self.assertTrue(child.waitForStarted(3000))
+        owner = Mock(_generation=0, _processes={"start": owned}, _effects={}, _media={},
+                     _native_voice=None, _stop_process=SystemSoundManager._stop_process)
+        owner._stop_all = lambda: SystemSoundManager._stop_all(owner)
+        SystemSoundManager.set_enabled(owner, False)
+        self.assertFalse(owner._processes)
+        self.assertEqual(owned.state(), QProcess.ProcessState.NotRunning)
+        self.assertFalse(independent.waitForFinished(100))
+        self.assertEqual(independent.state(), QProcess.ProcessState.Running)
+
+    def test_persistent_mute_is_independent(self):
+        import sound_routing as routing
+        import patch_audio
+        manager=Mock()
+        with patch("PyQt6.QtCore.QSettings",return_value=self.s):
+            self.assertTrue(routing.startup_audio_enabled({}))
+            routing.mute_effects(manager,True)
+            manager.set_enabled.assert_called_with(False)
+            self.assertFalse(routing.startup_audio_enabled({}))
+            self.assertFalse(patch_audio.standalone("success"))
+            self.assertTrue(self.p.running)
+            self.h.music_button.click()
+            self.assertTrue(routing.effects_muted())
+            routing.mute_effects(manager,False)
+            self.assertTrue(routing.startup_audio_enabled({}))
+            self.assertFalse(routing.startup_audio_enabled({"splash_volume":0}))
+            self.assertFalse(self.p.running)
+        self.assertEqual(len(set(routing.MUTE_LABELS.values())),8)
+
+    def test_move_volume_and_last_second(self):
+        from music_player_mixin import saved_track_path,music_volume
+        self.window().volume.setValue(67)
+        self.h.current_config={}
+        self.assertEqual(music_volume(self.h),67)
+        self.assertEqual(saved_track_path(r'C:\old\sounds\a.wav',self.h.tracks),self.h.tracks[0])
+        self.assertEqual(saved_track_path('other.wav',self.h.tracks),'')
+        self.assertEqual(saved_track_path('a.wav',['x/a.wav','y/a.wav']),'')
+        self.h._background_music_restore_pending=True
+        self.h._background_music_restore_position=29976
+        self.h._background_music_restore_track=self.h.tracks[0]
+        self.p.isSeekable=lambda:True
+        self.p.setPosition=Mock()
+        self.s.setValue('music_player/resume_position',29976)
+        self.h._save_background_music_state()
+        self.assertEqual(self.s.value('music_player/resume_position',type=int),29976)
+        self.h._retry_background_music_restore()
+        self.p.setPosition.assert_called_once_with(29976)
+
+    def test_qt_resume_before_play(self):
+        import wave
+        from PyQt6.QtTest import QTest
+        self.h.music_button.click()
+        with wave.open(self.h.tracks[0],'wb') as sound:
+            sound.setparams((1,2,22050,0,'NONE',''))
+            sound.writeframes(bytes(22050*2*6))
+        player=self.h._background_music_player=QMediaPlayer(self.h)
+        self.h._background_music_output=Mock()
+        self.h._restoring_background_music=True
+        self.h._background_music_restore_pending=True
+        self.h._background_music_restore_position=2345
+        self.h._background_music_restore_track=self.h.tracks[0]
+        self.h.music_button.click()
+        for _ in range(100):
+            QTest.qWait(20)
+            if player.duration() and player.isSeekable():
+                break
+        self.assertFalse(player.isPlaying())
+        self.h._retry_background_music_restore()
+        self.assertEqual(player.position(),2345)
+        self.assertTrue(player.isPlaying())
+        self.h.music_button.click()

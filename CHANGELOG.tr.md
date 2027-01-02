@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.4.5
+
+- Ana menü düğmeleri her ölçek düzeyinde tek satırlı etiketler, eşit yükseklik ve aynı yazı boyutunu kullanır. Müzik yalnızca etkinleştirildiğinde otomatik başlar. Eski oturumlar kapanırken tercihi artık değiştirmez. Bildirim için Kurtaran’a teşekkürler.
+- GitHub genel modu OSCam revizyonunu ve yayımlanmış EMU 802 ve 803 yamalarını ayrı gösterir. Başarısız iş akışları ile bekleyen güvenlik onaylarını ayırt eder.
+- Kurtaran’ın önerisiyle oynatıcı parçayı, konumu, ses düzeyini ve açık veya kapalı durumunu kaydeder. Açıksa yeniden başlatma veya güncelleme sonrasında kayıtlı konumdan devam eder. Programın ses efektleri müzikten bağımsız olarak kapatılabilir.
+- Çevrimiçi yama listesine MOHAMED19OS/oscam-emu-patch harici kaynağı eklendi. Kaynak, revizyon, EMU ve SHA-256 gösterilir. Yalnızca elle kaydedilir, otomatik uygulanmaz ve speedy005 onayı taşımaz.
+
+---
+
 # OSCam Patch-Manager 3.4.4
 
 - Derleyici araçlarını tek tek seçin ve doğrulanan dosyaları yeniden kullanın. İşlem renkleri düğme yüksekliğini değiştirmez. speedy OSCam Git geride kaldığında durum turuncu yanıp söner ve iki revizyonu gösterir. Eşitleme tamamlandığında soruyla birlikte yeşil yanıp söner. Streamboard ve GitHub ayrı gösterilir. Önerisi için Kurtaran’a teşekkürler.

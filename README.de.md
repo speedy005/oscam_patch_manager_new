@@ -1,8 +1,20 @@
-# OSCam Patch Manager — 3.4.4
+# OSCam Patch Manager — 3.4.5
 
 EMU 803 · https://github.com/speedy005/oscam-emu-803.git
 
 Die installierte Version steht im Programmfenster und in `version.txt`. Bei einem Update bleibt die lokale `README.md` erhalten und kann eine ältere Version nennen.
+
+## 3.4.5
+
+„Patch Online laden“ bietet zusätzlich MOHAMED19OS/oscam-emu-patch als externe Quelle. Die Anzeige trennt Herkunft, Revision, EMU und SHA-256. Nur manuelles Speichern, keine automatische Anwendung oder Freigabe durch speedy005. Die Auswahl liest den Standardbranch eines festen GitHub-Repositorys anonym. Sie prüft Git-Blob, Größe, Patchkopf, Diff-Pfade und gegebenenfalls die zugehörige .sha256-Datei. SHA-256 belegt keine Vertrauenswürdigkeit. Das Ziel erhält einen eindeutigen externen Namen. Vorhandene Dateien bleiben erhalten. Unklare Varianten werden gesperrt.
+
+Auf Anregung von Kurtaran speichert der Musikplayer Titel, Position, Lautstärke und Ein/Aus-Status. War er eingeschaltet, setzt er die Wiedergabe nach Neustart oder Update an der gespeicherten Stelle fort. „Alle Programm-Soundeffekte deaktivieren“ schaltet die Effekte unabhängig von der Musik stumm. In der Statusleiste auf die Soundanzeige klicken. Die Option ist standardmäßig aus und betrifft Start, Klicks, Revisionen, Updates, Erfolg und Fehler. Die Splash-Einstellung bleibt erhalten. Die Position wird alle zwei Sekunden und beim geregelten Beenden in Millisekunden gespeichert. Die Datei muss vorhanden und spulbar sein. Nach einem Ordnerwechsel wird nur ein eindeutiger Dateiname im lokalen Musikordner übernommen.
+
+Die Beschriftungen im Hauptmenü bleiben einzeilig. Tastenhöhe und Schriftgröße sind je Skalierungsstufe einheitlich. Musik startet nur bei ausdrücklich gespeicherter Aktivierung. Ältere Sitzungen überschreiben die Entscheidung beim Beenden nicht mehr. Danke an Kurtaran für den Hinweis.
+
+Der öffentliche GitHub-Modus zeigt die OSCam-Revision und die veröffentlichten Patchrevisionen für EMU 802 und 803 getrennt an. „Status prüfen“ unterscheidet fehlgeschlagene Workflows von ausstehenden Sicherheitsfreigaben. Eine unbekannte Revision erscheint als „?“. Ohne öffentlich bestätigte Freigabeanforderung bleibt der Freigabestatus unklar. Streamboard stammt aus der letzten Prüfung im Hauptfenster, oscam-git aus der aktuellen öffentlichen Abfrage.
+
+Vor dem regulären Update von 3.4.4 auf 3.4.5 die Einstellungen sichern. Anschließend den Neustart bestätigen.
 
 ## 3.4.4
 

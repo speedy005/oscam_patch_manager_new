@@ -114,7 +114,7 @@ from ui_components import FlowLayout, StreamToGui, layout_line, ui_debug, ui_deb
 from workers import NcamBonecrewInstallWorker, OSCamUpdateWorker, S3InstallWorker, S4InstallWorker
 from packaging.version import Version
 
-from music_player_mixin import MusicPlayerMixin, native_track_path
+from music_player_mixin import MusicPlayerMixin, native_track_path, music_autostart, saved_track_path
 from gui_actions import PatchManagerActionsMixin, _gui_action_text
 from gui_git import PatchManagerGitMixin
 from gui_installation import PatchManagerInstallationMixin
@@ -4159,11 +4159,9 @@ class PatchManagerGUI(
         self._refresh_background_music_titles()
 
         # Gespeicherten Titel und Wiedergabestatus laden.
-        saved_playing = self._music_settings.value(
-            "music/playing", False, type=bool
-        )
-        saved_resume_track = native_track_path(
-            self._music_settings.value("music_player/resume_track", "") or ""
+        saved_playing = music_autostart(self._music_settings)
+        saved_resume_track = saved_track_path(
+            self._music_settings.value("music_player/resume_track", ""), self._background_music_files
         )
         # Keep the saved mode (including random) distinct from the last media file.
         selected = self.music_title_combo.currentData()
@@ -4188,7 +4186,11 @@ class PatchManagerGUI(
         )
 
         self.music_button.toggled.connect(self.toggle_background_music)
-        self.music_button.setChecked(saved_playing)
+        self._restoring_background_music = True
+        try:
+            self.music_button.setChecked(saved_playing)
+        finally:
+            self._restoring_background_music = False
 
         # Speichern unabhängig vom geöffneten NEON-BEAST-Fenster.
         from PyQt6.QtCore import QTimer

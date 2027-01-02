@@ -1740,16 +1740,8 @@ class MusicPlayerWindow(ScreenWindow):
         self.volume = QSlider(Qt.Orientation.Horizontal)
         self.volume.setRange(0, 100)
 
-        music_cfg = (
-            getattr(self.host, "current_config", {}) or {}
-        ).get("music", {})
-
-        try:
-            initial_volume = int(music_cfg.get("volume", 20))
-        except (TypeError, ValueError):
-            initial_volume = 20
-
-        self.volume.setValue(max(0, min(100, initial_volume)))
+        from music_player_mixin import music_volume
+        self.volume.setValue(music_volume(self.host))
         self.volume.valueChanged.connect(self._set_volume)
 
         self.volume_label = QLabel(f"{self.volume.value()} %")
@@ -2159,6 +2151,10 @@ class MusicPlayerWindow(ScreenWindow):
     def _set_volume(self, value):
         value = max(0, min(100, int(value)))
 
+        settings = getattr(self.host, "_music_settings", None)
+        if settings is not None:
+            settings.setValue("music/volume", value)
+            settings.sync()
         if hasattr(self.host, "_save_music_state"):
             self.host._save_music_state(volume=value)
 

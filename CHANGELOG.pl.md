@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.4.5
+
+- Przyciski menu głównego mają jednowierszowe etykiety, jednakową wysokość i rozmiar czcionki dla każdej skali. Muzyka uruchamia się automatycznie tylko po włączeniu tej opcji. Starsze sesje nie nadpisują wyboru przy zamykaniu. Dziękujemy za zgłoszenie, Kurtaran.
+- Tryb publiczny GitHub pokazuje osobno rewizję OSCam i opublikowane łatki EMU 802 i 803. Odróżnia błędy przepływów od oczekiwania na zgodę zabezpieczeń.
+- Zgodnie z sugestią Kurtarana odtwarzacz zapisuje utwór, pozycję, głośność i stan. Jeśli był włączony, po ponownym uruchomieniu lub aktualizacji wznawia odtwarzanie od zapisanej pozycji. Efekty dźwiękowe można wyciszyć niezależnie od muzyki.
+- Dodatkowe zewnętrzne źródło MOHAMED19OS/oscam-emu-patch pokazuje pochodzenie, rewizję, EMU i SHA-256. Tylko ręczny zapis, bez automatycznego zastosowania i zatwierdzenia przez speedy005.
+
+---
+
 # OSCam Patch-Manager 3.4.4
 
 - Wybieraj osobne zestawy narzędzi i ponownie korzystaj ze sprawdzonych plików. Kolor akcji nie zmienia wysokości przycisków. Gdy speedy OSCam Git jest w tyle, status miga na pomarańczowo i pokazuje obie rewizje. Po synchronizacji miga na zielono w rytm pytania. Streamboard i GitHub są rozróżniane. Dziękujemy użytkownikowi Kurtaran za sugestię.

@@ -49,7 +49,8 @@ class SystemSoundManager(QObject):
 
     def __init__(self, parent=None, volume=0.25):
         super().__init__(parent)
-        self.enabled = True
+        from sound_routing import effects_muted
+        self.enabled = not effects_muted()
         self.volume = self._clamp_volume(volume)
         self._closed = False
         self._exit_pending = False
@@ -610,17 +611,19 @@ def show_sound_test(owner):
     """Manual audio verification. Testing a tone does not run any task."""
     manager = owner.sound_manager
     title, prompt, active, level, done, *labels = sound_text(owner.LANG)
-    from gui_screen_fit import ScreenDialog
-    dialog = ScreenDialog(owner)
+    from gui_screen_fit import AdaptiveDialog
+    dialog = AdaptiveDialog(owner)
     dialog.setWindowTitle(title)
     layout = dialog.make_content()
     label = QLabel(prompt)
     label.setWordWrap(True)
     layout.addWidget(label)
-    enabled = QCheckBox(active)
+    from sound_routing import MUTE_LABELS, mute_effects
+    language = "gr" if owner.LANG == "el" else owner.LANG
+    enabled = QCheckBox(MUTE_LABELS.get(language, MUTE_LABELS["en"]))
     enabled.setProperty("sound_test_button", True)
-    enabled.setChecked(manager.enabled)
-    enabled.toggled.connect(manager.set_enabled)
+    enabled.setChecked(not manager.enabled)
+    enabled.toggled.connect(lambda checked: mute_effects(manager, checked))
     layout.addWidget(enabled)
     layout.addWidget(QLabel(level))
     volume = QSlider(Qt.Orientation.Horizontal)
@@ -642,5 +645,5 @@ def show_sound_test(owner):
     close.setProperty("sound_test_button", True)
     close.clicked.connect(dialog.accept)
     layout.addWidget(close)
-    dialog.resize(dialog.body.sizeHint())
+    dialog.fit_content(420)
     dialog.exec()

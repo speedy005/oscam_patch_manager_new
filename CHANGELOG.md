@@ -1,3 +1,12 @@
+# OSCam Patch-Manager 3.4.5
+
+- Main menu buttons use single-line labels and consistent heights and font sizes at each scale. Music only starts automatically when explicitly enabled. Older sessions no longer overwrite the playback preference on exit. Thanks to Kurtaran for reporting the issue.
+- GitHub Public Mode shows OSCam and both published EMU patch revisions separately. Check status distinguishes workflow failures from pending security approvals.
+- At Kurtaran’s suggestion, the player saves the track, position, volume and on/off state. When enabled, it resumes at the saved position after a restart or update. “Disable all application sound effects” mutes effects independently of music.
+- The online patch picker also offers MOHAMED19OS/oscam-emu-patch as an external source. It shows origin, revision, EMU and SHA-256. Manual save only, with no automatic application or approval by speedy005.
+
+---
+
 # OSCam Patch-Manager 3.4.4
 
 - Select individual toolchains in the multi-architecture builder and reuse verified downloads. Action colours preserve button heights. When speedy OSCam Git lags behind, the status flashes orange and shows both revisions. Once the sources match, the green status flashes in sync with the build prompt. Streamboard and GitHub are shown separately. Thanks to Kurtaran for the suggestion.

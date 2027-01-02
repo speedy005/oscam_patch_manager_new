@@ -70,7 +70,8 @@ def stop_standalone(disabled=False):
 def standalone(name):
     global _player, _windows
     with _lock:
-        if _disabled or name not in FILES:
+        from sound_routing import effects_muted
+        if _disabled or name not in FILES or effects_muted():
             return False
         stop_standalone()
         path = original(name)

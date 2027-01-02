@@ -1673,12 +1673,7 @@ class PatchManagerSettingsMixin:
         def apply_final_style(btn, text):
             if btn is None:
                 return
-            clean_text = str(text).strip()
-            if len(clean_text) > 22 and " " in clean_text:
-                clean_text = clean_text.replace(" ", "\n", 1)
-
-            btn.setText(clean_text)
-            btn.setMinimumSize(240, 50)
+            btn.setText(" ".join(str(text).split()))
             apply_button_style(btn, "#00FFFF")
 
         # --------------------------------------------------
